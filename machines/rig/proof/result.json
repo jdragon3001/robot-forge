@@ -1,0 +1,56 @@
+{
+ "set": {
+  "photos": 39,
+  "heights": 3,
+  "per": 13,
+  "res": 0.4,
+  "mat": "pattern",
+  "detail": "cpu",
+  "samples": 4,
+  "seed": 1,
+  "motor_errors": {
+   "turn_deg": 0.4,
+   "arm_deg": 0.4,
+   "mount_deg": 1.0,
+   "mount_mm": 3.0,
+   "shake_deg": 0.05
+  }
+ },
+ "error": {
+  "all_mean_mm": 0.4432,
+  "all_p95_mm": 2.7474,
+  "mean_mm": 0.2932,
+  "p95_mm": 1.7588,
+  "max_mm": 5.429,
+  "back_mean_mm": 0.4864,
+  "back_p95_mm": 2.9253,
+  "coverage_1mm": 0.8612,
+  "mat_points_left_out": 0.1,
+  "contact_left_out": 0.025,
+  "scale_error_pct": 0.096,
+  "align_turn_deg": 0.008,
+  "align_shift_mm": 0.033
+ },
+ "scale": {
+  "method": "cpu",
+  "photos_given": 39,
+  "photos_used": 39,
+  "points": 5557,
+  "rays": 39886,
+  "corners": 64,
+  "reprojection_px": 0.267,
+  "marker_px": 0.629,
+  "focal_ratio": 1.00029,
+  "k1": -0.00773,
+  "marker_fit_mm": 0.1715,
+  "scale_from_free_markers": 0.999921,
+  "s_poses": 409,
+  "faces": 428492,
+  "watertight": true,
+  "mm_per_unit": 1.0,
+  "printed_line_mm": 100.0,
+  "scale_uncertainty_pct": 0.0079,
+  "s_total": 2264,
+  "jobs": 7
+ }
+}
