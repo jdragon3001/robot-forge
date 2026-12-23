@@ -22,6 +22,6 @@ setInterval(()=>{if(held&&!busy&&info){busy=true;cmd(info.fixed?`look ${(-x).toF
 setInterval(()=>{if(!held)cmd('status').catch(()=>$('s').textContent='no answer: is this phone on the robot\'s Wi-Fi?')},2000);
 q('/info').then(t=>{info=JSON.parse(t);if(info.fixed){alive=info.life;$('life').hidden=false;sl();$('life').onclick=()=>{alive=!alive;cmd('life '+(alive?'on':'off'));sl()}}
 if(info.light){[on]=info.light;$('br').value=info.light[1];$('light').hidden=false;$('br').oninput=()=>{on=true;bright=$('br').value}}
-$('n').textContent=document.title=info.name;for(const p of info.poses){if(p=='zero')continue;const b=document.createElement('button');b.textContent=p;b.onclick=()=>cmd('pose '+p);$('poses').append(b)}
+$('n').textContent=document.title=info.name;for(const p of info.poses){if(p=='zero')continue;const b=document.createElement('button');b.textContent=p.replace(/_/g,' ');b.onclick=()=>cmd('pose '+p);$('poses').append(b)}
 for(const j of info.joints){const d=document.createElement('div');d.className='t';const v=document.createElement('span'),m=document.createElement('button'),p=document.createElement('button');m.textContent='-';p.textContent='+';
 const set=k=>{j[1]=Math.round((j[1]+k)*10)/10;v.textContent=j[0]+' '+j[1]+'\u00b0';if(k)cmd(`trim ${j[0]} ${j[1]}`)};m.onclick=()=>set(-1);p.onclick=()=>set(1);set(0);d.append(m,v,p);$('tr').append(d)}})</script>)HTML";
