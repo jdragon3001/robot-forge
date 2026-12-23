@@ -1,0 +1,46 @@
+{
+ "family": "lamp",
+ "why_family": "You want a creature that stays put on a shelf and looks around, which is what the standing, turning pan-tilt pet does.",
+ "title": "Mochi, the shy mint shelf pet",
+ "blurb": "A small mint friend with floppy ears and sleepy eyes that quietly peeks around from your shelf.",
+ "budget_usd": 70,
+ "wishes": [
+  {
+   "wish": "Shy character",
+   "met": "partly",
+   "how": "A low, small pose, sleepy eyes, drooping ears and a soft blush accent give it a bashful look, though this form has no setting for shy movements."
+  },
+  {
+   "wish": "Mint green",
+   "met": "yes",
+   "how": "The head and column are light mint, with a slightly deeper mint base."
+  },
+  {
+   "wish": "A creature that stays on my shelf",
+   "met": "yes",
+   "how": "It stands still on a round base and is set low so it looks more like a pet than a lamp."
+  },
+  {
+   "wish": "Looks around",
+   "met": "partly",
+   "how": "It can turn and tilt its head, but it cannot see, so it won't truly notice or follow things by sight."
+  },
+  {
+   "wish": "Sleepy eyes",
+   "met": "yes",
+   "how": "Its screen face uses the sleepy eye style."
+  },
+  {
+   "wish": "Floppy ears",
+   "met": "yes",
+   "how": "Floppy ears are fitted to the head."
+  },
+  {
+   "wish": "Costs under $70",
+   "met": "partly",
+   "how": "Your $70 limit is recorded, but I haven't priced the parts, so check the total before buying."
+  }
+ ],
+ "idea": "I want a shy mint green creature that stays on my shelf and looks around with sleepy eyes. It should have floppy ears and cost under $70.",
+ "notes": []
+}

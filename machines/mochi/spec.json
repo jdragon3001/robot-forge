@@ -1,0 +1,19 @@
+{
+ "name": "mochi",
+ "title": "Mochi, the shy mint shelf pet",
+ "blurb": "A small mint friend with floppy ears and sleepy eyes that quietly peeks around from your shelf.",
+ "face": "eyes",
+ "eyes": "sleepy",
+ "height": 95.0,
+ "base_d": 110.0,
+ "head_w": 56.0,
+ "head_h": 50.0,
+ "flare": 0.0,
+ "ears": "floppy",
+ "color_head": "#a8e6c9",
+ "color_base": "#7fcaa8",
+ "color_column": "#a8e6c9",
+ "color_accent": "#f4b6b0",
+ "servo": "mg90s",
+ "board": "esp32_s3_zero"
+}

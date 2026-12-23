@@ -1,0 +1,24 @@
+id: foam_tape
+name: Double-sided foam tape, 2 pieces, 19 x 38 x 1.6 mm (Adafruit 5019)
+category: misc
+dims_mm: {}
+fit_critical: []
+mass_g: 1
+mass_basis: estimate
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 0.375
+pack:
+  qty: 2
+  price_usd: 0.75
+link: https://www.adafruit.com/product/5019
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources: {}
+assumed: []
+notes: Cut it to size with scissors.
+trust: one_source
