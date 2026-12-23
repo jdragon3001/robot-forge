@@ -244,7 +244,7 @@ class Film:
         s = self.T["guest"]; r = self.rig; p = r.dir.parent / "brief.json"; idea = json.loads(p.read_text()).get("idea", "") if p.exists() else ""; F = int(s * FPS); t = np.arange(F) / FPS; js = [j for j in r.d["joints"] if j.get("servo")]; n = F // 2 if LEAN else F; x = 0.5 - 0.5 * np.cos(np.pi * np.arange(F) / (n - 1))
         M = np.array([r.pose({**r.stand_q, **{j["name"]: (j["lo"] * 0.75 + (j["hi"] - j["lo"]) * 0.6 * v) if i == 0 else j["hi"] * 0.5 * np.sin(np.pi * v) for i, j in enumerate(js)}}, r.home) for v in x])
         P = np.vstack([r.world(M[0]), r.world(M[n // 2])]); b = (-0.05, 0.80, -0.70, 0.72); cam = cam_path([(0, fit(P, 30, 8, 80, b)), (s, fit(P, 30 if LEAN else 14, 8, 80, b))], F)
-        self.add("6b_guest", M, cam, self.front(), 11, mood=[(0, 1.1, "open"), (1.1, 1.24, "blink"), (1.24, 99, "open")], words=[(0.3, s - 0.15, [["Or type ", ""], ["your own.", "a"]], "title"), (0.7, s - 0.15, [["\u201c" + re.split(r"(?<=[.!?])\s", idea)[0] + "\u201d", "g"]], "quote"), (1.6, s - 0.15, [[f"{self.short}: designed from that idea, not yet built", "g"]], "note")], sounds=[(0.05, "servo", 0.6), (s / 2, "servo", 0.6)])
+        self.add("6b_guest", M, cam, self.front(), 11, mood=[(0, 1.1, "open"), (1.1, 1.24, "blink"), (1.24, 99, "open")], words=[(0.3, s - 0.15, [["Or type ", ""], ["your own.", "a"]], "title"), (0.3, s - 0.15, [["\u201c" + re.split(r"(?<=[.!?])\s", idea)[0] + "\u201d", "g"]], "quote"), (0.8, s - 0.15, [[f"{self.short}: designed from that idea, not yet built", "g"]], "note")], sounds=[(0.05, "servo", 0.6), (s / 2, "servo", 0.6)])
         if LEAN: self.pick(list(range(n)), [(i, i, 0, 1, 1 + 0.04 * f / F) for f, i in enumerate([*range(n), *range(n - 1, -1, -1)][:F])])
         return self
 

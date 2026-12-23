@@ -37,13 +37,13 @@ def frame(folder, row, t, shot, k, acc, rng, res):
     if share > 0 and i != j: a = a * (1 - share) + get(j) * share
     a = a * gain; s = a[: h // 8 * 8, : w // 8 * 8].reshape(h // 8, 8, w // 8, 8, 3).mean((1, 3)); b = np.clip(s.max(-1, keepdims=True) - 0.72, 0, 1) * s * 2.2      # light spills a little around what glows
     b = gaussian_filter(b, (3.2 * k, 3.2 * k, 0)) + 0.6 * gaussian_filter(b, (10 * k, 10 * k, 0)); b = zoom(b, (h / b.shape[0], w / b.shape[1], 1), order=1); a = 1 - (1 - a) * (1 - np.clip(0.55 * b, 0, 1))
-    a += rng.normal(0, 0.0045, (h, w, 1)).astype(np.float32)                                    # fine grain: black gradients do not band
+    a += rng[int(t * 1000) % len(rng)]                                    # fine grain: black gradients do not band
     return (np.clip(words.put(np.clip(a, 0, 1), shot["words"], t, k, acc), 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
 def assemble(reel, out, res, mp4, crf=16):
     """reel: [(shot, folder of its pictures, accent colour)] in film order."""
-    fps = shots.FPS; n = sum(len(s["play"]) for s, _, _ in reel); k = res[0] / 1920; rng = np.random.default_rng(1); ev, cuts, at = [], [], 0.0
+    fps = shots.FPS; n = sum(len(s["play"]) for s, _, _ in reel); k = res[0] / 1920; rng = np.random.default_rng(1).normal(0, 0.0045, (7, res[1], res[0], 1)).astype(np.float32); ev, cuts, at = [], [], 0.0
     for s, _, _ in reel: cuts.append(at); ev += [(at + t, kind, g) for t, kind, g in s["sounds"]]; at += len(s["play"]) / fps
     sound.mix(out / "sound.wav", n / fps, ev, cuts)
     p = subprocess.Popen(["nice", "-n", "10", "ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{res[0]}x{res[1]}", "-r", str(fps), "-i", "-", "-i", str(out / "sound.wav"), "-threads", "4", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-vf", "scale=out_color_matrix=bt709", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(mp4)], stdin=subprocess.PIPE)
@@ -68,7 +68,7 @@ def prepare(film, out, engine, samples, size, minutes):
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument("machine"); a.add_argument("--draft", action="store_true"); a.add_argument("--only"); a.add_argument("--short", action="store_true", help="about 32 s in place of 45"); a.add_argument("--minutes", type=float, default=7, help="longest turn in the shared queue"); a.add_argument("--guest", help="another machine, shown for one beat before the end"); a.add_argument("--out"); a.add_argument("--size"); a.add_argument("--engine", default="eevee" if MAC else "cycles"); a.add_argument("--samples", type=int); a.add_argument("--no-render", action="store_true"); a = a.parse_args(); t0 = time.time()
-    base = Path(a.out) if a.out else ROOT / "machines" / a.machine / "build/film"; out = (base / ("draft" if a.draft else "final")).resolve(); cyc = a.engine == "cycles"; res = (960, 540) if a.draft else (1920, 1080)
+    base = Path(a.out) if a.out else ROOT / "machines" / a.machine / "build/film"; out = (base / ("draft" if a.draft else "final")).resolve(); cyc = a.engine == "cycles"; res = ((1280, 720) if cyc else (960, 540)) if a.draft else (1920, 1080)
     size = tuple(map(int, a.size.split("x"))) if a.size else (640, 360) if a.draft and cyc else (1280, 720) if cyc and not MAC else res; res = size if MAC and a.size else res; samples = a.samples or ((4 if a.draft else 8 if not MAC else 32) if cyc else 16 if a.draft else 48)
     films = [(shots.Film(a.machine, a.short).board(set(a.only.split(",")) if a.only else None), out)]
     if a.guest: films.append((shots.Film(a.guest, a.short).guest(), out / "guest"))
