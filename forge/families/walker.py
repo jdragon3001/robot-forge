@@ -113,7 +113,7 @@ def layout(s: WalkerSpec):
     z.deck = z.rim + 2.4
     z.rx, z.ry = z.hx + 29, z.hy + 25                          # shell outline
     z.wall = z.ear + 7.5                                       # top of the tray wall
-    z.R = min(17.0, s.upper - z.halfW - 2.0)                   # tray corner radius: the legs swing round it
+    z.R = min(17.0, s.upper - z.halfW - 2.4)                   # tray corner radius: the legs swing round it, 0.7 mm clear
     z.nx, z.ny = z.hx + 7, -(z.pl0 + z.pl1) / 2                # neck axis x; servo set back so that the arm is central
     z.nz = z.deck + .3 + d["W"] / 2
     lift = .35 * (s.head_w - 48) + .4 * (s.upper - 27) + (1.5 if s.skin == "robot" else 0)      # a wide head stays above the swinging front legs
@@ -279,7 +279,7 @@ def tray(b, s, z, d):
     def body(off, za, zb, ch):
         c = [prism(supere(r - off, r - off, 2, 64), za, zb, ch, 0).translate((sx * hx, sy * hy, 0)) for sx in (1, -1) for sy in (1, -1)]
         side = [hull(prism(rrect(2 * (ex - off), 2 * (mid - off), 5 - min(off, 2)), za, zb, ch, 0))]
-        waist = [prism(rrect(2 * (8.0 + hx - 33 - off + 6), 2 * (hy + 8.5 - off), 6), za, zb, ch, 0)]
+        waist = [prism(rrect(2 * (hx - r + .4 - off), 2 * (hy + 8.5 - off), 6), za, zb, ch, 0)]        # reaches the corner discs: a gap here leaves the inner ear screws without a wall
         return union(c + side + waist)
     t = body(0, f0, z.wall, 1.8) - body(1.8, f1, z.wall + 1, 0)
     blk = union(box(-z.off - z.halfL, -z.off + z.halfL, -z.halfW, z.halfW, -z.deep - .5, 0).translate((0, 0, z.ear)) for _ in (0,))
@@ -523,9 +523,12 @@ def head(b, s, z):
     b.add("oled", "bought", "head", pcb + hdr, 14, [(-30, 0, 0)], "#1f4fa0", part="oled_096_ssd1306", look="pcb", note="the face",
           visual=[(tm(pcb), "#1f4fa0", "pcb"), (tm(hdr), DARK, "plastic")])
     b.add("oled_glass", "bought", "head", gl, 14, [(-30, 0, 0)], "#05070a", mass_g=0.0, look="screen", note="screen surface; part of the display module")
-    xb = x1 - gt - ot - .1; br = put(prism(rrect(2 * 17.8 + 5.4, 6.4, 2.5), -2.4, 0, .5, .3), frame((xb, 0, hz + bz), (0, 1, 0), (1, 0, 0)))
+    xb = x1 - gt - ot - .1
+    # a bridge: it presses on the board's two edges, never on the parts and solder in the middle; printed lying on its side
+    arc = [(-2.4, 20.5), (-2.4, 14.2), (-3.9, 12.7), (-3.9, -12.7), (-2.4, -14.2), (-2.4, -20.5), (0, -20.5), (0, -11.5), (-1.5, -10), (-1.5, 10), (0, 11.5), (0, 20.5)]
+    br = prism(arc, hz + bz - 3.2, hz + bz + 3.2).translate((xb, 0, 0))
     for sg in (1, -1): br = br - cyl((xb - 9, sg * 17.8, hz + bz), (1, 0, 0), CLR, 20)
-    b.printed("face_bar", "head", br, 14, [(-30, 0, 0)], s.color_tray, (-1, 0, 0), note="presses the display against the visor")
+    b.printed("face_bar", "head", br, 14, [(-30, 0, 0)], s.color_tray, (0, 0, 1), note="presses the edges of the display board against the visor")
     for k, sg in enumerate((1, -1)): b.screw(f"scr_face_{k}", "head", "M2x6", (xb - 2.4, sg * 17.8, hz + bz), (1, 0, 0), ("face_bar", "head"), 14, "display bar")
     z.oled = NS(x=xb, z=hz, aw=aw, ah=ah, vz=vz, front=x1)
 

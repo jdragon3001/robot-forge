@@ -11,9 +11,11 @@ LO = (Align.CENTER, Align.CENTER, Align.MIN)
 def build(fault=None):
     s2 = R.SCREWS["M2"]; clear = R.GAP["snug"] + R.PROCESS_ERR["pocket"]
     ear = P.servo_dims()["ear_t"]; top = P.servo_top()
-    br = Pos(-5, 0, -24) * Box(44, 20, 24, align=LO) - P.servo_pocket(clear)
+    br = Pos(-5, 0, -24) * Box(44, 20, 24, align=LO) - Pos(P.servo_screw_points()[0][0] + P.servo_dims()["hole"] / 2, 0, -P.servo_dims()["below"] - clear) * Box(P.servo_dims()["L"] + 2 * clear, P.servo_dims()["W"] + 2 * clear, 40, align=LO)
+    br -= Pos(-22, 0, -24) * Box(14, 5, 15, align=LO)                 # the lead leaves low, under the ear screw
     for x, y, z in P.servo_screw_points():
         if fault != "no_pilot": br -= Pos(x, y, -10) * Cylinder(s2["pilot"] / 2, 10, align=LO)
+    if fault == "open_pilot": br -= Pos(P.servo_screw_points()[1][0] + 1.5, 0, -10) * Box(2, 4, 10, align=LO)
     if fault == "tight_pocket": br += Pos(-5, 6.0, -15) * Box(8, 1.2, 10, align=LO)
     arm = Pos(0, 0, top + 0.6) * (Pos(12, 0, 0) * Box(44, 12, 7, align=LO) - Pos(0, 0, 0) * P.horn_recess(0.15, "single"))
     arm -= Pos(0, 0, top - 1) * Cylinder(s2["pan"]["head_d"] / 2 + .3, 20, align=LO)

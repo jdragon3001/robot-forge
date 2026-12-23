@@ -50,13 +50,6 @@ def servo_top(pid="mg90s"):
     d = servo_dims(pid); return d["ear_t"] + d["above"] + d["turret_h"]
 
 
-def servo_pocket(clear, pid="mg90s", wire_side=-1, depth=40):
-    """Negative: drop a servo in from +z until the ears land. Leaves room for the lead at its far end."""
-    d = servo_dims(pid); cx = d["off"] - d["L"] / 2
-    p = Pos(cx, 0, -d["below"] - clear) * Box(d["L"] + 2 * clear, d["W"] + 2 * clear, depth, align=LO)
-    return p + Pos(cx + wire_side * (d["L"] / 2 + 1.2), 0, -d["below"] - clear) * Box(3.4, d["wire_w"] + 1, depth, align=LO)
-
-
 def servo_screw_points(pid="mg90s"):
     d = servo_dims(pid); cx = d["off"] - d["L"] / 2
     return [(cx - d["hole"] / 2, 0, d["ear_t"]), (cx + d["hole"] / 2, 0, d["ear_t"])]

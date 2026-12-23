@@ -1,4 +1,4 @@
-"""Assembly proof: does anything collide, can every screw be reached, does it go together in order?
+"""Assembly proof: does anything collide, can every screw be reached, does it hold, does it go together in order?
 
 Every test uses the true meshes and exact overlap volumes, not bounding boxes.
 `uv run python -m forge.fit <machine> [--inflate item=mm]`
@@ -193,10 +193,29 @@ class Fit:
         s = {n for x in self.m.screws for n in x.joins}; other = self.m.meta.get("held_by", {})
         return [i.name for i in self.m.items if not isinstance(i, Screw) and i.name not in s and i.name not in other]
 
+    def bite(self, s):
+        """mm of thread that runs in a closed ring of plastic of the part the screw threads into: eight points round it, every 0.25 mm."""
+        g = self.m.mesh(s.joins[-1]); a = np.asarray(s.axis, float); a /= np.linalg.norm(a); M, L = s.size.split("x")
+        u = np.cross(a, (0, 0, 1) if abs(a[2]) < .9 else (1, 0, 0)); u /= np.linalg.norm(u); w = np.cross(a, u)
+        t = np.arange(.25, float(L), .25); h = np.radians(np.arange(0, 360, 45)); r = float(M[1:]) / 2 + .15
+        P = np.asarray(s.head, float) + t[:, None, None] * a + r * (np.cos(h)[:, None] * u + np.sin(h)[:, None] * w)
+        return .25 * int(g.contains(P.reshape(-1, 3)).reshape(len(t), len(h)).all(1).sum())
+
+    def grip(self):
+        """Screws that cut their own thread in a printed part and have too little closed plastic round them: a servo pulls at its ear
+        screws, so those need the full length of the print rules (2.5 d); covers, boards, bars and a slow stepper need half of it."""
+        from .rules import SCREWS
+        out, servos = [], {j.servo for j in self.m.joints if j.servo and "stepper" not in (self.m.by_name[j.servo].part or "")}
+        for s in self.m.screws:
+            if not s.joins or self.m.by_name[s.joins[-1]].kind != "printed": continue
+            need, has = SCREWS[s.size.split("x")[0]]["engage"] * (1 if servos & set(s.joins) else .5), self.bite(s)
+            if has < need: out.append(dict(screw=s.name, part=s.joins[-1], holds_mm=has, needs_mm=need))
+        return out
+
     def all(self, quick=False):
         r = dict(static=self.static(), sweep=self.sweep(5 if quick else 9, 60 if quick else 400),
                  screw_access=self.screw_access(), order=self.order(), removable=self.removable(),
-                 wires=self.wires(), not_held=self.held())
+                 wires=self.wires(), not_held=self.held(), grip=self.grip())
         r["ok"] = not any(r.values()); r["poses_tested"] = self.poses_tested; r["items"] = len(self.m.items)
         r["screws"] = len(self.m.screws)
         return r

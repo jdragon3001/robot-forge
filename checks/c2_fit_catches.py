@@ -2,7 +2,7 @@
 import sys; sys.path.insert(0, ".")
 from forge.fit import Fit
 from machines.toy.design import build
-want = {None: None, "no_pilot": "static", "tight_pocket": "static", "arm_hits": "sweep", "servo_first": None, "lid_over_screw": "screw_access", "short_wire": "wires"}
+want = {None: None, "no_pilot": "static", "open_pilot": "grip", "tight_pocket": "static", "arm_hits": "sweep", "servo_first": None, "lid_over_screw": "screw_access", "short_wire": "wires"}
 bad = 0
 for f, key in want.items():
     r = Fit(build(f)).all(quick=True); hit = [k for k, v in r.items() if isinstance(v, list) and v]
