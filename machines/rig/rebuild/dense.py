@@ -189,8 +189,8 @@ def coarse(arg):
 
 
 def fine(arg):
-    path, k, reach, step, win = arg; S = _open(path); I, K, m = _image(k, False); G = np.load(Path(path).parent / "grid.npz"); D0, cos = raycast(G["sdf"], G["lo"], float(G["h"]), S["P"][k], K, I.shape); off = np.arange(-reach, reach + 1e-6, step, np.float32); t, disc = sheet(S["P"][k], K, I.shape); mat = (D0 == 0) & disc; D0 = np.where(mat, t, D0); cos = np.where(mat, .5, cos); base = np.where(D0 > 0, D0, 300).astype(np.float32)
-    (V,), (vi,), _ = _score(k, False, (base + np.float32(o) for o in off), (win,)); i, s, ok = _peak(V); D = base + np.interp(i, np.arange(len(off)), off); D[~(ok & m & (D0 > 0) & (s > .6) & (vi > 6) & (cos > .15))] = 0
+    path, k, half, reach, step, win = arg; S = _open(path); I, K, m = _image(k, half); G = np.load(Path(path).parent / "grid.npz"); D0, cos = raycast(G["sdf"], G["lo"], float(G["h"]), S["P"][k], K, I.shape); off = np.arange(-reach, reach + 1e-6, step, np.float32); t, disc = sheet(S["P"][k], K, I.shape); mat = (D0 == 0) & disc; D0 = np.where(mat, t, D0); cos = np.where(mat, .5, cos); base = np.where(D0 > 0, D0, 300).astype(np.float32)
+    (V,), (vi,), _ = _score(k, half, (base + np.float32(o) for o in off), (win,)); i, s, ok = _peak(V); D = base + np.interp(i, np.arange(len(off)), off); D[~(ok & m & (D0 > 0) & (s > .6) & (vi > 6) & (cos > .15))] = 0
     np.savez(Path(path).parent / f"d1_{k}.npz", D=D.astype(np.float32), s=(s * cos).astype(np.float32), K=K); return float((D > 0).sum() / max(1, (D0 > 0).sum()))
 
 
@@ -225,7 +225,7 @@ def fuse(D, Sc, K, P, h, tr, prior=None):
     lo = BOX[0] + (0, 0, h / 2); n = np.ceil((BOX[1] - lo) / h).astype(int) + 1; ax = [lo[i] + h * np.arange(n[i]) for i in range(3)]
     if prior is None: X = np.stack(np.meshgrid(*ax, indexing="ij"), -1).reshape(-1, 3); near_ = np.arange(len(X)); old = None
     else:
-        g = np.meshgrid(*[(a - l) / prior[2] for a, l in zip(ax, prior[1])], indexing="ij"); old = map_coordinates(prior[0], g, order=1, mode="nearest", output=np.float32).ravel(); near_ = np.flatnonzero(np.abs(old) < 2.5); i = np.array(np.unravel_index(near_, n)).T; X = lo + h * i
+        g = np.meshgrid(*[(a - l) / prior[2] for a, l in zip(ax, prior[1])], indexing="ij"); old = map_coordinates(prior[0], g, order=1, mode="nearest", output=np.float32).ravel(); near_ = np.flatnonzero(np.abs(old) < tr + 1); i = np.array(np.unravel_index(near_, n)).T; X = lo + h * i
     s, w, free, back = (np.zeros(len(X), np.float32) for _ in range(4))
     for d, c, k, p in zip(D, Sc, K, P):
         Y = (X @ p[:3, :3].T + p[:3, 3]).astype(np.float32); u = np.round(Y[:, 0] / Y[:, 2] * k[0, 0] + k[0, 2]).astype(np.int32); v = np.round(Y[:, 1] / Y[:, 2] * k[1, 1] + k[1, 2]).astype(np.int32); g = np.flatnonzero((u >= 0) & (v >= 0) & (u < d.shape[1]) & (v < d.shape[0])); z = d[v[g], u[g]]; a = z > 0; g, z = g[a], z[a]
@@ -279,8 +279,8 @@ def run(photos, out, line=100.0):
         def load(tag, tol): z = [np.load(w / f"{tag}_{k}.npz") for k in range(len(names))]; K = [a["K"] for a in z]; return confirm([a["D"] for a in z], K, P, nb, tol), [a["s"] for a in z], K
         list(ex.map(coarse, [(path, k) for k in range(len(names)) if not fresh(w / f"d0_{k}.npz", sc)])); D, S, K = load("d0", 2.0); print(f"{T()} s: rough depths, confirmed by other photos, for {np.mean([(d > 0).mean() for d in D]):.0%} of the pixels", flush=True)
         g = tidy(fuse(D, S, K, P, 1.0, 3.0), 1.0); surface_net(g).export(out / "rough.ply")
-        for reach, step, win, h, tol, blur in ((2.0, .2, 11, .6, .8, .8), (.8, .1, 9, .4, .4, .6)):
-            np.savez(w / "grid.npz", sdf=g[0], lo=g[1], h=g[2]); got = list(ex.map(fine, [(path, k, reach, step, win) for k in range(len(names))])); D, S, K = load("d1", tol); g = tidy(fuse(D, S, K, P, h, 1.5, g), blur); print(f"{T()} s: within {reach} mm, {np.mean(got):.0%} of the surface pixels measured", flush=True)
+        for half, reach, step, win, h, tol, blur in ((True, 4.0, .4, 7, .8, 1.2, .8), (False, 1.2, .15, 11, .5, .6, .7), (False, .6, .1, 9, .4, .35, .6)):
+            np.savez(w / "grid.npz", sdf=g[0], lo=g[1], h=g[2]); got = list(ex.map(fine, [(path, k, half, reach, step, win) for k in range(len(names))])); D, S, K = load("d1", tol); g = tidy(fuse(D, S, K, P, h, 3.0 if half else 1.5, g), blur); surface_net(g).export(out / f"pass_{h}.ply"); print(f"{T()} s: within {reach} mm, {np.mean(got):.0%} of the surface pixels measured", flush=True)
     m = surface_net(g); m.apply_scale(line / 100); m.export(out / "rebuilt.ply"); log.update(faces=len(m.faces), watertight=bool(m.is_watertight), mm_per_unit=1.0, printed_line_mm=line, scale_uncertainty_pct=round(abs(log["scale_from_free_markers"] - 1) * 100, 4), s_total=T(), jobs=JOBS); (out / "scale.json").write_text(json.dumps(log, indent=1, default=float)); print(log); return m
 
 
