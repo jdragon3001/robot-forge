@@ -1,0 +1,24 @@
+[project]
+name = "robot-forge"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "build123d>=0.15.0",
+    "gymnasium>=1.4.0",
+    "imageio>=2.39.0",
+    "imageio-ffmpeg>=0.8.2",
+    "jsonschema>=4.26.0",
+    "lxml>=6.2.1",
+    "manifold3d>=4.0.0",
+    "matplotlib>=3.11.2",
+    "mujoco>=4.2.0",
+    "networkx>=3.7",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+    "python-fcl>=0.7.0.11",
+    "pyyaml>=6.0.5",
+    "rtree>=1.4.1",
+    "scipy>=1.18.1",
+    "shapely>=2.2.0",
+    "trimesh>=5.2.6",
+]

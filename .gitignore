@@ -1,0 +1,7 @@
+.venv/
+node_modules/
+vendor/
+__pycache__/
+*.pyc
+.tmp/
+.pio/
