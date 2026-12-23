@@ -33,6 +33,9 @@ The vendor's 12 STLs through the same steps (`.tmp/print/ses.py`), compared with
 19 parts on 4 beds (one per colour, and the back shell alone because it needs support): 247.4 g in parts, 258.9 g with brim and support, 9.2 h, $5.18 at $20 per kg. All sound, all fit, no slicer warnings. Thinnest wall 0.94 mm (shell).
 These parts were never used to fit the mass formula: median error 1.5 %, worst 5.6 % (neck), sum 245.6 g against Orca's 247.4 g.
 
+## Orbit, the photo turntable
+17 parts on 6 beds in 4 colours: 714.4 g in parts, 722.5 g with brim, 14.5 h, $14.45. No support. Two colours need two beds each. Mass formula on these new parts: median error 2.0 %, worst 4.3 %.
+
 ## Judgements, not measurements
 - Filament price: 20 USD per kg.
 - The weights in `best_orientation` (overhang, height, small foot) were set so that Sesame's parts land the way its makers show or describe.
