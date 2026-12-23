@@ -31,7 +31,7 @@ def rot(axis, deg):
     return trimesh.transformations.rotation_matrix(math.radians(deg), axis)
 
 
-def plan(name, heights, per, res, mat, seed=1, errors=True, spp=12):
+def plan(name, heights, per, res, mat, seed=1, errors=True, spp=8):
     from forge.assembly import load
     from forge.families.turntable import camera_poses, ERR
     m = load("rig"); d = SETS / name; d.mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(seed); shots = []; E = ERR if errors else {k: 0 for k in ERR}
@@ -54,7 +54,7 @@ def render(name, minutes):
     if not todo: print("all rendered"); return
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; W, H = round(PHONE["w"] * p["res"]), round(PHONE["h"] * p["res"])
     def mesh(n, v, f, mats):
-        me = bpy.data.meshes.new(n); me.from_pydata((np.asarray(v) * MM).tolist(), [], [tuple(map(int, t)) for t in f]); me.validate(); o = bpy.data.objects.new(n, me); sc.collection.objects.link(o); me.materials.append(mats); return o
+        me = bpy.data.meshes.new(n); me.from_pydata((np.asarray(v) * MM).tolist(), [], [tuple(map(int, t)) for t in f]); o = bpy.data.objects.new(n, me); sc.collection.objects.link(o); me.materials.append(mats); return o
     def material(n, color, rough=.6, metal=0.0):
         x = bpy.data.materials.new(n); x.use_nodes = True; b = x.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (*color, 1); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal; return x, b
     # the object: glazed clay, mottled, on the plate frame
@@ -68,7 +68,7 @@ def render(name, minutes):
     r1.color_ramp.elements[0].position, r1.color_ramp.elements[1].position = .35, .68; r1.color_ramp.elements[0].color, r1.color_ramp.elements[1].color = (.16, .075, .04, 1), (.62, .42, .27, 1)
     r2.color_ramp.elements[0].position, r2.color_ramp.elements[1].position = .36, .56; r2.color_ramp.elements[0].color, r2.color_ramp.elements[1].color = (.35, .3, .28, 1), (1, 1, 1, 1)
     for a, c in ((n1.outputs["Fac"], r1.inputs[0]), (n2.outputs["Fac"], r2.inputs[0]), (r1.outputs[0], mix.inputs[1]), (r2.outputs[0], mix.inputs[2]), (mix.outputs[0], b.inputs["Base Color"])): nt.links.new(a, c)
-    turn = [mesh("owl", V, F, m)]; [setattr(q, "use_smooth", True) for q in turn[0].data.polygons]
+    turn = [mesh("owl", V, F, m)]; turn[0].data.shade_smooth()
     # the printed mat, a paper disc 0.1 mm under the object's foot, on the plate
     a = np.linspace(0, 2 * np.pi, 128, endpoint=False); R = 84.0; mm_, bb = material("mat", (1, 1, 1), .8); t = mm_.node_tree.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(str(HERE / f"proof/mat_{p['mat']}.png")); mm_.node_tree.links.new(t.outputs[0], bb.inputs["Base Color"])
     disc = mesh("mat", np.r_[[[0, 0, 0]], np.c_[R * np.cos(a), R * np.sin(a), 0 * a]], [(0, i + 1, (i + 1) % 128 + 1) for i in range(128)], mm_); uv = disc.data.uv_layers.new()
@@ -99,23 +99,29 @@ def render(name, minutes):
     n = 0; print(f"scene ready after {time.time() - t0:.0f} s", flush=True)
     for k in todo:
         t1, c1 = time.time(), time.process_time()
-        s = p["shots"][k]; q = outline(np.array(s["cam"]), np.array(s["plate"]), f_px, W, H, grow=10); x0, y0 = np.clip(np.floor(q.min(0)).astype(int), 0, (W - 1, H - 1)); x1, y1 = np.clip(np.ceil(q.max(0)).astype(int), 1, (W, H))
+        s = p["shots"][k]; busy = d / "raw" / (s["name"] + ".busy")
+        if (d / "raw" / (s["name"] + ".json")).exists() or (busy.exists() and time.time() - busy.stat().st_mtime < 900): continue      # another turn has it
+        busy.touch(); q = outline(np.array(s["cam"]), np.array(s["plate"]), f_px, W, H, grow=10); x0, y0 = np.clip(np.floor(q.min(0)).astype(int), 0, (W - 1, H - 1)); x1, y1 = np.clip(np.ceil(q.max(0)).astype(int), 1, (W, H))
         r = sc.render; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (x0 + .25) / W, (x1 + .25) / W, (H - y1 + .25) / H, (H - y0 + .25) / H       # a quarter pixel in: Blender cuts to whole pixels
         for o in turn: o.matrix_world = pose(s["plate"])
         for l, os_ in links.items():
             for o in os_: o.matrix_world = pose(p["links"][k][l])
-        cam.matrix_world = pose(s["cam"]); r.filepath = str(d / "raw" / (s["name"] + ".exr")); bpy.ops.render.render(write_still=True); (d / "raw" / (s["name"] + ".json")).write_text(json.dumps([int(v) for v in (x0, y0, x1, y1)])); n += 1; print(f"photo {s['name']}: {time.time() - t1:.0f} s, {time.process_time() - c1:.0f} s of processor", flush=True)
+        cam.matrix_world = pose(s["cam"]); r.filepath = str(d / "raw" / (s["name"] + ".exr")); bpy.ops.render.render(write_still=True); exr_to_npy(d / "raw" / (s["name"] + ".exr")); (d / "raw" / (s["name"] + ".json")).write_text(json.dumps([int(v) for v in (x0, y0, x1, y1)])); n += 1; print(f"photo {s['name']}: {time.time() - t1:.0f} s, {time.process_time() - c1:.0f} s of processor", flush=True)
         if (time.time() - t0) / 60 > minutes: break
     print(f"{n} photos in {time.time() - t0:.0f} s, {len(todo) - n} left")
 
 
+def exr_to_npy(f):
+    """Linear light as half floats: OpenCV's wheels no longer read EXR."""
+    import OpenImageIO as o
+    a = o.ImageBuf(str(f)).get_pixels(o.HALF); np.save(f.with_suffix(".npy"), a[..., :3]); f.unlink()
+
+
 def develop(name):
     """Exposure, shot and read noise, sRGB, JPEG with the EXIF a phone writes."""
-    import os; os.environ["OPENCV_IO_ENABLE_OPENEXR"] = "1"
-    import cv2
     from PIL import Image
     d = SETS / name; p = json.loads((d / "plan.json").read_text()); (d / "photos").mkdir(exist_ok=True); W, H = round(PHONE["w"] * p["res"]), round(PHONE["h"] * p["res"]); rng = np.random.default_rng(p["seed"] + 100)
-    names = [s["name"] for s in p["shots"] if (d / "raw" / (s["name"] + ".json")).exists()]; rd = lambda n: cv2.imread(str(d / "raw" / f"{n}.exr"), cv2.IMREAD_UNCHANGED)[..., ::-1]
+    names = [s["name"] for s in p["shots"] if (d / "raw" / (s["name"] + ".json")).exists()]; rd = lambda n: np.load(d / "raw" / f"{n}.npy").astype(np.float32)
     gain = .72 / np.percentile(rd(names[len(names) // 2]), 97)                     # exposure locked on one middle photo, as the guide says
     for n in names:
         x0, y0, x1, y1 = json.loads((d / "raw" / f"{n}.json").read_text()); a = np.clip(rd(n) * gain, 0, 1); assert a.shape[:2] == (y1 - y0, x1 - x0), (n, a.shape)
@@ -132,6 +138,6 @@ if __name__ == "__main__":
     except ImportError:
         import argparse
         a = argparse.ArgumentParser(); a.add_argument("do", choices=["plan", "develop"]); a.add_argument("name"); a.add_argument("--heights", type=int, default=3); a.add_argument("--per", type=int, default=36)
-        a.add_argument("--res", type=float, default=1.0); a.add_argument("--mat", default="pattern"); a.add_argument("--seed", type=int, default=1); a.add_argument("--spp", type=int, default=12); o = a.parse_args()
+        a.add_argument("--res", type=float, default=1.0); a.add_argument("--mat", default="pattern"); a.add_argument("--seed", type=int, default=1); a.add_argument("--spp", type=int, default=8); o = a.parse_args()
         plan(o.name, o.heights, o.per, o.res, o.mat, o.seed, spp=o.spp) if o.do == "plan" else develop(o.name)
     else: a = sys.argv[sys.argv.index("--") + 1:]; render(a[0], float(a[1]) if len(a) > 1 else 7)

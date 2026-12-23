@@ -151,7 +151,7 @@ def build(s: RigSpec | None = None) -> Machine:
     b.printed("body", "base", body, 1, [(0, 0, 80)], s.color_shell, dn)
 
     # ---- lid with the electronics
-    lid = ext(side, z.lid0, z.lid1, .8); feet = [(78, 58), (-78, 58), (-46, -104), (46, -104)]
+    lid = ext(side, z.lid0, z.lid1, .8); feet = [(74, 70), (-74, 70), (-92, -48), (92, -48), (-28, -115), (28, -115)]      # the arm and drum hang on one side: feet right to the edge there
     lid -= union(cyl((x, y, 0), up, CM3, 10) for x, y in lidpts)
     fr = lambda x0, x1, y0, y1, h: box(x0 - 1.6, x1 + 1.6, y0 - 1.6, y1 + 1.6, z.lid1 - .1, z.lid1 + h) - box(x0, x1, y0, y1, 0, 30)
     ex0 = -z.R + 3.4; ey = 0.0; esp = (ex0 + .3, ex0 + 24.1, ey - 9.3, ey + 9.3); uln = (-20 - 18.2, -20 + 18.2, 48, 81.5)
@@ -336,7 +336,7 @@ def describe(s, z, b, A):
     sub = {i.name for i in b.items if i.link == "arm"}
     m.meta = dict(accent=s.color_accent, fixed_base=True, walks=False, rig=dict(low=s.low, high=s.high, mid=z.mid, heights=s.heights, photos=s.photos, lens_r=s.lens_r),
                   camera=dict(link="arm", design=R3.tolist(), plate=Pl.tolist(), focus_mm=s.lens_r - 30), gears=dict(driver="pinion", driven="arm", ratio=RATIO, teeth=(Z1, Z2), module=MOD),
-                  held_by={**{f"foot_{k}": "its own glue" for k in range(4)}, "board": "a snug frame and foam tape", "driver": "a snug frame and foam tape", "switch": "its own spring clips", "plate": "its weight, on the motor's flat shaft",
+                  held_by={**{f"foot_{k}": "its own glue" for k in range(6)}, "board": "a snug frame and foam tape", "driver": "a snug frame and foam tape", "switch": "its own spring clips", "plate": "its weight, on the motor's flat shaft",
                            **{f"{a}_{k}": "the plate above it" for k in range(3) for a in ("roller", "axle")}, "phone": "lip, jaw and its own weight", "shot": "the closed drum", "motor_shaft": "it is part of the motor"},
                   subassemblies=dict(electronics=dict(items=["lid", "board", "driver"], step=5, insert=[(0, 0, -60)]),
                                      arm=dict(items=["inner_arm", "drum", "drum_lid", "shot", *(f"scr_drum_{k}" for k in range(3)), *(f"scr_drumlid_{k}" for k in range(3))], step=14, insert=[(0, -70, 0)])),
@@ -361,7 +361,7 @@ STEPS = [
     (3, "Post and dark wall", "Hold the post against the flat side and drive four M3x12 screws from inside the body. Then the black curved wall on the round side, with three more."),
     (4, "Wiring", "Press the switch into its hole. Stick the small board and the motor driver into their frames on the lid with foam tape, the USB socket facing the slot in the back. Pull the power cable through the round hole, tie it down, and solder the wires as in the wiring picture."),
     (5, "Close the base", "Plug in the motor. Lay the lid on and drive in six M3x8 screws. Pull no wire tight."),
-    (6, "Feet", "Turn it the right way up and stick four rubber feet under the lid."),
+    (6, "Feet", "Turn it the right way up and stick six rubber feet under the lid, two of them close to the flat side, where the arm's weight is."),
     (7, "Rollers", "Push each printed axle through a bearing. Lay them in the three slots from above. The bearings must stand a little higher than the slots."),
     (8, "Plate", "Turn the flat shaft of the motor to match the slot under the plate and lower the plate on. Turn it by hand once: it must run on all three bearings. Now tighten the motor screws through the lid's opening, or take the lid off again."),
     (9, "Lift servo", "Feed the servo's plug through the hole in its pocket and down into the base. Push the servo in and drive two M2x8 screws through its ears."),
