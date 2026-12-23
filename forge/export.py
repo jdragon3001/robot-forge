@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np, trimesh
 from .assembly import Machine, Screw, load, to_mesh, part, ROOT
 
-LOOK = {"plastic": (0.0, 0.55), "metal": (1.0, 0.3), "pcb": (0.0, 0.45), "screen": (0.0, 0.08),
+LOOK = {"plastic": (0.0, 0.55), "metal": (1.0, 0.3), "pcb": (0.0, 0.45), "screen": (0.0, 0.08), "screenlit": (0.0, 0.08),
         "battery": (0.0, 0.35), "rubber": (0.0, 0.9), "glass": (0.0, 0.05)}
 
 

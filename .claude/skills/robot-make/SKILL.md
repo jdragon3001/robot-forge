@@ -14,18 +14,18 @@ speed, run time, load). Always give a dollar limit; it means the parts in one ro
 | Idea | Family | |
 |---|---|---|
 | animal or pet that walks on four legs | `walker` | walks in simulation; looks: tortoise, cat, dog, bear, frog, robot, all with the full fit check |
-| lamp, head, or animal that stays in place and looks around | `lamp` | always a head on a post on a round base; turns and tilts, plugs into the wall, no battery. Fields that make the animal: `ears`, `mouth` (beak makes a bird; with pointy ears an owl), `eyes` (sleepy, round, happy, sharp = grumpy) |
+| lamp, head, or animal that stays in place and looks around | `lamp` | always a head on a post on a round base; turns and tilts, plugs into the wall, no battery. Fields that make the animal: `ears`, `mouth` (beak makes a bird; with pointy ears an owl), `eyes` (sleepy, round, happy, sharp = grumpy). No field makes a muzzle, a trunk or a body: a hippo, pig or elephant comes out as a bear-like head on a post. Tell the person before you run, or add the shape by hand afterwards (`robot-refine`, as `machines/grumbles/design.py` does) |
 | turns an object; photos of an object | `turntable` | |
-None of these can see or notice a person. If the wish needs that ("when I look at it"), say so before you run, and offer a timed or phone-triggered move.
+None of these can see or notice a person. If the wish needs that ("when I look at it"), say so before you run. A `lamp` already looks around by itself and can be steered from a phone; how fast it turns is not a setting.
 Anything else (wheels, arms, two legs, flying): say plainly that no proven family fits. Offer the nearest one, or draft
 `machines/<name>/design.py` by hand from the pattern in `machines/toy/design.py`, and label it unproven until every check below passes.
 
 ## 3. Run it
     uv run python -m forge.make '<the sentence, with the numbers>'
-It fills the family's spec, builds, checks, repairs up to 6 rounds, trains the walk, slices the prints and writes `machines/<name>/build/`. The name is in the last line it prints, `machine`.
+It fills the family's spec, builds, checks, repairs up to 6 rounds, trains the walk, slices the prints and writes `machines/<name>/build/`. To choose the name, write it in the sentence ("... named Bobo"); the folder is in the last line it prints, `machine`.
 Single quotes: in double quotes the shell eats `$60`. It takes 1 to 6 minutes without a walk, up to half an hour with one.
 Then the firmware: `uv run python -m forge.firmware <name>`.
-On a shared computer put `../../plans/tools/heavy --kind cpu --mem 4 --` in front of both; the wait in line can be long.
+On a shared computer put `../../plans/tools/heavy --kind cpu --mem 4 --` in front of both (`--kind quick --mem 4` for a lamp or a turntable, which work for about a minute); the wait in line can be long.
 
 ## 4. Read the report before you speak
 `machines/<name>/build/report.json`. Never call it buildable unless all of these are true there:
@@ -37,9 +37,9 @@ On a shared computer put `../../plans/tools/heavy --kind cpu --mem 4 --` in fron
 | price per robot and price at the till (packs!) | `uv run python -m forge.bom <name>` |
 | walkers only: walks 1 m in at least 90 of 100 random worlds | `build/walk.json` |
 | guide has every step and screw | `uv run python -m forge.guide <name>` |
-Then LOOK. Start the app with `uv run python app/server.py --open --port 5172` and go to `http://127.0.0.1:5172/#/<name>/look`. `node app/test/thumbs.mjs <name>` writes a small picture to `build/thumb.png`, also for the list in the app.
-The guide starts without pictures; `uv run python -m film.stills <name>` draws them (slow, tens of minutes), then run `forge.guide <name>` again.
-Does it look like the idea? Is it lovely? If a field can bring it closer, go to `robot-refine`. If the family cannot make the shape (wings, a tail on a lamp), say so to the person in plain words; do not call it the animal they asked for.
+Then LOOK. `node app/test/views.mjs <name> <out.png>` takes it from four sides and `node app/test/thumbs.mjs <name>` makes its small picture for the app's list; both start their own server. For the person: `start.command`, then the arrow beside the name.
+The guide starts without pictures; `uv run python -m film.stills <name>` draws them (about 5 minutes for a lamp, 20 for a walker, more on a busy computer), then run `forge.guide <name>` again.
+Does it look like the idea? Is it lovely? If a field can bring it closer, go to `robot-refine`. If no field can make the shape (a muzzle, wings, a tail on a lamp), add it in `design.py` the way `robot-refine` explains. If you do not, say so to the person in plain words; do not call it the animal they asked for.
 
 ## 5. Hand over
 Say: what it is, price per robot and at the till, print hours, what is proven and by which kind of proof (simulated, sliced, computed), what

@@ -32,7 +32,7 @@ function look(app, box, opt) {
   const m = app.machine; if (m.empty) return blank(box, 'This one has not been drawn yet', 'It appears here by itself as soon as its files are ready. Pick another machine from the name above.'), {};
   let e = opt?.arrive ? 1 : SHOW.e, to = opt?.arrive ? 0 : e, hot = null, sel = null; const wait = opt?.arrive ? 1.1 : 0; let age = 0;
   const s = slider({label: 'Pull apart', value: to}, v => { to = v; app.rig.auto &&= to < .01; }), flip = () => { to = to > .5 ? 0 : 1; s.set(to); };
-  box.append(h('div.bottom.pull', h('div', h('button', {onclick: () => { to = 0; s.set(0); }}, 'Together'), h('button', {onclick: () => { to = 1; s.set(1); }}, 'Apart', h('kbd', 'E'))), s)); app.face.rest('happy'); m.home(); app.rig.shiftGoal = [0, .07];
+  box.append(h('div.bottom.pull', h('div', h('button', {onclick: () => { to = 0; s.set(0); }}, 'Together'), h('button', {onclick: () => { to = 1; s.set(1); }}, 'Apart', h('kbd', 'E'))), s)); app.face.rest(app.face.style === 'sleepy' ? 'look' : 'happy'); m.home(); app.rig.shiftGoal = [0, .07];
   const close = () => { sel = null; box.querySelector('.card')?.remove(); m.spotlight(null); app.rig.shiftGoal = [0, .07]; app.rig.frame(); box.querySelector('.pull').hidden = false; };
   const open = i => { sel = i; m.spotlight(new Set([i])); card(app, box, i, close); app.rig.shiftGoal = [.13, 0]; app.rig.user(); app.rig.focus(m.worldOf(i), Math.max(i.r * 2.1, m.R * .3)); };
   return {get e() { return e; }, set e(v) { to = v; s.set(v); }, open,
