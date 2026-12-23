@@ -92,13 +92,14 @@ static void scan_tick(Scan &s) {
       s.due = s.photo ? (s.clock + s.still_ms + s.every_ms - 1) / s.every_ms * s.every_ms + SHOT_MS : s.every_ms + SHOT_MS; return;
     }
     case STILL:
-      if (s.timer) { if (s.clock >= s.due) { s.presses++; next(s); } return; }
+      if (s.timer) { if (s.clock < s.due) return; s.presses++; next(s); return; }
       if (--s.wait > 0) return;
       if (!s.phone) { s.coils = false; s.phase = LOST; return; }
       s.key = true; s.presses++; s.wait = PRESS_MS; s.phase = PRESS; return;
     case PRESS:
       if (!s.phone) { s.key = s.coils = false; s.presses--; s.phase = LOST; return; }
-      if (--s.wait > 0) return; s.key = false; s.wait = s.after_ms; s.phase = AFTER; return;
+      if (--s.wait > 0) return;
+      s.key = false; s.wait = s.after_ms; s.phase = AFTER; return;
     case AFTER: if (--s.wait <= 0) next(s); return;
     case LOST: if (s.phone) { s.phase = STILL; s.wait = 2000; } return;                    // the scan waits, it does not skip a photo
     case TEST_MID: if (arm_there(s, ARM_V / 3)) { s.arm_goal = ARM_MID + TEST_DEG; s.phase = TEST_UP; s.wait = 1500; } return;
@@ -114,8 +115,8 @@ static uint8_t coils_now(const Scan &s) { return s.coils ? COIL[((s.pos % 8) + 8
 #include <string.h>
 static bool scan_line(Scan &s, const char *l, char *out, size_t n) {
   int v = 0; char w[12] = ""; sscanf(l, "%11s %d", w, &v);
-  if (!strcmp(w, "start")) snprintf(out, n, scan_start(s, false) ? "ok" : !s.dir_known ? "first do the arm test under More" : s.phone ? "busy" : "pair the phone first: Bluetooth settings, Orbit");
-  else if (!strcmp(w, "timer")) { if (v >= 5 && v <= 20) s.every_ms = v * 1000; snprintf(out, n, scan_start(s, true) ? "ok" : !s.dir_known ? "first do the arm test under More" : "busy"); }
+  if (!strcmp(w, "start")) snprintf(out, n, scan_start(s, false) ? "ok" : !s.dir_known ? "first do the arm test" : s.phone ? "busy" : "pair the phone first: Bluetooth settings, Orbit");
+  else if (!strcmp(w, "timer")) { if (v >= 5 && v <= 20) s.every_ms = v * 1000; snprintf(out, n, scan_start(s, true) ? "ok" : !s.dir_known ? "first do the arm test" : "busy"); }
   else if (!strcmp(w, "stop")) { scan_stop(s); snprintf(out, n, "ok"); }
   else if (!strcmp(w, "middle")) { scan_middle(s); snprintf(out, n, s.phase == MIDDLE ? "ok" : "stop first"); }
   else if (!strcmp(w, "test")) { scan_arm_test(s); snprintf(out, n, s.phase == TEST_MID ? "ok" : "stop first"); }

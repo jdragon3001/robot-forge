@@ -20,7 +20,7 @@ IDLE, STILL, PRESS, LOST = 0, 6, 7, 10
 
 class Native:
     def __init__(s, d):
-        TMP.mkdir(parents=True, exist_ok=True); exe = TMP / f"rig_{abs(hash(str(d)))}"; subprocess.run(["clang++", "-std=c++17", "-O1", "-I", str(d), str(rf.SRC / "native.cpp"), "-o", str(exe)], check=True)
+        TMP.mkdir(parents=True, exist_ok=True); exe = TMP / ("rig_" + str(d).replace(str(ROOT), "").replace("/", "_").replace(" ", "_")); subprocess.run(["clang++", "-std=c++17", "-O1", "-I", str(d), str(rf.SRC / "native.cpp"), "-o", str(exe)], check=True)
         s.p = subprocess.Popen([str(exe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     def send(s, l): s.p.stdin.write(l + "\n"); s.p.stdin.flush()
     def line(s): return s.p.stdout.readline().strip()
