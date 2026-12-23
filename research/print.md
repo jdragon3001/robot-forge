@@ -29,6 +29,10 @@ The vendor's 12 STLs through the same steps (`.tmp/print/ses.py`), compared with
 - Their files total about 103 g at our 3 walls and 15 % infill. They print with 2 walls and 8 to 10 %.
 - The rebuilt Sesame in this project (11 parts): 94.9 g, 2 beds, 3.5 h, no support, estimate within 1 % for frame and femurs, 2.5 % for feet, 7 % for the bottom cover.
 
+## Tuck
+19 parts on 4 beds (one per colour, and the back shell alone because it needs support): 247.4 g in parts, 258.9 g with brim and support, 9.2 h, $5.18 at $20 per kg. All sound, all fit, no slicer warnings. Thinnest wall 0.94 mm (shell).
+These parts were never used to fit the mass formula: median error 1.5 %, worst 5.6 % (neck), sum 245.6 g against Orca's 247.4 g.
+
 ## Judgements, not measurements
 - Filament price: 20 USD per kg.
 - The weights in `best_orientation` (overhang, height, small foot) were set so that Sesame's parts land the way its makers show or describe.
