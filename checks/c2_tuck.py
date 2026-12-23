@@ -1,9 +1,10 @@
 """C2 for Tuck: the fit proof passes, and the same proof fails when a part is made too big or a design rule is broken.
-`uv run python checks/c2_tuck.py` (about a minute on a quiet Mac)"""
-import json, sys, time
+`uv run python checks/c2_tuck.py` (a minute or two on a quiet machine)"""
+import json, os, sys, time
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+if hasattr(os, "sched_setaffinity"): os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[-2:])      # Linux: manifold3d spins on every core it sees
 from forge.assembly import load, Screw
 from forge.fit import Fit
 

@@ -24,7 +24,6 @@ def F(default, help, lo=None, hi=None, choices=None, **k):
     return field(default=default, metadata=md)
 
 
-HEADQ = 3.4      # head outline: 2 = oval, 5 = boxy
 SKINS = ["tortoise", "cat", "dog", "bear", "frog", "robot"]
 
 
@@ -46,14 +45,15 @@ class WalkerSpec:
     skin: str = F("tortoise", "which animal it looks like", choices=SKINS)
     ears: str = F("auto", "ears; auto follows the animal", choices=["auto", "none", "pointy", "round", "floppy", "eyebumps"])
     tail: str = F("auto", "tail; auto follows the animal", choices=["auto", "none", "stub", "long", "ball"])
-    shell_h: float = F(41.0, "height of the back shell in mm; tall is a dome, low is sleek", 36, 50)
+    shell_h: float = F(41.0, "height of the back shell in mm; tall is a dome, low is sleek", 33, 50)
     shell_round: float = F(2.5, "shell outline: 2 is an oval, 4 is nearly a rectangle", 2.3, 4.0)
     head_w: float = F(48.0, "head width in mm", 48, 56)
     head_h: float = F(46.0, "head height in mm", 46, 52)
     face: str = F("sleepy", "eyes on the screen", choices=["sleepy", "round", "happy", "sharp"])
     color_skin: str = F("#efc66b", "colour of head and legs, #rrggbb")
-    color_shell: str = F("#1f5a4c", "colour of the back shell, #rrggbb")
-    color_accent: str = F("#ff6f4d", "colour of the crown and tail, #rrggbb")
+    color_shell: str = F("#4f9488", "colour of the back shell, #rrggbb")
+    color_crown: str = F("#f6ecd6", "colour of the lid on top of the shell, #rrggbb")
+    color_accent: str = F("#ff6f4d", "colour of the tail and the switch, #rrggbb")
     color_tray: str = F("#f6ecd6", "colour of the belly tray and deck, #rrggbb")
     # bought parts
     servo: str = F("mg90s", "servo part id", hidden=True)
@@ -66,6 +66,19 @@ class WalkerSpec:
 
 EARS = dict(tortoise="none", cat="pointy", dog="floppy", bear="round", frog="eyebumps", robot="none")
 TAILS = dict(tortoise="stub", cat="long", dog="long", bear="ball", frog="none", robot="none")
+HEADQ = dict(tortoise=2.8, cat=2.8, dog=3.0, bear=2.5, frog=2.7, robot=4.6)      # head outline: 2 = oval, 5 = boxy
+# what an animal changes when the wish leaves a field alone: everything but the tortoise is longer, lower and all one colour
+LOOKS = dict(cat=dict(body_l=84.0, lower=42.0, shell_h=33.0, shell_round=2.8, head_w=50.0, color_skin="#e8934c", color_shell="#e8934c", color_crown="#c8692c", color_tray="#fbeeda"),
+             dog=dict(body_l=84.0, lower=44.0, shell_h=33.0, shell_round=3.0, head_w=48.0, head_h=48.0, color_skin="#d9ab74", color_shell="#d9ab74", color_crown="#8a5a38", color_tray="#fbeeda"),
+             bear=dict(body_l=78.0, lower=40.0, shell_h=38.0, shell_round=2.6, head_w=52.0, head_h=48.0, color_skin="#94694a", color_shell="#94694a", color_crown="#94694a", color_tray="#e9d2ae"),
+             frog=dict(body_l=76.0, lower=36.0, shell_h=33.0, shell_round=2.3, head_w=56.0, color_skin="#86b84e", color_shell="#86b84e", color_crown="#5f9438", color_tray="#f3f0c8"),
+             robot=dict(body_l=80.0, lower=42.0, shell_h=33.0, shell_round=4.0, head_w=52.0, color_skin="#dfe3e8", color_shell="#dfe3e8", color_crown="#ff6f4d", color_tray="#3d434c"))
+
+
+def dressed(s: WalkerSpec):
+    """The spec with the animal's own proportions and colours wherever the wish left the default."""
+    f = WalkerSpec.__dataclass_fields__
+    return replace(s, **{k: v for k, v in LOOKS.get(s.skin, {}).items() if getattr(s, k) == f[k].default})
 DARK, STEEL, BRASS, PCB, CREAMY = "#1b1d22", "#c8ccd2", "#d8b25a", "#1e6b4c", "#f2efe6"
 G = .3            # design gap between parts that do not move
 WALL = R.STRUCT_WALL
@@ -130,6 +143,7 @@ def m_screw(size): return bought(("screw", size), lambda: P.screw(size))
 
 
 HORN_R = (8.0, 13.5)      # the two arm holes used
+BENCH = 1                 # guide steps before the first part goes on, beyond the gauge: the servo hub is soldered first
 
 
 def servo_visual(pid, T):
@@ -148,14 +162,14 @@ class Build:
     def __init__(b): b.items = []
     def add(b, name, kind, link, s, step, insert, color, **k):
         v = k.pop("visual", None)
-        b.items.append(Item(name, kind, link, tm(s), color=color, step=step, insert=insert, visual=v, **k)); return s
+        b.items.append(Item(name, kind, link, tm(s), color=color, step=step + BENCH, insert=insert, visual=v, **k)); return s
     def printed(b, name, link, s, step, insert, color, up, **k): return b.add(name, "printed", link, s, step, insert, color, print_up=tuple(map(float, up)), **k)
     def screw(b, name, link, size, head, axis, joins, step, note=""):
         a = np.asarray(axis, float); a /= np.linalg.norm(a)
         x = (1, 0, 0) if abs(a[0]) < .9 else (0, 1, 0); x = np.cross(x, a)
         g = {"M2x6": .16, "M2x8": .2, "M2x10": .24, "M2.5x6": .3}[size]
         pid = None if size == "M2.5x6" else have("screw_" + size.lower())      # the centre screw comes in the servo bag
-        b.items.append(Screw(name, "screw", link, tm(put(m_screw(size), frame(head, x, -a))), color=STEEL, look="metal", mass_g=g, part=pid, step=step, size=size,
+        b.items.append(Screw(name, "screw", link, tm(put(m_screw(size), frame(head, x, -a))), color=STEEL, look="metal", mass_g=g, part=pid, step=step + BENCH, size=size,
                              head=tuple(map(float, head)), axis=tuple(map(float, a)), joins=tuple(joins), insert=[tuple(-a * 45)], note=note))
 
 
@@ -179,6 +193,12 @@ def joint_hardware(b, tag, T, link_a, link_b, servo, plate, z, pid, step, approa
     b.screw(f"scr_{hn}_c", link_b, "M2.5x6", w((0, 0, z.htop)), ax, (hn, servo), step, "horn centre screw (one is in each servo's bag)")
 
 
+def pillow(pts, z0, z1, bottom, top):
+    """Convex prism with soft edges: (inset, distance from the end) pairs. The first bottom pair starts at 45 degrees, so it prints."""
+    cs = CS([np.asarray(pts, float)]); cut = lambda o, z: cs.offset(-o, mf.JoinType.Round, 2, 32).extrude(.01).translate((0, 0, z))
+    return hull(*[cut(o, z0 + h) for o, h in bottom], *[cut(o, z1 - h - .01) for o, h in top])
+
+
 def servo_block_cut(z, d, outer=9.0, inner=9.0):
     """Pocket, ear-screw pilots and a lead window at both ends (makers differ on which end the lead leaves)."""
     L, W, c = d["L"] / 2 + z.pc + .5, d["W"] / 2 + z.pc, -z.off
@@ -193,7 +213,7 @@ def servo_block_cut(z, d, outer=9.0, inner=9.0):
 def leg_shapes(s, z, d):
     """(femur, tibia, pad) in the leg frame, X = u, Y = h, Z world height."""
     e, u, k = z.ear, s.upper, z.knee; back = -(z.deep + 2.4); W = z.halfW; hc = k + z.off
-    hump = put(prism(rrect(2 * W, 2 * z.halfL, 6.4), 0, -back, 1.8, 1.0), frame((u, back, hc), (1, 0, 0), (0, 1, 0)))
+    hump = put(pillow(rrect(2 * W, 2 * z.halfL, 7.6), 0, -back, ((2.9, 0), (1.45, 1.45), (.5, 3.1), (0, 5.4)), ((0, 2.2), (.4, .9), (1.2, 0))), frame((u, back, hc), (1, 0, 0), (0, 1, 0)))
     c = 7.4 * math.sqrt(2)
     plan = [(0, 7.4), (u - W + .8, 7.4), (u - W + .8, 0), (u - W + 4, 0), (u - W + 4, back + 1), (u - W + 3, back), (-back - c, back), (-7.4 / math.sqrt(2), -7.4 / math.sqrt(2))]
     pl = prism(CS([np.array(plan)[::-1]]) + CS([supere(7.4, 7.4, 2, 64)]), e + z.pl0, e + z.pl1)
@@ -266,6 +286,14 @@ def tray(b, s, z, d):
         for sy in (1, -1):
             T = frame((sx * hx, sy * hy, 0), (sx, 0, 0)); blocks.append(put(blk, T)); cuts.append(put(cut, T))
     t = t + union(blocks) ^ body(0, f0, z.rim, 1.8) - union(cuts)
+    # the bridge between belly and back, as on the animal: a hollow pod at each side that closes the gap under the shell
+    bx = min(8.2 + (hx - 33), 24.0); prof = ((f0, hy + 13.6), (f0 + 2, hy + 15.6), (f0 + 12, hy + 20.6), (f0 + 24, hy + 23.6), (z.rim - .6, hy + 25.2))
+    yk = hy + 12.4                                    # past here the knee servos swing by: only a narrow rib goes on outwards
+    for sy in (1, -1):
+        full = lambda o: hull(*[prism(rrect(2 * (bx - o), yo - o - (hy + 2), 4) + [0, sy * (yo - o + hy + 2) / 2], zz, zz + .01) for zz, yo in prof])
+        pod = lambda o: full(o) ^ (box(-60, 60, *sorted((0, sy * (yk - o))), 0, 200) + box(-4.9 - (hx - 33) + o, 4.9 + (hx - 33) - o, *sorted((0, sy * 200)), 0, 200))
+        t = t + (pod(0) - pod(2.0).translate((0, 0, 1.6)) - box(-bx + 2, bx - 2, *sorted((sy * (hy + 9), sy * (yk - 2))), z.rim - 4, z.rim + 1))
+    t = t - union(cuts)
     # pillars that carry the deck and the shell
     yb = shell_boss_y(z); yi = clamp_y0(z, s) + 5.0; px = 4.6
     for sy in (1, -1):
@@ -365,10 +393,10 @@ def deck(b, s, z, d):
     for x, y in hp: g = g - cyl((x, y, 0), (0, 0, 1), 1.1, 300)
     for k in range(9): hd.append(box(H.x + 1, H.x + 8.6, -26.3 + k * 5.6, -26.3 + k * 5.6 + 2.5, H.z + H.t, H.z + H.t + 2.5))
     pins = union(cyl((H.x + 2.2 + 2.54 * i, -25.05 + 5.6 * k, H.z + H.t), (0, 0, 1), .32, 8.5, seg=6) for k in range(9) for i in range(3))
-    cap = cyl((H.x - 8, 22, H.z + H.t), (0, 0, 1), 5, 16); trm = union(box(H.x - 13.5, H.x - 5.5, y, y + 10, H.z + H.t, H.z + H.t + 9) for y in (-28, -14))
-    b.add("servo_hub", "bought", "body", g + union(hd) + cap + trm, 12, [(0, 0, 50)], PCB, part=have("servo_hub"), mass_g=grams("servo_hub", 12), look="pcb",
-          visual=[(tm(g), "#14523a", "pcb"), (tm(union(hd)), DARK, "plastic"), (tm(pins), BRASS, "metal"), (tm(cap), "#26304a", "metal"), (tm(trm), "#2f8f5b", "plastic")],
-          note="every servo plugs in here; shares out 5 V")
+    cap = union(cyl((H.x - 8, y, H.z + H.t), (0, 0, 1), 5, 16) for y in (22, -20)); trm = union(cyl((H.x - 9, y, H.z + H.t), (0, 0, 1), 1.6, 1.0) for y in (-8, -2, 4, 10))      # one capacitor for each rail, four solder joints
+    b.add("servo_hub", "bought", "body", g + union(hd) + cap + trm, 12, [(0, 0, 50)], PCB, part=have("perfboard_3x7"), mass_g=14.0, look="pcb",
+          visual=[(tm(g), "#14523a", "pcb"), (tm(union(hd)), DARK, "plastic"), (tm(pins), BRASS, "metal"), (tm(cap), "#26304a", "metal"), (tm(trm), STEEL, "metal")],
+          note="servo hub: every servo plugs in here; shares out 5 V")
     for k, (x, y) in enumerate(hp): b.screw(f"scr_hub_{k}", "body", "M2x6", (x, y, H.z + H.t), (0, 0, -1), ("servo_hub", "deck"), 12, "board")
     g = slab(E.l, E.w, E.t, .8, 0, 0, ((E.x0 + E.x1) / 2, 0, E.z)); zt = E.z + E.t
     usb = slab(7.3, 9, 3.0, 1.2, 0, 0, (E.x0 + 3.0, 0, zt)); chip = slab(7, 7, .9, .2, 0, 0, (E.x0 + 12.5, 0, zt)); btn = union(slab(3, 3.6, 1.6, .3, 0, 0, (E.x0 + 3, y, zt)) for y in (-6.6, 6.6))
@@ -402,7 +430,7 @@ def neck(b, s, z, d):
         for k, p in enumerate(P.servo_screw_points(s.servo)): b.screw(f"scr_servo_neck_{k}", "body", "M2x8", (T @ np.r_[p, 1])[:3], (0, -1, 0), ("servo_neck", "deck"), 16, "servo ear")
         joint_hardware(b, "neck", T, "body", "head", "servo_neck", "neck", z, s.servo, 18, None)
     y0, y1 = z.ny + z.pl0, z.ny + z.pl1
-    W, H = s.head_w, s.head_h; q = HEADQ
+    W, H = s.head_w, s.head_h; q = HEADQ[s.skin]
     ring = lambda x, dw, n=96: (supere(W / 2 - dw, H / 2 - dw, q, n), x)
     cap = put(loft([ring(0, 7.0), ring(1.6, 4.4), ring(3.4, 2.4), ring(5.4, .9), ring(7.2, .15), ring(8, 0)]), frame((hb - 8, 0, hz), (0, 1, 0), (1, 0, 0)))
     arm = hull(cyl((z.nx, y0, z.nz), ax, 8.2, y1 - y0), box(z.nx + 14, z.nx + 15, y0, y1, z.nz - 6.5, z.nz + 6.5))
@@ -432,7 +460,7 @@ def ears(s, z):
             m = prism(CS([_hullpts(pts)]), 0, 6.0, .0, 1.6); m = put(m, _yz(hb, sg * (W / 2 - 9.5), hz + H / 2 - 1.5))
         elif e == "round": m = put(prism(supere(9, 9, 2, 48), 0, 6, 0, 2.2), _yz(hb, sg * (W / 2 - 5), hz + H / 2 + 1))
         elif e == "floppy":
-            m = put(hull(prism(rrect(11, 8, 3), 0, 6, 0, 2).translate((sg * 2, 6, 0)), prism(supere(7.2, 7.2, 2, 48), 0, 5.5, 0, 2).translate((sg * -4.5, -17, 0))), _yz(hb, sg * (W / 2 + .5), hz + H / 2 - 7))
+            m = put(hull(prism(rrect(11, 8, 3), 0, 6, 0, 2).translate((sg * 2, 6, 0)), prism(supere(8.4, 8.4, 2, 48), 0, 5.5, 0, 2).translate((sg * -4.0, -16, 0))), _yz(hb, sg * (W / 2 - .5), hz + H / 2 - 10))
         elif e == "eyebumps": m = put(prism(supere(9.5, 9.5, 2, 48), 0, 8, 0, 4), _yz(hb, sg * (W / 2 - 11), hz + H / 2 + 1))
         else: continue
         o.append(m)
@@ -449,8 +477,18 @@ def _hullpts(p):
 
 
 # ---------------------------------------------------------------- head with the display
+def marks(skin, H):
+    """[(points (y, z) from the head's middle, line radius)] of the nose and mouth under the screen."""
+    d = -(H - 46) / 4; arc = lambda y0, z0, r, a, b: [(y0 + r * math.sin(t), z0 + d - r * math.cos(t)) for t in np.radians(np.linspace(a, b, 9))]
+    w = [(arc(sg * 2.6, -12.0, 2.6, -90, 90), .75) for sg in (1, -1)]
+    return dict(tortoise=[(arc(0, -8.4, 6.2, -52, 52), .85)], cat=w + [([(sg * 8.6, dz + d), (sg * 12.2, dz + .8 + d)], .6) for sg in (1, -1) for dz in (-11.4, -13.6)],
+                dog=[([(-1.5, -10.4 + d), (1.5, -10.4 + d)], 1.3)] + [([(0, -11 + d), (0, -12.6 + d)], .7)] + [(arc(sg * 2.9, -12.4, 2.9, -90, 70), .75) for sg in (1,)] + [(arc(-2.9, -12.4, 2.9, -70, 90), .75)],
+                bear=[([(-2.0, -10.6 + d), (2.0, -10.6 + d)], 1.4), (arc(0, -10.4, 4.0, -50, 50), .75)], frog=[(arc(0, 4.5, 18.5, -34, 34), .85)],
+                robot=[([(k * 3.2, -11.2 + d), (k * 3.2, -14.2 + d)], .75) for k in range(-3, 4)])[skin]
+
+
 def head(b, s, z):
-    hb, hf, hz, W, H = z.hb, z.hf, z.hz, s.head_w, s.head_h; q = HEADQ; up = frame((0, 0, hz), (0, 1, 0), (1, 0, 0))
+    hb, hf, hz, W, H = z.hb, z.hf, z.hz, s.head_w, s.head_h; q = HEADQ[s.skin]; up = frame((0, 0, hz), (0, 1, 0), (1, 0, 0))
     r = lambda x, dw, dh=None: (supere(W / 2 - dw, H / 2 - (dw if dh is None else dh), q), x)
     out = put(loft([r(hb + .1, 0), r(hf - 11, 0), r(hf - 7.7, .5), r(hf - 5.2, 1.5), r(hf - 3.2, 2.9), r(hf - 1.6, 4.4), r(hf, 6.0)]), up)
     inn = put(loft([r(hb - 1, 1.8), r(hf - 11, 1.8), r(hf - 7.5, 2.3), r(hf - 5, 3.2), r(hf - 2.4, 5.4)]), up)
@@ -466,6 +504,10 @@ def head(b, s, z):
     sh = sh + ((posts + bosses) ^ keep) - (room ^ inn) - put(prism(rrect(vw + 2.6, vh + 2.6, 7), -1.45, 0), at(xv))
     for y, dz in z.hs: sh = sh - cyl((hb - 1, y, hz + dz), (1, 0, 0), PILOT, 8)
     for sg in (1, -1): sh = sh - cyl((xv - 6, sg * 17.8, hz + bz), (1, 0, 0), PILOT, 7.2)
+    # nose and mouth are cut into the chin, so the face still prints flat on the bed
+    for line, r in marks(s.skin, H):
+        q3 = [ball((hf + .15 - (.0 if abs(y) < 13 else .6), y, hz + dz), r, seg=12) for y, dz in line]
+        sh = sh - (union(hull(p, q) for p, q in zip(q3, q3[1:])) if len(q3) > 1 else q3[0].scale((1, 1, 1)))
     b.printed("head", "head", sh, 14, [(60, 0, 0)], s.color_skin, (-1, 0, 0), note="face half of the head")
     vis = put(prism(rrect(vw - .5, vh - .5, 5.8), -.2, 2.2, 0, .5) + prism(rrect(vw + 2.0, vh + 2.0, 6.8), -1.3, -.1), at(xv)) - put(prism(rrect(aw + 1.8, ah + 1.8, 1.5), -9, 9), at(xv))
     b.printed("visor", "head", vis, 14, [(-30, 0, 0)], "#0e0f12", (1, 0, 0), look="glass", note="dark frame round the screen")
@@ -487,24 +529,30 @@ def head(b, s, z):
 
 # ---------------------------------------------------------------- skin
 def shell(b, s, z):
-    H = s.shell_h; rx, ry, p, z0 = z.rx, z.ry, s.shell_round, z.rim
-    arc = H * .78; Rr = arc / math.sin(math.radians(44)); prof = [(0, 0)]
-    for a in np.linspace(4, 44, 11): prof.append((Rr * math.sin(math.radians(a)), Rr * (1 - math.cos(math.radians(a)))))
-    top = prof[-1][1] + (H - arc) * .96; prof.append((H, top))
+    H = s.shell_h; rx, ry, p, z0 = z.rx, z.ry, s.shell_round, z.rim; turtle = s.skin == "tortoise"
+    up = 0 if turtle else H * .16                      # other animals have flanks: straight up first
+    arc = (H - up) * .78; Rr = arc / math.sin(math.radians(44)); prof = [(0, 0)]
+    for a in np.linspace(4, 44, 11): prof.append((up + Rr * math.sin(math.radians(a)), Rr * (1 - math.cos(math.radians(a)))))
+    top = prof[-1][1] + (H - up - arc) * .96; prof.append((H, top))
     rg = lambda off, lo=0.0, extra=0.0: loft([(supere(rx - o - off, ry - o - off, p), z0 + zz + (lo if k == 0 else 0)) for k, (zz, o) in enumerate(prof)] +
                                             ([(supere(rx - top - off - extra, ry - top - off - extra, p), z0 + H + extra)] if extra else []))
     rim = lambda o: loft([(supere(rx + 1.5 - o, ry + 1.5 - o, p), z0), (supere(rx + 2.0 - o, ry + 2.0 - o, p), z0 + 6.4), (supere(rx - .4 - o, ry - .4 - o, p), z0 + 9.0)])
-    out, skin = rg(0) + rim(0), rg(.9) + rim(.9); inn = rg(1.8, lo=-1, extra=2.0)          # a flared edge, like the real animal
+    out, skin = (rg(0) + rim(0), rg(.9) + rim(.9)) if turtle else (rg(0), rg(.9)); inn = rg(1.8, lo=-1, extra=2.0)          # a flared edge, like the real animal
     sh = out - inn
     if s.skin == "tortoise": sh = sh - (grooves(z0, H, rx, ry) - skin)
     # flat inward lip that carries the crown; its underside keeps the 45 degree slope, so it prints without support
     lip = loft([(supere(rx - top - 1.8 + 1.2, ry - top - 1.8 + 1.2, p), z0 + H - 4.2), (supere(rx - top - 1.8 + 1.2, ry - top - 1.8 + 1.2, p), z0 + H)]) ^ out
     hole = loft([(supere(rx - top - 2.0, ry - top - 2.0, p), z0 + H - 4.3), (supere(rx - top - 5.6, ry - top - 5.6, p), z0 + H - .7), (supere(rx - top - 5.6, ry - top - 5.6, p), z0 + H + 1)])
     sh = sh + (lip - hole)
-    ly = ry - top - 4.4                    # two crown screws at the sides, each in a rib that runs down the wall
-    for sy in (1, -1):
-        rib = hull(cyl((0, sy * ly, z0 + H - 7), (0, 0, 1), 3.2, 7), cyl((0, sy * (ry - 2.5), z0 + 10), (0, 0, 1), 2.4, 1)) ^ out
-        sh = sh + rib - cyl((0, sy * ly, z0 + H - 6.8), (0, 0, 1), PILOT, 10)
+    # the crown slides forward under a wide hook and one screw from behind locks it; shelves carry hook and post
+    a = rx - top; zt = z0 + H; xh = a - 12.0; xp = -(a - 7.0)
+    def shelf(x0, x1, w):                    # x0 = inner edge, 45 degrees below
+        x0, x1, sg = abs(x0), abs(x1), 1 if x1 > 0 else -1; k = x1 - x0
+        return hull(box(*sorted((sg * x0, sg * x1)), -w, w, zt - 1.6, zt), box(*sorted((sg * (x1 - .1), sg * x1)), -w, w, zt - 1.6 - k, zt)) ^ out
+    sh = sh + shelf(xh - 3.4, a - 1, 12) + shelf(xp + 7.6, -a + 1, 8)
+    side = lambda pts, w: put(prism(CS([np.array(pts, float)]) if CS([np.array(pts, float)]).area() > 0 else CS([np.array(pts, float)[::-1]]), -w, w), frame((0, 0, zt), (1, 0, 0), (0, -1, 0)))
+    sh = sh + side([(xh + 2.4, -.5), (xh + 2.4, 3.6), (xh - 1.8, 3.6), (xh - 1.8, 2.9), (xh, 1.1), (xh, -.5)], 9.0)
+    sh = sh + prism(rrect(7.0, 8.0, 1) + [xp + 3.5, 0], zt - .5, zt + 4.6, 0, .5) - cyl((xp - 1, 0, zt + 2.5), (1, 0, 0), PILOT, 12)
     # bosses that take the two screws from below
     yb = shell_boss_y(z)
     for sy in (1, -1): sh = sh + (prism(rrect(11, 20, 2.5) + [0, sy * (yb + 5.6)], z0, z0 + 12, .3, 1.5) ^ out) - cyl((0, sy * yb, z0 - 1), (0, 0, 1), PILOT, 8)
@@ -521,12 +569,16 @@ def shell(b, s, z):
     r = lambda o, zz: (supere(rx - top - o, ry - top - o, p), z0 + H + zz)
     dome = lambda d: loft([r(.4 + d, .05 - d), r(.1 + d, .8), r(.8 + d, 2.4 - d * .6), r(2.6 + d, 4.0 - d), r(6 + d, 5.8 - d), r(12, 7.4 - d), r(19, 8.4 - d), r(26, 8.8 - d)])
     cr = dome(0)
-    if s.skin == "tortoise":        # one six-sided scute in the middle, six round it
+    if s.skin == "cat":              # stripes across the back
+        cr = cr - (union(prism(rrect(3.4, w, 1.6) + [x, 0], z0 + H - 1, z0 + H + 20) for x, w in ((-34, 34), (-24, 46), (-14, 54), (-4, 46))) - dome(.8))
+    if turtle:                       # one six-sided scute in the middle, six round it
         hx = lambda q: prism([(q * 1.25 * math.cos(math.radians(60 * k)), q * math.sin(math.radians(60 * k))) for k in range(6)], z0 + H - 1, z0 + H + 20)
         g = hx(15.7) - hx(14.3) + union(box(15, 90, -.7, .7, z0 + H - 1, z0 + H + 20).rotate((0, 0, a)) - hx(15) for a in (0, 47, 133, 180, 227, 313)); cr = cr - (g - dome(.85))
-    for sy in (1, -1): cr = cr - cyl((0, sy * ly, 0), (0, 0, 1), CLR, 300) - cyl((0, sy * ly, z0 + H + 2.4), (0, 0, 1), R.head_recess_d("M2") / 2, 30)
-    b.printed("crown", "body", cr, 20, [(0, 0, 60)], s.color_accent, (0, 0, 1), note="service hatch: two screws and you see the electronics")
-    for k, sy in enumerate((1, -1)): b.screw(f"scr_crown_{k}", "body", "M2x8", (0, sy * ly, z0 + H + 2.4), (0, 0, -1), ("crown", "shell"), 20, "hatch")
+    cr = cr - side([(xh - .25, -1), (xh - .25, .9), (xh - 2.05, 2.7), (xh - 2.05, 4.0), (xh + 5.7, 4.0), (xh + 5.7, -1)], 9.4)
+    cr = cr - prism(rrect(7.0 + 3.6, 8.6, .8) + [xp + 3.5 + 1.55, 0], zt - 1, zt + 4.9) - cyl((xp - 20, 0, zt + 2.5), (1, 0, 0), CLR, 22)
+    xs = xp - 3.6; rh = R.head_recess_d("M2") / 2; cr = cr - cyl((xs - 20, 0, zt + 2.5), (1, 0, 0), rh, 20) - box(xs - 20, xs, -rh, rh, zt + 2.5, zt + 20)
+    b.printed("crown", "body", cr, 20, [(-3.2, 0, 60), (-3.2, 0, 0)], s.color_crown, (0, 0, 1), note="service hatch: one screw at the back and you see the electronics")
+    b.screw("scr_crown", "body", "M2x10", (xs, 0, zt + 2.5), (1, 0, 0), ("crown", "shell"), 20, "hatch")
     z.shell_top = z0 + H
 
 
@@ -542,18 +594,18 @@ def grooves(z0, H, rx, ry):
 
 
 def door(b, s, z):
-    ex = z.hx + z.R; by = z.bay.w / 2; z0, z1 = z.floor0 + .6, z.wall; w = 2 * (by + 6.2); T = frame((-ex - .1, 0, (z0 + z1) / 2), (0, 1, 0), (-1, 0, 0))
-    hgt = z1 - z0; t = put(prism(rrect(w, hgt, 4), 0, 2.4, .4, .6), T)
+    ex = z.hx + z.R; by = z.bay.w / 2; z0, z1 = z.floor0 + .6, z.rim - 1.0; w = 2 * (by + 6.2); T = frame((-ex - .1, 0, (z0 + z1) / 2), (0, 1, 0), (-1, 0, 0))
+    hgt = z1 - z0; t = put(prism(rrect(w, hgt, 5), 0, 2.4, .4, .8), T)
     kind = TAILS[s.skin] if s.tail == "auto" else s.tail; c = np.array([-ex - .1, 0, z.floor + z.bay.h / 2])
     bump = put(prism(rrect(2 * by - .6, z.bay.h - 1.4, 4), 0, 8.0, 0, 2.6), frame(c, (0, 1, 0), (-1, 0, 0)))
     cav = put(prism(rrect(2 * by - 3.8, z.bay.h - 4.6, 2.4), -1, 6.2, 0, 2.2), frame(c, (0, 1, 0), (-1, 0, 0)))       # room for the battery plug
-    path = dict(stub=[(-4, 0, 6.2), (-10, 1.5, 5.4), (-15, 4.5, 4.2), (-18.5, 8, 2.8)], long=[(-4, 0, 5.4), (-12, 2, 4.8), (-20, 7.5, 4.4), (-28, 15, 4.2), (-36, 23, 4.0), (-41, 28, 3.4)],
-                ball=[(-4, 0, 6.2), (-9, 1, 6.5), (-13.5, 2.5, 8.5)], none=[])[kind]
+    path = dict(stub=[(-4, 0, 6.2), (-10, 1.5, 5.4), (-15, 4.5, 4.2), (-18.5, 8, 2.8)], long=[(-4, 0, 5.4), (-12, 2, 4.8), (-20, 7.5, 4.4), (-28, 15, 4.2), (-37, 24, 4.3), (-46, 33, 4.3), (-54, 41, 4.0), (-59, 45.5, 3.4)],
+                ball=[(-4, 0, 6.2), (-10, 2, 7.5), (-16.5, 5, 10.0)], none=[])[kind]
     bl = [ball(c + [x, 0, zz], r, seg=36) for x, zz, r in path]
     t = t + bump + union(hull(p, q) for p, q in zip(bl, bl[1:])) - cav
     t = t ^ box(-ex - 200, -ex - .1, -100, 100, z.floor0 - 20, 300)
     for sg in (1, -1): t = t - cyl((-ex + 1, sg * (by + 2.8), z.floor + 8), (-1, 0, 0), CLR, 5) - cyl((-ex - 2.5, sg * (by + 2.8), z.floor + 8), (-1, 0, 0), 2.6, 12)
-    b.printed("tail", "body", t, 22, [(-50, 0, 0)], s.color_accent, (-1, 0, 0), note="battery door")
+    b.printed("tail", "body", t, 22, [(-50, 0, 0)], s.color_skin, (-1, 0, 0), note="battery door")
     for k, sg in enumerate((1, -1)): b.screw(f"scr_tail_{k}", "body", "M2x8", (-ex - 2.5, sg * (by + 2.8), z.floor + 8), (1, 0, 0), ("tail", "tray"), 22, "battery door")
 
 
@@ -563,7 +615,7 @@ PINS = dict(fl_hip=2, fl_knee=4, fr_hip=5, fr_knee=6, rl_hip=7, rl_knee=8, rr_hi
 
 
 def build(s: WalkerSpec) -> Machine:
-    z = layout(s); d = P.servo_dims(s.servo); b = Build()
+    s = dressed(s); z = layout(s); d = P.servo_dims(s.servo); b = Build()
     joints, feet, L = legs(b, s, z, d); tray(b, s, z, d); switch(b, s, z); deck(b, s, z, d); neck(b, s, z, d); head(b, s, z); shell(b, s, z); door(b, s, z)
     if not s.neck:
         for i in b.items: i.link = "body" if i.link == "head" else i.link
@@ -578,6 +630,8 @@ def build(s: WalkerSpec) -> Machine:
     if s.neck: wires.append(Wire("neck lead", [("body", (z.nx - z.off - 13, z.ny - 15, z.nz)), hub(8)], 250))
     hl = "head" if s.neck else "body"
     wires.append(Wire("display cable", [(hl, (z.oled.x - 3, 0, z.hz - 12)), (hl, (z.hb - 9, 8, z.hz - 10)), ("body", (24, 12, z.deck + 3)), ("body", (z.esp.x1, 6, z.esp.z + 3))], 200))
+    if not s.neck:                          # two steps fall away
+        for i in b.items: i.step -= 2 if i.step > 17 + BENCH else 0
     spread(b.items, L)
     m = Machine(s.name, s.title, s.blurb, items=b.items, joints=joints, wires=wires, feet=feet, steps=steps(s, z), root="body")
     q = math.radians; lift = tuck_angle(s, z)
@@ -595,15 +649,18 @@ def build(s: WalkerSpec) -> Machine:
     m.supply = dict(v_bus=5.0, buck=s.buck_legs, battery=s.battery, battery_wh=round(wh, 2), efficiency=.88, v_batt_low=7.0, r_source=.06,
                     rails=[dict(name="legs", buck=s.buck_legs, loads={s.servo: 8}),
                            dict(name="head", buck=s.buck_head, loads=({s.servo: 1} if s.neck else {}) | {s.board: 1, "oled_096_ssd1306": 1, "imu_mpu6050": 1})])
-    m.extra_parts = [(p, n, why) for p, n, why in (("cap_1000uf", 2, "one on each 5 V rail of the hub, stops restarts when all legs push"),) if have(p)]
+    m.extra_parts = [(p, n, why) for p, n, why in (("pin_header_36", 1, "nine rows of three pins on the servo hub"), ("cap_1000uf", 2, "servo hub: one on each 5 V rail, stops restarts when all legs push"),
+                     ("resistor_100k", 1, "servo hub: battery sense, from battery + to the sense pin"), ("resistor_47k", 1, "servo hub: battery sense, from the sense pin to ground"),
+                     ("cap_100nf", 1, "servo hub: battery sense, from the sense pin to ground"), ("xt30_pigtail", 1, "battery lead to the switch")) if have(p)]
     held = {"battery": "a snug bay and the tail door", "tail": "", "esp32": "rails, a stop and the clamp bar", "switch": "its own spring clips", "visor": "sits between the face and the display",
             "oled": "pressed by the face bar", "oled_glass": "glued to the display board by its maker", "buck_legs": "slot and clamp bar", "buck_head": "foam tape in its slot, under the clamp bar", "imu": "foam tape in its tray"}
     held |= {f"pad_{n}": "its own adhesive, in a recess" for n in L}; held.pop("tail")
     bench = ["head", "visor", "oled", "oled_glass", "face_bar", "neck"] + [i.name for i in b.items if i.name.startswith(("scr_face_", "scr_head_"))]
-    m.meta = dict(held_by=held, subassemblies={"head": dict(items=bench, step=18, insert=[(0, 8, 45), (0, 8, 0)] if s.neck else [(0, 0, 50)])}, wire_mass_g=18.0, imu_pos=(z.imu.x, z.imu.y, z.imu.z), root_origin=(0, 0, 0), accent=s.color_accent, foot_mu=.8, face=s.face, skin=s.skin,
+    m.meta = dict(held_by=held, subassemblies={"head": dict(items=bench, step=(18 if s.neck else 16) + BENCH, insert=[(0, 8, 45), (0, 8, 0)] if s.neck else [(0, 0, 50)])}, wire_mass_g=18.0, imu_pos=(z.imu.x, z.imu.y, z.imu.z), root_origin=(0, 0, 0), accent=s.color_accent, foot_mu=.8, face=s.face, skin=s.skin,
                   screen=dict(item="oled_glass", active=(z.oled.aw, z.oled.ah), centre=(z.oled.front, 0, z.hz + z.oled.vz)),
-                  tools=["A 2S balance charger (about $10, not in the parts total).", "A 2 mm drill bit, turned by hand, to clean screw holes that printed tight.", "Soldering iron: the hub board, the switch and the battery lead need solder joints.",
-                         "A multimeter, to check 5 V and the polarity before the first servo is plugged in."],
+                  tools=["Not in the parts total: a 2S balance charger, 22 AWG wire for the power leads, thin 30 AWG wire for signals, heat shrink, foam tape, a USB-C cable with data wires.", "A 2 mm drill bit, turned by hand, to clean screw holes that printed tight.",
+                         "Soldering iron and solder: the hub board, the switch, the converters, the display and the motion sensor need joints.", "A multimeter, to check 5 V and the polarity before the first servo is plugged in.",
+                         "Nothing to buy for the horns: each servo's bag holds a single-arm horn and the short thick screw for its middle."],
                   warnings=["LiPo batteries can burn. Charge on a hard surface with a balance charger, never inside the robot, and stop using one that is swollen or below 6.4 V.",
                             "Never power the servos from the USB plug. Use the battery."], after=after(s))
     m.spec = {"walks": dict(value="1 m on a hard floor", test="100 randomised runs in MuJoCo"), "mass_g": dict(value=round(m.total_mass()), limit=480, test="sum of CAD volumes and part records"),
@@ -657,40 +714,42 @@ def nets(s, L):
 
 
 def steps(s, z):
-    S = [(1, "Print and test the fit gauge", "Print the small gauge before anything else. Try your own servo, horn, switch and screws in it. The servo should slide in by hand without wobble, and a screw should turn in firmly without splitting the wall. If another pocket fits better, change the clearance and print the parts with that.", (1, -1, .9), None),
-         (2, "Get the belly tray ready", "Turn the 2 mm drill bit by hand through every small screw hole once. Check that a servo drops into each corner without force.", (1, -1, .9), "tray"),
+    S = [(1, "Print and test the fit gauge", "Print the small gauge before anything else. Try your own servo, horn, switch and one 8 mm screw in it. The servo should slide into the pocket with two dots by hand, without wobble. If another pocket fits better, change the clearance as the note with the gauge says, and only then print the parts.", (1, -1, .9), None),
+         (2, "Solder the servo hub", "The hub is the 3 x 7 cm perfboard. Snap the pin strip into nine pieces of three pins and solder them in a row, one piece for each servo. Join all middle pins of the eight leg servos: that is the 5 V legs rail. The middle pin of the neck servo gets its own 5 V head rail. Join all outer ground pins together. Solder one big capacitor from each 5 V rail to ground, with its striped side to ground. For the battery sense, solder the 100 k resistor, the 47 k resistor and the small capacitor as the Wiring chart shows. Write the joint name beside each row. Check with the multimeter that no 5 V rail touches ground.", (1, -1, 1.1), "servo_hub"),
+         (2, "Get the belly tray ready", "Turn the 2 mm drill bit by hand through every small screw hole of the printed parts once. Check that a servo drops into each corner of the tray without force, then take it out again.", (1, -1, .9), "tray"),
          (3, "Four hip servos", "Feed each plug through the window in its corner first, then lower the servo in with the shaft nearest the outer corner. Fix each one with two 8 mm screws. Stop when the head touches the ear.", (1, -1, 1.1), "servo_fl_hip"),
-         (4, "Converters and switch", "Stand the big converter on its edge in the slot on the left of the middle bay and the small one in the slot on the right, on a strip of foam tape. Push the switch into the chest from the front until it clicks. Leave the wires lying upwards.", (1, -1, 1.1), "buck_legs"),
-         (5, "Clamp the converters, centre the hips", "Screw the bar over both converters. Now wire everything on the table as in the Wiring chart, load the firmware, and choose Centre: every servo turns to its middle and holds. Press a single-arm horn on each hip shaft so that the arm points out along the leg, as in the picture.", (1, -1, 1.1), "power_clamp"),
-         (6, "Four upper legs", "Set an upper leg over each horn so that the arm drops into its slot. Two 6 mm screws go through the leg into the horn arm, then the fat short screw goes down the middle into the servo shaft. Front legs have their open side to the front, rear legs to the back.", (1, -1, .8), "upper_fl"),
-         (7, "Four knee servos", "Feed the plug through the window at the top of the leg, then push the servo in with its shaft at the bottom. Two 8 mm screws hold it.", (1, -.7, .4), "servo_fl_knee"),
-         (8, "Centre the knees", "Plug the knee servos in, choose Centre again, and press a horn on each shaft with the arm pointing straight down.", (1, -.7, .4), "horn_fl_knee"),
-         (9, "Four lower legs", "Push each lower leg on sideways so that the horn arm drops into its slot. Fit two 6 mm screws and the middle screw. The foot should stand flat while the servo holds its centre.", (1, -.7, .3), "lower_fl"),
+         (4, "Converters and switch", "Stand the big converter on its edge in the slot on the left of the middle bay. Put the small one in the slot on the right, on a strip of foam tape. Push the switch into the chest from the front until it clicks. Solder the XT30 lead to the switch and the switch to both converters, as in the Wiring chart. Leave the output wires lying upwards.", (1, -1, 1.1), "buck_legs"),
+         (5, "Clamp the converters, centre the hips", "Screw the bar over both converters. Now join the converter outputs, the hub and the controller on the table beside the tray, as in the Wiring chart. Before any servo is plugged in, connect the battery, switch on and measure: 5 V on both rails. Load the firmware over USB. Plug in the four hip servos and choose Centre: each servo turns to its middle and holds. Press a single-arm horn on each hip shaft so that the arm points out along the leg, as in the picture. Switch off.", (1, -1, 1.1), "power_clamp"),
+         (6, "Four upper legs", "Set an upper leg over each horn so that the arm drops into its slot. The open side of a front leg faces forward, that of a rear leg faces back. Two 6 mm screws go through the leg into the horn arm. Then the short thick screw from the servo's bag goes down the middle into the servo shaft.", (1, -1, .8), "upper_fl"),
+         (7, "Four knee servos", "Feed the plug through the window at the top of the leg, then push the servo in with its shaft at the bottom. Two 8 mm screws hold it. Lead its cable along the top of the leg to the middle of the body.", (1, -.7, .4), "servo_fl_knee"),
+         (8, "Centre the knees", "Plug the knee servos in and choose Centre again. Press a horn on each shaft with the arm pointing straight down. Switch off.", (1, -.7, .4), "horn_fl_knee"),
+         (9, "Four lower legs", "Push each lower leg on sideways so that the horn arm drops into its slot. Fit two 6 mm screws and the thick middle screw. The foot stands flat while the servo holds its centre.", (1, -.7, .3), "lower_fl"),
          (10, "Rubber feet", "Peel and press a rubber foot into the recess under each leg. Without them it slides instead of walking.", (1, -.8, -.5), "pad_fl"),
-         (11, "The deck", "Bring all servo plugs up through the two openings and lay the deck on the two pillars. Fix it with two 8 mm screws.", (1, -1, 1.2), "deck"),
-         (12, "Boards", "Screw the servo hub to its posts. Press the motion sensor into its tray on foam tape, chip up. Lay the controller on its rails with the USB socket facing the tail. Plug the servos in; the order is printed in the Wiring chart.", (-1, -1, 1.3), "servo_hub"),
-         (13, "Lock the controller", "Lay the small bar over the controller and tighten its two screws.", (-1, -1, 1.3), "board_clamp"),
-         (14, "Build the face", "Lay the face half of the head on its front. Drop in the dark visor, then the display with its pins at the bottom. Put the bar across the back and tighten its two short screws until the display just stops moving. Glass cracks if you force it.", (-1, -.6, .5), "head")]
-    S += [(15, "Join neck and face", "Still on the table: lead the display cable through the slot in the neck. Lay the neck's round plate against the back of the face so that both outlines match, and drive four 8 mm screws from behind.", (-1, .7, .5), "neck")]
+         (11, "The deck", "Unplug the servos from the hub. Turn the hub on edge and pass it, the controller and all servo plugs up through the two openings of the deck: front plugs through the front one, rear plugs through the rear one. Lay the deck on the two pillars and fix it with two 8 mm screws.", (1, -1, 1.2), "deck"),
+         (12, "Boards", "Screw the servo hub to its four posts with 6 mm screws. Press the motion sensor into its tray on foam tape, chip up. Lay the controller on its rails with the USB socket facing the tail. Solder the motion sensor's four wires as in the Wiring chart. Plug each servo into the row with its name.", (-1, -1, 1.3), "servo_hub"),
+         (13, "Lock the controller", "Lay the small bar over the controller and tighten its two 6 mm screws.", (-1, -1, 1.3), "board_clamp"),
+         (14, "Build the face", "Solder four wires of 20 cm to the display. Lay the face half of the head on its front. Drop in the dark visor, then the display with its pins at the bottom. Put the bar across the back and tighten its two 6 mm screws until the display just stops moving. The glass cracks if you force it.", (-1, -.6, .5), "head"),
+         (15, "Join neck and face", "Still on the table: lead the display wires through the slot in the neck. Lay the neck's round plate against the back of the face so that both outlines match, and drive four 8 mm screws from behind.", (-1, .7, .5), "neck")]
     if s.neck: S += [(16, "Neck servo", "Lower the last servo between the two posts with its shaft at the front, facing left. Two 8 mm screws go in from the left.", (.6, 1, .8), "servo_neck"),
-                     (17, "Centre the neck", "Plug the neck servo in, choose Centre, then press on the horn with its arm pointing forward.", (.6, 1, .8), "horn_neck")]
-    S += [(18, "Put the head on", ("Lower the head just left of the horn, then slide it to the right until the horn sits in its slot. Fit two 6 mm screws and the middle screw from the left. " if s.neck else "Stand the neck on its post and fit two 6 mm screws from above. ") + "Plug the display cable into the controller.", (.4, 1, .6), "neck"),
-          (19, "Back shell", "Switch on and test everything first. Then lower the shell over the deck, neck in the front opening. Turn the robot over and drive one 10 mm screw up through each side pillar.", (1, -1, .9), "shell"),
-          (20, "Crown", "Screw the crown on top with two 8 mm screws. It is the service hatch: open it to reach the plugs.", (1, -1, 1), "crown"),
-          (21, "Battery", "Switch off. Slide the battery in from the back, wires last. If it rattles, stick a strip of foam on it.", (-1, -.8, .4), "battery"),
+                     (17, "Centre the neck", "Plug the neck servo in, choose Centre, then press on a single-arm horn with its arm pointing forward. Switch off.", (.6, 1, .8), "horn_neck")]
+    S += [(18, "Put the head on", ("Lower the head just left of the horn, then slide it to the right until the horn sits in its slot. Fit two 6 mm screws and the thick middle screw from the left. " if s.neck else "Stand the neck on its post and fit two 6 mm screws from above. ") + "Solder the display wires to the controller as in the Wiring chart.", (.4, 1, .6), "neck"),
+          (19, "Back shell", "Switch on and test everything first; section First power-on tells you how. Then lower the shell over the deck, neck in the front opening. Turn the robot over and drive one 10 mm screw up through each side pillar.", (1, -1, .9), "shell"),
+          (20, "Crown", "Set the crown on the shell about 3 mm too far back and push it forward until it hooks in and the edges line up. One 10 mm screw goes in from behind, in the small notch above the tail. The crown is the service hatch: open it to reach the plugs.", (-1, -.8, 1), "crown"),
+          (21, "Battery", "Switch off. Slide the battery in from the back, wires last. If it rattles, stick a strip of foam tape on it.", (-1, -.8, .4), "battery"),
           (22, "Tail", "Plug the battery in, tuck the plug into the hollow of the tail, and close the bay with two 8 mm screws. These are the only two screws to undo for charging.", (-1, -.8, .3), "tail")]
-    return [Step(n, t, x, v, f) for n, t, x, v, f in S]
+    if not s.neck: S = [(n - 2 if n > 17 else n, *r) for n, *r in S]
+    return [Step(n + (BENCH if k > 1 else 0), t, x, v, f) for k, (n, t, x, v, f) in enumerate(S)]
 
 
 def after(s):
     return [("First power-on", "Hold the robot in the air. Switch on. The joints wake one at a time and move to the standing pose; the face opens its eyes.\nIf a joint buzzes, jumps or runs to one end, switch off at once and look at that joint's plug and horn.\nIts Wi-Fi name and password are shown on the face. Join it and open the address on the screen."),
-            ("Calibration", "Open Trim. Set the robot on a flat table. Each foot should stand flat and each leg should match the picture of the standing pose.\nMove one joint at a time until it does, then press Save. If a joint needs more than 15 degrees, take its horn off and put it back one tooth over."),
+            ("Calibration", "Open Trim. Set the robot on a flat table. Each foot should stand flat and each leg should match the picture of the standing pose.\nMove one joint at a time until it does, then press Save. If a joint needs more than 15 degrees, take its horn off and put it back one tooth over.\nMeasure the battery at the switch with the multimeter and compare it with the voltage the app shows. The robot sits down by this reading. If the two are more than 0.3 V apart, change the 100 k and 47 k resistors on the hub for 1 % ones."),
             ("When something is wrong", "It sits down and will not get up: the battery has sagged to 7.0 V, the least the leg converter needs. Charge it. This protects the battery too.\nIt restarts when it stands up: the battery is low, or the big capacitor on the hub is missing.\nOne leg does the opposite of its twin: its plug sits in the wrong place on the hub.\nThe face stays dark: swap nothing, check the blue and green wires first.\nIt slides on the spot: the rubber feet are missing or dusty.\nA leg feels loose: tighten the middle screw of that joint, then its two arm screws.")]
 
 
 def repair(s: WalkerSpec, rep: dict):
     """Turn findings into parameter changes. Returns a new spec, or None when nothing here can help."""
-    fit = rep.get("fit") or {}; names = set(); md = {f: WalkerSpec.__dataclass_fields__[f].metadata for f in WalkerSpec.__dataclass_fields__}
+    s = dressed(s); fit = rep.get("fit") or {}; names = set(); md = {f: WalkerSpec.__dataclass_fields__[f].metadata for f in WalkerSpec.__dataclass_fields__}
     for k in ("static", "sweep", "order"):
         for x in fit.get(k, []): names |= {str(x.get("a", x.get("item"))), str(x.get("b", ""))} | set(x.get("hits", {}))
     ch = {}
