@@ -51,7 +51,7 @@ def slug(s): return re.sub(r"[^A-Za-z0-9]+", "", s).lower() or "plain"
 
 def write(m, out=None, price=PRICE_USD_KG, force=False, printer="Bambu X1C"):
     out = Path(out or ROOT / "machines" / m.name / "build/print"); out.mkdir(parents=True, exist_ok=True); js = out / "print.json"
-    laid_m, parts = {}, {}; key = hashlib.sha256(f"3 {price} {printer} {R.WALL_LOOPS} {R.INFILL}".encode())
+    laid_m, parts = {}, {}; key = hashlib.sha256(f"4 {price} {printer} {R.WALL_LOOPS} {R.INFILL}".encode())
     for i in m.printed:
         mesh = m.mesh(i); key.update(repr((i.name, i.color, i.material, i.print_up)).encode()); key.update(mesh.vertices.round(4).tobytes()); key.update(mesh.faces.tobytes())
     key = key.hexdigest()
@@ -72,18 +72,24 @@ def write(m, out=None, price=PRICE_USD_KG, force=False, printer="Bambu X1C"):
     for n in names:
         if parts[n]["sound"] and parts[n]["fits"]: groups.setdefault((parts[n]["color"], parts[n]["material"]), []).append(n)
     plates, problems = [], [f"{n}: {w}" for n in names for w in parts[n]["problems"]]
-    for k, ((col, mat), ns) in enumerate(groups.items(), 1):
-        stls = [out / f"{n}.stl" for n in ns]; dst = out / f"plate_{k}_{slug(col)}.3mf"
-        r = slicer.slice_plate(stls, dst, printer=printer, material=mat)
-        need = {n for n in ns for w in r["warnings"] if f"object {n}.stl has" in w}
-        first = r["warnings"]
-        if need: r = slicer.slice_plate(stls, dst, printer=printer, material=mat, supports=True)
-        by = {n.removesuffix(".stl"): g for n, g in r["part_grams"]}
-        for n in ns: parts[n].update(needs_support=n in need, plate=k, grams=by.get(n), hours=round(r["hours"] * by[n] / sum(by.values()), 3) if n in by else None)
+    todo, alone = [(c, m_, ns, False) for (c, m_), ns in groups.items()], {}      # alone: grams without support, as Orca's "part minus support" is too low
+    while todo:
+        col, mat, ns, sup = todo.pop(0); k = len(plates) + 1; dst = out / f"plate_{k}_{slug(col)}.3mf"
+        cut = lambda ns: slicer.slice_plate([out / f"{n}.stl" for n in ns], dst, printer=printer, material=mat, supports=sup)
+        r = cut(ns); first = r["warnings"]; alone.update({n.removesuffix(".stl"): g for n, g in r["part_grams"]} if not sup else {})
+        need = [] if sup else [n for n in ns if any(f"object {n}.stl has" in w for w in first)]
+        if need:                                     # these get a plate of their own, so that the others stay free of support
+            todo.insert(0, (col, mat, need, True)); ns = [n for n in ns if n not in need]
+            if not ns:
+                for f in r["gcode"]: Path(f).unlink()
+                dst.unlink(missing_ok=True); continue
+            r = cut(ns); first = r["warnings"]
+        got = {n.removesuffix(".stl"): g for n, g in r["part_grams"]}; by = {n: alone.get(n, g) for n, g in got.items()}
+        for n in ns: parts[n].update(needs_support=sup, plate=k, grams=by.get(n), hours=round(r["hours"] * by[n] / sum(by.values()), 3) if n in by else None)
         lost = [n for n in ns if n not in by]
         if r["returncode"] != 0 or lost: problems.append(f"plate {k}: OrcaSlicer failed ({'; '.join(r['warnings']) or 'no message'}); not sliced: {', '.join(lost) or 'none'}")
-        plates.append(dict(n=k, color=col, material=mat, parts=ns, beds=r["plates"], grams=r["grams"], hours=r["hours"], supports=bool(need), file=dst.name if r["path"] else None,
-                           gcode=[Path(g).name for g in r["gcode"]], warnings=list(dict.fromkeys(first + r["warnings"]))))
+        plates.append(dict(n=k, color=col, material=mat, parts=ns, beds=r["plates"], grams=r["grams"], hours=r["hours"], supports=sup, file=dst.name if r["path"] else None,
+                           gcode=[Path(g).name for g in r["gcode"]], warnings=list(dict.fromkeys(first))))
     if not names: problems.append("the machine has no printed parts")
     g = sum(p["grams"] for p in plates)
     res = dict(ok=not problems, machine=m.name, key=key, printer=printer, walls=R.WALL_LOOPS, infill=R.INFILL, layer_mm=R.LAYER_HEIGHT, problems=problems, parts=parts, plates=plates,

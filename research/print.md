@@ -23,6 +23,12 @@ Measured 2026-12-22/23 with OrcaSlicer 2.5.4, preset "0.20mm Standard @BBL X1C",
 - Mass depends a little on which way is up. `Machine.mass` uses the design pose; `print.json` uses the print pose.
 - Orca lays down 2 % (PLA) or 5 % (PETG) less than the drawn volume (`filament_flow_ratio`). Leaving this out gives a constant error.
 
+## Against Sesame's makers
+The vendor's 12 STLs through the same steps (`.tmp/print/ses.py`), compared with their README, which asks for support on the top cover only.
+- 11 of 12 verdicts agree. Ours asks for support on the cat-ear cover and on none of the ten body and leg parts. The cover without ears was let through: Orca saw nothing floating, the makers still advise support in places.
+- Their files total about 103 g at our 3 walls and 15 % infill. They print with 2 walls and 8 to 10 %.
+- The rebuilt Sesame in this project (11 parts): 94.9 g, 2 beds, 3.5 h, no support, estimate within 1 % for frame and femurs, 2.5 % for feet, 7 % for the bottom cover.
+
 ## Judgements, not measurements
 - Filament price: 20 USD per kg.
 - The weights in `best_orientation` (overhang, height, small foot) were set so that Sesame's parts land the way its makers show or describe.
@@ -31,6 +37,8 @@ Measured 2026-12-22/23 with OrcaSlicer 2.5.4, preset "0.20mm Standard @BBL X1C",
 ## Traps
 - Sesame's L3, L4 and top-cover STLs hold small inverted shells (closed bubbles). They are voids, not second bodies. `Top-Cover-Enclosed` is not watertight.
 - `overhang_report` counts bridged pocket roofs as overhang. `needs_support` comes from Orca's floating and cantilever warnings instead.
+- With support switched on, Orca's "part minus support" weight is too low (femurs lost 10 %, the cat cover 20 %). `forge.plates` takes the weight from a slice without support, and gives parts that need support a plate of their own.
+- A failed slice is never kept as a result; only good ones are cached in `print.json`.
 - Orca's per-part result has no time. `hours` of a part is its plate's time shared by weight.
 - On macOS Orca writes warnings only to its log, and it still exits 0.
 - X1C cannot print in the 18 x 28 mm front-left corner; long bars are turned to avoid it.
