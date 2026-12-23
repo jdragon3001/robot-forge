@@ -31,7 +31,7 @@ def step_rows(m: Machine):
         for i in m.items:
             if i.step != s.n: continue
             if isinstance(i, Screw): scr[i.size, i.style, tool_of(i), pretty(i.joins[0]) + " to " + pretty(i.joins[-1])] += 1
-            else: parts[pretty(i.name) + (f" ({part(i.part)['name']})" if i.part else " (printed)")] += 1
+            else: parts[pretty(i.name) + (f" ({part(i.part)['name']})" if i.part else " (printed)" if i.kind == "printed" else f" ({i.note or 'bought'})")] += 1
         out.append((s, sorted(parts.items()), [(*k, v) for k, v in sorted(scr.items())]))
     return out
 

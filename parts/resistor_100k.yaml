@@ -1,0 +1,25 @@
+id: resistor_100k
+name: Resistor 100 kOhm, 1/4 W, 25 pack (Adafruit 2787)
+category: misc
+dims_mm: {}
+fit_critical: []
+mass_g: 0.2
+mass_basis: estimate
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 0.038
+pack:
+  qty: 25
+  price_usd: 0.95
+link: https://www.adafruit.com/product/2787
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources: {}
+assumed: []
+notes: 'Battery sense, upper half. 5 % pack: the reading can be some 7 % off until it is checked against a multimeter. 1 % resistors are better if you have
+  them.'
+trust: one_source

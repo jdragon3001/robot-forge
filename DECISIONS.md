@@ -3,3 +3,9 @@
 - 2026-12-22: One Python object (`forge/assembly.py`) describes a machine; CAD checks, MuJoCo, firmware, guide, app and film all read it. Reason: sizes and masses cannot drift apart.
 - 2026-12-22: Collision = exact overlap volume of true meshes (manifold3d), not bounding boxes or hulls. Reason: printed legs nest inside each other; hulls give false alarms.
 - 2026-12-22: Simulator in the browser is MuJoCo's own WASM build (4.2.0), the same engine as the Python checks.
+- 2026-12-23: `forge/tools.py` finds every outside program (Blender, OrcaSlicer, arduino-cli, Chrome, QEMU) on macOS and Linux; `RF_<NAME>` overrides. No other file names a path.
+- 2026-12-23: `forge/__init__.py` starts manifold3d's thread pool on one core on Linux: the same 60 cuts took 84 CPU-seconds on 22 threads and 6 on one. macOS is untouched.
+- 2026-12-23: The browser-against-Python servo test allows 60 us a step away from the Mac (measured 20 to 28 here), 20 us on the Mac.
+- 2026-12-23: App tests on a computer without a GPU run the logic at full rate and draw only when a picture is asked for (`FORGE_LEAN`). The user never gets this mode.
+- 2026-12-23: Third family `lamp`, on a 5 V 4 A wall supply instead of USB: two servos at stall plus the light need more than a USB socket promises.
+- 2026-12-23: C9's reader is a new Claude session without tools; code compares its list with the design, and two spoiled guides must be noticed.

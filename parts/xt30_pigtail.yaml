@@ -1,0 +1,23 @@
+id: xt30_pigtail
+name: XT30 plug with leads, to fit the battery plug
+category: power
+dims_mm: {}
+fit_critical: []
+mass_g: 4
+mass_basis: estimate
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: null
+pack: null
+link: https://www.amazon.com/TMH-Connector-Female-Silicone-Battery/dp/B0D7C7RFVC
+link_checked:
+  date: '2026-12-23'
+  how: search_snippet
+alt_links: []
+sources: {}
+assumed: []
+notes: Joins the battery to the switch. Take the half that fits the plug on your battery.
+trust: one_source
+no_buy_reason: a shop listing was found by search, but its price could not be read

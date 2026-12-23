@@ -125,13 +125,13 @@ def build():
     px, pz, top = 23.6, 2.32 - CZ, 23.2                                        # assumed: protoboard on the frame's two front pilots
     pb = Pos(px - 9.6, pz, top) * Box(22, 29.5, 1.6, align=LO)
     for z in (-10.06, 14.70): pb -= Pos(*W(2.04, 20, z)) * Cylinder(1.15, 20)
-    add(Item("protoboard", "bought", shape=to_mesh(pb), mass_g=2.6, color="#1f6b3a", look="pcb", step=8, insert=[(0, 0, 60)], note="piece of 5 x 7 cm perfboard, 8 x 3 pins", **body))
+    add(Item("protoboard", "bought", part="perfboard_5x7", shape=to_mesh(pb), mass_g=2.6, color="#1f6b3a", look="pcb", step=8, insert=[(0, 0, 60)], note="piece of 5 x 7 cm perfboard, 8 x 3 pins", **body))
     hd = Pos(px - 10.6, pz, top + 1.6) * Box(16, 20.6, 14, align=LO)
-    add(Item("servo_plugs", "bought", shape=to_mesh(hd), mass_g=5.0, color="#1b1b1b", step=10, insert=[(0, 0, 60)], note="eight 3-pin servo plugs on the header block", **body))
+    add(Item("servo_plugs", "bought", shape=to_mesh(hd), mass_g=5.0, color="#1b1b1b", step=10, insert=[(0, 0, 60)], note="the plugs on the servos' own leads", **body))
     for k, z in enumerate((14.70, -10.06)):
         add(screw(f"scr_pb{k}", "body", W(2.04, top + 1.6, z), (0, 0, -1), "M2x5", 9, ("protoboard", "frame")))
     bk = Pos(*W(33.5, 29.2, 2.4)) * (Box(17, 22, 1.2, align=LO) + Pos(0, 3, 1.2) * Box(7, 7, 3.2, align=LO))
-    add(Item("buck", "bought", shape=to_mesh(bk), mass_g=3.5, color="#214f9c", look="pcb", step=10, insert=[(0, 0, 60)], flex=True, note="5 V 3 A step-down, in shrink wrap", **body))
+    add(Item("buck", "bought", part="ubec_5v3a", shape=to_mesh(bk), mass_g=3.5, color="#214f9c", look="pcb", step=10, insert=[(0, 0, 60)], flex=True, note="turns the battery into 5 V; the drawing shows a bare module in shrink wrap", **body))
 
     # ---- four legs
     for h, (cs, cf, ct, ck) in CHILD.items():
@@ -261,10 +261,10 @@ STEPS = [Step(1, "Sort the leg prints", "Lay out the four hip joints (R1, R2, L1
          Step(2, "Fix the horns, load the feet", "Drive one M2 x 5 through each horn's second hole. Slide a servo into each foot, shaft at the top, lead through the slot."),
          Step(3, "Screw the feet; load the top cover", "Two M2 x 5 hold each foot servo. Snap the rocker switch into the top cover, slide in the display and clamp it with two M2 x 5."),
          Step(4, "Lay out the frame", "The notch is the front."),
-         Step(5, "Battery", "Put the pack into the bay from below, leads up through the slot.", view=(1, -1, -.7)),
+         Step(5, "Battery", "Put the pack into the bay from below, leads up through the slot. Solder the pigtail from the parts list to the switch and the converter; the battery's own plug goes into it.", view=(1, -1, -.7)),
          Step(6, "Four hip servos", "Drop them in, shafts up and at the outer corners. Do not pinch the leads."),
          Step(7, "Screw the hip servos", "Two M2 x 5 in each."),
-         Step(8, "Boards", "S2 Mini with its USB port to the rear, protoboard in front."),
+         Step(8, "Boards", "S2 Mini with its USB port to the rear, protoboard in front. Before this, solder eight 3-pin headers to the protoboard and the wires of the Wiring chart to both boards."),
          Step(9, "Screw the boards", "Two M2 x 5 in each."),
          Step(10, "Plug in and calibrate", "Fit the 5 V converter, plug in servos 0-7, flash the tester and send Stand. Every shaft must turn freely now."),
          Step(11, "Hip joints on", "With the servos holding Stand, press each hip joint on at 45 degrees."),
@@ -274,8 +274,8 @@ STEPS = [Step(1, "Sort the leg prints", "Lay out the four hip joints (R1, R2, L1
          Step(15, "Bottom cover", "Press the wires into their channels and close the bottom.", view=(1, -1, -.7)),
          Step(16, "Last two screws", "Two M2 x 5 from below.", view=(1, -1, -.7))]
 
-EXTRA = [("usb_c_cable", 1, "flashing"), ("wire_22awg", 1, "power"),
-         ("wire_30awg", 1, "signals"), ("heat_shrink", 1, "OLED, switch and battery joints"), ("zip_ties", 1, "wire bundles"), ("xh254_pigtail", 1, "battery to switch"), ("charger_7v4_xh254", 1, "battery charger")]
+EXTRA = [("pin_header_36", 1, "eight 3-pin plugs for the servos on the protoboard"), ("usb_c_cable", 1, "flashing"), ("wire_22awg", 1, "power"),
+         ("wire_30awg", 1, "signals"), ("heat_shrink", 1, "OLED, switch and battery joints"), ("zip_ties", 1, "wire bundles"), ("xh254_pigtail", 1, "plug for the battery: solder it to the switch and the converter"), ("charger_7v4_xh254", 1, "battery charger")]
 
 NETS = [("battery.+", "switch.1", "22 AWG red"), ("switch.2", "buck.IN+", "22 AWG red"), ("battery.-", "buck.IN-", "22 AWG black"), ("buck.OUT+", "servo_plugs.5V", "22 AWG red"),
         ("buck.OUT-", "servo_plugs.GND", "22 AWG black"), ("buck.OUT+", "s2_mini.VBUS", "22 AWG red"), ("buck.OUT-", "s2_mini.GND", "22 AWG black"), ("s2_mini.3V3", "oled.VCC", "30 AWG"),

@@ -1,0 +1,24 @@
+id: resistor_47k
+name: Resistor 47 kOhm, 1/4 W, 25 pack (Adafruit 2786)
+category: misc
+dims_mm: {}
+fit_critical: []
+mass_g: 0.2
+mass_basis: estimate
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 0.03
+pack:
+  qty: 25
+  price_usd: 0.75
+link: https://www.adafruit.com/product/2786
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources: {}
+assumed: []
+notes: Battery sense, lower half. 5 %, see resistor_100k.
+trust: one_source
