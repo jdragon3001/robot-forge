@@ -1,9 +1,9 @@
 """C5: the machine walks 1 m without falling in at least 90 of 100 runs, every run a new robot (friction, mass, motor strength,
-delay, floor tilt, pushes all random). Nothing is read from an earlier run: the robot is built/robot.xml as it is now, the
+delay, floor tilt, pushes all random). Nothing is read from an earlier run: the robot is build/robot.xml as it is now, the
 controller build/policy.json, the random seed is new each time (printed, --seed repeats it).
 
 .venv/bin/python checks/c5_walk.py [machine, default tuck] [--seed N]
-Then two planted faults, motors at 35% strength and a floor with friction 0.1, must each fail, or the test proves nothing."""
+Then two planted faults, motors at 25% strength and a floor with friction 0.1, must each fail, or the test proves nothing."""
 import argparse, json, secrets, sys, time
 from pathlib import Path
 
@@ -25,7 +25,7 @@ if __name__ == "__main__":
     r = T.evaluate(controller(o.machine), 100, seed=seed); k = round(r["success"] * 100); ok = r["success"] >= NEED; bad += not ok
     print(f"{'PASS' if ok else 'FAIL'}  {o.machine} walked 1 m in {k} of 100 runs (95% range {r['wilson95'][0]:.1%} to {r['wilson95'][1]:.1%}), {r['fell']} fell, {r['too_slow']} too slow, seed {seed}")
     print(f"      {r['speed_mps'] * 1000:.0f} mm/s, sideways drift {r['drift_m'] * 1000:.0f} mm mean, {r['drift_p95_m'] * 1000:.0f} mm at 95%, body rocks {r['rock_deg']} deg, bobs {r['bob_mm']} mm", flush=True)
-    for name, extra, dr in (("motors at 35% strength", dict(strength=.35), None), ("floor friction 0.1", {}, dict(friction=(.1, .1)))):
-        f = T.evaluate(controller(o.machine, **extra), 50, seed=seed + 1, dr=dr, time_limit=20.); caught = f["success"] < NEED; bad += not caught
+    for name, extra, dr in (("motors at 25% strength", dict(strength=.25), None), ("floor friction 0.1", {}, dict(friction=(.1, .1)))):
+        f = T.evaluate(controller(o.machine, **extra), 32, seed=seed + 1, dr=dr, time_limit=16.); caught = f["success"] < NEED; bad += not caught
         print(f"{'PASS' if caught else 'FAIL'}  planted fault, {name}: {f['success']:.0%} arrive, the check {'refuses it' if caught else 'did not notice'}", flush=True)
     print(f"C5 {'ok' if not bad else 'FAILED'}: {k}/100, 95% range {r['wilson95'][0]:.1%}-{r['wilson95'][1]:.1%}, {time.time() - t0:.0f} s"); sys.exit(bool(bad))

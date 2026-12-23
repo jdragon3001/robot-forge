@@ -518,6 +518,16 @@ def pool():
     return _POOL
 
 
+def minutes_to(sv, watts, limit=70., longest=60.):
+    """Minutes of walking on before each servo's winding passes `limit` C, from a cold 25 C start in a 25 C room; `longest` = never within that time.
+    watts (robots, joints): mean heat made while walking. Copper resists more when warm, so the heat grows as it warms."""
+    w = c = np.full(watts.shape, 25.); out = np.full(watts.shape, longest); h = .5
+    for k in range(int(longest * 60 / h)):
+        a, b = (w - c) / sv.r_wind_case, (c - 25) / sv.r_case_air
+        w, c = w + h * (watts * (1 + servo_mod.ALPHA_CU * (w - 25)) - a) / sv.c_wind, c + h * (a - b) / sv.c_case; out = np.where((w >= limit) & (out == longest), k * h / 60, out)
+    return out
+
+
 def _eval_chunk(policy, n, seed, distance, limit, v, randomize, servo, dr, target_fn=None):
     e = WalkEnvBatch(policy.xml, policy.meta, n, seed, servo, randomize, policy.gait, policy.gait_type, policy.v_ref, dr=dr)
     e.cmd[:] = [v, 0]; e.heading_hold = policy.heading_hold; o, _ = e.observe()
@@ -533,8 +543,10 @@ def _eval_chunk(policy, n, seed, distance, limit, v, randomize, servo, dr, targe
         if not live.any(): break
     cool = e.servo.r_wind_case + e.servo.r_case_air if hasattr(e.servo, "r_case_air") else 0
     own = fj / T[:, None] * (e.servo.rated / e.servo.t_stall if hasattr(e.servo, "rated") else 1)      # load against what each motor itself can do, weak copies included
+    # own: leg motors only; a neck that just holds still must not water down the average
     sway = np.sqrt(np.maximum(m2 / T[:, None] - (m1 / T[:, None]) ** 2, 0))                            # how much the body rocks and bobs around its own mean
-    e.close(); return dict(own=own.mean(1), own_j=own.max(1), rock=np.degrees(np.hypot(sway[:, 0], sway[:, 1])), bob=sway[:, 2] * 1000, fj=fj / T[:, None], steady=25 + (lj / T[:, None] * cool).max(1), won=won, fell=fell, x=x, y=y, T=T, frac=frac * e.dt / T, en=en, slip=slip, belly=belly * e.dt / T, hot=hot)
+    warm = minutes_to(e.servo, lj / T[:, None]) if hasattr(e.servo, "r_case_air") else fj * 0 + 60
+    e.close(); return dict(warm=warm[:, e.leg > 0], own=own[:, e.leg > 0].mean(1), own_j=own.max(1), rock=np.degrees(np.hypot(sway[:, 0], sway[:, 1])), bob=sway[:, 2] * 1000, fj=fj / T[:, None], steady=25 + (lj / T[:, None] * cool).max(1), won=won, fell=fell, x=x, y=y, T=T, frac=frac * e.dt / T, en=en, slip=slip, belly=belly * e.dt / T, hot=hot)
 
 
 def evaluate(policy, n=100, distance=1.0, seed=12345, time_limit=None, randomize=1.0, speed=None, servo=None, target_fn=None, dr=None, raw=False):
@@ -550,7 +562,7 @@ def evaluate(policy, n=100, distance=1.0, seed=12345, time_limit=None, randomize
     return dict(n=n, distance_m=distance, success=int(won.sum()) / n, wilson95=[f(lo), f(hi)], fell=int(r["fell"].sum()), too_slow=int((~won & ~r["fell"]).sum()),
                 speed_mps=f((x / T)[m].mean(), 4), speed_all=f((x / T).mean(), 4), drift_m=f(np.abs(r["y"][m]).mean()), drift_p95_m=f(np.percentile(np.abs(r["y"][m]), 95)),
                 torque_frac=f(r["frac"][m].mean()), torque_frac_worst=f(r["frac"].max()), joint_frac=f(r["fj"][m].mean(0).max()), joint_frac_worst=f(r["fj"].max()), steady_C=f(np.median(r["steady"]), 0), steady_C_worst=f(r["steady"].max(), 0), energy_J_per_m=f((r["en"] / go)[m].mean(), 1), power_W=f((r["en"] / T)[m].mean(), 2),
-                slip_per_m=f((r["slip"] / go)[m].mean()), belly_share=f(r["belly"][m].mean()), own_frac=f(r["own"][m].mean()), own_frac_worst=f(r["own"].max()), own_joint_worst=f(r["own_j"].max()), rock_deg=f(r["rock"][m].mean(), 2), bob_mm=f(r["bob"][m].mean(), 2), servo_max_C=f(r["hot"].max(), 0), time_limit_s=f(limit, 1))
+                slip_per_m=f((r["slip"] / go)[m].mean()), belly_share=f(r["belly"][m].mean()), own_frac=f(r["own"][m].mean()), own_frac_worst=f(r["own"].max()), own_hardest=f(r["own_j"].mean()), own_joint_worst=f(r["own_j"].max()), min_to_70C=f(np.median(r["warm"]), 1), min_to_70C_hottest=f(np.median(r["warm"].min(1)), 1), min_to_70C_worst=f(r["warm"].min(), 1), rock_deg=f(r["rock"][m].mean(), 2), bob_mm=f(r["bob"][m].mean(), 2), servo_max_C=f(r["hot"].max(), 0), time_limit_s=f(limit, 1))
 
 
 # ---------------------------------------------------------------- CMA-ES gait tuning
@@ -801,7 +813,7 @@ def teach(name, minutes=3., ppo=False, n=100, gaits=("trot", "walk"), keep=None,
         if (round(r["success"], 2), -r["drift_m"]) > (round(score["success"], 2), -score["drift_m"]): best = c
     if end and time.time() > end: return pause()
     r = evaluate(best, n); w = play(best); sh = play(best, 8., push=(2., .3)); lift = w["foot_height"][60:]; b.mkdir(exist_ok=True)
-    out = dict(n=n, successes=round(r["success"] * n), rate=r["success"], ci95=r["wilson95"], speed_m_s=r["speed_mps"], drift_m=r["drift_m"], mean_torque_fraction=r["torque_frac"], mean_own_stall_fraction=r["own_frac"], drift_p95_m=r["drift_p95_m"], body_rock_deg=r["rock_deg"], body_bob_mm=r["bob_mm"],
+    out = dict(n=n, successes=round(r["success"] * n), rate=r["success"], ci95=r["wilson95"], speed_m_s=r["speed_mps"], drift_m=r["drift_m"], mean_torque_fraction=r["torque_frac"], mean_own_stall_fraction=r["own_frac"], hardest_motor_own_stall_fraction=r["own_hardest"], minutes_to_70c=dict(typical_servo=r["min_to_70C"], hottest_servo_of_a_typical_robot=r["min_to_70C_hottest"], worst_servo_of_all_runs=r["min_to_70C_worst"], capped_at=60), drift_p95_m=r["drift_p95_m"], body_rock_deg=r["rock_deg"], body_bob_mm=r["bob_mm"],
                worst_joint_torque_fraction=r["joint_frac"], max_temperature_c=r["servo_max_C"], steady_temperature_c=r["steady_C"], steady_temperature_worst_c=r["steady_C_worst"],
                fell=r["fell"], too_slow=r["too_slow"], gait=best.gait_type, network=best.net is not None, full_stride_m_s=round(best.v_ref, 4), energy_j_per_m=r["energy_J_per_m"], power_w=r["power_W"],
                foot_lift_mm=np.round(np.percentile(lift, 98, axis=0) * 1000, 1).tolist(), foot_air_share=np.round(w["air"][50:].mean(0), 2).tolist(), foot_slip_per_m=r["slip_per_m"], belly_share=r["belly_share"],
