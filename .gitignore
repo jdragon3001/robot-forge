@@ -15,3 +15,4 @@ machines/*/build/firmware/native-*
 machines/*/build/firmware/compile.log
 machines/*/build/print/*.gcode
 machines/*/build/firmware/*/build/
+out/checks/app/
