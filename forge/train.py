@@ -442,7 +442,7 @@ class Controller:
         r = lambda a: np.round(np.asarray(a, float), 7).tolist()
         d = dict(format="robot-forge/walk-1", joints=self.meta["joints"], neutral=self.meta["neutral"], limits=self.meta["limits"], gait_type=self.gait_type,
                  gait=dict(zip(GP, r(self.gait))), leg_phase=PHASES[self.gait_type], v_ref=self.v_ref, ctrl_hz=1 / CTRL_DT, residual_rad=RESIDUAL,
-                 yaw_hold=YAW_HOLD if self.heading_hold else 0, obs=OBS, model=os.path.relpath(self.xml, Path(path).parent), meta=self.meta)
+                 yaw_hold=YAW_HOLD if self.heading_hold else 0, obs=OBS, model=os.path.relpath(self.xml, Path(path).parent), meta={k: v for k, v in self.meta.items() if k != "contacts"})
         if self.net: d.update(obs_mean=r(self.mean), obs_std=r(self.std), layers=[dict(W=r(W.T), b=r(b)) for W, b in self.net], activation="tanh, last layer clipped to [-1,1]")
         Path(path).parent.mkdir(parents=True, exist_ok=True); Path(path).write_text(json.dumps(d)); return path
 
@@ -792,6 +792,9 @@ def teach(name, minutes=3., ppo=False, n=100, gaits=("trot", "walk"), keep=None,
     """Tune, optionally refine with PPO, judge on n fresh random robots, and write every file the forge needs.
     slice_min: stop after about that many minutes and return None; the same call later carries on (build/.walk_state.pkl)."""
     t0 = time.time(); b = Path(name) if (Path(name) / "robot.xml").exists() else ROOT / "machines" / name / "build"; meta = machine_meta(b); xml = b / "robot.xml"; info = {}; fast = {**meta, "timestep": .004}; end = t0 + slice_min * 60 if slice_min else None
+    if (ROOT / "machines" / name / "design.py").exists():                      # learn on the quick rubber ball; choose, judge and film on the foot as it is built
+        from . import feet; from .assembly import load
+        meta = {**meta, "contacts": feet.real(load(name))}
     key = hashlib.sha256(xml.read_bytes() + repr((sorted(meta.items(), key=str), minutes, ppo, gaits, keep)).encode()).hexdigest(); sf = b / ".walk_state.pkl"; S = {}
     if slice_min and sf.exists():
         S = pickle.loads(sf.read_bytes())
@@ -828,7 +831,7 @@ def teach(name, minutes=3., ppo=False, n=100, gaits=("trot", "walk"), keep=None,
                worst_joint_torque_fraction=r["joint_frac"], max_temperature_c=r["servo_max_C"], steady_temperature_c=r["steady_C"], steady_temperature_worst_c=r["steady_C_worst"],
                fell=r["fell"], too_slow=r["too_slow"], gait=best.gait_type, network=best.net is not None, full_stride_m_s=round(best.v_ref, 4), energy_j_per_m=r["energy_J_per_m"], power_w=r["power_W"],
                foot_lift_mm=np.round(np.percentile(lift, 98, axis=0) * 1000, 1).tolist(), foot_air_share=np.round(w["air"][50:].mean(0), 2).tolist(), foot_slip_per_m=r["slip_per_m"], belly_share=r["belly_share"],
-               shove=dict(sideways_m_s=.3, force_n=round(sh["push_N"], 2), fell=sh["fell"]), commands=_command_test(best), test="walk 1 m along +x without falling, each run a new random robot and floor",
+               shove=dict(sideways_m_s=.3, force_n=round(sh["push_N"], 2), fell=sh["fell"]), commands=_command_test(best), test="walk 1 m along +x without falling, each run a new random robot and floor", foot="as built" if meta.get("contacts") else "rubber ball",
                randomised={**DR, **meta["dr"], "servo": "ServoParams.sample, 30% weak copies"}, training=info, seconds=round(S["spent"] + time.time() - t0))
     best.save(b / "policy.json"); export_c(Controller.load(b / "policy.json"), b / "policy.h")      # from the file, so the header holds the same rounded numbers
     for f, p in (("walk", w), ("shove", sh)): np.savez_compressed(b / f"{f}.npz", **{k: p[k] for k in ("t", "root_pos", "root_quat", "q", "foot_height", "push_t", "push_N")})
