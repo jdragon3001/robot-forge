@@ -91,7 +91,7 @@ def render(name, minutes):
     sc.render.engine = "CYCLES"; pr = bpy.context.preferences.addons["cycles"].preferences; mac = sys.platform == "darwin"
     if mac: pr.compute_device_type = "METAL"; pr.get_devices(); [setattr(x, "use", x.type == "METAL") for x in pr.devices]
     sc.cycles.device = "GPU" if mac else "CPU"; sc.cycles.samples = p["spp"]; sc.cycles.use_adaptive_sampling = False; sc.cycles.max_bounces = 2;
-    sc.cycles.use_denoising = True; sc.cycles.denoiser = "OPENIMAGEDENOISE"; sc.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"        # removes the renderer's own grain (the pigment is in the albedo it gets to see); develop() adds a phone's
+    sc.cycles.use_denoising = True; sc.cycles.denoiser = "OPENIMAGEDENOISE"; sc.cycles.denoising_prefilter = "FAST"; sc.cycles.denoising_quality = "BALANCED"; sc.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"        # removes the renderer's own grain (the pigment is in the albedo it gets to see); develop() adds a phone's
     sc.render.use_persistent_data = True
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W, H, 100; sc.view_settings.view_transform = "Raw"; sc.render.use_border = sc.render.use_crop_to_border = True
     sc.render.image_settings.file_format = "OPEN_EXR"; sc.render.image_settings.color_mode = "RGB"; sc.render.image_settings.color_depth = "16"; f_px = PHONE["f_mm"] / PHONE["sensor_w"] * W

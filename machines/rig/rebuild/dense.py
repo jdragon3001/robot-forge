@@ -140,7 +140,7 @@ def _image(k, half):
     return S["img"][k, half]
 
 
-def _rays(K, shape): y, x = np.mgrid[:shape[0], :shape[1]].astype(np.float32); return np.stack([(x - K[0, 2]) / K[0, 0], (y - K[1, 2]) / K[1, 1], np.ones_like(x)])
+def _rays(K, shape): y, x = np.mgrid[:shape[0], :shape[1]].astype(np.float32); return np.stack([(x - K[0, 2]) / K[0, 0], (y - K[1, 2]) / K[1, 1], np.ones_like(x)]).astype(np.float32)
 
 
 def _score(k, half, depths, wins):
@@ -172,17 +172,24 @@ def _peak(V):
     d = np.where(den < -1e-6, .5 * (a - c) / np.minimum(den, -1e-6), 0); return i + np.clip(d, -1, 1), V.max(0), (b > 0) & (b < len(V) - 1)
 
 
+def sheet(P, K, shape):
+    """Depth map of the printed sheet (the plane z = 0), and where it is."""
+    r = np.einsum("ji,jhw->ihw", P[:3, :3], _rays(K, shape)); o = -P[:3, :3].T @ P[:3, 3]; t = -o[2] / np.minimum(r[2], -1e-6); return t.astype(np.float32), (r[2] < -1e-3) & (np.hypot(o[0] + t * r[0], o[1] + t * r[1]) < ROI["plate_r"] - 1)
+
+
 def coarse(arg):
     path, k = arg; S = _open(path); I, K, _ = _image(k, True); P = S["P"][k]; b = np.array([[x, y, z, 1] for x in (-1, 1) for y in (-1, 1) for z in (0, 1)]) * (ROI["plate_r"] / 1.41, ROI["plate_r"] / 1.41, BOX[1, 2], 1); z = (b @ P.T)[:, 2]; a = np.radians(24)
     z0, z1 = z.min() - 3, z.max() + 3; n = int((1 / z0 - 1 / z1) * K[0, 0] * z.mean() * np.tan(a) / 1.0); inv = np.linspace(1 / z1, 1 / z0, n)               # steps of about one pixel in a neighbour 24 degrees away
     V, vi, m = _score(k, True, [float(1 / q) for q in inv], (9, 5)); D, s = np.zeros(I.shape), np.zeros(I.shape)
     for U, v, least in zip(V, vi, (.7, .75)):                                              # the small window only where the large one straddles an edge
         i, sc, ok = _peak(U); ok &= m & (sc > least) & (v > 6) & (D == 0); D = np.where(ok, 1 / np.interp(i, np.arange(n), inv), D); s = np.where(ok, sc, s)
+    t, disc = sheet(P, K, I.shape)                                                          # the sheet is seen at a slant, so it gets its own guess; seeing it proves that the air above it is empty
+    for U in _score(k, True, [t], (9, 5))[0]: ok = disc & m & (U[0] > np.maximum(s, .75)); D = np.where(ok, t, D); s = np.where(ok, U[0], s)
     np.savez(Path(path).parent / f"d0_{k}.npz", D=D.astype(np.float32), s=s.astype(np.float32), K=K); return float((D > 0).mean())
 
 
 def fine(arg):
-    path, k, reach, step, win = arg; S = _open(path); I, K, m = _image(k, False); G = np.load(Path(path).parent / "grid.npz"); D0, cos = raycast(G["sdf"], G["lo"], float(G["h"]), S["P"][k], K, I.shape); off = np.arange(-reach, reach + 1e-6, step, np.float32); r = np.einsum("ji,jhw->ihw", S["P"][k][:3, :3], _rays(K, I.shape)); o = -S["P"][k][:3, :3].T @ S["P"][k][:3, 3]; t = -o[2] / np.minimum(r[2], -1e-6); mat = (D0 == 0) & (np.hypot(o[0] + t * r[0], o[1] + t * r[1]) < ROI["plate_r"] - 1); D0 = np.where(mat, t, D0); cos = np.where(mat, .5, cos); base = np.where(D0 > 0, D0, 300).astype(np.float32)
+    path, k, reach, step, win = arg; S = _open(path); I, K, m = _image(k, False); G = np.load(Path(path).parent / "grid.npz"); D0, cos = raycast(G["sdf"], G["lo"], float(G["h"]), S["P"][k], K, I.shape); off = np.arange(-reach, reach + 1e-6, step, np.float32); t, disc = sheet(S["P"][k], K, I.shape); mat = (D0 == 0) & disc; D0 = np.where(mat, t, D0); cos = np.where(mat, .5, cos); base = np.where(D0 > 0, D0, 300).astype(np.float32)
     (V,), (vi,), _ = _score(k, False, (base + np.float32(o) for o in off), (win,)); i, s, ok = _peak(V); D = base + np.interp(i, np.arange(len(off)), off); D[~(ok & m & (D0 > 0) & (s > .6) & (vi > 6) & (cos > .15))] = 0
     np.savez(Path(path).parent / f"d1_{k}.npz", D=D.astype(np.float32), s=(s * cos).astype(np.float32), K=K); return float((D > 0).sum() / max(1, (D0 > 0).sum()))
 
@@ -264,14 +271,17 @@ def surface_net(g):
 
 def run(photos, out, line=100.0):
     t0 = time.time(); photos, out = Path(photos), Path(out); seen = json.loads((out / "markers.json").read_text()); log = dict(method="cpu", photos_given=len(list(photos.glob("*.jpg")))); T = lambda: round(time.time() - t0)
-    names, P, f, k1, c, pts = bundle(photos, seen, log); log["s_poses"] = T(); nb = near(P, 6, 38, 6); nb = np.array([x + [-1] * (6 - len(x)) for x in nb]); w = out / "dense"; w.mkdir(exist_ok=True); path = str(w / "scene.npz"); np.savez(path, photos=str(photos), names=np.array(names), P=P, f=f, k1=k1, c=c, nb=nb, pts=pts)
+    w = out / "dense"; w.mkdir(exist_ok=True); sc = w / "scene.npz"; path = str(sc); fresh = lambda f, than: f.exists() and f.stat().st_mtime > than.stat().st_mtime      # stopped half way: finished steps are kept
+    if fresh(sc, out / "markers.json"): z = np.load(sc); names, P, nb = [str(n) for n in z["names"]], z["P"], z["nb"]; log = json.loads(str(z["log"]))
+    else:
+        names, P, f, k1, c, pts = bundle(photos, seen, log); log["s_poses"] = T(); nb = near(P, 6, 38, 6); nb = np.array([x + [-1] * (6 - len(x)) for x in nb]); np.savez(sc, photos=str(photos), names=np.array(names), P=P, f=f, k1=k1, c=c, nb=nb, pts=pts, log=json.dumps(log, default=float))
     with ProcessPoolExecutor(JOBS, mp_context=get_context("spawn")) as ex:
         def load(tag, tol): z = [np.load(w / f"{tag}_{k}.npz") for k in range(len(names))]; K = [a["K"] for a in z]; return confirm([a["D"] for a in z], K, P, nb, tol), [a["s"] for a in z], K
-        got = list(ex.map(coarse, [(path, k) for k in range(len(names))])); D, S, K = load("d0", 2.0); print(f"{T()} s: rough depths for {np.mean(got):.0%} of the pixels, confirmed {np.mean([(d > 0).mean() for d in D]):.0%}", flush=True)
+        list(ex.map(coarse, [(path, k) for k in range(len(names)) if not fresh(w / f"d0_{k}.npz", sc)])); D, S, K = load("d0", 2.0); print(f"{T()} s: rough depths, confirmed by other photos, for {np.mean([(d > 0).mean() for d in D]):.0%} of the pixels", flush=True)
         g = tidy(fuse(D, S, K, P, 1.0, 3.0), 1.0); surface_net(g).export(out / "rough.ply")
         for reach, step, win, h, tol, blur in ((2.0, .2, 11, .6, .8, .8), (.8, .1, 9, .4, .4, .6)):
             np.savez(w / "grid.npz", sdf=g[0], lo=g[1], h=g[2]); got = list(ex.map(fine, [(path, k, reach, step, win) for k in range(len(names))])); D, S, K = load("d1", tol); g = tidy(fuse(D, S, K, P, h, 1.5, g), blur); print(f"{T()} s: within {reach} mm, {np.mean(got):.0%} of the surface pixels measured", flush=True)
-    m = surface_net(g); m.apply_scale(line / 100); m.export(out / "rebuilt.ply"); log.update(faces=len(m.faces), watertight=bool(m.is_watertight), mm_per_unit=1.0, printed_line_mm=line, scale_uncertainty_pct=round(abs(log["scale_from_free_markers"] - 1) * 100, 4), s_total=T(), jobs=JOBS); (out / "scale.json").write_text(json.dumps(log, indent=1)); print(log); return m
+    m = surface_net(g); m.apply_scale(line / 100); m.export(out / "rebuilt.ply"); log.update(faces=len(m.faces), watertight=bool(m.is_watertight), mm_per_unit=1.0, printed_line_mm=line, scale_uncertainty_pct=round(abs(log["scale_from_free_markers"] - 1) * 100, 4), s_total=T(), jobs=JOBS); (out / "scale.json").write_text(json.dumps(log, indent=1, default=float)); print(log); return m
 
 
 if __name__ == "__main__":
