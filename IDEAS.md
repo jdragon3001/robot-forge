@@ -55,4 +55,5 @@ C. Each leg hangs on two M2 screws in the nylon horn arm: about 21 MPa, 42 at do
 - Orders: Tuck needs ten shops, so shipping may cost as much as the electronics. Move the capacitor, the small board, the ties and the battery lead to shops already used.
 - Tuck: an inline 10 A fuse and a charger that can be set to 0.45 A belong on the list. A tenth servo costs almost nothing (price break at 10).
 - Lamp robots: a `head_round` field (2.8 to 4.6) so that a face can be really round; today every screen head is a soft box.
-- Polish reviews of the app were not held.
+- Pip gets a body outline and a muzzle of its own; today it is Tuck's frame with other skin (round 2).
+- Build: a switch for the parts left over from Tuck if you already built one. The step number in the address. Something to scan on Orbit's plate (round 2).
