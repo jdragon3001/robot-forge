@@ -32,6 +32,20 @@ on top of the servo's own 2-32 ms, supply 0.94-1.04 of 5 V, horn angles +-2 deg,
 Both are trots with real steps. Turning reaches about 60% of the rate asked for. Backwards and half speed work. Stopping is built in (feet stay down at zero speed) but was not measured by itself.
 **The shipped Tuck gait is Sesame's, unchanged.** Wall time: Sesame took 20 min of computing on the crowded laptop (16 rounds); Tuck 4 min of judging and no training.
 
+## The real foot (Tuck)
+`robot.xml` stands on 8 mm rubber balls. The built foot is a flat 8 mm rubber disc in a wider printed foot. Bend the knee past about 19 deg and the plastic edge is lower than the pad (measured on the CAD: 0.6 mm at 24 deg, 1.3 mm at 30, 3.2 mm at 46).
+The shipped gait bends the front knees that far, so **56% of the robot's weight rides on bare plastic, both front feet entirely**. The runs in the tables above used the ball. `forge/feet.py` now builds the real foot, and C5 and C6 use it.
+
+| foot and gait | walks 1 m | speed | sideways drift, mean / 95% | body rocks |
+|---|---|---|---|---|
+| **real foot, shipped gait (the official C5)** | **100 of 100 (96.3-100%)** | 89 mm/s | 150 / 459 mm | 3.2 deg |
+| rubber strip round the edge, shipped gait | 100 of 100 (96.3-100%) | 94 mm/s | 92 / 241 mm | 3.0 deg |
+| real foot, spare gait with straighter front knees | 100 of 100 (96.3-100%) | 85 mm/s | 99 / 279 mm | 1.8 deg |
+
+- So it walks as built, but wanders more. A strip is not needed to walk. The spare gait (`machines/tuck/gaits/rubber_down.json`) puts 94% of the weight on rubber without any new part; it is the better next step, and needs C5, C6 and C7 again.
+- Plastic friction is 0.3 against rubber's 0.8, and both are scaled together at random (plastic 0.15-0.41). Source: dry printed PLA, static, 0.2-0.3 ([tribology.rs, 2024](https://tribology.rs/journals/2024/2024-1/9-1546.pdf), read as a search extract, not the full paper; its counter-surface may not be a floor). Other papers give 0.37-0.75, which is kinder. With plastic at 0.2, the low end of that source: 47 of 48 arrive, drift 201 mm mean.
+- The first row used its own seed; the other two share one seed. The strip is modelled as grip only, without its thickness.
+
 ## Weight, load and heat (Tuck)
 Three times the weight read only 46% of stall. Is the number hiding something? Measured, 16 random robots a row:
 

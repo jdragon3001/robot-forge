@@ -214,6 +214,11 @@ def _walk_model(path, meta):
             b.add_site(name=b.name + "_t", size=[.5] * 3)
             spec.add_sensor(name=b.name + "_touch", type=S.mjSENS_TOUCH, objtype=O.mjOBJ_SITE, objname=b.name + "_t")
     if meta.get("timestep"): spec.option.timestep = meta["timestep"]; spec.option.tolerance = 1e-5      # learning only: a third faster, same walk to 0.1 mm
+    for k, (link, pts, share) in enumerate(meta.get("contacts") or ()):           # the foot as built (forge/feet.py) instead of the ball
+        ball = spec.geom(meta["feet"][0]); spec.add_mesh(name=f"real{k}", uservert=np.ravel(pts).tolist())
+        spec.body(link).add_geom(name=f"real{k}", type=mujoco.mjtGeom.mjGEOM_MESH, meshname=f"real{k}", contype=ball.contype, conaffinity=ball.conaffinity, condim=4, friction=ball.friction, solref=ball.solref, solimp=ball.solimp, mass=0)
+    if meta.get("contacts"):
+        for f in meta["feet"]: g = spec.geom(f); g.contype = g.conaffinity = 0      # the ball stays as a marker only
     if meta.get("step"):                                                          # a board lying across the way, 0.3 to 0.7 m ahead: one step up, one step down
         fl = next(g for g in spec.worldbody.geoms if g.type == mujoco.mjtGeom.mjGEOM_PLANE)
         spec.worldbody.add_geom(name="board", type=mujoco.mjtGeom.mjGEOM_BOX, size=[.2, 3, meta["step"] / 2], pos=[.5, 0, meta["step"] / 2], contype=fl.contype, conaffinity=fl.conaffinity,
@@ -282,6 +287,10 @@ class WalkEnvBatch:
         self.clear = meta.get("clearance") or float(np.clip(.2 * self.h0, .006, .015))        # m, how high a foot must get to count as a step
         self.s_body = np.array([m.sensor_adr[i] for i in range(m.nsensor) if m.sensor(i).name.endswith("_touch") and m.sensor(i).name[:-6] not in meta["feet"]])
         self.mass = float(m.body_mass.sum())
+        self.grip = None                                                       # each surface's friction as a share of rubber's; None: everything grips alike
+        if meta.get("contacts"):
+            self.grip = np.full(m.ngeom, .3 / .8); self.grip[m.geom_type == mujoco.mjtGeom.mjGEOM_PLANE] = 1e-3      # the larger of the two counts, so the floor steps back
+            for k, c in enumerate(meta["contacts"]): self.grip[m.geom(f"real{k}").id] = c[2]
         self.servo = (servo or default_servo)(n, meta, np.random.default_rng(seed + 991), m.opt.timestep, randomize)
         self.set_gait(gait if gait is not None else G_0, gait_type, v_ref)
         z = lambda *s: np.zeros((n, *s))
@@ -323,7 +332,7 @@ class WalkEnvBatch:
         for a, i in enumerate(ids):
             m = self.models[i]
             # MuJoCo takes the LARGER friction of the two touching geoms, so both sides must change
-            m.geom_friction[:, 0] = fr[a]; m.opt.gravity[:] = 9.81 * self.g[i]
+            m.geom_friction[:, 0] = fr[a] * (1 if self.grip is None else self.grip); m.opt.gravity[:] = 9.81 * self.g[i]
             m.body_mass[:] = self.m.body_mass * mass[a]; m.body_mass[b] += pay[a] * self.mass
             m.body_inertia[:] = self.m.body_inertia * mass[a][:, None]; m.body_ipos[b] = self.m.body_ipos[b] + com[a]
         s = self.state[ids, 0]; s[:] = 0; nq = self.m.nq
