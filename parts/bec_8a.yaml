@@ -28,15 +28,16 @@ electrical:
 servo: null
 holes: []
 pins: []
-price_usd: 18.79
+price_usd: 16.99
 pack:
   qty: 1
-  price_usd: 18.79
-link: https://motionrc.com/products/ztw-ubec-8a-g2-peak-15a-adjustable-output-voltage-external-bec-ztw3040011
+  price_usd: 16.99
+link: https://ztwesc.com/products/ztw-ubec-8a-g2-peak-15a-adjustable-output-voltage-5v-6v-7-4v-8-4v-external-bec
 link_checked:
   date: '2026-12-23'
   how: fetched
 alt_links:
+- https://motionrc.com/products/ztw-ubec-8a-g2-peak-15a-adjustable-output-voltage-external-bec-ztw3040011
 - https://buddyrc.com/products/ztw-ubec-g2-15a-external-5-0v-8-4v
 sources:
   l:
@@ -69,5 +70,5 @@ sources:
 assumed: []
 notes: 'For the 8 leg servos: 8 x 0.77 x 1.25 = 7.7 A. Two shops print "8A continuous, 15A peak"; neither says what cooling that needs, so give it air and
   test it warm. INPUT FLOOR 7.0 V (3.5 V a cell): below it nothing is promised and no dropout is published, so firmware must stop the legs at 7.0 V measured
-  under load. Set the jumper to 5.0 V before the servos are plugged in.'
+  under load. Set the jumper to 5.0 V before the servos are plugged in. PRICE: $16.99 at the store of ZTW itself is a sale price (regular $19.99), in stock 2026-12-23, shipping not included; the same part is $18.79 at Motion RC, $19.99 at BuddyRC, $21.99 on Amazon.'
 trust: two_sources_agree
