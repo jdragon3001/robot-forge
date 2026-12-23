@@ -10,7 +10,7 @@ import numpy as np
 from ..assembly import Machine, Screw, Joint, Wire, Step, part
 from .. import partslib as P, rules as R
 from . import walker as W
-from .walker import F, Build, WalkerSpec, joint_cut, joint_hardware, m_servo, servo_visual, neck_mount, PILOT, CLR, DARK, STEEL, BRASS, HEADQ, _yz
+from .walker import F, Build, WalkerSpec, joint_cut, joint_hardware, m_servo, servo_visual, neck_mount, PILOT, CLR, DARK, STEEL, BRASS, _yz
 from .solid import box, cyl, rrect, supere, loft, prism, hull, union, put, frame, tm, slab, CS
 
 
@@ -103,7 +103,7 @@ def column(b, s, z, d):
 
 def light(b, s, ws, z):
     """The head's front half with an LED ring behind a white disc."""
-    hb, hf, hz, Wd, H = z.hb, z.hf, z.hz, ws.head_w, ws.head_h; q = HEADQ; up = frame((0, 0, hz), (0, 1, 0), (1, 0, 0)); fx = (1, 0, 0)
+    hb, hf, hz, Wd, H = z.hb, z.hf, z.hz, ws.head_w, ws.head_h; q = W.HEADQ[ws.skin] if isinstance(W.HEADQ, dict) else W.HEADQ; up = frame((0, 0, hz), (0, 1, 0), (1, 0, 0)); fx = (1, 0, 0)
     r = lambda x, dw, p=q: (supere(Wd / 2 - dw, H / 2 - dw, p), x)
     xv = hf - 7.0; xe = hf + 13; fl = s.flare
     out = put(loft([r(hb + .1, 0), r(xv - 3, 0), r(xv + 1, -.2, 3.2), r(xe - 1.2, -fl, 2.6), r(xe, -fl + .4, 2.6)]), up)

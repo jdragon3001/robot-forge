@@ -130,7 +130,22 @@ C_EDGE = 0.055      # mm lost along the outline: printed lines have round edges
 C_BRIDGE = 0.32     # extra plastic in the first solid layer over sparse infill, laid as thick bridges
 C_RIM = 0.21        # mm of extra plastic along the edge of the sparse area: the infill anchors
 C_SPREAD = 0.95     # share of a 0.45 mm rim round floors and roofs that is solid too
+TOL = 0.004         # mm: outline points closer to a straight line than this are dropped before the 2D work
 _mass = {}
+
+
+def _kept(key, mesh, work):
+    """The number for this mesh and these settings, from .tmp/mass when it was worked out before. The rules' own text is in the key."""
+    import hashlib, inspect
+    from pathlib import Path
+    h = hashlib.sha256(mesh.vertices.tobytes() + mesh.faces.tobytes() + repr((key[1:], FLOW, ORCA_DENSITY, LAYER_HEIGHT, TOL, C_EDGE, C_BRIDGE, C_RIM, C_SPREAD, MIN_SPARSE_AREA)).encode() + inspect.getsource(_solid_volume).encode()).hexdigest()[:32]
+    f = Path(__file__).resolve().parents[1] / ".tmp/mass" / h
+    try: return float(f.read_text())
+    except (OSError, ValueError): pass
+    v = work()
+    try: f.parent.mkdir(parents=True, exist_ok=True); t = f.with_suffix(f".{__import__('os').getpid()}"); t.write_text(repr(v)); t.replace(f)
+    except OSError: pass
+    return v
 
 
 def printed_mass_g(mesh, material="PLA", walls=WALL_LOOPS, infill=INFILL, up=(0, 0, 1)):
@@ -139,8 +154,7 @@ def printed_mass_g(mesh, material="PLA", walls=WALL_LOOPS, infill=INFILL, up=(0,
     Falls back to a volume and area formula when the mesh is not a clean solid. Accuracy: research/print.md."""
     key = (hash(mesh), material, walls, infill, tuple(up))
     if key not in _mass:
-        v = _solid_volume(mesh, walls, infill, up)
-        _mass[key] = 0.0 if v is None else ORCA_DENSITY[material] * FLOW[material] * v / 1000
+        _mass[key] = _kept(key, mesh, lambda: ORCA_DENSITY[material] * FLOW[material] * (_solid_volume(mesh, walls, infill, up) or 0.0) / 1000)
     return _mass[key]
 
 
@@ -158,7 +172,7 @@ def _solid_volume(mesh, walls, infill, up):
         solid = V * (1 - max(0.0, 1 - A * t / V / 2) ** 2)
         return solid + infill * (V - solid)
     z0, z1 = m.bounds[:, 2]; n = max(1, round((z1 - z0) / LAYER_HEIGHT)); h = (z1 - z0) / n
-    S = [man.slice(float(z0 + (i + .5) * h)) for i in range(n)]; J = mf.JoinType.Miter; none = mf.CrossSection(); prev = none; total = 0.0
+    S = [man.slice(float(z0 + (i + .5) * h)).simplify(TOL) for i in range(n)]; J = mf.JoinType.Miter; none = mf.CrossSection(); prev = none; total = 0.0
     rim = lambda c: sum(float(np.linalg.norm(p - np.roll(p, 1, 0), axis=1).sum()) for p in c.to_polygons())
     for i, s in enumerate(S):
         inner = s.offset(-t, J); core = none if i < BOTTOM_LAYERS or i >= n - TOP_LAYERS else inner
