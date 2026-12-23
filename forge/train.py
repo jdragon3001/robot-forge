@@ -106,7 +106,7 @@ class BankServo:
          "c_wind c_case idle half_play touch_at v_start delay_steps drive_steps").split()
 
     def __init__(self, n, meta, rng, dt, k, params=None):
-        self.J = J = len(meta["joints"]); nom = getattr(servo_mod, meta.get("servo", "MG90S")); lib = params
+        self.J = J = len(meta["joints"]); full = getattr(servo_mod, meta.get("servo", "MG90S")); nom = servo_mod.replace(full, stall_torque=full.stall_torque * meta.get("strength", 1.)); lib = params
         self.dt, self.r, self.k_rand = dt, meta.get("r_source", .15), k
         if lib is None:
             lib = [nom] * J
@@ -114,7 +114,7 @@ class BankServo:
         bank = servo_mod.ServoBank(lib, dt); self.frame = bank.frame_steps
         self.lib = {f: np.asarray(getattr(bank, f)).reshape(-1, J) for f in self.F}
         self.lib["armature"], self.lib["damping"] = (np.array([getattr(p, f) for p in lib]).reshape(-1, J) for f in ("armature", "damping"))
-        self.lib["rated"] = np.full_like(self.lib["k"], bank.t_stall[0])          # load is judged against the datasheet stall, not the weak unit's own
+        self.lib["rated"] = np.full_like(self.lib["k"], servo_mod.ServoBank([full], dt).t_stall[0])          # load is judged against the datasheet stall, not the weak unit's own
         for f, a in self.lib.items(): setattr(self, f, np.repeat(a[:1], n, 0))
         self.centre = np.array(meta.get("servo_centre", np.mean(meta["limits"], 1)), float)
         z = lambda: np.zeros((n, J)); self.setpoint, self.pending, self.duty, self.play, self.heat = z(), z(), z(), z(), z()
@@ -212,6 +212,10 @@ def _walk_model(path, meta):
             b.add_site(name=b.name + "_t", size=[.5] * 3)
             spec.add_sensor(name=b.name + "_touch", type=S.mjSENS_TOUCH, objtype=O.mjOBJ_SITE, objname=b.name + "_t")
     if meta.get("timestep"): spec.option.timestep = meta["timestep"]
+    if meta.get("step"):                                                          # a board lying across the way, 0.3 to 0.7 m ahead: one step up, one step down
+        fl = next(g for g in spec.worldbody.geoms if g.type == mujoco.mjtGeom.mjGEOM_PLANE)
+        spec.worldbody.add_geom(name="board", type=mujoco.mjtGeom.mjGEOM_BOX, size=[.2, 3, meta["step"] / 2], pos=[.5, 0, meta["step"] / 2], contype=fl.contype, conaffinity=fl.conaffinity,
+                                condim=fl.condim, friction=fl.friction, solref=fl.solref, solimp=fl.solimp)
     return spec.compile(), base.name
 
 
@@ -308,7 +312,7 @@ class WalkEnvBatch:
         self.fric[ids] = fr = u(*D["friction"], mid=.9) if self.k else .9
         self.delay[ids] = u(*D["delay"])
         self.vb[ids] = u(*D["v_bus"], mid=self.meta.get("v_nom", 5.)) if self.k else self.meta.get("v_nom", 5.)
-        tilt, az = u(0, math.radians(D["tilt_deg"])), r.uniform(0, 2 * np.pi, G)[ids % G] if G < self.n else r.uniform(0, 2 * np.pi, q)
+        tilt, az = u(*np.radians(D["tilt_deg"] if isinstance(D["tilt_deg"], tuple) else (0, D["tilt_deg"]))), r.uniform(0, 2 * np.pi, G)[ids % G] if G < self.n else r.uniform(0, 2 * np.pi, q)
         self.g[ids] = np.stack([np.sin(tilt) * np.cos(az), np.sin(tilt) * np.sin(az), -np.cos(tilt)], 1)
         mass, pay, com = u(*D["mass"], self.m.nbody), u(*D["payload"]), u(-D["com"], D["com"], 3)
         self.horn[ids] = u(-D["horn"], D["horn"], self.J); self.imu[ids] = u(-D["imu_tilt"], D["imu_tilt"], 3)
@@ -394,7 +398,7 @@ class WalkEnvBatch:
                                     self.servo_strength(), self.delay[:, None] * 25, self.g[:, :2] * 10], 1)
         for o in (self.obs, self.priv): np.nan_to_num(o, copy=False, posinf=0, neginf=0); np.clip(o, -10, 10, out=o)
         return self.obs, rew, fell, dict(frac=frac / self.sub, power=power / self.sub, slip=slip, belly=belly, touch=touch, foot_h=self.sens[:, 0, self.s_pos] - self.foot_r, frac_j=frac_j, loss_j=loss / self.sub, yaw=yaw,
-                                         ds=np.linalg.norm(self.qp[:, self.rq:self.rq + 2] - pos0, axis=1))
+                                         ds=np.linalg.norm(self.qp[:, self.rq:self.rq + 2] - pos0, axis=1), lean=np.stack([R[:, 0, 2], R[:, 1, 2], h], 1))
 
     def servo_strength(self):
         s = self.servo; return (s.t_stall / s.rated if hasattr(s, "rated") else s.s).mean(1, keepdims=True)
@@ -517,18 +521,20 @@ def pool():
 def _eval_chunk(policy, n, seed, distance, limit, v, randomize, servo, dr, target_fn=None):
     e = WalkEnvBatch(policy.xml, policy.meta, n, seed, servo, randomize, policy.gait, policy.gait_type, policy.v_ref, dr=dr)
     e.cmd[:] = [v, 0]; e.heading_hold = policy.heading_hold; o, _ = e.observe()
-    live, won, fell = np.ones(n, bool), np.zeros(n, bool), np.zeros(n, bool); T, x, y, frac, peak, en, slip, belly, hot = np.zeros((9, n)); fj, lj = np.zeros((2, n, e.J))
+    live, won, fell = np.ones(n, bool), np.zeros(n, bool), np.zeros(n, bool); T, x, y, frac, peak, en, slip, belly, hot = np.zeros((9, n)); fj, lj = np.zeros((2, n, e.J)); m1, m2 = np.zeros((2, n, 3))
     for k in range(int(limit / e.dt)):
         if target_fn: o, _, f, i = e.apply(np.clip(target_fn(k * e.dt, e), *e.lim.T))
         else: o, _, f, i = e.step(policy.act(o))
         x, y = np.where(live, e.qp[:, e.rq], x), np.where(live, e.qp[:, e.rq + 1], y)
         frac += live * i["frac"]; en += live * i["power"] * e.dt; slip += live * i["slip"] * e.dt / 4; belly += live * i["belly"]; T += live * e.dt
-        fj += live[:, None] * i["frac_j"] * e.dt; lj += live[:, None] * i["loss_j"] * e.dt
+        fj += live[:, None] * i["frac_j"] * e.dt; lj += live[:, None] * i["loss_j"] * e.dt; m1 += live[:, None] * i["lean"] * e.dt; m2 += live[:, None] * i["lean"] ** 2 * e.dt
         if hasattr(e.servo, "temperature"): hot = np.maximum(hot, live * e.servo.temperature.max(1))
         fell |= live & f; won |= live & ~f & (x >= distance); live &= ~(fell | won)
         if not live.any(): break
     cool = e.servo.r_wind_case + e.servo.r_case_air if hasattr(e.servo, "r_case_air") else 0
-    e.close(); return dict(fj=fj / T[:, None], steady=25 + (lj / T[:, None] * cool).max(1), won=won, fell=fell, x=x, y=y, T=T, frac=frac * e.dt / T, en=en, slip=slip, belly=belly * e.dt / T, hot=hot)
+    own = fj / T[:, None] * (e.servo.rated / e.servo.t_stall if hasattr(e.servo, "rated") else 1)      # load against what each motor itself can do, weak copies included
+    sway = np.sqrt(np.maximum(m2 / T[:, None] - (m1 / T[:, None]) ** 2, 0))                            # how much the body rocks and bobs around its own mean
+    e.close(); return dict(own=own.mean(1), own_j=own.max(1), rock=np.degrees(np.hypot(sway[:, 0], sway[:, 1])), bob=sway[:, 2] * 1000, fj=fj / T[:, None], steady=25 + (lj / T[:, None] * cool).max(1), won=won, fell=fell, x=x, y=y, T=T, frac=frac * e.dt / T, en=en, slip=slip, belly=belly * e.dt / T, hot=hot)
 
 
 def evaluate(policy, n=100, distance=1.0, seed=12345, time_limit=None, randomize=1.0, speed=None, servo=None, target_fn=None, dr=None, raw=False):
@@ -536,7 +542,7 @@ def evaluate(policy, n=100, distance=1.0, seed=12345, time_limit=None, randomize
 
     policy is a Controller. target_fn(t, env) -> joint targets (a module-level function) replaces it, for playing
     back someone else's gait. Robots that are upright but not there by time_limit count as failures, too_slow."""
-    v = speed or policy.v_ref; limit = time_limit or max(10., 3 * distance / v); w = min(WORKERS, max(1, n // 8)); sizes = [len(c) for c in np.array_split(range(n), w)]
+    v = speed or policy.v_ref; limit = time_limit or max(10., 3 * distance / v); sizes = [len(c) for c in np.array_split(range(n), max(1, round(n / 25)))]      # not by worker count: the same seed is the same robots on every computer
     fs = [pool().submit(_eval_chunk, policy, k, seed + 1000 * i, distance, limit, v, randomize, servo, dr, target_fn) for i, k in enumerate(sizes)]
     r = [f.result() for f in fs]; r = {k: np.concatenate([c[k] for c in r]) for k in r[0]}
     if raw: return r
@@ -544,7 +550,7 @@ def evaluate(policy, n=100, distance=1.0, seed=12345, time_limit=None, randomize
     return dict(n=n, distance_m=distance, success=int(won.sum()) / n, wilson95=[f(lo), f(hi)], fell=int(r["fell"].sum()), too_slow=int((~won & ~r["fell"]).sum()),
                 speed_mps=f((x / T)[m].mean(), 4), speed_all=f((x / T).mean(), 4), drift_m=f(np.abs(r["y"][m]).mean()), drift_p95_m=f(np.percentile(np.abs(r["y"][m]), 95)),
                 torque_frac=f(r["frac"][m].mean()), torque_frac_worst=f(r["frac"].max()), joint_frac=f(r["fj"][m].mean(0).max()), joint_frac_worst=f(r["fj"].max()), steady_C=f(np.median(r["steady"]), 0), steady_C_worst=f(r["steady"].max(), 0), energy_J_per_m=f((r["en"] / go)[m].mean(), 1), power_W=f((r["en"] / T)[m].mean(), 2),
-                slip_per_m=f((r["slip"] / go)[m].mean()), belly_share=f(r["belly"][m].mean()), servo_max_C=f(r["hot"].max(), 0), time_limit_s=f(limit, 1))
+                slip_per_m=f((r["slip"] / go)[m].mean()), belly_share=f(r["belly"][m].mean()), own_frac=f(r["own"][m].mean()), own_frac_worst=f(r["own"].max()), own_joint_worst=f(r["own_j"].max()), rock_deg=f(r["rock"][m].mean(), 2), bob_mm=f(r["bob"][m].mean(), 2), servo_max_C=f(r["hot"].max(), 0), time_limit_s=f(limit, 1))
 
 
 # ---------------------------------------------------------------- CMA-ES gait tuning
@@ -791,7 +797,7 @@ def teach(name, minutes=3., ppo=False, n=100, gaits=("trot", "walk"), keep=None,
         if (round(r["success"], 2), -r["drift_m"]) > (round(score["success"], 2), -score["drift_m"]): best = c
     if end and time.time() > end: return pause()
     r = evaluate(best, n); w = play(best); sh = play(best, 8., push=(2., .3)); lift = w["foot_height"][60:]; b.mkdir(exist_ok=True)
-    out = dict(n=n, successes=round(r["success"] * n), rate=r["success"], ci95=r["wilson95"], speed_m_s=r["speed_mps"], drift_m=r["drift_m"], mean_torque_fraction=r["torque_frac"],
+    out = dict(n=n, successes=round(r["success"] * n), rate=r["success"], ci95=r["wilson95"], speed_m_s=r["speed_mps"], drift_m=r["drift_m"], mean_torque_fraction=r["torque_frac"], mean_own_stall_fraction=r["own_frac"], drift_p95_m=r["drift_p95_m"], body_rock_deg=r["rock_deg"], body_bob_mm=r["bob_mm"],
                worst_joint_torque_fraction=r["joint_frac"], max_temperature_c=r["servo_max_C"], steady_temperature_c=r["steady_C"], steady_temperature_worst_c=r["steady_C_worst"],
                fell=r["fell"], too_slow=r["too_slow"], gait=best.gait_type, network=best.net is not None, full_stride_m_s=round(best.v_ref, 4), energy_j_per_m=r["energy_J_per_m"], power_w=r["power_W"],
                foot_lift_mm=np.round(np.percentile(lift, 98, axis=0) * 1000, 1).tolist(), foot_air_share=np.round(w["air"][50:].mean(0), 2).tolist(), foot_slip_per_m=r["slip_per_m"], belly_share=r["belly_share"],

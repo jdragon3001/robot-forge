@@ -1,12 +1,24 @@
-"""Pictures of a recorded walk, to judge it by eye. uv run python checks/walk_strip.py <robot.xml> <walk.npz> <robot.json|meta.json> <out.png> [t0 t1]"""
+"""Pictures of a recorded walk, to judge it by eye. .venv/bin/python checks/walk_strip.py <robot.xml> <walk.npz> <robot.json|meta.json> <out.png> [t0 t1]
+Without arguments: every machine that has a walk, into out/checks/strip-<machine>.png."""
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
-import mujoco
-import numpy as np
-from PIL import Image
+if sys.platform.startswith("linux"):
+    os.environ.setdefault("MUJOCO_GL", "egl")
+import mujoco  # noqa: E402
+import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
 
+if len(sys.argv) < 5:
+    root, bad = Path(__file__).resolve().parents[1], 0
+    (root / "out/checks").mkdir(parents=True, exist_ok=True)
+    for b in sorted(root.glob("machines/*/build")):
+        if (b / "walk.npz").exists() and (b / "robot.xml").exists():
+            bad |= subprocess.run([sys.executable, __file__, b / "robot.xml", b / "walk.npz", b / "robot.json", root / f"out/checks/strip-{b.parent.name}.png"]).returncode
+    sys.exit(bad)
 xml, npz, meta, out = sys.argv[1:5]
 t0, t1 = map(float, sys.argv[5:7]) if len(sys.argv) > 6 else (3.0, 4.0)
 meta, w = json.loads(Path(meta).read_text()), np.load(npz)
