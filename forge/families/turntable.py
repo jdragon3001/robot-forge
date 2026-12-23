@@ -286,7 +286,7 @@ def build(s: RigSpec | None = None) -> Machine:
     ph = ph - cyl((U - 1, 0, 0), (1, 0, 0), 7, 1.6); scr_ = put(prism(rrect(pw - 5, 145, 8), 8.4, 8.6), frame((U, tl + pw / 2 + .1, 58), (0, 1, 0), (1, 0, 0)))
     b.add("phone", "bought", "arm", arm(ph), 19, [(0, 170, 0)], "#2b2d33", mass_g=s.phone_g, look="glass", note="your own phone, 65 to 85 mm wide", visual=[(tm(arm(ph)), "#2b2d33", "metal"), (tm(arm(scr_)), "#0a0b0d", "glass"), (tm(arm(cyl((U + .8, 0, 0), (1, 0, 0), 5.5, .6))), "#0a0b0d", "glass")])
     swb = box(-10.5, 10.5, -7.5, 7.5, 0, 2) + box(-9.4, 9.4, -6.4, 6.4, -16, 0) + box(-7, -6, -2.5, 2.5, -24, -16) + box(6, 7, -2.5, 2.5, -24, -16)
-    b.add("switch", "bought", "base", put(swb, TS), 4, [tuple(30 * TS[:3, 2])], "#1b1d22", part="switch", note="switch on and the scan starts",
+    b.add("switch", "bought", "base", put(swb, TS), 4, [tuple(30 * TS[:3, 2])], "#1b1d22", part="switch", note="the main switch",
           visual=[(tm(put(swb, TS)), "#1b1d22", "plastic"), (tm(put(hull(box(-8, 8, -5.5, 5.5, 1.9, 2.1), box(4, 8, -5.5, 5.5, 2, 4)), TS)), s.color_accent, "plastic")])
     return describe(s, z, b, A)
 
@@ -341,9 +341,9 @@ def describe(s, z, b, A):
                   subassemblies=dict(electronics=dict(items=["lid", "board", "driver"], step=5, insert=[(0, 0, -60)]),
                                      arm=dict(items=["inner_arm", "drum", "drum_lid", "shot", *(f"scr_drum_{k}" for k in range(3)), *(f"scr_drumlid_{k}" for k in range(3))], step=14, insert=[(0, -70, 0)])),
                   remove={}, tools=["Phillips screwdrivers PH0, PH1", "Soldering iron, solder and a multimeter", "Kitchen scale for the steel shot", "Two desk lamps, each with a sheet of baking paper over the shade", "Printer for the marker sheet (machines/rig/mat_to_print.pdf, at 100%) and a ruler to check it"],
-                  firmware=False, warnings=["The control program is not written yet. This guide builds the machine, but nothing can turn the plate, move the arm or press the phone's shutter until that program exists. Do not buy parts for it before then.", "The arm falls if the drum is empty and the phone is in. Fill the drum first, put the phone in last.", "Keep fingers out of the gear at the side while it runs."],
-                  after=AFTER)
-    m.steps = [Step(n, t, x) for n, t, x in STEPS]
+                  firmware=False, warnings=[NOT_READY if not PROGRAM_READY else UNTRIED, "The arm falls if the drum is empty and the phone is in. Fill the drum first, put the phone in last.", "Keep fingers out of the gear at the side while it runs."],
+                  after=AFTER if not PROGRAM_READY else READY_AFTER)
+    m.steps = [Step(n, *((t, x) if not PROGRAM_READY else READY_STEPS.get(n, (t, x)))) for n, t, x in STEPS]
     v = lambda a, *p: [(a, tuple(map(float, q))) for q in p]
     m.wires = [Wire("servo lead", v("base", (z.sx - 18, z.yi - 4, z.sz), (4, z.yi - 4.5, 38), (-40, -40, 14), (-84, 18, 9)), 250.0), Wire("motor lead", v("base", (-25, 0, 26), (-34, 40, 16), (-20, 72, 12)), 200.0)]
     m.nets = [("charger.5V", "switch.IN", "red 22AWG"), ("switch.OUT", "board.5V", "red 22AWG"), ("switch.OUT", "servo_lift.+", "red 22AWG"), ("switch.OUT", "driver.+", "red 22AWG"), ("charger.GND", "board.GND", "black 22AWG"), ("charger.GND", "servo_lift.-", "black 22AWG"), ("charger.GND", "driver.-", "black 22AWG"),
@@ -378,11 +378,29 @@ STEPS = [
 ]
 AFTER = [("How much steel shot", "Phone 170 g: 430 g of shot. Phone 200 g: 490 g. Phone 240 g: 570 g. Phone 280 g: 650 g. Check: with the power off, the arm should stay where you leave it, or sink slowly."),
          ("Print the marker sheet", "Print it at 100%, cut it out and lay it on the plate. Measure the printed 100 mm line with a ruler. If it is not 100 mm, type what you measured into the rebuild tool: a 1% wrong print makes a 1% wrong model."),
-         ("First scan (needs the control program)", "Pair the phone with \"Orbit\" in its Bluetooth settings. Open the camera, choose 1x, hold a finger on the object until focus and exposure lock. Switch the rig off and on. It turns, waits until the shaking stops, and presses the shutter by itself."),
+         ("First scan", "Not possible yet: it needs the control program named at the top of this guide."),
          ("Turn photos into a model", "Copy the photos of one scan into an empty folder on your computer. In the robot-forge folder run: uv run --with opencv-contrib-python python -m machines.rig.rebuild.dense <photo folder> <result folder> 100. The last number is the length in mm you measured on the printed 100 mm line. The model is rebuilt.ply, in millimetres, standing on z = 0. It is free and needs no graphics card."),
          ("What it cannot see", "The lowest camera looks down by 15 degrees, so places under a belly, a wing or a chin are guessed and come out too full. If such a place matters, make a second scan with the object lying on its side. You then get two models: this tool does not join them, so do that by hand in a 3D program such as Blender."),
          ("Light", "Use two soft lamps, no flash and no sun. The lamps stand still. Shiny or clear things do not work: dust them with dry shampoo or chalk first."),
          ("If it does not work", "Plate slips: the motor shaft is not in its slot. Arm buzzes: change the shot in the drum by 50 g. No photos: check in a text app that the phone's volume moves when the rig clicks.")]
+
+
+# The guide's words for a rig with its control program (firmware/rig). Set to True only when that program builds for the board and passes its emulator check.
+PROGRAM_READY = False
+NOT_READY = "The control program is not ready yet. This guide builds the machine, but nothing can turn the plate, move the arm or press the phone's shutter until that program can be loaded. Do not buy parts for it before then."
+UNTRIED = "Nobody has built this machine yet. Its program was tested on a computer only, never on a real board or with a real phone."
+READY_STEPS = {
+    5: ("Load the program and close the base", "First load the program, as in \"Load the program\" below: the small gear in step 10 needs it. Then plug the motor's own plug into the motor driver. Lay the lid on and drive in six M3x8 screws. Pull no wire tight."),
+    10: ("Small gear", "Plug the charger in and switch on. Join the Wi-Fi \"Orbit-\" with four letters or digits after it and open http://192.168.4.1. Under \"More\" press \"Servo to the middle\". The servo turns to its middle and holds. Lay the two-arm horn in the small gear and push both on the servo, with the marks level. Leave it switched on for the next step."),
+    11: ("Gear screws", next(x for n, _, x in STEPS if n == 11) + " Then press \"Stop\" on the page and switch off."),
+}
+SCAN = [
+    ("Load the program", "Pull the charger out of the wall: the board must never get power from it and from the computer at the same time.\nPut the USB-C cable between the board and a computer that has the robot-forge folder, arduino-cli and uv. In that folder type: arduino-cli board list. It names the port. No port: hold BOOT, press RESET, let BOOT go.\nType: uv run python -m forge.firmware rig --upload PORT (with the port's name).\nType: arduino-cli monitor -p PORT, then the word wifi and Enter. It answers with the Wi-Fi name, the password and the address http://192.168.4.1. Write the password down. Pull the USB cable out."),
+    ("Arm test, once", "Do this with the drum filled and the phone in. Switch on, join the Wi-Fi \"Orbit-...\" and open http://192.168.4.1. Tilt the arm half way up by hand and keep your fingers off the gears. Press \"Test the arm\". It goes to the middle, then slowly a little further. If the phone end went up, press \"Yes, it rose\"; if not, press \"No, it sank: turn it round\". The rig refuses to scan until you have answered."),
+    ("First scan", "Lay the marker sheet and the object on the plate. Pair the phone in the cradle with \"Orbit\" in its Bluetooth settings. Open its camera, choose 1x, hold a finger on the object until focus and exposure lock. Press \"Test the shutter\" on the page: the camera must take one picture.\nPress \"Start scan\". You have 10 seconds; then the arm swings to its lowest place, so keep your hands away. The rig turns, waits until the shaking stops and presses the shutter by itself. 72 photos take about 4 minutes. Under \"More\" you can choose 13 photos in a turn instead of 24: 39 photos, under 3 minutes. The page is easiest to use on a second phone or a computer.\nIf the camera does not react to Bluetooth, set the camera's own interval timer to 5 seconds, use \"Start with timer\" under \"More\", and start the camera's timer at the moment the page first says \"waiting until still\"."),
+]
+READY_AFTER = [AFTER[0], SCAN[0], AFTER[1], *SCAN[1:], *(a for a in AFTER[2:] if a[0] not in ("First scan", "If it does not work")),
+               ("If it does not work", "Plate slips: the motor shaft is not in its slot. Arm buzzes: change the shot in the drum by 50 g. No photos: press \"Test the shutter\"; \"no phone, or busy\" means that the phone is not paired. Arm goes the wrong way: \"Arm goes the wrong way?\" under \"More\". No answer from the page: the phone has left Orbit's Wi-Fi.")]
 
 
 def repair(spec, report):

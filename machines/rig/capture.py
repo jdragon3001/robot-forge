@@ -31,10 +31,10 @@ def rot(axis, deg):
     return trimesh.transformations.rotation_matrix(math.radians(deg), axis)
 
 
-def plan(name, heights, per, res, mat, seed=1, errors=True, spp=4):
+def plan(name, heights, per, res, mat, seed=1, errors=True, spp=4, spec=None):
     from forge.assembly import load
-    from forge.families.turntable import camera_poses, ERR
-    m = load("rig"); d = SETS / name; d.mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(seed); shots = []; E = ERR if errors else {k: 0 for k in ERR}
+    from forge.families.turntable import camera_poses, ERR, build, RigSpec
+    m = build(RigSpec(**spec)) if spec else load("rig"); d = SETS / name; d.mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(seed); shots = []; E = ERR if errors else {k: 0 for k in ERR}
     mount = rot((1, 0, 0), rng.normal(0, E["mount_deg"])) @ rot((0, 1, 0), rng.normal(0, E["mount_deg"])) @ rot((0, 0, 1), rng.normal(0, E["mount_deg"]))   # phone put in a bit crooked, once
     mount[:3, 3] = rng.normal(0, E["mount_mm"], 3)
     for k, (q, cam, plate) in enumerate(camera_poses(m, heights, per, lambda: (rng.normal(0, E["turn_deg"]), rng.normal(0, E["arm_deg"])))):
@@ -42,7 +42,7 @@ def plan(name, heights, per, res, mat, seed=1, errors=True, spp=4):
         shots.append(dict(name=f"{k:03d}", q=q, cam=(cam @ mount @ shake).tolist(), plate=plate.tolist()))
     link = {l: [i for i in m.items if i.link == l] for l in m.links}; np.savez_compressed(d / "rig.npz", **{f"{l}|{i.name}|{i.color}|{i.look}|{p}": getattr(m.mesh(i), a) for l, it in link.items() if l != "plate" for i in it for p, a in (("v", "vertices"), ("f", "faces"))})
     T = [{l: x.tolist() for l, x in m.fk(s["q"]).items()} for s in shots]
-    (d / "plan.json").write_text(json.dumps(dict(name=name, heights=heights, per=per, res=res, mat=mat, seed=seed, errors=E, spp=spp, shots=shots, links=T, focus_mm=m.meta["camera"]["focus_mm"])))
+    (d / "plan.json").write_text(json.dumps(dict(name=name, spec=spec or {}, heights=heights, per=per, res=res, mat=mat, seed=seed, errors=E, spp=spp, shots=shots, links=T, focus_mm=m.meta["camera"]["focus_mm"])))
     print(name, len(shots), "photos planned")
 
 
@@ -138,6 +138,6 @@ if __name__ == "__main__":
     except ImportError:
         import argparse
         a = argparse.ArgumentParser(); a.add_argument("do", choices=["plan", "develop"]); a.add_argument("name"); a.add_argument("--heights", type=int, default=3); a.add_argument("--per", type=int, default=36)
-        a.add_argument("--res", type=float, default=1.0); a.add_argument("--mat", default="pattern"); a.add_argument("--seed", type=int, default=1); a.add_argument("--spp", type=int, default=4); o = a.parse_args()
-        plan(o.name, o.heights, o.per, o.res, o.mat, o.seed, spp=o.spp) if o.do == "plan" else develop(o.name)
+        a.add_argument("--res", type=float, default=1.0); a.add_argument("--mat", default="pattern"); a.add_argument("--seed", type=int, default=1); a.add_argument("--spp", type=int, default=4); a.add_argument("--spec", type=json.loads, default=None, help="RigSpec values other than the machine's own, as JSON"); o = a.parse_args()
+        plan(o.name, o.heights, o.per, o.res, o.mat, o.seed, spp=o.spp, spec=o.spec) if o.do == "plan" else develop(o.name)
     else: a = sys.argv[sys.argv.index("--") + 1:]; render(a[0], float(a[1]) if len(a) > 1 else 7)
