@@ -59,7 +59,7 @@ if __name__ == "__main__":
     r = T.evaluate(c, 100, seed=seed)
     say(r["own_hardest"] < LIMIT, f"{o.machine}: the hardest-working motor averages {r['own_hardest']:.0%} of its own stall over {round(r['success'] * 100)} walks (limit 60%); all leg motors {r['own_frac']:.0%}, or {r['torque_frac']:.0%} of the data sheet with every motor counted; seed {seed}")
     print(f"      the single worst motor of all runs: {r['own_joint_worst']:.0%}. Body on the floor {r['belly_share']:.0%} of the time, {r['fell']} fell")
-    print(f"      walking on without a rest, hottest winding settles at {r['steady_C']:.0f} C on a typical robot and {r['steady_C_worst']:.0f} C on the worst; 70 C is passed after {r['min_to_70C_hottest']} min (typical robot, hottest servo) and {r['min_to_70C_worst']} min (worst servo of all)")
+    print(f"      walking on without a rest, hottest winding settles at {r['steady_C']:.0f} C on a typical robot and {r['steady_C_worst']:.0f} C on the worst; 70 C is passed after {str(r['min_to_70C']) + ' min' if r['min_to_70C'] < 60 else 'more than 60 min, if ever'} (typical servo), {r['min_to_70C_hottest']} min (typical robot, hottest servo) and {r['min_to_70C_worst']} min (worst servo of all)")
     say(fault > LIMIT + .1, f"the planted fault is an overload by hand calculation ({fault:.0%})")
     w = FAULT["weight"]; f = T.evaluate(controller(o.machine, strength=FAULT["strength"]), 25, seed=seed + 1, dr=dict(mass=(.85 * w, 1.15 * w)), time_limit=10., raw=True); got = float(f["own_j"].mean())
     say(got >= LIMIT, f"planted fault, {name}: {got:.0%} in the simulator, body on the floor {f['belly'].mean():.0%} of the time; the check {'refuses it' if got >= LIMIT else 'did not notice'}")

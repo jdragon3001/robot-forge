@@ -111,6 +111,8 @@ class BankServo:
         if lib is None:
             lib = [nom] * J
             for _ in range(255 if k else 0): c = float(rng.random() < .3); lib += [nom.sample(rng, clone_prob=c) for _ in range(J)]
+        if meta.get("strength", 1.) < 1:      # a planted weak motor may be too weak for its own friction, and motor() then turns negative: leave it 20% over
+            lib = [servo_mod.replace(p, stall_torque=max(p.stall_torque, 1.25 * (p.friction + p.damping * p.no_load_speed) - p.friction)) for p in lib]
         bank = servo_mod.ServoBank(lib, dt); self.frame = bank.frame_steps
         self.lib = {f: np.asarray(getattr(bank, f)).reshape(-1, J) for f in self.F}
         self.lib["armature"], self.lib["damping"] = (np.array([getattr(p, f) for p in lib]).reshape(-1, J) for f in ("armature", "damping"))
@@ -520,11 +522,11 @@ def pool():
 
 def minutes_to(sv, watts, limit=70., longest=60.):
     """Minutes of walking on before each servo's winding passes `limit` C, from a cold 25 C start in a 25 C room; `longest` = never within that time.
-    watts (robots, joints): mean heat made while walking. Copper resists more when warm, so the heat grows as it warms."""
+    watts (robots, joints): mean heat made while walking. Copper resists more when warm, so the heat grows as it warms; a hopeless servo runs away, hence the lid at 500 C."""
     w = c = np.full(watts.shape, 25.); out = np.full(watts.shape, longest); h = .5
     for k in range(int(longest * 60 / h)):
         a, b = (w - c) / sv.r_wind_case, (c - 25) / sv.r_case_air
-        w, c = w + h * (watts * (1 + servo_mod.ALPHA_CU * (w - 25)) - a) / sv.c_wind, c + h * (a - b) / sv.c_case; out = np.where((w >= limit) & (out == longest), k * h / 60, out)
+        w, c = np.minimum(w + h * (watts * (1 + servo_mod.ALPHA_CU * (w - 25)) - a) / sv.c_wind, 500.), c + h * (a - b) / sv.c_case; out = np.where((w >= limit) & (out == longest), k * h / 60, out)
     return out
 
 
