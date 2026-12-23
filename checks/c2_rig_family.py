@@ -20,6 +20,6 @@ def lines(r): return [str({k: v for k, v in x.items() if k != "q"} if isinstance
 for k in range(n):
     t = time.time(); s, notes = clean_spec(tt.RigSpec, pick(k)); r = report(s); w = lines(r); bad += bool(w); print("FAIL" if w else "ok  ", json.dumps({a: getattr(s, a) for a in F}), *w[:8], f"{time.time() - t:.0f} s", flush=True)
 # repair: a spec outside the ranges that hits itself must come back whole, by repair() alone
-s = dataclasses.replace(tt.RigSpec(), high=78.0, cove_h=170.0); was = lines(r := report(s)); steps = 0
+s = dataclasses.replace(tt.RigSpec(), high=84.0, cove_h=150.0); was = lines(r := report(s)); steps = 0
 while lines(r) and steps < 6 and (q := tt.repair(s, dict(fit=r))) and q != s: s, steps = q, steps + 1; r = report(s)
 ok = bool(was) and not lines(r); bad += not ok; print("ok  " if ok else "FAIL", f"a spec outside the ranges has {len(was)} findings; after {steps} repairs {len(lines(r))}", *(lines(r) or was)[:4]); sys.exit(bool(bad))

@@ -62,7 +62,7 @@ def layout(s):
     z.g0 = z.htop + .8; z.g1 = z.g0 + 8.0                              # gear teeth, measured along the servo axis
     z.w0, z.w1 = z.g0 - z.ye, z.g1 - z.ye                              # the same, as w = -y: the plane of the inner arm
     z.rol_r, z.rol_z = 70.0, z.plate0 - 11.0; z.rol_a = [90, 215, 330]
-    z.lap0, z.lap1, z.end = 112.0, 160.0, s.lens_r - 8.5; z.cw_u = 112.0; z.cw_a = math.radians(150); z.cw_r, z.cw_h = 38.0, 47.0
+    z.lap0, z.lap1, z.end = 112.0, 160.0, s.lens_r - 8.5; z.cw_u = 112.0; z.cw_a = math.radians(150); z.cw_r, z.cw_h = 38.0, 50.0
     z.cradle_w = (45.0, z.w0 - 8.3)                                     # the outer arm lies on the inside of the inner arm
     z.motor_z = 37.0
     return z
@@ -383,7 +383,7 @@ AFTER = [("How much steel shot", "Phone 170 g: 430 g of shot. Phone 200 g: 490 g
          ("Print the marker sheet", "Print it at 100%, cut it out and lay it on the plate. Measure the printed 100 mm line with a ruler. If it is not 100 mm, type what you measured into the rebuild tool: a 1% wrong print makes a 1% wrong model."),
          ("First scan", "Not possible yet: it needs the control program named at the top of this guide."),
          ("Turn photos into a model", "Copy the photos of one scan into an empty folder on your computer. In the robot-forge folder run: uv run --with opencv-contrib-python python -m machines.rig.rebuild.dense <photo folder> <result folder> 100. The last number is the length in mm you measured on the printed 100 mm line. The model is rebuilt.ply, in millimetres, standing on z = 0. It is free and needs no graphics card."),
-         ("What it cannot see", "The lowest camera looks down by 15 degrees, so places under a belly, a wing or a chin are guessed and come out too full. If such a place matters, make a second scan with the object lying on its side. You then get two models: this tool does not join them, so do that by hand in a 3D program such as Blender."),
+         ("What it cannot see", "The lowest camera looks down by 15 degrees, so places under a belly, a wing or a chin are guessed and come out too full. In our test with a 100 mm owl, on rendered photos, the lowest 20 mm were off by about 1.3 mm on average and the rest by about 0.13 mm. If such a place matters, make a second scan with the object lying on its side. You then get two models: this tool does not join them, so do that by hand in a 3D program such as Blender."),
          ("Light", "Use two soft lamps, no flash and no sun. The lamps stand still. Shiny or clear things do not work: dust them with dry shampoo or chalk first."),
          ("If it does not work", "Plate slips: the motor shaft is not in its slot. Arm buzzes: change the shot in the drum by 50 g. No photos: check in a text app that the phone's volume moves when the rig clicks.")]
 

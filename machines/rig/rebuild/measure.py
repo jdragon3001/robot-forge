@@ -4,6 +4,8 @@ scale(out)    (Apple's rebuild only; dense.py works in mm from the start) the ma
               the printed sheet. The true mesh plays no part. Writes rebuilt.ply (mm) and scale.json.
 compare(...)  RIGID alignment only (turn and shift, no scaling), then distances both ways. Points that lie nearer to the flat mat than
               to the object belong to the mat and are left out; of the true surface only the foot it stands on is left out.
+              That rule is for Apple's meshes, which hold the mat. It also hides a filled-in underside, so all_mean_mm counts every rebuilt point but the true
+              foot: the honest number for dense.py, whose mesh holds no mat.
 `uv run --no-sync python -m machines.rig.rebuild.measure <out folder> [apple]`"""
 from __future__ import annotations
 import json, sys
@@ -75,10 +77,10 @@ def compare(rebuilt, true=None, n=60_000, align=True):
             y = x[::6] @ M[:3, :3].T + M[:3, 3]; d, q, f = T(y); g = owned(y, d) & (d < max(3 * np.median(d), .3)); nrm = true.face_normals[f[g]]; y, q = y[g], q[g]
             J = np.c_[np.cross(y, nrm), nrm]; e = ((q - y) * nrm).sum(1); v = np.linalg.lstsq(J, e, rcond=None)[0]; D = np.eye(4); D[:3, :3] = Rotation.from_rotvec(v[:3]).as_matrix(); D[:3, 3] = v[3:]; M = D @ M
             if np.abs(v).max() < 1e-6: break
-    y = x @ M[:3, :3].T + M[:3, 3]; d, _, _ = T(y); g = owned(y, d); d = d[g]
+    y = x @ M[:3, :3].T + M[:3, 3]; d, _, _ = T(y); g = owned(y, d); every = d[~((y[:, 2] < .3) & (d < .3))]; d = d[g]
     p, f = surface(true, n, 2); up = ~((p[:, 2] < .05) & (true.face_normals[f][:, 2] < -.9)); p = p[up]; r2 = rebuilt.copy(); r2.apply_transform(M); b, _, _ = Target(r2, 500_000)(p)
     size = lambda z: float(np.percentile(z, 99.8) - np.percentile(z, .2))
-    return dict(mean_mm=round(float(d.mean()), 4), p95_mm=round(float(np.percentile(d, 95)), 4), max_mm=round(float(d.max()), 3), back_mean_mm=round(float(b.mean()), 4), back_p95_mm=round(float(np.percentile(b, 95)), 4),
+    return dict(all_mean_mm=round(float(every.mean()), 4), all_p95_mm=round(float(np.percentile(every, 95)), 4), mean_mm=round(float(d.mean()), 4), p95_mm=round(float(np.percentile(d, 95)), 4), max_mm=round(float(d.max()), 3), back_mean_mm=round(float(b.mean()), 4), back_p95_mm=round(float(np.percentile(b, 95)), 4),
                 coverage_1mm=round(float((b < 1).mean()), 4), mat_points_left_out=round(float(1 - g.mean()), 3), contact_left_out=round(float(1 - up.mean()), 3), scale_error_pct=round(100 * (best_scale(y[g], T) - 1), 3),
                 align_turn_deg=round(float(np.degrees(Rotation.from_matrix(M[:3, :3]).magnitude())), 3), align_shift_mm=round(float(np.linalg.norm(M[:3, 3])), 3))
 
