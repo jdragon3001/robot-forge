@@ -1,0 +1,25 @@
+id: usb_a_pigtail
+name: USB-A plug to two bare wires, 22 AWG, 1 m, 3 A (2-pack)
+category: power
+dims_mm: {}
+fit_critical: []
+mass_g: 25
+mass_basis: estimate
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 4.0
+pack:
+  qty: 2
+  price_usd: 7.99
+link: https://www.amazon.com/clp/B0CZHSJCFP
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links:
+- https://www.amazon.com/clp/B0D9HGVV9K
+sources: {}
+assumed: []
+notes: 'The page shows several prices; $7.99 is the one it repeats most, so look again before buying. Power wires only, no data. 1 m of 22 AWG there and back drops about 0.15 V at 1.4 A.'
+trust: one_source

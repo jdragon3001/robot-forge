@@ -102,7 +102,7 @@ addEventListener('keyup', e => app.room?.key?.(e, false)); addEventListener('blu
 // ---- loop
 let last = performance.now();
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .1); last = now; app.t += dt; app.frames++; app.dt = dt;
+  requestAnimationFrame(frame); if (app.still) { last = now; return; } const dt = Math.min((now - last) / 1000, .1); last = now; app.t += dt; app.frames++; app.dt = dt;
   try { app.room?.update?.(dt, app.t); mix(dt); app.machine?.tint(dt); face.update(dt, app.t); const g = stage.fu.uGrid; g.value += ((app.grid || 0) - g.value) * (1 - Math.exp(-dt * 4)); rig.update(dt); stage.relight(rig.c.az, dt); app.room?.after?.(dt); stage.render(dt, app.t); }
   catch (e) { if (app.errors.push(String(e.stack || e)) < 4) console.error(e); }
 }

@@ -87,10 +87,42 @@
  ],
  "published_mass": "none found for the walking robot. sesame-ml uses 384 g and calls it an estimate. The author's flying version, with SG90s and a LiPo, is reported at 264 g (circuitdigest.com).",
  "mass_independent": {
-  "how": "placeholder",
+  "how": "OrcaSlicer 2.5.4 on the 11 published STLs at the published settings, plus makers' and shops' weights for the bought parts; not from our CAD volumes",
   "items": {
-   "all": {
-    "g": 275,
+   "printed parts (OrcaSlicer, 2 walls, 10 % honeycomb)": {
+    "g": 81.6,
+    "qty": 1
+   },
+   "MG90S with lead (towerpro.com.tw)": {
+    "g": 13.4,
+    "qty": 8
+   },
+   "battery (Bambu Lab store, PC003)": {
+    "g": 50,
+    "qty": 1
+   },
+   "S2 Mini (wemos.cc)": {
+    "g": 2.4,
+    "qty": 1
+   },
+   "OLED 0.96 (estimate)": {
+    "g": 5,
+    "qty": 1
+   },
+   "KCD1 switch (estimate)": {
+    "g": 4.5,
+    "qty": 1
+   },
+   "36 M2x5 and 8 M2.5x5 screws (calculated)": {
+    "g": 11.3,
+    "qty": 1
+   },
+   "horns (estimate)": {
+    "g": 0.45,
+    "qty": 8
+   },
+   "converter, perfboard, plugs, wire (estimate)": {
+    "g": 20.1,
     "qty": 1
    }
   }

@@ -139,7 +139,8 @@ class H(BaseHTTPRequestHandler):
         except ValueError: n = -1
         if not 0 < n <= 20000: return self.refuse(413, "too long")
         if not self.headers.get("Content-Type", "").startswith("application/json"): return self.refuse(415, "send JSON")
-        try: idea = json.loads(self.rfile.read(n))["idea"]; assert isinstance(idea, str)
+        body = self.rfile.read(n); self.eaten = True
+        try: idea = json.loads(body)["idea"]; assert isinstance(idea, str)
         except Exception: return self.refuse(400, "send {\"idea\": \"...\"}")
         idea = re.sub(r"[\x00-\x1f\x7f]+", " ", idea).strip().lstrip("-").strip()[:MAX_IDEA]
         if len(idea) < 3: return self.refuse(400, "say a little more")
@@ -154,7 +155,13 @@ class H(BaseHTTPRequestHandler):
         if JOB: JOB.stop()
         self.send(200, dict(stopped=True))
 
-    def refuse(self, code, why): self.close_connection = True; self.send(code, dict(error=why))
+    def refuse(self, code, why):
+        try: left = min(int(self.headers.get("Content-Length", 0)), 1 << 16) if not getattr(self, "eaten", False) else 0
+        except ValueError: left = 0
+        if left > 0: self.connection.settimeout(2)
+        try: self.rfile.read(left) if left > 0 else None      # closing on unread bytes would reset the line before the answer arrives
+        except OSError: pass
+        self.close_connection = True; self.send(code, dict(error=why))
 
     def stream(self, job):
         self.send_response(200); self.head("application/x-ndjson", {}); self.send_header("Transfer-Encoding", "chunked"); self.end_headers()

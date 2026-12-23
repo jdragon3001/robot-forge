@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import os
 for _v in ("VECLIB_MAXIMUM_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"): os.environ.setdefault(_v, "1")   # one core per worker
-import argparse, copy, json, math, multiprocessing as mp, sys, time
+import argparse, copy, hashlib, json, math, multiprocessing as mp, pickle, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -272,7 +272,8 @@ class WalkEnvBatch:
         adr = lambda s: m.sensor(s).adr[0]
         self.s_touch = np.array([adr(f + "_touch") for f in meta["feet"]]); self.s_vel = np.array([adr(f + "_vel") for f in meta["feet"]])[:, None] + np.arange(2)
         self.s_pos = np.array([adr(f + "_pos") + 2 for f in meta["feet"]]); self.foot_r = np.array([m.geom(f).size[0] for f in meta["feet"]])
-        self.clear = meta.get("clearance") or float(np.clip(.12 * meta["stand_height"], .005, .012))        # m, how high a foot must get to count as a step
+        self.com = m.body_ipos[m.body(self.base).id].copy(); self.h0 = meta["stand_height"] + float(self.com[2])      # height of the body's centre of mass: a CAD origin may lie on the floor
+        self.clear = meta.get("clearance") or float(np.clip(.12 * self.h0, .005, .012))        # m, how high a foot must get to count as a step
         self.s_body = np.array([m.sensor_adr[i] for i in range(m.nsensor) if m.sensor(i).name.endswith("_touch") and m.sensor(i).name[:-6] not in meta["feet"]])
         self.mass = float(m.body_mass.sum())
         self.servo = (servo or default_servo)(n, meta, np.random.default_rng(seed + 991), m.opt.timestep, randomize)
@@ -373,13 +374,13 @@ class WalkEnvBatch:
         yaw = np.arctan2(R[:, 1, 0], R[:, 0, 0]); vw = self.qv[:, self.rv:self.rv + 2]; c, sn = np.cos(yaw), np.sin(yaw)
         vb = np.stack([c * vw[:, 0] + sn * vw[:, 1], -sn * vw[:, 0] + c * vw[:, 1]], 1)
         self.vema += .1 * (vb - self.vema)
-        om = self.qv[:, self.rv + 3:self.rv + 6]; h = self.qp[:, self.rq + 2]
+        om = self.qv[:, self.rv + 3:self.rv + 6]; h = self.qp[:, self.rq + 2] + R[:, 2] @ self.com
         gyro = om + self.bias * bool(self.k) + self.rng.normal(size=(n, 3)) * self.dr["gyro_noise"] * self.k
         grav = np.einsum("nij,ni->nj", R, self.g) + np.cross(self.imu, self.g) + self.rng.normal(size=(n, 3)) * self.dr["grav_noise"] * self.k
         self.head += gyro[:, 2] * self.dt; self.t += self.dt
         if self.heading_hold: self.cmd[:, 1] = np.clip(-YAW_HOLD * self.head, -1, 1)      # here, so the network sees the request it will get, as in C
         self.phase = np.mod(self.phase + self.gp[:, 0] * self.dt, 1.)
-        bad = ~np.isfinite(self.state).all((1, 2)); fell = bad | (R[:, 2, 2] < .5) | (h < .35 * self.meta["stand_height"])
+        bad = ~np.isfinite(self.state).all((1, 2)); fell = bad | (R[:, 2, 2] < .5) | (h < .35 * self.h0)
         # reward: follow the request, stay level and quiet, do not skate, do not cook the servos
         ev = (self.vema[:, 0] - self.cmd[:, 0]) / (.3 * self.v_ref + .01)
         rew = (1.5 * np.exp(-ev ** 2) + .5 * np.exp(-((om[:, 2] - self.cmd[:, 1]) / 1.) ** 2) - .3 * np.minimum(np.abs(self.vema[:, 1]) / self.v_ref, 2)
@@ -389,7 +390,7 @@ class WalkEnvBatch:
         self.last = a.copy()
         self.obs = np.concatenate([grav, gyro * .2, self.last, np.sin(2 * np.pi * self.phase)[:, None], np.cos(2 * np.pi * self.phase)[:, None],
                                    self.cmd[:, :1] / self.v_ref, self.cmd[:, 1:] * .5], 1)
-        self.priv = np.concatenate([self.obs, vb / self.v_ref, (h / self.meta["stand_height"])[:, None], touch, belly[:, None], self.fric[:, None],
+        self.priv = np.concatenate([self.obs, vb / self.v_ref, (h / self.h0)[:, None], touch, belly[:, None], self.fric[:, None],
                                     self.servo_strength(), self.delay[:, None] * 25, self.g[:, :2] * 10], 1)
         for o in (self.obs, self.priv): np.nan_to_num(o, copy=False, posinf=0, neginf=0); np.clip(o, -10, 10, out=o)
         return self.obs, rew, fell, dict(frac=frac / self.sub, power=power / self.sub, slip=slip, belly=belly, touch=touch, foot_h=self.sens[:, 0, self.s_pos] - self.foot_r, frac_j=frac_j, loss_j=loss / self.sub, yaw=yaw,
@@ -548,6 +549,7 @@ def evaluate(policy, n=100, distance=1.0, seed=12345, time_limit=None, randomize
 
 # ---------------------------------------------------------------- CMA-ES gait tuning
 _ENV = {}
+STATE = "x sig C pc ps steps hist first spent rng".split()
 
 
 def _tune_chunk(xml, meta, G, gait_type, vt, reps, seconds, seed, servo):
@@ -563,8 +565,10 @@ def _tune_chunk(xml, meta, G, gait_type, vt, reps, seconds, seed, servo):
     return np.concatenate([pos.T, yaw[None], alive[None], acc, np.minimum(high / e.clear, 1).mean(1)[None]])
 
 
-def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., target_speed=None, seed=0, servo=None, log=lambda x: print(x, flush=True), stop_at=None, min_gens=16):
-    """CMA-ES over the 12 gait numbers, each gait tried on `reps` randomised robots at once. Returns (Controller, info)."""
+def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., target_speed=None, seed=0, servo=None, log=lambda x: print(x, flush=True), stop_at=None, min_gens=16, state=None, deadline=None):
+    """CMA-ES over the 12 gait numbers, each gait tried on `reps` randomised robots at once. Returns (Controller, info).
+    state: a dict that is kept up to date after every generation and continued from when it holds something.
+    deadline: time.time() at which to stop and return None, with the work so far in state."""
     vt = target_speed or meta.get("target_speed", .15); d = len(GP); rng = np.random.default_rng(seed)
     lo = np.array([G_LO_BY.get(gait_type, {}).get(k, v) for k, v in zip(GP, G_LO)]); hi = G_HI
     xml = str(xml)
@@ -573,7 +577,9 @@ def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., 
     c1 = 2 / ((d + 1.3) ** 2 + me); cm = min(1 - c1, 2 * (me - 2 + 1 / me) / ((d + 2) ** 2 + me)); chi = math.sqrt(d) * (1 - 1 / (4 * d) + 1 / (21 * d * d))
     x, sig, C, pc, ps = (np.clip(G_0, lo, hi) - lo) / (hi - lo), .22, np.eye(d), np.zeros(d), np.zeros(d)
     t0 = time.time(); steps = 0; hist = []; first = None
-    for g in range(gens):
+    if state: x, sig, C, pc, ps, steps, hist, first, spent, rng = (state[k] for k in STATE); t0 -= spent
+    for g in range(len(hist), gens):
+        if deadline and time.time() > deadline: return None
         D, B = np.linalg.eigh(C); D = np.sqrt(np.maximum(D, 1e-12)); Y = rng.normal(size=(pop, d)) * D @ B.T; X = x + sig * Y; Xc = np.clip(X, 0, 1)
         fs = [pool().submit(_tune_chunk, xml, meta, c, gait_type, vt, reps, seconds, seed * 7919 + g, servo) for c in np.array_split(lo + Xc * (hi - lo), WORKERS)]
         r = np.concatenate([f.result() for f in fs], 1); pos, yaw, alive, acc = r[:2].T, r[2], r[3] > 0, r[4:]
@@ -589,14 +595,18 @@ def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., 
         if first is None and bv > .6 * vt and ba == 1: first = dict(seconds=round(time.time() - t0, 1), control_steps=steps, gen=g)
         hist.append([g, round(time.time() - t0, 1), steps, round(float(fit[o[0]]), 3), round(bv, 3), ba])
         if log and (g % 5 == 0 or g == gens - 1): log(f"  {gait_type} gen {g:3d} {time.time() - t0:6.1f}s best {fit[o[0]]:.3f} v {bv:.3f} m/s upright {ba:.2f} sigma {sig:.3f}")
+        if state is not None: state.update(zip(STATE, (x, sig, C, pc, ps, steps, hist, first, time.time() - t0, rng)), best=float(fit[o[0]]))
         if stop_at and time.time() - t0 > stop_at and g >= min_gens - 1: break
     gait = lo + np.clip(x, 0, 1) * (hi - lo)
     c = Controller(xml, meta, gait, gait_type, vt)
     c.v_ref = max(.02, evaluate(c, 32, distance=99, time_limit=6., randomize=.01, servo=servo, speed=vt)["speed_all"])      # what full stride really gives
-    return c, dict(gait_type=gait_type, seconds=round(time.time() - t0, 1), control_steps=steps, steps_per_s=round(steps / (time.time() - t0)), first_walk=first, fitness=float(fit[o[0]]), history=hist)
+    return c, dict(gait_type=gait_type, seconds=round(time.time() - t0, 1), control_steps=steps, steps_per_s=round(steps / (time.time() - t0)), first_walk=first, fitness=hist[-1][3], history=hist)
 
 
 # ---------------------------------------------------------------- PPO
+PSTATE = "A V logstd oa ov stat lr steps it hist t_env spent rng".split()
+
+
 class MLP:
     def __init__(self, sizes, rng, last=.01):
         self.p = []
@@ -657,19 +667,22 @@ def _ppo_worker(pipe, ctrl, n, seed, servo, episode_s, speed_range, gamma):
 
 
 def train_ppo(ctrl, seconds=300, n=512, horizon=32, hidden=(64, 64), epochs=4, minibatches=4, lr=4e-4, gamma=.98, lam=.95, ent=.002, std0=.35,
-              episode_s=8., seed=0, servo=None, curriculum=.3, log=print, on_iter=None, speed_range=(0., 1.3)):
+              episode_s=8., seed=0, servo=None, curriculum=.3, log=print, on_iter=None, speed_range=(0., 1.3), state=None, deadline=None):
     """PPO on residuals over ctrl's gait. The critic sees true speed, friction and so on; the exported actor does not.
-    on_iter(iteration, seconds, control_steps, export) may return True to stop."""
+    on_iter(iteration, seconds, control_steps, export) may return True to stop. state, deadline: as in tune_gait."""
     rng = np.random.default_rng(seed); J = len(ctrl.meta["joints"]); no, npv = 10 + J, 23 + J; W = min(WORKERS, n // 8); t0 = time.time()
     A, V = MLP([no, *hidden, J], rng), MLP([npv, 128, 128, 1], rng, 1.); logstd = np.full(J, math.log(std0), np.float32)
     oa, ov = Adam(A.p + [logstd]), Adam(V.p); stat = [[np.zeros(d), np.ones(d), 1.] for d in (no, npv)]; ctx = mp.get_context("spawn"); pipes, procs = [], []
+    steps = it = 0; hist = []; t_env = spent = 0.
+    if state: A.p, V.p, logstd, oa, ov, stat, lr, steps, it, hist, t_env, spent, rng = (state[k] for k in PSTATE)
     for w in range(W):
-        a, b = ctx.Pipe(); q = ctx.Process(target=_ppo_worker, args=(b, ctrl, n // W, seed * 100 + w, servo, episode_s, speed_range, gamma), daemon=True); q.start(); pipes.append(a); procs.append(q)
+        a, b = ctx.Pipe(); q = ctx.Process(target=_ppo_worker, args=(b, ctrl, n // W, seed * 100 + w + 1000 * it, servo, episode_s, speed_range, gamma), daemon=True); q.start(); pipes.append(a); procs.append(q)
     for q in pipes: q.recv()
-    t_start = time.time() - t0; t0 = time.time(); steps = it = 0; hist = []; t_env = 0.
+    t_start = time.time() - t0; t0 = time.time() - spent
     norm = lambda j: (stat[j][0], np.sqrt(stat[j][1] + 1e-4))
     def export():
         return Controller(ctrl.xml, ctrl.meta, ctrl.gait, ctrl.gait_type, ctrl.v_ref, [(A.p[i].astype(float), A.p[i + 1].astype(float)) for i in range(0, len(A.p), 2)], norm(0)[0].copy(), norm(0)[1], ctrl.heading_hold)
+    cut = False
     while time.time() - t0 < seconds:
         k = min(1., curriculum + (1 - curriculum) * 2 * (time.time() - t0) / seconds)          # full randomisation from half way on
         for q in pipes: q.send((A.p, V.p, logstd, norm(0), norm(1), horizon, k))
@@ -695,8 +708,11 @@ def train_ppo(ctrl, seconds=300, n=512, horizon=32, hidden=(64, 64), epochs=4, m
         steps += len(O); it += 1; T = time.time() - t0; hist.append([it, round(T, 1), steps, *np.round(st, 4).tolist()])
         if log and it % 25 == 1: log(f"  ppo {it:4d} {T:6.1f}s {steps / 1e6:5.2f}M  reward {st[0] * 10:.3f} falls/s {st[1] / CTRL_DT:.3f} speed err {st[2]:.3f} torque {st[3]:.2f} std {np.exp(logstd).mean():.2f} kl {kl:.4f} lr {lr:.1e}", flush=True)
         if on_iter and on_iter(it, T, steps, export): break
+        if deadline and time.time() > deadline: cut = T < seconds; break
     for q in pipes: q.send(None)
     for q in procs: q.join(5)
+    if state is not None: state.update(zip(PSTATE, (A.p, V.p, logstd, oa, ov, stat, lr, steps, it, hist, t_env, T, rng)))      # pickled as one, so the optimiser still points at these weights
+    if cut: return None
     return export(), dict(seconds=round(T, 1), start_s=round(t_start, 1), control_steps=steps, steps_per_s=round(steps / T), env_steps_per_s=round(steps / t_env), history=hist)
 
 
@@ -742,38 +758,55 @@ def _command_test(ctrl):
     return out
 
 
-def teach(name, minutes=3., ppo=False, n=100, gaits=("trot", "walk"), keep=None):
-    """Tune, optionally refine with PPO, judge on n fresh random robots, and write every file the forge needs."""
-    t0 = time.time(); b = Path(name) if (Path(name) / "robot.xml").exists() else ROOT / "machines" / name / "build"; meta = machine_meta(b); xml = b / "robot.xml"; left = lambda: minutes * 60 - (time.time() - t0); info = {}
+def teach(name, minutes=3., ppo=False, n=100, gaits=("trot", "walk"), keep=None, slice_min=None):
+    """Tune, optionally refine with PPO, judge on n fresh random robots, and write every file the forge needs.
+    slice_min: stop after about that many minutes and return None; the same call later carries on (build/.walk_state.pkl)."""
+    t0 = time.time(); b = Path(name) if (Path(name) / "robot.xml").exists() else ROOT / "machines" / name / "build"; meta = machine_meta(b); xml = b / "robot.xml"; info = {}; fast = {**meta, "timestep": .004}; end = t0 + slice_min * 60 if slice_min else None
+    key = hashlib.sha256(xml.read_bytes() + repr((sorted(meta.items(), key=str), minutes, ppo, gaits, keep)).encode()).hexdigest(); sf = b / ".walk_state.pkl"; S = {}
+    if slice_min and sf.exists():
+        S = pickle.loads(sf.read_bytes())
+        if S.get("key") != key: S = {}                                         # the machine or the request changed: start afresh
+    S.setdefault("key", key); S.setdefault("tune", {}); S.setdefault("done", {}); S.setdefault("ppo", {}); S.setdefault("spent", 0.)
+    def pause():
+        S["spent"] += time.time() - t0; sf.write_bytes(pickle.dumps(S)); print("paused; run the same command again to carry on", flush=True)
     print(f"{name}: {len(meta['joints'])} servos, aiming for {meta['target_speed']} m/s", flush=True)
     if keep: best = Controller.load(keep, xml, meta); score = evaluate(best, 48, seed=777)
     else:
         share = minutes * 60 * (.45 if ppo else .85) / len(gaits); best = score = None
         for g in gaits:
-            c, i = tune_gait(xml, meta, g, gens=60, pop=20, reps=6, seconds=4., stop_at=share); r = evaluate(c, 48, seed=777); info[g] = dict(seconds=i["seconds"], generations=len(i["history"]), control_steps=i["control_steps"], first_walk=i["first_walk"], trial=r)      # seed 777 chooses, seed 12345 judges
+            if g not in S["done"]:
+                got = tune_gait(xml, fast, g, gens=60, pop=20, reps=6, seconds=4., stop_at=share, state=S["tune"].setdefault(g, {}), deadline=end)
+                if got is None: return pause()
+                got[0].meta = meta                                             # learn in 4 ms steps, half the cost; judge in the model's own 2 ms
+                S["done"][g] = (*got, evaluate(got[0], 48, seed=777))
+            c, i, r = S["done"][g]; info[g] = dict(seconds=i["seconds"], generations=len(i["history"]), control_steps=i["control_steps"], first_walk=i["first_walk"], trial=r)      # seed 777 chooses, seed 12345 judges
             print(f"{g}: {r['success']:.0%} of 48 trials, {r['speed_mps']} m/s, drift {r['drift_m']} m, load {r['torque_frac']}", flush=True)
             if score is None or (round(r["success"], 1), r["speed_mps"]) > (round(score["success"], 1), score["speed_mps"]): best, score = c, r
     if ppo:
-        c, i = train_ppo(best, max(20, left() * .85)); r = evaluate(c, 48, seed=777); info["ppo"] = dict(seconds=i["seconds"], control_steps=i["control_steps"], trial=r)
+        if end and time.time() > end - 30: return pause()
+        pupil = copy.copy(best); pupil.meta = fast; got = train_ppo(pupil, max(20, minutes * 60 * .5), state=S["ppo"], deadline=end)
+        if got is None: return pause()
+        c, i = got; c.meta = meta; r = evaluate(c, 48, seed=777); info["ppo"] = dict(seconds=i["seconds"], control_steps=i["control_steps"], trial=r)
         print(f"ppo: {r['success']:.0%} of 48 trials, {r['speed_mps']} m/s, slip {r['slip_per_m']} (gait alone {score['success']:.0%}, {score['speed_mps']}, {score['slip_per_m']})", flush=True)
         if (round(r["success"], 2), -r["drift_m"]) > (round(score["success"], 2), -score["drift_m"]): best = c
+    if end and time.time() > end: return pause()
     r = evaluate(best, n); w = play(best); sh = play(best, 8., push=(2., .3)); lift = w["foot_height"][60:]; b.mkdir(exist_ok=True)
     out = dict(n=n, successes=round(r["success"] * n), rate=r["success"], ci95=r["wilson95"], speed_m_s=r["speed_mps"], drift_m=r["drift_m"], mean_torque_fraction=r["torque_frac"],
                worst_joint_torque_fraction=r["joint_frac"], max_temperature_c=r["servo_max_C"], steady_temperature_c=r["steady_C"], steady_temperature_worst_c=r["steady_C_worst"],
                fell=r["fell"], too_slow=r["too_slow"], gait=best.gait_type, network=best.net is not None, full_stride_m_s=round(best.v_ref, 4), energy_j_per_m=r["energy_J_per_m"], power_w=r["power_W"],
                foot_lift_mm=np.round(np.percentile(lift, 98, axis=0) * 1000, 1).tolist(), foot_air_share=np.round(w["air"][50:].mean(0), 2).tolist(), foot_slip_per_m=r["slip_per_m"], belly_share=r["belly_share"],
                shove=dict(sideways_m_s=.3, force_n=round(sh["push_N"], 2), fell=sh["fell"]), commands=_command_test(best), test="walk 1 m along +x without falling, each run a new random robot and floor",
-               randomised={**DR, **meta["dr"], "servo": "ServoParams.sample, 30% weak copies"}, training=info, seconds=round(time.time() - t0))
+               randomised={**DR, **meta["dr"], "servo": "ServoParams.sample, 30% weak copies"}, training=info, seconds=round(S["spent"] + time.time() - t0))
     best.save(b / "policy.json"); export_c(best, b / "policy.h")
     for f, p in (("walk", w), ("shove", sh)): np.savez_compressed(b / f"{f}.npz", **{k: p[k] for k in ("t", "root_pos", "root_quat", "q", "foot_height", "push_t", "push_N")})
-    (b / "walk.json").write_text(json.dumps(out, indent=1)); print(json.dumps({k: v for k, v in out.items() if k not in ("training", "randomised")}, indent=1)); return out
+    (b / "walk.json").write_text(json.dumps(out, indent=1)); sf.unlink(missing_ok=True); print(json.dumps({k: v for k, v in out.items() if k not in ("training", "randomised")}, indent=1)); return out
 
 
 def main():
     if len(sys.argv) > 1 and sys.argv[1] not in ("tune", "ppo", "eval", "servo-parity", "-h", "--help"):
         a = argparse.ArgumentParser(); a.add_argument("machine"); a.add_argument("--minutes", type=float, default=3.); a.add_argument("--ppo", action="store_true"); a.add_argument("-n", type=int, default=100)
-        a.add_argument("--gaits", default="trot,walk"); a.add_argument("--keep", help="start from this policy.json instead of tuning"); o = a.parse_args()
-        return teach(o.machine, o.minutes, o.ppo, o.n, o.gaits.split(","), o.keep)
+        a.add_argument("--gaits", default="trot,walk"); a.add_argument("--keep", help="start from this policy.json instead of tuning"); a.add_argument("--slice", type=float, help="minutes per run; exits with 75 when there is more to do, run it again to carry on"); o = a.parse_args()
+        return 0 if teach(o.machine, o.minutes, o.ppo, o.n, o.gaits.split(","), o.keep, o.slice) else 75
     a = argparse.ArgumentParser(); a.add_argument("cmd", choices=["tune", "ppo", "eval", "servo-parity"]); a.add_argument("xml", nargs="?"); a.add_argument("meta", nargs="?")
     a.add_argument("--out", default="out/walk"); a.add_argument("--gaits", default="trot,walk,crawl"); a.add_argument("--gait"); a.add_argument("--policy")
     a.add_argument("--gens", type=int, default=40); a.add_argument("--seconds", type=float, default=300); a.add_argument("--speed", type=float); a.add_argument("-n", type=int, default=100)
@@ -792,4 +825,4 @@ def main():
     else: print(json.dumps(evaluate(Controller.load(o.policy or o.gait, o.xml, meta), o.n), indent=1))
 
 
-if __name__ == "__main__": main()
+if __name__ == "__main__": sys.exit(main())

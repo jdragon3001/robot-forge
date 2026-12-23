@@ -24,7 +24,10 @@ opt = mujoco.MjvOption()
 opt.geomgroup[:] = 1
 free = int(np.flatnonzero(m.jnt_type == 0)[0])
 a, J = m.jnt_qposadr[free], [m.joint(j).qposadr[0] for j in meta.get("all_joints", meta["joints"])]
-size = 7 * float(meta.get("root_height", meta.get("stand_height", 0.05)))
+d.qpos[a:a + 7] = *w["root_pos"][0], *w["root_quat"][0]
+mujoco.mj_forward(m, d)
+mid = float(d.subtree_com[m.jnt_bodyid[free]][2])
+size = 6 * mid
 rows = []
 for az, el in ((90, -8), (150, -25)):
     row = []
@@ -33,7 +36,7 @@ for az, el in ((90, -8), (150, -25)):
         d.qpos[a:a + 3], d.qpos[a + 3:a + 7], d.qpos[J] = w["root_pos"][k], w["root_quat"][k], w["q"][k]
         mujoco.mj_forward(m, d)
         c = mujoco.MjvCamera()
-        c.lookat[:], c.distance, c.azimuth, c.elevation = [w["root_pos"][k][0], w["root_pos"][k][1], size / 12], max(size, 0.35), az, el
+        c.lookat[:], c.distance, c.azimuth, c.elevation = [w["root_pos"][k][0], w["root_pos"][k][1], mid], max(size, 0.35), az, el
         r.update_scene(d, c, opt)
         row.append(r.render().copy())
     rows.append(np.hstack(row))

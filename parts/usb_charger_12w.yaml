@@ -1,0 +1,32 @@
+id: usb_charger_12w
+name: USB-A wall charger, 5 V 2.4 A (12 W), UL certified
+category: power
+dims_mm: {}
+fit_critical: []
+mass_g: 40
+mass_basis: estimate
+electrical:
+  v_min: 5.0
+  v_max: 5.0
+  v_nom: 5.0
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+  i_max_a: 2.4
+servo: null
+holes: []
+pins: []
+price_usd: 9.99
+pack:
+  qty: 1
+  price_usd: 9.99
+link: https://edustore.secondlifemac.com/products/usb-power-adapter-wall-charger-ul-certified-white-2-4-amp-12w
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links:
+- https://myawanta.com/products/usb-power-adapter-wall-charger-ul-certified-white-2-4-amp-12w
+sources: {}
+assumed: []
+notes: 'Any USB-A charger marked 5 V 2.4 A or more does. Not a USB-C one: those give nothing to a bare two-wire cable.'
+trust: one_source

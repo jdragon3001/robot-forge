@@ -1,0 +1,3 @@
+[
+ {"id": "R2-100-cover", "check": "sweep", "items": ["femur_R2", "top_cover"], "class": "real issue", "why": "the Point move (movement-sequences.h:149) sends R2 to 100 degrees, 10 past square; the femur presses into the rear corner of the cover"}
+]

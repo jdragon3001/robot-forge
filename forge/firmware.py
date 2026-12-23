@@ -11,7 +11,7 @@ SRC = ROOT / "firmware" / "robot"
 CORE = "4.0.0"                                       # esp32 Arduino core the project is proven with
 LIBS = ["Adafruit SSD1306"]
 BOARDS = {  # chip -> board options, pins free for servos in order, i2c, battery pin (ADC1: ADC2 dies when Wi-Fi is on), banned pins
-    "esp32s3": dict(fqbn="esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=4M,PartitionScheme=default", servo=(4, 5, 6, 7, 8, 9, 10, 11, 2), sda=12, scl=13, vbat=1,   # Waveshare ESP32-S3-Zero, as in firmware/pins.json
+    "esp32s3": dict(fqbn="esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=4M,PartitionScheme=default", servo=(2, 4, 5, 6, 7, 8, 9, 10, 13), sda=11, scl=12, vbat=1,   # Waveshare ESP32-S3-Zero, as in firmware/pins.json
                     adc1=range(1, 11), bad={0: "boot button", 3: "strapping pin", 19: "USB", 20: "USB", 21: "the board's RGB light", 43: "serial TX", 44: "serial RX", 45: "sets the flash voltage at boot", 46: "boot mode",
                              **{p: "flash and PSRAM" for p in range(26, 38)}}, last=48),
     "esp32s2": dict(fqbn="esp32:esp32:lolin_s2_mini", servo=(1, 2, 4, 6, 8, 10, 13, 14), sda=33, scl=35, vbat=3, adc1=range(1, 11),   # no emulator exists for this one

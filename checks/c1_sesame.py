@@ -26,7 +26,8 @@ def firmware(g, t_end, walk=True, t_walk=0.5):
 
 class Sim:
     """Our robot: MuJoCo body, ServoBank torque."""
-    def __init__(s, params=None, mu=None, servo_gain=1.0):
+    def __init__(s, params=None, mu=None, span=1.0):
+        s.span = span                                      # real degrees per written degree, around stand (where the horns are fitted)
         if mu: M.meta["foot_mu"] = mu
         xml, s.meta = mjcf.build(M); s.m = mujoco.MjModel.from_xml_string(xml); s.d = mujoco.MjData(s.m); s.names = s.meta["joints"]
         s.qa = np.array([s.m.joint(n).qposadr[0] for n in s.names]); s.da = np.array([s.m.joint(n).dofadr[0] for n in s.names])
@@ -40,7 +41,7 @@ class Sim:
         for k in range(int(round(t_end / s.m.opt.timestep))):
             t = k * s.m.opt.timestep
             while i < len(ev) and ev[i][0] <= t + 1e-9: cmd[ev[i][1]] = ev[i][2]; i += 1
-            tgt = np.radians([cmd[n] - 90 for n in s.names])
+            st = M.gait["stand_deg"]; tgt = np.radians([st[n] + s.span * (cmd[n] - st[n]) - 90 for n in s.names])
             s.d.ctrl[:] = s.bank.torque(tgt, s.d.qpos[s.qa] + s.centre, s.d.qvel[s.da])
             s.m.dof_frictionloss[s.da] = s.bank.frictionloss
             s.d.xfrc_applied[root, :3] = push[2] if push and push[0] <= t < push[0] + push[1] else 0
@@ -76,7 +77,7 @@ say(abs(mine - tot) / tot < .05, f"mass {mine:.1f} g against {tot:.1f} g summed 
 # ---- stand
 s = Sim().run(firmware(G, 10, False), 10); drop = (s.p[60, 2] - s.p[-1, 2]) * 1000
 say(s.tilt.max() < 5 and abs(drop) < 1 and np.linalg.norm(s.p[-1, :2] - s.p[60, :2]) < .003,
-    f"stands 10 s: tilt at most {s.tilt.max():.2f} deg, sinks {drop:.2f} mm, base at {s.p[-1, 2] * 1000:.1f} mm, worst servo {100 * s.sf[2500:].max():.0f} % of stall")
+    f"stands 10 s: tilt at most {s.tilt.max():.2f} deg, sinks {drop:.2f} mm, base at {s.p[-1, 2] * 1000:.1f} mm, worst servo {100 * s.sf[2500:].max():.0f} % of stall (the feet stand almost under the knee shafts, so gear friction alone holds it)")
 stand_z = s.p[-1, 2] * 1000
 # ---- walk
 T = 8.0; w = Sim().run(firmware(G, T), T); dx = w.p[-1] - w.p[30]; v = dx[0] / (T - .5)
@@ -91,6 +92,8 @@ for mu in (.4, .8):
         x = Sim([MG90S.sample(rng) for _ in range(8)], mu).run(firmware(G, 5), 5); out.append((mu, (x.p[-1] - x.p[30])[0] / 4.5 * 1000, x.tilt.max()))
 print("     five robots with random real-world servos: " + ", ".join(f"mu {a}: {b:.0f} mm/s tilt {c:.0f}" for a, b, c in out)); M.meta["foot_mu"] = .8
 say(all(c < 30 for *_, c in out), "none of them falls")
+x = Sim(span=.884).run(firmware(G, T), T)
+print(f"     if ESP32Servo really caps the pulse at 2500 us (moves 12 % smaller): {1000 * (x.p[-1] - x.p[30])[0] / (T - .5):.0f} mm/s, tilt at most {x.tilt.max():.1f} deg")
 # ---- shove
 h = Sim().run(firmware(G, 6, False), 6, push=(2.0, .12, (0, 1.5, 0)))
 print(f"     shove 1.5 N sideways for 0.12 s: tilt {h.tilt.max():.1f} deg, moved {1000 * np.linalg.norm(h.p[-1, :2] - h.p[60, :2]):.0f} mm, upright at the end: {h.tilt[-1] < 5}")

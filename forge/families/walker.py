@@ -24,6 +24,7 @@ def F(default, help, lo=None, hi=None, choices=None, **k):
     return field(default=default, metadata=md)
 
 
+HEADQ = 3.4      # head outline: 2 = oval, 5 = boxy
 SKINS = ["tortoise", "cat", "dog", "bear", "frog", "robot"]
 
 
@@ -99,11 +100,11 @@ def layout(s: WalkerSpec):
     z.deck = z.rim + 2.4
     z.rx, z.ry = z.hx + 29, z.hy + 25                          # shell outline
     z.wall = z.ear + 7.5                                       # top of the tray wall
-    z.R = min(17.2, s.upper - z.halfW - 1.2)                   # tray corner radius: the legs swing round it
+    z.R = min(17.0, s.upper - z.halfW - 2.0)                   # tray corner radius: the legs swing round it
     z.nx, z.ny = z.hx + 7, -(z.pl0 + z.pl1) / 2                # neck axis x; servo set back so that the arm is central
     z.nz = z.deck + .3 + d["W"] / 2
     z.hz = z.nz + 2 + (s.head_h - 42) / 2 * 1.0                # head centre height
-    z.hb = z.rx + 11                                           # flat joint at the back of the head
+    z.hb = z.rx + 12.5                                           # flat joint at the back of the head
     z.hf = z.hb + 26                                           # face plane
     z.bat = NS(l=D(s.battery, "l", 61), w=D(s.battery, "w", 16), h=D(s.battery, "h", 15))
     z.bay = NS(l=D(s.battery, "bay_l", 66), w=D(s.battery, "bay_w", 18), h=D(s.battery, "bay_h", 17))       # packs vary: the bay is bigger
@@ -164,7 +165,7 @@ def joint_cut(s, z, pid):
     c = .25                                   # play for the many horns sold; the three screws clamp it
     rec = bought(("rec1", pid, c), lambda: P.horn_recess(c, "single", pid)).translate((0, 0, z.horn))
     s = [rec, cyl((0, 0, z.htop - .01), (0, 0, 1), 2.9, 30)]
-    s += [cyl((r, 0, z.arm), (0, 0, 1), CLR, 30) for r in HORN_R]
+    s += [cyl((r, 0, z.arm), (0, 0, 1), CLR, 30) for r in HORN_R] + [cyl((r, 0, z.pl1), (0, 0, 1), 2.4, 30) for r in HORN_R]
     return union(s)
 
 
@@ -182,6 +183,7 @@ def servo_block_cut(z, d, outer=9.0, inner=9.0):
     """Pocket, ear-screw pilots and a lead window at both ends (makers differ on which end the lead leaves)."""
     L, W, c = d["L"] / 2 + z.pc + .5, d["W"] / 2 + z.pc, -z.off
     s = [box(c - L, c + L, -W, W, -z.deep, 60), hull(box(c - L, c + L, -W, W, -.5, 0), box(c - L - .5, c + L + .5, -W - .5, W + .5, 0, .01))]
+    s += [box(c - d["ear_l"] / 2 - .5, c + d["ear_l"] / 2 + .5, -W, W, 0, 60)]                          # room for the ears
     s += [cyl((c + k * d["hole"] / 2, 0, -7.0), (0, 0, 1), PILOT, 8) for k in (-1, 1)]
     s += [box(c - z.halfL - inner, c + z.halfL + outer, -4.3, 4.3, -z.deep, -9.0)]
     return union(s)
@@ -191,7 +193,7 @@ def servo_block_cut(z, d, outer=9.0, inner=9.0):
 def leg_shapes(s, z, d):
     """(femur, tibia, pad) in the leg frame, X = u, Y = h, Z world height."""
     e, u, k = z.ear, s.upper, z.knee; back = -(z.deep + 2.4); W = z.halfW; hc = k + z.off
-    hump = put(prism(rrect(2 * W, 2 * z.halfL, 4.2), 0, -back, 1.0, 1.4), frame((u, back, hc), (1, 0, 0), (0, 1, 0)))
+    hump = put(prism(rrect(2 * W, 2 * z.halfL, 6.4), 0, -back, 1.8, 1.0), frame((u, back, hc), (1, 0, 0), (0, 1, 0)))
     c = 7.4 * math.sqrt(2)
     plan = [(0, 7.4), (u - W + .8, 7.4), (u - W + .8, 0), (u - W + 4, 0), (u - W + 4, back + 1), (u - W + 3, back), (-back - c, back), (-7.4 / math.sqrt(2), -7.4 / math.sqrt(2))]
     pl = prism(CS([np.array(plan)[::-1]]) + CS([supere(7.4, 7.4, 2, 64)]), e + z.pl0, e + z.pl1)
@@ -207,7 +209,7 @@ def leg_shapes(s, z, d):
     col = loft(rings)
     cheek = hull(put(prism(supere(8.2, 8.2, 2, 64), z.pl0, z.pl1, 0, 1.0), frame((0, 0, k), (1, 0, 0), (0, 1, 0))),
                  put(prism(rrect(17, 4, 1.9), z.pl0, z.pl1, 0, .6), frame((sp * .5, 0, k - 15), (1, 0, 0), (0, 1, 0))))
-    toes = union(ball((sp + (a + .2) * math.cos(t), (y0 + y1) / 2 - 1 + 11.5 * math.sin(t), pad + 2.7), 3.7) for t in (-.75, 0, .75)) ^ box(-60, 60, -60, 60, pad, 60)
+    toes = union(ball((sp + (a + .2) * math.cos(t), (y0 + y1) / 2 - 1 + 11.5 * math.sin(t), pad + 2.4), 4.0, (1, 1, .85)) for t in (-.72, 0, .72)) ^ box(-60, 60, -60, 60, pad, 60)
     kh = frame((0, 0, k), (0, 0, -1), (0, 1, 0))
     rr = math.hypot(W, z.halfL - z.off) + .9
     tib = (col + toes) - cyl((0, -40, k), (0, 1, 0), rr, 40 + z.pl0 - .1) + cheek - put(joint_cut(s, z, s.servo), kh)
@@ -241,7 +243,7 @@ def legs(b, s, z, d):
         b.printed(f"lower_{n}", lo, w(tib), 9, [tuple(h * 45)], s.color_skin, (0, 0, 1), note="lower leg and foot")
         b.add(f"pad_{n}", "bought", lo, w(pad), 10, [(0, 0, -20)], "#2a2c31", part=have("silicone_foot"), mass_g=grams("silicone_foot", .2), look="rubber", note="rubber foot, for grip")
         joints += [Joint(f"{n}_hip", "body", up, (sx * z.hx, sy * z.hy, z.ear), (0, 0, -float(sy)), -math.radians(45), math.radians(45), servo=hs, part=s.servo, sign=-sy),
-                   Joint(f"{n}_knee", up, lo, pt(s.upper, 0, z.knee), tuple(np.cross(u, (0, 0, 1.0)) * 1.0), -math.radians(10), math.radians(65), servo=ks, part=s.servo)]
+                   Joint(f"{n}_knee", up, lo, pt(s.upper, 0, z.knee), tuple(np.cross(u, (0, 0, 1.0)) * 1.0), -math.radians(5), math.radians(65), servo=ks, part=s.servo)]
         j = joints[-1]; j.sign = 1 if np.dot(j.axis, h) > 0 else -1
         r = 8.0; feet.append(Foot(lo, pt(pc[0], pc[1], r), r))
         info[n] = NS(u=u, h=h, pt=pt, org=org, up=up, lo=lo, hs=hs, ks=ks, sx=sx, sy=sy)
@@ -285,7 +287,7 @@ def tray(b, s, z, d):
     t = t + box(bx1, bx1 + 1.6, -by - 1.6, by + 1.6, f0 + 1, f1 + bh)
     # rear door opening, its two screw posts, and the switch in the chest
     zt = f1 + z.bay.h; z.doorz = (f1, zt)
-    t = t - box(-ex - 5, -ex + 8, -by, by, f1, zt)
+    t = t - box(-ex - 5, -ex + 8, -by, by, f1, z.wall + 1)      # open to the top: no bridge to print
     for sy in (1, -1):
         t = t + hull(box(-ex + .5, -ex + 8, *sorted((sy * by, sy * (by + 5.6))), f0 + 1, zt - 1))
         t = t - cyl((-ex - 1, sy * (by + 2.8), z.floor + 8), (1, 0, 0), PILOT + .05, 8.5)
@@ -308,10 +310,9 @@ def tray(b, s, z, d):
               visual=[(tm(g), "#23252b", "plastic"), (tm(lab), "#f2b632", "plastic")])
     # battery, door
     bc = ((z.b.x0 + z.b.x0 + B.l) / 2, 0, z.b.z0 - .1); g = slab(B.l, B.w, B.h, 2.5, 1.2, 1.2, bc)
-    b.add("battery", "bought", "body", g, 19, [(-110, 0, 0)], "#2d6fd2", part=s.battery, look="battery", note="two-cell LiPo; slides out of the back",
+    b.add("battery", "bought", "body", g, 20, [(-110, 0, 0)], "#2d6fd2", part=s.battery, look="battery", note="two-cell LiPo; slides out of the back",
           visual=[(tm(g), "#2d6fd2", "battery"), (tm(slab(B.l * .5, B.w + .1, B.h * .6, .6, 0, 0, (bc[0], 0, bc[2] + B.h * .2))), "#f4f4f0", "plastic"),
                   (tm(slab(7, 6, 5, 1, .3, .3, (z.b.x0 - 4.2, 0, bc[2] + 4))), "#f0c419", "plastic")])
-    b.items[-1].explode = (-70, 0, 0)
 
 
 def shell_boss_y(z): return z.ry - 14.0
@@ -337,7 +338,7 @@ def deck(b, s, z, d):
     yb = shell_boss_y(z)
     for sy in (1, -1): t = t - box(-6.2, 6.2, *sorted((sy * (yb - 4.9), sy * 90)), a - 1, c + 1)      # the shell's bosses come down here
     t = t - prism(rrect(38 + (z.hx - 33) * .8, 21, 5) + [27 + (z.hx - 33) * .6, 16.8], a - 1, c + 1) - prism(rrect(22, 15, 5) + [-z.hx - 3, -25], a - 1, c + 1)
-    t = t - box(z.nx + 14, 200, -z.R + 1, 14, a - 1, c + 1)                                          # room for the head to nod
+    t = t - box(z.nx + 14, 200, -z.R + 1, 14, a - 1, c + 1) - box(z.nx - 9.5, 200, -4.8, 14, a - 1, c + 1)                                          # room for the head to nod
     for sy in (1, -1): t = t - cyl((0, sy * deck_screw_y(z), 0), (0, 0, 1), CLR, 300)
     # hub board: nine servo plugs and the two 5 V rails
     H = NS(x=-3.5, l=70.0, w=30.0, t=1.6, z=c + 4.0); z.hub = H
@@ -396,13 +397,13 @@ def neck_mount(s, z, d):
 def neck(b, s, z, d):
     T = frame((z.nx, z.ny, z.nz), (1, 0, 0), (0, 1, 0)); hb, hz = z.hb, z.hz; ax = (0, 1, 0)
     if s.neck:
-        b.add("servo_neck", "bought", "body", put(m_servo(s.servo), T), 14, [(0, 0, 50)], DARK, part=s.servo, visual=servo_visual(s.servo, T), note="nods the head")
-        for k, p in enumerate(P.servo_screw_points(s.servo)): b.screw(f"scr_servo_neck_{k}", "body", "M2x8", (T @ np.r_[p, 1])[:3], (0, -1, 0), ("servo_neck", "deck"), 14, "servo ear")
-        joint_hardware(b, "neck", T, "body", "head", "servo_neck", "neck", z, s.servo, 16, None)
+        b.add("servo_neck", "bought", "body", put(m_servo(s.servo), T), 15, [(0, 0, 50)], DARK, part=s.servo, visual=servo_visual(s.servo, T), note="nods the head")
+        for k, p in enumerate(P.servo_screw_points(s.servo)): b.screw(f"scr_servo_neck_{k}", "body", "M2x8", (T @ np.r_[p, 1])[:3], (0, -1, 0), ("servo_neck", "deck"), 15, "servo ear")
+        joint_hardware(b, "neck", T, "body", "head", "servo_neck", "neck", z, s.servo, 17, None)
     y0, y1 = z.ny + z.pl0, z.ny + z.pl1
-    W, H = s.head_w, s.head_h; q = 4.0
+    W, H = s.head_w, s.head_h; q = HEADQ
     ring = lambda x, dw, n=96: (supere(W / 2 - dw, H / 2 - dw, q, n), x)
-    cap = put(loft([ring(0, 3.6), ring(2.0, 1.8), ring(4.2, .5), ring(6.4, 0), ring(8, 0)]), frame((hb - 8, 0, hz), (0, 1, 0), (1, 0, 0)))
+    cap = put(loft([ring(0, 7.0), ring(1.6, 4.4), ring(3.4, 2.4), ring(5.4, .9), ring(7.2, .15), ring(8, 0)]), frame((hb - 8, 0, hz), (0, 1, 0), (1, 0, 0)))
     arm = hull(cyl((z.nx, y0, z.nz), ax, 8.2, y1 - y0), box(z.nx + 14, z.nx + 15, y0, y1, z.nz - 6.5, z.nz + 6.5))
     x0 = z.nx + 14.2
     nk = hull(box(x0, x0 + .5, y0, y1, z.nz - 6.5, z.nz + 6.5), put(prism(supere(11, 11, 2.3, 64), 0, .5), frame((hb - 6, 0, hz - 3), (0, 1, 0), (1, 0, 0))))
@@ -413,12 +414,13 @@ def neck(b, s, z, d):
         n = n - union(cyl((z.nx + k * 5, 0, z.nz - 7), (0, 0, 1), CLR, 30) for k in (-1, 1)) - union(cyl((z.nx + k * 5, 0, z.nz - 2.9), (0, 0, 1), 2.6, 30) for k in (-1, 1))
     # way for the four display wires
     n = n - box(hb - 20, hb + 1, 5.0, 11.0, hz - 12.5, hz - 8.5) - hull(box(hb - 3, hb + 1, -9, 11.0, hz - 12.5, hz - 8.5), box(hb - 3, hb + 1, 5, 11, hz - 12.5, hz - 8.5))
-    pts = [(16.8, 9.5), (-16.8, 9.5), (16.8, -9.5), (-16.8, -9.5)]; pts = [(math.copysign(W / 2 - 6.2, y), dz) for y, dz in pts]; z.hs = pts
+    # no fourth screw at the lower right: the neck servo is in the way of the driver
+    pts = [(math.copysign(W / 2 - 6.2, y), dz) for y, dz in ((1, 9.5), (-1, 9.5), (1, -9.5))]; z.hs = pts
     for y, dz in pts: n = n - cyl((hb - 20, y, hz + dz), (1, 0, 0), CLR + .05, 40) - cyl((hb - 40, y, hz + dz), (1, 0, 0), R.driver_channel_d("M2") / 2, 40 - 4.0)
     n = n + ears(s, z)
-    for k in () if s.neck else (-1, 1): b.screw(f"scr_neck_{k + 1}", "head", "M2x6", (z.nx + k * 5, 0, z.nz - 2.9), (0, 0, -1), ("neck", "deck"), 16, "neck to deck")
-    b.printed("neck", "head", n, 16, [(0, 60, 0)], s.color_skin, (-1, 0, 0), note="neck and back of the head")
-    for k, (y, dz) in enumerate(pts): b.screw(f"scr_head_{k}", "head", "M2x8", (hb - 4.0, y, hz + dz), (1, 0, 0), ("neck", "head"), 16, "head")
+    for k in () if s.neck else (-1, 1): b.screw(f"scr_neck_{k + 1}", "head", "M2x6", (z.nx + k * 5, 0, z.nz - 2.9), (0, 0, -1), ("neck", "deck"), 17, "neck to deck")
+    b.printed("neck", "head", n, 17, [(0, 60, 0)], s.color_skin, (-1, 0, 0), note="neck and back of the head")
+    for k, (y, dz) in enumerate(pts): b.screw(f"scr_head_{k}", "head", "M2x8", (hb - 4.0, y, hz + dz), (1, 0, 0), ("neck", "head"), 17, "head")
 
 
 def ears(s, z):
@@ -448,38 +450,38 @@ def _hullpts(p):
 
 # ---------------------------------------------------------------- head with the display
 def head(b, s, z):
-    hb, hf, hz, W, H = z.hb, z.hf, z.hz, s.head_w, s.head_h; q = 4.0; up = frame((0, 0, hz), (0, 1, 0), (1, 0, 0))
+    hb, hf, hz, W, H = z.hb, z.hf, z.hz, s.head_w, s.head_h; q = HEADQ; up = frame((0, 0, hz), (0, 1, 0), (1, 0, 0))
     r = lambda x, dw, dh=None: (supere(W / 2 - dw, H / 2 - (dw if dh is None else dh), q), x)
-    out = put(loft([r(hb + .1, 0), r(hf - 8.5, 0), r(hf - 5, .9), r(hf - 2.2, 2.7), r(hf, 5.0)]), up)
-    inn = put(loft([r(hb - 1, 2.0), r(hf - 8.5, 2.0), r(hf - 5, 2.6), r(hf - 2.4, 4.0)]), up)
-    vw, vh = 34.0, 21.0; vz = 1.5; ox = P.D("oled_096_ssd1306", "l", 27.3); oh = P.D("oled_096_ssd1306", "w", 27.8); ot = P.D("oled_096_ssd1306", "t", 1.2)
+    out = put(loft([r(hb + .1, 0), r(hf - 11, 0), r(hf - 7.7, .5), r(hf - 5.2, 1.5), r(hf - 3.2, 2.9), r(hf - 1.6, 4.4), r(hf, 6.0)]), up)
+    inn = put(loft([r(hb - 1, 1.8), r(hf - 11, 1.8), r(hf - 7.5, 2.3), r(hf - 5, 3.2), r(hf - 2.4, 5.4)]), up)
+    vw, vh = 31.0, 20.0; vz = 1.5; ox = P.D("oled_096_ssd1306", "l", 27.3); oh = P.D("oled_096_ssd1306", "w", 27.8); ot = P.D("oled_096_ssd1306", "t", 1.2)
     glw, glh = P.D("oled_096_ssd1306", "glass_l", 26.7), P.D("oled_096_ssd1306", "glass_w", 19.3); aw, ah = P.D("oled_096_ssd1306", "active_l", 21.74), P.D("oled_096_ssd1306", "active_w", 10.86)
     at = lambda x: frame((x, 0, hz + vz), (0, 1, 0), (1, 0, 0))
     sh = out - inn - put(prism(rrect(vw, vh, 6), -5, 5), at(hf)); xv = hf - 2.4       # inner side of the face wall
     y4 = W / 2 - 6.2; bz = 1.5
     posts = union(cyl((hb + .1, y, hz + dz), (1, 0, 0), 2.6, hf - 2 - hb) for y, dz in z.hs)
     bosses = union(cyl((xv - 4.2, sg * 17.8, hz + bz), (1, 0, 0), 2.5, 5) for sg in (1, -1))
-    keep = put(loft([r(hb + .1, 1), r(hf - 8.5, 1), r(hf - 5, 1.8), r(hf - 2.2, 3.4), r(hf - .6, 4.6)]), up)
+    keep = put(loft([r(hb + .1, 1), r(hf - 11, 1), r(hf - 7.5, 1.5), r(hf - 5, 2.4), r(hf - 3.2, 3.9), r(hf - 1.6, 5.3)]), up)
     room = box(xv - 4.8, xv, -15.2, 15.2, hz - 15.2, hz + 15.2)             # boards run 26 to 30 mm: slide it until the picture is central
     sh = sh + ((posts + bosses) ^ keep) - (room ^ inn) - put(prism(rrect(vw + 2.6, vh + 2.6, 7), -1.45, 0), at(xv))
     for y, dz in z.hs: sh = sh - cyl((hb - 1, y, hz + dz), (1, 0, 0), PILOT, 8)
     for sg in (1, -1): sh = sh - cyl((xv - 6, sg * 17.8, hz + bz), (1, 0, 0), PILOT, 7.2)
-    b.printed("head", "head", sh, 1, [(60, 0, 0)], s.color_skin, (-1, 0, 0), note="face half of the head")
+    b.printed("head", "head", sh, 14, [(60, 0, 0)], s.color_skin, (-1, 0, 0), note="face half of the head")
     vis = put(prism(rrect(vw - .5, vh - .5, 5.8), -.2, 2.2, 0, .5) + prism(rrect(vw + 2.0, vh + 2.0, 6.8), -1.3, -.1), at(xv)) - put(prism(rrect(aw + 1.8, ah + 1.8, 1.5), -9, 9), at(xv))
-    b.printed("visor", "head", vis, 1, [(-30, 0, 0)], "#0e0f12", (-1, 0, 0), look="glass", note="dark frame round the screen")
+    b.printed("visor", "head", vis, 14, [(-30, 0, 0)], "#0e0f12", (1, 0, 0), look="glass", note="dark frame round the screen")
     x1 = xv - 1.4; gt = 1.5
     pcb = put(prism(rrect(ox, oh, 1.5), 0, ot), frame((x1 - gt - ot, 0, hz), (0, 1, 0), (1, 0, 0)))
     for sy in (1, -1):
         for sz in (1, -1): pcb = pcb - cyl((x1 - 9, sy * 11.75, hz + sz * 11.9), (1, 0, 0), 1, 20)
     hdr = box(x1 - gt - ot - 2.5, x1 - gt - ot + .01, -5.1, 5.1, hz - oh / 2 + .3, hz - oh / 2 + 2.8)
     gl = put(prism(rrect(glw, glh, .8), 0, gt - .05), frame((x1 - gt + .02, 0, hz + vz), (0, 1, 0), (1, 0, 0)))
-    b.add("oled", "bought", "head", pcb + hdr, 1, [(-30, 0, 0)], "#1f4fa0", part="oled_096_ssd1306", look="pcb", note="the face",
+    b.add("oled", "bought", "head", pcb + hdr, 14, [(-30, 0, 0)], "#1f4fa0", part="oled_096_ssd1306", look="pcb", note="the face",
           visual=[(tm(pcb), "#1f4fa0", "pcb"), (tm(hdr), DARK, "plastic")])
-    b.add("oled_glass", "bought", "head", gl, 1, [(-30, 0, 0)], "#05070a", mass_g=0.0, look="screen", note="screen surface; part of the display module")
-    xb = x1 - gt - ot - .1; br = put(prism(rrect(2 * 17.8 + 6.4, 6.4, 2.5), -2.4, 0, .5, .3), frame((xb, 0, hz + bz), (0, 1, 0), (1, 0, 0)))
+    b.add("oled_glass", "bought", "head", gl, 14, [(-30, 0, 0)], "#05070a", mass_g=0.0, look="screen", note="screen surface; part of the display module")
+    xb = x1 - gt - ot - .1; br = put(prism(rrect(2 * 17.8 + 5.4, 6.4, 2.5), -2.4, 0, .5, .3), frame((xb, 0, hz + bz), (0, 1, 0), (1, 0, 0)))
     for sg in (1, -1): br = br - cyl((xb - 9, sg * 17.8, hz + bz), (1, 0, 0), CLR, 20)
-    b.printed("face_bar", "head", br, 1, [(-30, 0, 0)], s.color_tray, (-1, 0, 0), note="presses the display against the visor")
-    for k, sg in enumerate((1, -1)): b.screw(f"scr_face_{k}", "head", "M2x6", (xb - 2.4, sg * 17.8, hz + bz), (1, 0, 0), ("face_bar", "head"), 1, "display bar")
+    b.printed("face_bar", "head", br, 14, [(-30, 0, 0)], s.color_tray, (-1, 0, 0), note="presses the display against the visor")
+    for k, sg in enumerate((1, -1)): b.screw(f"scr_face_{k}", "head", "M2x6", (xb - 2.4, sg * 17.8, hz + bz), (1, 0, 0), ("face_bar", "head"), 14, "display bar")
     z.oled = NS(x=xb, z=hz, aw=aw, ah=ah, vz=vz, front=x1)
 
 
@@ -491,11 +493,10 @@ def shell(b, s, z):
     top = prof[-1][1] + (H - arc) * .96; prof.append((H, top))
     rg = lambda off, lo=0.0, extra=0.0: loft([(supere(rx - o - off, ry - o - off, p), z0 + zz + (lo if k == 0 else 0)) for k, (zz, o) in enumerate(prof)] +
                                             ([(supere(rx - top - off - extra, ry - top - off - extra, p), z0 + H + extra)] if extra else []))
-    out, skin7 = rg(0), rg(.75); inn = rg(1.8, lo=-1, extra=2.0)
+    rim = lambda o: loft([(supere(rx + 1.5 - o, ry + 1.5 - o, p), z0), (supere(rx + 2.0 - o, ry + 2.0 - o, p), z0 + 6.4), (supere(rx - .4 - o, ry - .4 - o, p), z0 + 9.0)])
+    out, skin = rg(0) + rim(0), rg(.9) + rim(.9); inn = rg(1.8, lo=-1, extra=2.0)          # a flared edge, like the real animal
     sh = out - inn
-    if s.skin == "tortoise": sh = sh - (grooves(z0, H, rx, ry) - skin7)
-    else:   # one racing stripe groove round the shell
-        band = box(-200, 200, -200, 200, z0 + 9, z0 + 10.2); sh = sh - (band - skin7)
+    if s.skin == "tortoise": sh = sh - (grooves(z0, H, rx, ry) - skin)
     # flat inward lip that carries the crown; its underside keeps the 45 degree slope, so it prints without support
     lip = loft([(supere(rx - top - 1.8 + 1.2, ry - top - 1.8 + 1.2, p), z0 + H - 4.2), (supere(rx - top - 1.8 + 1.2, ry - top - 1.8 + 1.2, p), z0 + H)]) ^ out
     hole = loft([(supere(rx - top - 2.0, ry - top - 2.0, p), z0 + H - 4.3), (supere(rx - top - 5.6, ry - top - 5.6, p), z0 + H - .7), (supere(rx - top - 5.6, ry - top - 5.6, p), z0 + H + 1)])
@@ -513,44 +514,47 @@ def shell(b, s, z):
     arch = hull(box(z.nx - 4, rx + 30, -hw, hw, z0 - 1, z0 + hh - 10), box(z.nx - 4, rx + 30, -4.5, 4.5, z0 + hh - 1, z0 + hh)); sh = sh - arch
     zu = z.esp.z + z.esp.t + 1.6
     sh = sh - put(prism(rrect(13.5, 8.2, 3.5), 0, 16), frame((-rx - 4, 0, zu), (0, 1, 0), (1, 0, 0)))
-    for sy in (1, -1):
-        for x in (-22, -16, 16, 22): sh = sh - hull(*[cyl((x, sy * (ry - 14), z0 + h), (0, sy, 0), 1.2, 40, seg=16) for h in (15.5, 21.5)])
-    st = 17
+    st = 18
     b.printed("shell", "body", sh, st, [(0, 0, 90)], s.color_shell, (0, 0, 1), note="back shell")
     for k, sy in enumerate((1, -1)): b.screw(f"scr_shell_{k}", "body", "M2x10", (0, sy * yb, z0 - 4), (0, 0, 1), ("tray", "shell"), st, "shell, from below")
     # crown
     r = lambda o, zz: (supere(rx - top - o, ry - top - o, p), z0 + H + zz)
-    cr = loft([r(.4, .05), r(.1, .8), r(.6, 1.9), r(2.4, 3.0), r(6, 4.1), r(13, 5.2), r(22, 5.8)])
-    cr = cr - loft([r(9, 0), r(9.01, .04), r(12.5, 2.6), r(13.5, 2.61)])
+    dome = lambda d: loft([r(.4 + d, .05 - d), r(.1 + d, .8), r(.8 + d, 2.4 - d * .6), r(2.6 + d, 4.0 - d), r(6 + d, 5.8 - d), r(12, 7.4 - d), r(19, 8.4 - d), r(26, 8.8 - d)])
+    cr = dome(0)
+    if s.skin == "tortoise":        # one six-sided scute in the middle, six round it
+        hx = lambda q: prism([(q * 1.25 * math.cos(math.radians(60 * k)), q * math.sin(math.radians(60 * k))) for k in range(6)], z0 + H - 1, z0 + H + 20)
+        g = hx(15.7) - hx(14.3) + union(box(15, 90, -.7, .7, z0 + H - 1, z0 + H + 20).rotate((0, 0, a)) - hx(15) for a in (0, 47, 133, 180, 227, 313)); cr = cr - (g - dome(.85))
     for sy in (1, -1): cr = cr - cyl((0, sy * ly, 0), (0, 0, 1), CLR, 300) - cyl((0, sy * ly, z0 + H + 2.4), (0, 0, 1), R.head_recess_d("M2") / 2, 30)
-    b.printed("crown", "body", cr, 18, [(0, 0, 60)], s.color_accent, (0, 0, 1), note="service hatch: two screws and you see the electronics")
-    for k, sy in enumerate((1, -1)): b.screw(f"scr_crown_{k}", "body", "M2x8", (0, sy * ly, z0 + H + 2.4), (0, 0, -1), ("crown", "shell"), 18, "hatch")
+    b.printed("crown", "body", cr, 19, [(0, 0, 60)], s.color_accent, (0, 0, 1), note="service hatch: two screws and you see the electronics")
+    for k, sy in enumerate((1, -1)): b.screw(f"scr_crown_{k}", "body", "M2x8", (0, sy * ly, z0 + H + 2.4), (0, 0, -1), ("crown", "shell"), 19, "hatch")
     z.shell_top = z0 + H
 
 
 def grooves(z0, H, rx, ry):
-    """Scute lines: a marginal ring, eight main scutes, sixteen marginal ones."""
-    w = .7; g = [box(-200, 200, -200, 200, z0 + 9.0, z0 + 10.4)]
+    """Scute lines: a marginal ring of sixteen, eight large scutes above it, each with one growth ring."""
+    w = .75; g = [box(-200, 200, -200, 200, z0 + 9.0, z0 + 10.5)]
+    def sector(a, half, za, zb): c = math.cos(half); q = math.sin(half); return prism([(0, 0), (200 * c, -200 * q), (200 * c, 200 * q)], za, zb).rotate((0, 0, a))
     for k in range(8):
         a = 22.5 + 45 * k; g.append(box(0, 200, -w, w, z0 + 9.7, z0 + H + 1).rotate((0, 0, a)))
-    for k in range(16): g.append(box(0, 200, -w, w, z0 - 1, z0 + 9.7).rotate((0, 0, 22.5 * k)))
+        g.append(sector(45 * k, math.radians(16.2), z0 + 15.5, z0 + H - 5) - sector(45 * k, math.radians(14.4), z0 + 16.9, z0 + H - 6.4))
+    for k in range(16): g.append(box(0, 200, -w, w, z0 - 1, z0 + 9.7).rotate((0, 0, 22.5 * k + 11.25)))
     return union(g)
 
 
 def door(b, s, z):
-    ex = z.hx + z.R; by = z.bay.w / 2; z0, z1 = z.floor0 + .6, z.doorz[1] + 1.2; w = 2 * (by + 6.2); T = frame((-ex - .1, 0, (z0 + z1) / 2), (0, 1, 0), (-1, 0, 0))
+    ex = z.hx + z.R; by = z.bay.w / 2; z0, z1 = z.floor0 + .6, z.wall; w = 2 * (by + 6.2); T = frame((-ex - .1, 0, (z0 + z1) / 2), (0, 1, 0), (-1, 0, 0))
     hgt = z1 - z0; t = put(prism(rrect(w, hgt, 4), 0, 2.4, .4, .6), T)
     kind = TAILS[s.skin] if s.tail == "auto" else s.tail; c = np.array([-ex - .1, 0, z.floor + z.bay.h / 2])
     bump = put(prism(rrect(2 * by - .6, z.bay.h - 1.4, 4), 0, 8.0, 0, 2.6), frame(c, (0, 1, 0), (-1, 0, 0)))
     cav = put(prism(rrect(2 * by - 3.8, z.bay.h - 4.6, 2.4), -1, 6.2, 0, 2.2), frame(c, (0, 1, 0), (-1, 0, 0)))       # room for the battery plug
-    path = dict(stub=[(-4, 0, 6.2), (-10, 1.5, 5.4), (-15, 4.5, 4.2), (-18.5, 8, 2.8)], long=[(-4, 0, 5.4), (-12, 2, 4.8), (-20, 7, 4.4), (-26, 14, 4.2), (-30, 22, 4.4), (-32.5, 27, 3.6)],
+    path = dict(stub=[(-4, 0, 6.2), (-10, 1.5, 5.4), (-15, 4.5, 4.2), (-18.5, 8, 2.8)], long=[(-4, 0, 5.4), (-12, 2, 4.8), (-20, 7.5, 4.4), (-28, 15, 4.2), (-36, 23, 4.0), (-41, 28, 3.4)],
                 ball=[(-4, 0, 6.2), (-9, 1, 6.5), (-13.5, 2.5, 8.5)], none=[])[kind]
     bl = [ball(c + [x, 0, zz], r, seg=36) for x, zz, r in path]
     t = t + bump + union(hull(p, q) for p, q in zip(bl, bl[1:])) - cav
     t = t ^ box(-ex - 200, -ex - .1, -100, 100, z.floor0 - 20, 300)
     for sg in (1, -1): t = t - cyl((-ex + 1, sg * (by + 2.8), z.floor + 8), (-1, 0, 0), CLR, 5) - cyl((-ex - 2.5, sg * (by + 2.8), z.floor + 8), (-1, 0, 0), 2.6, 12)
-    b.printed("tail", "body", t, 20, [(-50, 0, 0)], s.color_accent, (-1, 0, 0), note="battery door")
-    for k, sg in enumerate((1, -1)): b.screw(f"scr_tail_{k}", "body", "M2x8", (-ex - 2.5, sg * (by + 2.8), z.floor + 8), (1, 0, 0), ("tail", "tray"), 20, "battery door")
+    b.printed("tail", "body", t, 21, [(-50, 0, 0)], s.color_accent, (-1, 0, 0), note="battery door")
+    for k, sg in enumerate((1, -1)): b.screw(f"scr_tail_{k}", "body", "M2x8", (-ex - 2.5, sg * (by + 2.8), z.floor + 8), (1, 0, 0), ("tail", "tray"), 21, "battery door")
 
 
 # ---------------------------------------------------------------- the whole machine
@@ -574,6 +578,7 @@ def build(s: WalkerSpec) -> Machine:
     if s.neck: wires.append(Wire("neck lead", [("body", (z.nx - z.off - 13, z.ny - 15, z.nz)), hub(8)], 250))
     hl = "head" if s.neck else "body"
     wires.append(Wire("display cable", [(hl, (z.oled.x - 3, 0, z.hz - 12)), (hl, (z.hb - 9, 8, z.hz - 10)), ("body", (24, 12, z.deck + 3)), ("body", (z.esp.x1, 6, z.esp.z + 3))], 200))
+    spread(b.items, L)
     m = Machine(s.name, s.title, s.blurb, items=b.items, joints=joints, wires=wires, feet=feet, steps=steps(s, z), root="body")
     q = math.radians; lift = tuck_angle(s, z)
     J = [j.name for j in joints]; zero = {j: 0.0 for j in J}; P0 = lambda **k: zero | {a: float(v) for a, v in k.items() if a in zero}
@@ -607,6 +612,20 @@ def build(s: WalkerSpec) -> Machine:
     return m
 
 
+def spread(items, L):
+    """The exploded picture: layers go up, legs go out, the head comes apart forwards, the battery backwards."""
+    at = dict(tray=(0, 0, 0), power_clamp=(0, 0, 58), buck_legs=(0, 0, 40), buck_head=(0, 0, 40), switch=(34, 0, 0), battery=(-95, 0, 0), tail=(-150, 0, 0), deck=(0, 0, 88), servo_hub=(0, 0, 118), esp32=(-14, 0, 112),
+              board_clamp=(-14, 0, 128), imu=(-10, 14, 112), shell=(0, 0, 168), crown=(0, 0, 205), servo_neck=(22, 0, 122), horn_neck=(22, 34, 122), neck=(48, 0, 122), face_bar=(76, 0, 122), oled=(92, 0, 122),
+              oled_glass=(92, 0, 122), visor=(112, 0, 122), head=(138, 0, 122))
+    for n, i in L.items():
+        o = i.u * 62; lo = o + i.h * 46 + [0, 0, -14]
+        at |= {i.hs: (0, 0, 34), f"horn_{n}_hip": tuple(o * .55 + [0, 0, 50]), f"upper_{n}": tuple(o + [0, 0, 44]), i.ks: tuple(o + i.h * 34 + [0, 0, 44]),
+               f"horn_{n}_knee": tuple(o + i.h * 52 + [0, 0, 44]), f"lower_{n}": tuple(o + i.h * 68 + [0, 0, 44]), f"pad_{n}": tuple(o + i.h * 68 + [0, 0, 26])}
+    for i in items:
+        if isinstance(i, Screw): i.explode = tuple(np.add(at[i.joins[0]], np.asarray(i.axis) * -13.0))
+        elif i.name in at: i.explode = tuple(map(float, at[i.name]))
+
+
 def foot_vec(s, z): return np.array([s.splay, -(z.knee - 8.0)])      # knee axis to the centre of the contact ball, in the leg plane
 
 
@@ -638,7 +657,7 @@ def nets(s, L):
 
 def steps(s, z):
     w = "neck and head" if s.neck else "head"
-    S = [(1, "Build the face", "Lay the face half of the head on its front. Drop in the dark visor, then the display with its pins at the bottom. Put the bar across the back and tighten its two short screws until the display just stops moving. Glass cracks if you force it.", (-1, -.6, .5), "head"),
+    S = [(1, "Print and test the fit gauge", "Print the small gauge before anything else. Try your own servo, horn, switch and screws in it. The servo should slide in by hand without wobble, and a screw should turn in firmly without splitting the wall. If another pocket fits better, change the clearance and print the parts with that.", (1, -1, .9), None),
          (2, "Get the belly tray ready", "Turn the 2 mm drill bit by hand through every small screw hole once. Check that a servo drops into each corner without force.", (1, -1, .9), "tray"),
          (3, "Four hip servos", "Feed each plug through the window in its corner first, then lower the servo in with the shaft nearest the outer corner. Fix each one with two 8 mm screws. Stop when the head touches the ear.", (1, -1, 1.1), "servo_fl_hip"),
          (4, "Converters and switch", "Stand the big converter on its edge in the slot on the left of the middle bay and the small one in the slot on the right, on a strip of foam tape. Push the switch into the chest from the front until it clicks. Leave the wires lying upwards.", (1, -1, 1.1), "buck_legs"),
@@ -650,14 +669,15 @@ def steps(s, z):
          (10, "Rubber feet", "Peel and press a rubber foot into the recess under each leg. Without them it slides instead of walking.", (1, -.8, -.5), "pad_fl"),
          (11, "The deck", "Bring all servo plugs up through the two openings and lay the deck on the two pillars. Fix it with two 8 mm screws.", (1, -1, 1.2), "deck"),
          (12, "Boards", "Screw the servo hub to its posts. Press the motion sensor into its tray on foam tape, chip up. Lay the controller on its rails with the USB socket facing the tail. Plug the servos in; the order is printed in the Wiring chart.", (-1, -1, 1.3), "servo_hub"),
-         (13, "Lock the controller", "Lay the small bar over the controller and tighten its two screws.", (-1, -1, 1.3), "board_clamp")]
-    if s.neck: S += [(14, "Neck servo", "Lower the last servo between the two posts with its shaft at the front, facing left. Two 8 mm screws go in from the left.", (.6, 1, .8), "servo_neck"),
-                     (15, "Centre the neck", "Choose Centre, then press on the horn with its arm pointing forward.", (.6, 1, .8), "horn_neck")]
-    S += [(16, f"The {w}", ("Slide the neck onto the horn from the left and fit its two screws and the middle screw. " if s.neck else "Stand the neck on its post and fit the two screws. ") + "Lead the display cable through the slot, bring the face half against the neck, and join them with four 8 mm screws from behind. Tilt the head to reach the lower ones.", (.4, 1, .6), "neck"),
-          (17, "Back shell", "Switch on and test everything first. Then lower the shell over the deck, neck in the front opening. Turn the robot over and drive one 10 mm screw up through each side pillar.", (1, -1, .9), "shell"),
-          (18, "Crown", "Screw the crown on top with two 8 mm screws. It is the service hatch: open it to reach the plugs.", (1, -1, 1), "crown"),
-          (19, "Battery", "Switch off. Slide the battery in from the back, wires last. If it rattles, stick a strip of foam on it.", (-1, -.8, .4), "battery"),
-          (20, "Tail", "Plug the battery in, tuck the plug into the hollow of the tail, and close the bay with two 8 mm screws. These are the only two screws to undo for charging.", (-1, -.8, .3), "tail")]
+         (13, "Lock the controller", "Lay the small bar over the controller and tighten its two screws.", (-1, -1, 1.3), "board_clamp"),
+         (14, "Build the face", "Lay the face half of the head on its front. Drop in the dark visor, then the display with its pins at the bottom. Put the bar across the back and tighten its two short screws until the display just stops moving. Glass cracks if you force it.", (-1, -.6, .5), "head")]
+    if s.neck: S += [(15, "Neck servo", "Lower the last servo between the two posts with its shaft at the front, facing left. Two 8 mm screws go in from the left.", (.6, 1, .8), "servo_neck"),
+                     (16, "Centre the neck", "Choose Centre, then press on the horn with its arm pointing forward.", (.6, 1, .8), "horn_neck")]
+    S += [(17, f"The {w}", ("Slide the neck onto the horn from the left and fit its two screws and the middle screw. " if s.neck else "Stand the neck on its post and fit the two screws. ") + "Lead the display cable through the slot, bring the face half against the neck, and join them with three 8 mm screws from behind. Tilt the head to reach the lower one.", (.4, 1, .6), "neck"),
+          (18, "Back shell", "Switch on and test everything first. Then lower the shell over the deck, neck in the front opening. Turn the robot over and drive one 10 mm screw up through each side pillar.", (1, -1, .9), "shell"),
+          (19, "Crown", "Screw the crown on top with two 8 mm screws. It is the service hatch: open it to reach the plugs.", (1, -1, 1), "crown"),
+          (20, "Battery", "Switch off. Slide the battery in from the back, wires last. If it rattles, stick a strip of foam on it.", (-1, -.8, .4), "battery"),
+          (21, "Tail", "Plug the battery in, tuck the plug into the hollow of the tail, and close the bay with two 8 mm screws. These are the only two screws to undo for charging.", (-1, -.8, .3), "tail")]
     return [Step(n, t, x, v, f) for n, t, x, v, f in S]
 
 

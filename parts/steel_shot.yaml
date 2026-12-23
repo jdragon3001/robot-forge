@@ -1,0 +1,32 @@
+id: steel_shot
+name: Copper-coated steel BBs, 4.5 mm, bottle of 1500 (508 g)
+category: misc
+dims_mm:
+  d: 4.5
+fit_critical: []
+mass_g: 508
+mass_basis: calculated
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 13.99
+pack:
+  qty: 1
+  price_usd: 13.99
+link: https://www.budk.com/Copperhead-Copper-Coated-4-5-MM-BBs--1500-Count-35572/35572.html
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links:
+- https://www.crosman.com/product/crosman-copperhead-bbs/
+sources:
+  d:
+  - url: https://www.budk.com/Copperhead-Copper-Coated-4-5-MM-BBs--1500-Count-35572/35572.html
+    kind: shop
+    value: 4.5
+    seen: '2026-12-23'
+assumed: []
+notes: 'Only used as weight in the balance drum. Mass from 5.23 grains a piece on the shop page x 1500. Other shops list the same bottle from about $5 (search
+  results only). Coins, steel nuts or washers work as well: weigh them. Dry sand is too light for the drum. Loose shot is assumed to pack at 4.75 g/cm3.'
+trust: one_source

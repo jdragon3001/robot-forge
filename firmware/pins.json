@@ -1,17 +1,17 @@
 {
  "board": "Waveshare ESP32-S3-Zero (part esp32_s3_zero, chip esp32s3)",
  "pins": {
-  "fl_hip": 4,
-  "fl_knee": 5,
-  "fr_hip": 6,
-  "fr_knee": 7,
-  "rl_hip": 8,
-  "rl_knee": 9,
-  "rr_hip": 10,
-  "rr_knee": 11,
-  "neck": 2,
-  "sda": 12,
-  "scl": 13,
+  "fl_hip": 2,
+  "fl_knee": 4,
+  "fr_hip": 5,
+  "fr_knee": 6,
+  "rl_hip": 7,
+  "rl_knee": 8,
+  "rr_hip": 9,
+  "rr_knee": 10,
+  "neck": 13,
+  "sda": 11,
+  "scl": 12,
   "vbat": 1
  },
  "free": [

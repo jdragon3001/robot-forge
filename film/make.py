@@ -20,7 +20,8 @@ def blender(job, mem=10):
     for l in p.stdout:
         tail = (tail + [l])[-40:]
         if l.startswith(("SHOT", "FRAME", "STILL", "Traceback", "Error")): print("  " + l.strip(), flush=True)
-    if p.wait() or not any("STAGE DONE" in l for l in tail): raise SystemExit("Blender stopped:\n" + "".join(tail))
+    if p.wait() == 0 and any("STAGE MORE" in l for l in tail): return blender(job, mem)
+    if p.returncode or not any("STAGE DONE" in l for l in tail): raise SystemExit("Blender stopped:\n" + "".join(tail))
 
 
 def frame(path, t, shot, k, acc, rng):
@@ -46,7 +47,7 @@ def assemble(film, out, res, mp4, crf=16):
 def main():
     a = argparse.ArgumentParser(); a.add_argument("machine"); a.add_argument("--draft", action="store_true"); a.add_argument("--only"); a.add_argument("--out"); a.add_argument("--engine", default="eevee"); a.add_argument("--samples", type=int); a.add_argument("--no-render", action="store_true"); a = a.parse_args(); t0 = time.time()
     film = shots.Film(a.machine).board(set(a.only.split(",")) if a.only else None); base = Path(a.out) if a.out else ROOT / "machines" / a.machine / "build/film"; out = (base / ("draft" if a.draft else "final")).resolve(); res = (960, 540) if a.draft else (1920, 1080)
-    job = shots.write(film, out, a.engine, a.samples or (16 if a.draft else 48), res); fr = out / "frames"; fr.mkdir(exist_ok=True); stage = (ROOT / "film/stage.py").read_bytes() + (film.rig.dir / "machine.glb").read_bytes()
+    job = shots.write(film, out, a.engine, a.samples or (16 if a.draft else 48), res, minutes=7); fr = out / "frames"; fr.mkdir(exist_ok=True); stage = (ROOT / "film/stage.py").read_bytes() + (film.rig.dir / "machine.glb").read_bytes()
     for s in film.shots:                       # frames of a shot are thrown away only when that shot has changed
         h = hashlib.sha1(stage + json.dumps([res, a.engine, s["layers"], json.loads(job.read_text())["samples"]]).encode())
         for k in sorted(film.data):

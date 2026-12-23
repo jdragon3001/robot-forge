@@ -1,11 +1,11 @@
 """Runs inside Blender: builds the studio, puts recorded matrices on the parts, renders frames that are still missing.
 blender -b --factory-startup -P film/stage.py -- job.json      (all choices are made outside, in shots.py and stills.py)"""
-import json, math, os, re, sys
+import json, math, os, re, sys, time
 import bpy, numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 JOB = json.load(open(sys.argv[sys.argv.index("--") + 1])); Z = np.load(JOB["npz"]); MACH = json.load(open(JOB["machine"]))
-ITEMS = MACH["items"]; R = JOB["R"]; GUIDE = JOB["style"] == "guide"; S = bpy.context.scene
+BORN = time.time(); ITEMS = MACH["items"]; R = JOB["R"]; GUIDE = JOB["style"] == "guide"; S = bpy.context.scene
 srgb = lambda h: [((c / 255) / 12.92 if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4) for c in (int(h[i:i + 2], 16) for i in (1, 3, 5))]
 
 
@@ -180,9 +180,10 @@ def shot(s, obs, faces, hub, L, floor, cam):
         if m.node_tree and "layers" in m.node_tree.nodes: m.node_tree.nodes["layers"].outputs[0].default_value = s.get("layers", 0)
     prop(Z[f"{k}.rod"] if f"{k}.rod" in Z else None, F)
     if s.get("engine"): JOB["engine"], JOB["samples"] = s["engine"], s["samples"]; settings()      # one shot may ask for another engine
-    out = JOB["out"]; tag = s.get("tag", ""); import time; todo = [f for f in range(F) if not good(f"{out}/{k}{tag}_{f:04d}.png")]; todo = [f for f in todo if f in set(range(*s["range"]))] if s.get("range") else todo
+    out = JOB["out"]; tag = s.get("tag", ""); todo = [f for f in range(F) if not good(f"{out}/{k}{tag}_{f:04d}.png")]; todo = [f for f in todo if f in set(range(*s["range"]))] if s.get("range") else todo
     print(f"SHOT {k}: {len(todo)} of {F} frames to do", flush=True)
     for f in todo:
+        if time.time() - BORN > 60 * JOB.get("minutes", 1e9): print("STAGE MORE", flush=True); sys.stdout.flush(); os._exit(0)      # let others at the GPU; the next run goes on here
         t0 = time.time(); S.frame_set(f + 1); S.render.filepath = f"{out}/part_{os.getpid()}.png"; bpy.ops.render.render(write_still=True); os.replace(S.render.filepath, f"{out}/{k}{tag}_{f:04d}.png")
         if f == todo[0] or f % 30 == 0: print(f"FRAME {k}{tag} {f} {time.time() - t0:.2f} s", flush=True)
 

@@ -31,7 +31,8 @@ static float battery_v() { return PIN_VBAT < 0 ? 0 : analogReadMilliVolts(PIN_VB
 
 static void control_task(void *) {
   esp_task_wdt_add(nullptr);
-  for (TickType_t t = xTaskGetTickCount();; vTaskDelayUntil(&t, pdMS_TO_TICKS(20))) {
+  for (TickType_t t = xTaskGetTickCount();;) {
+    vTaskDelayUntil(&t, pdMS_TO_TICKS(20));
     esp_task_wdt_reset();
     if (hil) continue;
     Sense s = {}; imu_read(s); s.vbat = battery_v();
