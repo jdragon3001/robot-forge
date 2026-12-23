@@ -86,18 +86,21 @@ def base(b, s, z, d):
     joint_hardware(b, "pan", frame((0, 0, z.pan)), "body", "turn", "servo_pan", "column", z, s.servo, 4, None)
 
 
+BORE = 4.5      # a servo plug is about 7.6 x 2.5 mm, 8.0 across the corners: it has to pass, not only its wires
+
+
 def column(b, s, z, d):
     pl = prism(supere(30, 30, 2, 128), z.p0, z.p1, .4, 1.6)
     x0, x1 = z.nx - z.off - z.halfL - 1, z.nx - z.off + z.halfL; y0, y1 = z.ny - z.deep + 3, 13.0
     top = prism(rrect(x1 - x0, y1 - y0, 8) + [(x0 + x1) / 2, (y0 + y1) / 2], z.rim - 3, z.deck, 0, 0)
-    foot = prism(rrect(15, 36, 6) + [-19.5, 0], z.p1 - 1, z.p1 + 1); mid = prism(rrect(16, 26, 7) + [-20.5, -1], z.p1 + (z.rim - z.p1) * .42, z.p1 + (z.rim - z.p1) * .45)
+    foot = prism(rrect(17, 34, 7) + [-19.9, 0], z.p1 - 1, z.p1 + 1); mid = prism(rrect(17.5, 26, 7) + [-20.5, -1], z.p1 + (z.rim - z.p1) * .42, z.p1 + (z.rim - z.p1) * .45)
     m = pl + hull(foot, mid) + hull(mid, top) + neck_mount(NS(neck=True), z, d)
     # room for the neck to swing: a trench on the left of the servo, deeper towards the front
     tr = [(z.nx - 12, z.nz - 10.6), (z.nx + 1, z.nz - 10.6), (z.nx + 40, z.nz - 52), (z.nx + 40, z.nz + 30), (z.nx - 12, z.nz + 30)]
     m -= put(prism(CS([np.array(tr)]), -40, -z.ny - 4.6), frame((0, 0, 0), (1, 0, 0), (0, -1, 0)))
     m -= put(joint_cut(s, z, s.servo), frame((0, 0, z.pan)))
-    m -= cyl((-SLOT_R, 0, 0), UP, 3.5, z.nz)                                       # cable bore, over the slot in the base
-    m -= hull(cyl((-SLOT_R, 0, z.p0 - 1), UP, 4.4, 1), cyl((-SLOT_R, 0, z.p0 + .5), UP, 3.4, .5))
+    m -= cyl((-SLOT_R, 0, 0), UP, BORE, z.nz)                                      # cable bore, over the slot in the base
+    m -= hull(cyl((-SLOT_R, 0, z.p0 - 1), UP, BORE + .9, 1), cyl((-SLOT_R, 0, z.p0 + .5), UP, BORE - .1, .5))
     b.printed("deck", "turn", m, 4, [(0, 0, 60)], s.color_column, UP, note="turning column, holds the tilt servo")
 
 

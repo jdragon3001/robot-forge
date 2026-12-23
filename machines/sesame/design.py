@@ -162,11 +162,11 @@ def build():
         z0 = 39.36; k = 1 / math.sqrt(2) * 11.43                               # 11.43 mm from the shaft in the STEP
         arm = np.array([k * sx, k * np.sign(pivot[1]), 0])
         add(screw(f"scr_{h}_arm", hip, pivot * [1, 1, 0] + arm + [0, 0, z0], (0, 0, -1), "M2x5", 2, (f"femur_{h}", f"horn_{h}"), "flat"))
-        add(screw(f"scr_{h}_hub", hip, pivot * [1, 1, 0] + [0, 0, z0], (0, 0, -1), "M2.5x5", 12, (f"femur_{h}", f"horn_{h}", f"servo_{h}"), "flat"))
+        add(screw(f"scr_{h}_hub", hip, pivot * [1, 1, 0] + [0, 0, z0], (0, 0, -1), "M2.5x6", 12, (f"femur_{h}", f"horn_{h}", f"servo_{h}"), "flat"))
         far = (fm.vertices - a0) @ shaft; r = np.linalg.norm(np.cross(fm.vertices - a0, shaft), axis=1); face = a0 + shaft * far[r < 6].max()
         arm2 = hn.bounds.mean(0) - a0; arm2 -= shaft * (arm2 @ shaft); arm2 *= 11.43 / np.linalg.norm(arm2)
         add(screw(f"scr_{f}_arm", hip, face + arm2, -shaft, "M2x5", 2, (f"femur_{h}", f"horn_{f}"), "flat"))
-        add(screw(f"scr_{f}_hub", hip, face, -shaft, "M2.5x5", 14, (f"femur_{h}", f"horn_{f}", f"servo_{f}"), "flat"))
+        add(screw(f"scr_{f}_hub", hip, face, -shaft, "M2.5x6", 14, (f"femur_{h}", f"horn_{f}", f"servo_{f}"), "flat"))
         # foot shell round its servo
         sh = shift(solid(ct, 0), fix)
         add(Item(f"foot_{f}", "printed", ft, sh, mass_g=print_mass(f"foot_{f}", sh), color=ORANGE, step=1, note=f"{f}-v117.stl"))
@@ -264,14 +264,14 @@ STEPS = [Step(1, "Sort the leg prints", "Lay out the four hip joints (femur R1, 
          Step(4, "Lay out the frame", "The notch is the front."),
          Step(5, "Battery", "Put the pack into the bay from below, leads up through the slot. Do not plug it in yet. The plug with loose leads from the parts list (the pigtail) goes to the switch and the converter as the Wiring chart shows, and mates with the battery's own plug. Its wire colours are not always the right way round: find battery + and - with a meter first, whatever the colours say. Slide heat shrink on each wire before you solder it.", view=(1, -1, -.7)),
          Step(6, "Four hip servos", "Label the leads L1, L2, R1 and R2 first. Drop the servos in, shafts up and at the outer corners. Do not pinch the leads."),
-         Step(7, "Screw the hip servos", "Two M2 x 5 in each."),
+         Step(7, "Screw the hip servos", "Two M2 x 5 in each. They bite only about 2 mm of plastic: stop when the head touches, and do not turn them in twice."),
          Step(8, "Boards", "S2 Mini with its USB port to the rear, protoboard in front. Before this, solder eight 3-pin headers to the protoboard and the wires of the Wiring chart to both boards."),
-         Step(9, "Screw the boards", "Two M2 x 5 in each."),
+         Step(9, "Screw the boards", "Two M2 x 5 in each, gently: stop when the head touches."),
          Step(10, "Plug in and calibrate", "Cut the 3-pin plug off the 5 V converter's output and solder its wires as in the Wiring chart. Stick it down with foam tape beside the boards. No servo plugged in, switch off, the battery's plug pulled apart: connect the USB cable and load firmware/sesame-firmware-main.ino from github.com/dorianborian/sesame-robot with the Arduino IDE (its firmware/README.md lists the board and the libraries; take ESP32Servo exactly 3.0.9, newer ones move the wrong servos). Pull the USB cable out: never have USB and battery connected together. The servos go in later in this step, orange wire to the signal pin, red to 5 V in the middle, brown to ground, in this order: 0 R1, 1 R2, 2 L1, 3 L2, 4 R4, 5 R3, 6 L3, 7 L4. First, with no servo plugged in, check with the meter that 5 V and ground are not joined; then plug in the battery, switch on and measure 5 V, plus and minus in the right places, on the servo pins. Switch off, plug in the servos, switch on again. Join the robot's own Wi-Fi, Sesame-Controller (its published password is 12345678), with your phone and tap Stand. Every shaft must turn there and hold, and nothing may be fixed to a shaft yet."),
          Step(11, "Hip joints on", "With the servos holding Stand, press each hip joint on at 45 degrees."),
-         Step(12, "Hip centre screws", "One M2.5 x 5 machine screw into each hip shaft."),
+         Step(12, "Hip centre screws", "One M2.5 x 6 machine screw into each hip shaft. Before that, with the power off, turn each hip by hand through its range: it must not touch the body. If it does, pull it off and set it one tooth back. The original uses 5 mm screws, which hold by only two or three turns; if a 6 mm one bottoms out before its head touches, use the 5 mm one."),
          Step(13, "Legs on, cover on", "Press the legs on in Stand. Bundle the wires and lower the top cover."),
-         Step(14, "Leg centre screws, cover screws", "One M2.5 x 5 per leg. Four M2 x 5 from below hold the top cover.", view=(1, -1, -.7)),
+         Step(14, "Leg centre screws, cover screws", "One M2.5 x 6 per leg. Four M2 x 5 from below hold the top cover.", view=(1, -1, -.7)),
          Step(15, "Bottom cover", "Press the wires into their channels and close the bottom.", view=(1, -1, -.7)),
          Step(16, "Last two screws", "Two M2 x 5 from below.", view=(1, -1, -.7))]
 

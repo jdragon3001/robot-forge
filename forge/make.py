@@ -191,7 +191,24 @@ def make(idea, minutes=3.0, offline=False):
     return 0 if ok else 1
 
 
+def again(name):
+    """Make every file of an existing machine again, after its spec.json was changed by hand. The walk is kept, not taught again."""
+    from .assembly import load
+    from . import export, mjcf, guide
+    folder = ROOT / "machines" / name
+    if not (folder / "design.py").exists(): say("done", "fail", f"There is no machine called {name}", machine=None); return 2
+    t0 = time.time(); m = load(name); say("cad", "ok", f"{len(m.items)} pieces, {m.total_mass():.0f} g"); rep = check(m, quick=False)
+    old = json.loads((folder / "build/report.json").read_text()) if (folder / "build/report.json").exists() else {}
+    limit = (old.get("budget") or {}).get("limit"); rep["budget"] = dict(ok=not limit or rep["bom"]["share_usd"] <= limit, limit=limit, share=rep["bom"]["share_usd"])
+    export.write(m); mjcf.write(m); _, gbad = guide.write(m)
+    ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False
+    if old: (folder / "build/report.json").write_text(json.dumps(old | dict(ok=ok, again_seconds=round(time.time() - t0)) | rep, indent=1, default=str))
+    bad = [k for k in ("fit", "budget", "print") if rep[k]["ok"] is False] + [k for k in ("ok_converter", "ok_battery") if not rep["power"][k]] + gbad
+    say("done", "ok" if ok else "warn", "Made again, everything fits" if ok else "Made again, with problems: " + "; ".join(bad), machine=name, ok=ok, seconds=round(time.time() - t0)); return 0 if ok else 1
+
+
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    if "--again" in sys.argv: sys.exit(again(a[0]))
     try: sys.exit(make(" ".join(a), offline="--offline" in sys.argv))
     except Exception as e: traceback.print_exc(); say("done", "fail", f"The forge broke: {type(e).__name__}: {str(e)[:200]}", machine=None); sys.exit(3)
