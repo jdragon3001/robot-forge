@@ -98,7 +98,8 @@ def registers(m, size, want, out, bad):
     t = out / "flash-trace.log"; t.unlink(missing_ok=True); link = hil.qemu(size["bin"], CHIP, out / "flash-trace.bin", ["-trace", "memory_region_ops_write", "-D", str(t)]); n = len(m.joints)
     up = np.array(fw.imu_matrix(m.meta.get("imu_axes", "+x+y+z")), float).T @ [0, 0, 9.81]
     try:
-        for i, j in enumerate(m.joints): link.ask(f"trim {j.name} {i + 2}", lambda l: l.startswith("trim"), 40)
+        for i, j in enumerate(m.joints):          # a joint that stands at the end of its servo is trimmed the other way: past the end all pulses are equal
+            deg = j.centre_deg + j.sign * np.degrees(m.stand.get(j.name, 0.)); by = i + 2 if deg + n + 2 < fw.servo_range(m, j)[2] else -(i + 2); link.ask(f"trim {j.name} {by}", lambda l: l.startswith("trim"), 40)
         for _ in range(8 * n + 30): told = link.tick(up, (0, 0, 0), 8.0)[1]
     finally: link.close()
     pins, frames = hil.pwm_registers(t, n); t.unlink()
