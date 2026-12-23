@@ -66,7 +66,7 @@ class Link:
                 l = self.line(.05)
             if l: break
         else: raise TimeoutError("the firmware never got ready:\n" + "\n".join(self.log[-40:]))
-        self.ask("status", lambda l: " mode=" in l)
+        self.ask("status", lambda l: " mode=" in l, 60)        # it answers every waiting "hil" first
 
     def tick(self, acc, gyro, vbat):
         r = self.ask("I " + " ".join(f"{v:.4f}" for v in (*acc, *gyro, vbat)), lambda l: l.startswith("P ")).split()

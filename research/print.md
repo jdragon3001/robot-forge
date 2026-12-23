@@ -10,7 +10,13 @@ Measured 2026-12-22/23 with OrcaSlicer 2.5.4, preset "0.20mm Standard @BBL X1C",
 ## Mass without slicing
 `rules.printed_mass_g` cuts the part in 0.2 mm layers and repeats the slicer's logic: walls solid, 3 floors and 5 roofs solid, the rest sparse, islands under 15 mm2 solid. Four small corrections were fitted to 28 shapes (15 Sesame STLs, 13 plain boxes, tubes and plates) at 4 settings. Compared with Orca:
 
-RESULTS_PENDING
+| 112 comparisons (28 shapes, 4 settings) | error |
+| --- | --- |
+| median | 0.8 % |
+| mean | 1.8 % |
+| 9 of 10 are under | 4.1 % |
+| worst shape: a 15 mm cone | 11.9 % |
+| worst of Sesame's robot parts (bottom cover, frame, L1) | 4.1 % |
 
 - These are the shapes it was fitted on, so expect a little worse on new parts.
 - Weak spots: steep cones and narrow infill bands (3 mm wall with 2 loops).

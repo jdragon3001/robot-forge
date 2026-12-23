@@ -52,6 +52,20 @@ def safety(m, link, bad):
     need(seen and not us.any(), f"flat battery ({low - .15:.2f} V): sits, then lets every servo go, {n * .02:.0f} s in all"); need(step < 1, f"and sits slowly (fastest joint {step:.2f} rad/s)")
     ok("go 0.1 0 1"); mode, us = run(50, v=low - .15); need(mode == "lowbatt" and not us.any(), "and will not walk again until it is charged")
 
+def registers(m, size, out, bad):
+    """Reads what the binary writes into the chip's PWM and pin registers: right pin, right width, for a different trim on every joint."""
+    t = out / "flash-trace.log"; t.unlink(missing_ok=True); link = hil.qemu(size["bin"], CHIP, out / "flash-trace.bin", ["-trace", "memory_region_ops_write", "-D", str(t)]); n = len(m.joints)
+    up = np.array(fw.imu_matrix(m.meta.get("imu_axes", "+x+y+z")), float).T @ [0, 0, 9.81]
+    try:
+        for i, j in enumerate(m.joints): link.ask(f"trim {j.name} {i + 2}", lambda l: l.startswith("trim"), 40)
+        for _ in range(8 * n + 30): told = link.tick(up, (0, 0, 0), 8.0)[1]
+    finally: link.close()
+    pins, frames = hil.pwm_registers(t, n); t.unlink(); want = [fw.pin_no(j.pin) for j in m.joints]
+    ok = pins == want and bool(frames) and np.allclose(frames[-1], told) and told.all() and len(set(told)) == n
+    print("  ok  " if ok else "  FAIL", f"the PWM hardware registers hold the reported pulses, each on its own pin: {dict(zip(pins, frames[-1] if frames else []))}")
+    if not ok: bad.append(f"PWM registers: pins {pins} for {want}, pulses {frames[-1:]} for {told}")
+
+
 def main():
     names = [a for a in sys.argv[1:] if not a.startswith("-")]; nat = "--native" in sys.argv; bad = []
     names = names or [p.parent.parent.name for p in sorted((ROOT / "machines").glob("*/build/policy.json"))] or ["bench"]
@@ -74,6 +88,7 @@ def main():
             if "turn" in L and not (L["walk"]["dist"] > .7 * F["walk"]["dist"] > .1 and L["turn"]["turn_deg"] > .6 * F["turn"]["turn_deg"] > 5): bad.append(f"{name}: it does not walk or turn like the simulation")
             safety(m, l, bad)
         finally: l.close()
+        if size: registers(m, size, out, bad)
         # the check must be able to fail: turn one servo round in config.h, compile that, fly it
         s = d.parent / "wrong-sign" / m.name; s.mkdir(parents=True, exist_ok=True)
         for f in d.iterdir():

@@ -3,7 +3,7 @@
 Writes machines/<m>/build/firmware/<m>/ (sketch, config.h from the CAD, policy.h from the trained walk), compiles it with
 arduino-cli, and saves flash and RAM use in build/firmware/size.json. Hand-written sources: firmware/robot/."""
 from __future__ import annotations
-import argparse, json, math, os, re, shutil, subprocess, sys
+import argparse, fcntl, json, math, os, re, shutil, subprocess, sys
 from pathlib import Path
 from . import tools
 from .assembly import Machine, ROOT, load, part
@@ -158,12 +158,15 @@ def generate(m: Machine, out: Path, chip="esp32s3", ctrl=None):
     return d, pins
 
 
+STAGE = ROOT / "firmware" / ".arduino" / "stage"
+
+
 def _cli(*a, **k):
     env = dict(os.environ, ARDUINO_DIRECTORIES_USER=str(ROOT / "firmware" / ".arduino"))
     return subprocess.run([tools.need("arduino-cli"), *a], env=env, capture_output=True, text=True, **k)
 
 
-def compile(sketch: Path, chip="esp32s3", jobs=2):
+def compile(sketch: Path, chip="esp32s3", jobs=3):
     """Returns dict(bin=merged flash image, flash, flash_max, ram, ram_max)."""
     if not tools.find("arduino-cli"): sys.exit("arduino-cli is missing: brew install arduino-cli (Linux: arduino.cc/en/software)")
     have = _cli("lib", "list", "--format", "json").stdout
@@ -171,13 +174,21 @@ def compile(sketch: Path, chip="esp32s3", jobs=2):
         if f'"{l}"' not in have:
             r = _cli("lib", "install", l)
             if r.returncode: sys.exit(r.stderr)
-    out = sketch.parent / f"bin-{chip}"
-    r = _cli("compile", "--fqbn", BOARDS[chip]["fqbn"], "--jobs", str(jobs), "--warnings", "default", "--build-path", str(sketch.parent / f"obj-{chip}"), "--output-dir", str(out), str(sketch))
+    out = sketch.parent / f"bin-{chip}"; shutil.rmtree(out, ignore_errors=True)
+    # every machine is compiled at one fixed place, so Wi-Fi and the other libraries are built once per chip and not once per robot
+    work = STAGE / chip; stage = work / "robot"; stage.mkdir(parents=True, exist_ok=True); lock = open(work / "lock", "w"); fcntl.flock(lock, fcntl.LOCK_EX)
+    new = {"robot.ino" if f.suffix == ".ino" else f.name: f.read_text() for f in sketch.iterdir() if f.is_file()}
+    for f in stage.iterdir():
+        if f.is_dir(): shutil.rmtree(f)              # arduino-cli leaves a second copy of the program in build/
+        elif f.name not in new: f.unlink()
+    for n, t in new.items():
+        if not (stage / n).exists() or (stage / n).read_text() != t: (stage / n).write_text(t)
+    r = _cli("compile", "--fqbn", BOARDS[chip]["fqbn"], "--jobs", str(jobs), "--warnings", "default", "--build-path", str(work / "obj"), "--output-dir", str(out), str(stage))
     log = r.stdout + r.stderr; (sketch.parent / "compile.log").write_text(log)
     if r.returncode: raise RuntimeError("the firmware does not compile:\n" + "\n".join(l for l in log.splitlines() if "error" in l.lower())[:3000])
     fl, ram = re.search(r"uses (\d+) bytes.*?Maximum is (\d+)", log), re.search(r"variables use (\d+) bytes.*?Maximum is (\d+)", log)
     return dict(bin=str(next(out.glob("*.merged.bin"))), flash=int(fl[1]), flash_max=int(fl[2]), ram=int(ram[1]), ram_max=int(ram[2]),
-                warnings=sum(str(sketch) in l and "warning:" in l for l in log.splitlines()))
+                warnings=sum(str(stage) in l and "warning:" in l for l in log.splitlines()))
 
 
 def bench():
@@ -205,7 +216,7 @@ def main():
     s = compile(d, chip); s.update(chip=chip, core=CORE, walks=c is not None); (out / "size.json").write_text(json.dumps(s, indent=1))
     print(f"{chip}: flash {s['flash'] / 1024:.0f} of {s['flash_max'] / 1024:.0f} KB ({100 * s['flash'] / s['flash_max']:.0f}%), RAM {s['ram'] / 1024:.0f} of {s['ram_max'] / 1024:.0f} KB, {s['warnings']} warnings in our code\n{s['bin']}")
     if o.upload:
-        r = _cli("upload", "-p", o.upload, "--fqbn", BOARDS[chip]["fqbn"], "--input-dir", str(Path(s["bin"]).parent), str(d)); print(r.stdout[-600:] + r.stderr[-600:]); sys.exit(r.returncode)
+        r = _cli("upload", "-p", o.upload, "--fqbn", BOARDS[chip]["fqbn"], "--input-dir", str(Path(s["bin"]).parent), str(STAGE / chip / "robot")); print(r.stdout[-600:] + r.stderr[-600:]); sys.exit(r.returncode)
 
 
 if __name__ == "__main__": main()
