@@ -83,9 +83,9 @@ def wiring_svg(m: Machine):
 FIRMWARE = """You need a computer with this project on it and a USB-C cable that carries data. Do this with every servo unplugged and the power supply or battery disconnected.
 1. Plug the controller into the computer. In the project folder type: arduino-cli board list. It names the port, such as /dev/cu.usbmodem101. No port: hold BOOT, press RESET, let BOOT go.
 2. Type: uv run python -m forge.firmware {name} --upload PORT (with the port's name). The first time takes some minutes.
-3. Make the robot's own Wi-Fi appear on your phone: type wifi in a serial terminal on that port to read its name and password{screen}. Join it and open http://192.168.4.1.
-"Centre", used in the steps, is a button on that page under "Trim the joints". It turns every plugged-in servo to its middle and holds it there.
-From here on the servos take their power from the supply or battery. The USB cable may stay in."""
+3. Make the robot's own Wi-Fi appear on your phone: type wifi and Enter in a serial terminal on that port (arduino-cli monitor -p PORT) to read its name and password{screen}. Join it and open http://192.168.4.1.
+"Centre", used in the steps, is a button on that page under "Trim the joints". It turns every plugged-in servo to its middle and holds it there until you press another button or cut the power.
+From here on the servos take their power from the supply or battery. Pull the USB cable out before you switch that on: the board may join the two 5 V sources, and that can harm the computer. The phone page does all the rest."""
 
 
 def page(m: Machine, bom, out: Path):

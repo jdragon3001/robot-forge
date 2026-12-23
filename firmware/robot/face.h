@@ -24,9 +24,15 @@ static void face_draw(const Brain &b, uint32_t ms) {
   if (!s_oled) return;
   static uint32_t next_blink = 3000; static float look = 0;
   Mood m = b.mode == M_FALLEN ? DIZZY : b.mode == M_LOWBATT || b.mode == M_OFF ? SLEEPY : b.mode == M_WALK ? HAPPY : (ms / 9000) % 3 == 2 ? CURIOUS : CALM;
+  static uint32_t looks = 0; float side = b.wz * 12;
+#if FIXED_BASE
+  if (b.looks != looks) { looks = b.looks; if ((int32_t)(ms - next_blink) < 0) next_blink = ms; }             // a blink as the head sets off, as people do
+  if (b.look) side = 25 * (b.aim[J_PAN] - b.q[J_PAN]); else if (b.l_len) side = 40 * (b.l_to[0] - b.q[J_PAN]);     // the eyes get there before the head
+  if (!strcmp(POSE_NAME[b.pose], "sleep") && b.rest < 0) m = SLEEPY;
+#endif
+  look += .3f * (clampf(side, -14, 14) - look);                              // wz > 0 turns to the robot's left, which is the right side of the glass for whoever looks at it
   float open = 1; int32_t t = ms - next_blink;
   if (t >= 0) { open = fabsf(t - 90) / 90.f; if (t > 180) { next_blink = ms + 1800 + esp_random() % 3500; open = 1; } }
-  look += .3f * (clampf(b.wz * 12, -14, 14) - look);                              // wz > 0 turns to the robot's left, which is the right side of the glass for whoever looks at it
   int bob = m == HAPPY ? (int)(2 * sinf(ms * .012f)) : 0;
   oled.clearDisplay(); eye(38 + (int)look, 30 + bob, m, open); eye(90 + (int)look, 30 + bob, m, open);
   if (b.mode == M_LOWBATT) { oled.drawRect(52, 54, 22, 9, 1); oled.fillRect(74, 57, 2, 3, 1); oled.fillRect(54, 56, 3, 5, 1); }

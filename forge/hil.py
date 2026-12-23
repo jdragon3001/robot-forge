@@ -57,16 +57,22 @@ class Link:
             if l and want(l): return l
         raise TimeoutError(f"no answer to {s!r}:\n" + "\n".join(self.log[-25:]))
 
-    def handshake(self, timeout=60):
+    def handshake(self, timeout=90):
         end = time.time() + timeout
         while time.time() < end:
-            self.send("hil"); l = self.line(.05)
+            self.send("hil"); l = self.line(.1)           # it listens for half a second after a reset, so keep asking
             while l is not None:
                 if l.startswith("HIL ready"): break
-                l = self.line(.05)
+                l = self.line(.1)
             if l: break
         else: raise TimeoutError("the firmware never got ready:\n" + "\n".join(self.log[-40:]))
-        self.ask("status", lambda l: " mode=" in l, 60)        # it answers every waiting "hil" first
+        while time.time() < end + timeout:                # let it answer every waiting "hil"; a line sent into a full buffer is lost, so ask again
+            while self.line(1) is not None: pass
+            self.send("status"); l = self.line(8)
+            while l is not None:
+                if " mode=" in l: return
+                l = self.line(2)
+        raise TimeoutError("the firmware does not answer 'status':\n" + "\n".join(self.log[-25:]))
 
     def tick(self, acc, gyro, vbat):
         r = self.ask("I " + " ".join(f"{v:.4f}" for v in (*acc, *gyro, vbat)), lambda l: l.startswith("P ")).split()
@@ -117,9 +123,10 @@ class SimController:
         self.c, self.env, self.R = ctrl, env, np.array(fw.imu_matrix(machine.meta.get("imu_axes", "+x+y+z")), float)
         self.names = [j.name for j in machine.joints]; self.idx = [self.names.index(n) for n in ctrl.meta["joints"]]; self.stand = np.array([machine.stand.get(n, 0.) for n in self.names])
         self.lim = np.array([[j.lo, j.hi] for j in machine.joints]); self.vmax, self.wmax = ctrl.v_ref, min(1., ctrl.v_ref / env.legs["half_track"])
-        self.g, self.bias, self.walking = None, np.zeros(3), False; self.q = self.stand.copy()
+        self.imu = fw.has_imu(machine); self.g, self.bias, self.walking = None, np.zeros(3), False; self.q = self.stand.copy()
 
     def feel(self, acc, gyro):
+        if not self.imu: self.g, self.w = np.array([0., 0., -1.]), np.zeros(3); return       # a robot without the sensor walks by the clock alone
         a, w = self.R @ acc, self.R @ gyro; n = np.linalg.norm(a)
         if not self.walking and abs(n / G0 - 1) < .05 and (np.abs(w) < .15).all(): self.bias = np.clip(self.bias + (w - self.bias) * .02, -.12, .12)
         self.w = w - self.bias

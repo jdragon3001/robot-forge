@@ -12,6 +12,7 @@
 #include "shell.h"
 #include "servo_out.h"
 #include "imu.h"
+#include "light.h"
 #include "face.h"
 #include "web.h"
 
@@ -35,8 +36,9 @@ static void control_task(void *) {
     vTaskDelayUntil(&t, pdMS_TO_TICKS(20));
     esp_task_wdt_reset();
     if (hil) continue;
-    Sense s = {}; imu_read(s); s.vbat = battery_v();
-    Hold h; brain_tick(brain, s); write_pulses();
+    Sense s = {}; if (HAS_IMU) imu_read(s); s.vbat = battery_v();
+    uint8_t w; { Hold h; brain_tick(brain, s); write_pulses(); w = light_level(brain); }
+    light_write(w);
   }
 }
 static void face_task(void *) {
@@ -60,7 +62,7 @@ static bool run_line(const char *line, char *out, size_t n) {
   else if (!strcmp(line, "wifi")) snprintf(out, n, "%s %s http://192.168.4.1", ap_name.c_str(), ap_pass.c_str());
   else if (!strcmp(line, "hil")) snprintf(out, n, hil ? "HIL ready %d" : "ERR send hil right after a reset", NJ);
   else if (!strcmp(line, "reboot")) { { Hold h; brain_off(brain, M_OFF); write_pulses(); } delay(50); ESP.restart(); }
-  else { snprintf(out, n, "ERR commands: go stop pose trim save on off status wifi reboot"); return false; }
+  else { snprintf(out, n, "ERR commands: go look life light stop pose trim save on off status wifi reboot"); return false; }
   return true;
 }
 
@@ -78,7 +80,8 @@ static void wifi_begin() {
   server.on("/cmd", [] { char out[512]; String c = server.arg("c"); bool ok = c.length() < 200 && run_line(c == "wifi" ? "" : c.c_str(), out, sizeof out); server.send(ok ? 200 : 400, "text/plain", ok ? out : "ERR"); });
   server.on("/info", [] {
     Brain b; { Hold h; b = brain; }
-    String s = String("{\"name\":\"" ROBOT_NAME "\",\"vx\":") + String(VX_MAX, 3) + ",\"wz\":" + String(WZ_MAX, 2) + ",\"poses\":[";
+    static const char *const YES[] = {"false", "true"};
+    String s = String("{\"fixed\":") + YES[FIXED_BASE] + ",\"life\":" + YES[b.life] + (LED_N ? String(",\"light\":[") + YES[b.light] + "," + String(b.light_set * 100, 0) + "]" : String("")) + String(",\"name\":\"" ROBOT_NAME "\",\"vx\":") + String(VX_MAX, 3) + ",\"wz\":" + String(WZ_MAX, 2) + ",\"poses\":[";
     for (int i = 0; i < N_POSES; i++) s += String(i ? ",\"" : "\"") + POSE_NAME[i] + "\"";
     s += "],\"joints\":["; for (int j = 0; j < NJ; j++) s += String(j ? ",[\"" : "[\"") + JOINT[j].name + "\"," + String(b.trim[j], 1) + "]";
     server.send(200, "application/json", s + "]}");
@@ -111,8 +114,15 @@ void setup() {
     for (int i = 0; i < N_PORT; i++) if (read_port(*PORT[i], s_buf[i], s_n[i]) && !strcmp(s_buf[i], "hil")) hil = true;
   servos_begin();
   brain_start(brain);
+#if FIXED_BASE
+  brain.rest = 1000; brain.rng = hil ? 1 : esp_random() | 1;                  // 20 s to join the Wi-Fi and press Centre before it looks around
+#endif
+#if LED_N
+  brain.light = store.getBool("light", true); brain.light_set = clampf(store.getFloat("bright", .6f), .05f, 1);
+  light_begin();
+#endif
   if (hil) for (int i = 0; i < N_PORT; i++) PORT[i]->printf("HIL ready %d\n", NJ);
-  else { Wire.begin(PIN_SDA, PIN_SCL, 400000); Wire.setTimeOut(8); imu_begin(); wifi_begin(); xTaskCreate(face_task, "face", 6144, nullptr, 1, nullptr); }
+  else { Wire.begin(PIN_SDA, PIN_SCL, 400000); Wire.setTimeOut(8); if (HAS_IMU) imu_begin(); wifi_begin(); xTaskCreate(face_task, "face", 6144, nullptr, 1, nullptr); }
   esp_task_wdt_config_t w = {}; w.timeout_ms = 1000; w.trigger_panic = true;      // stuck for a second: reset, and the servos go limp
   if (esp_task_wdt_reconfigure(&w) != ESP_OK) esp_task_wdt_init(&w);
   xTaskCreatePinnedToCore(control_task, "control", 6144, nullptr, 10, nullptr, portNUM_PROCESSORS - 1);
@@ -122,5 +132,11 @@ void setup() {
 void loop() {
   static char out[512];
   for (int i = 0; i < N_PORT; i++) if (read_port(*PORT[i], s_buf[i], s_n[i])) { run_line(s_buf[i], out, sizeof out); PORT[i]->println(out); }
+#if LED_N                                                // the light comes back as it was left; written 3 s after the last change to spare the flash
+  static bool on = store.getBool("light", true); static float set = store.getFloat("bright", .6f); static uint32_t since = 0;
+  bool o; float v; { Hold h; o = brain.light; v = brain.light_set; }
+  if (o == on && v == set) since = millis();
+  else if (millis() - since > 3000) { store.putBool("light", on = o); store.putFloat("bright", set = v); }
+#endif
   if (!hil) { server.handleClient(); dns.processNextRequest(); delay(2); }
 }

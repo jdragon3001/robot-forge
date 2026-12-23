@@ -1,6 +1,7 @@
 // Text commands, one per line, the same on USB, on the UART pins and in the Mac build.
 //   I ax ay az gx gy gz vbat     hardware-in-the-loop: one 20 ms tick from these readings (m/s2, rad/s, V)
 //     -> P <mode> <pulse of each joint in half microseconds, 0 = off>
+//   look <pan> <tilt> [s]  (-1..1, a body that stays put)   life on|off   light on|off|<0-100>
 //   go <vx m/s> <wz rad/s> [s]   stop   pose <name>   trim <joint> <deg>   on   off   status
 // save, wifi, reboot and hil live in robot.ino, because they need the chip.
 #pragma once
@@ -19,7 +20,7 @@ static bool shell_line(Brain &b, const char *line, char *out, size_t n, bool all
     if (!allow_hil) { snprintf(out, n, "ERR send hil first"); return true; }
     float v[7]; const char *p = line + 1; char *e;
     for (int i = 0; i < 7; i++) { v[i] = strtof(p, &e); if (e == p) { snprintf(out, n, "ERR I needs 7 numbers"); return true; } p = e; }
-    Sense s = {{v[0], v[1], v[2]}, {v[3], v[4], v[5]}, v[6], true};
+    Sense s = {{v[0], v[1], v[2]}, {v[3], v[4], v[5]}, PIN_VBAT < 0 ? 0 : v[6], HAS_IMU};    // a robot without the sensor must not feel it here either
     brain_tick(b, s); ticked = true;
     size_t k = snprintf(out, n, "P %d", b.mode);
     for (int j = 0; j < NJ && k < n; j++) k += snprintf(out + k, n - k, " %u", pulse_half_us(b, j));
@@ -30,7 +31,24 @@ static bool shell_line(Brain &b, const char *line, char *out, size_t n, bool all
     int c = sscanf(line, "%*s %f %f %f", &x, &y, &z); if (c < 3) z = 1;
     if (!isfinite(x) || !isfinite(y) || !isfinite(z)) x = y = z = 0;
     brain_drive(b, x, y, clampf(z, 0, 10)); snprintf(out, n, "ok");
-  } else if (!strcmp(cmd, "stop")) { brain_drive(b, 0, 0, 0); snprintf(out, n, "ok"); }
+  }
+#if FIXED_BASE
+  else if (!strcmp(cmd, "look")) {
+    int c = sscanf(line, "%*s %f %f %f", &x, &y, &z); if (c < 3) z = 1;
+    if (c < 2 || !isfinite(x) || !isfinite(y) || !isfinite(z)) snprintf(out, n, "ERR look <pan> <tilt>, -1 to 1");
+    else { brain_look(b, x, y, clampf(z, 0, 10)); snprintf(out, n, "ok"); }
+  } else if (!strcmp(cmd, "life")) { sscanf(line, "%*s %23s", name); b.life = strcmp(name, "off"); if (b.life && b.rest < 0) b.rest = 0; b.l_len = 0; memcpy(b.aim, b.q, sizeof b.aim); snprintf(out, n, "ok"); }
+#endif
+#if LED_N
+  else if (!strcmp(cmd, "light")) {
+    if (sscanf(line, "%*s %23s", name) == 1) {
+      if (!strcmp(name, "on")) b.light = true; else if (!strcmp(name, "off")) b.light = false;
+      else if (sscanf(name, "%f", &x) == 1 && isfinite(x)) { b.light_set = clampf(x, 5, 100) / 100; b.light = x > 0; }
+    }
+    snprintf(out, n, "light %s set=%.0f level=%u of %u", b.light ? "on" : "off", b.light_set * 100, light_level(b), LED_MAX);
+  }
+#endif
+  else if (!strcmp(cmd, "stop")) { brain_drive(b, 0, 0, 0); snprintf(out, n, "ok"); }
   else if (!strcmp(cmd, "pose")) {
     sscanf(line, "%*s %23s", name); int p = find_pose(name);
     if (p >= 0) { brain_pose(b, p); snprintf(out, n, "ok"); }

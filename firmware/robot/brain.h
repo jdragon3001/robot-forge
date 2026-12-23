@@ -14,6 +14,9 @@ static const float JUMP_RATE = 40.0f;       // rad/s, faster than any gait asks:
 static const float BLEND_S = 0.4f;          // pose to gait
 static const float RAMP_S = 0.3f;           // stick to full speed
 static const float TILT_COS = 0.574f;       // 55 degrees: fallen, or turned over in a hand
+static const float LOOK_RATE = 2.0f;         // rad/s, a body that stays put, following the pad
+static const float LIFE_RATE = 0.7f;         // rad/s, the fastest moment of a look of its own
+static const float LIGHT_S = 1.5f;           // s, the light from off to full
 static const int START_GAP = 8;             // ticks between switching on one servo and the next
 
 enum Mode : uint8_t { M_OFF, M_START, M_POSE, M_WALK, M_LOWBATT, M_FALLEN };
@@ -31,6 +34,10 @@ struct Brain {
   float cmd_vx = 0, cmd_wz = 0, vx = 0, wz = 0; int cmd_left = 0;
   float vbat = 0, blend = 1, from[NJ] = {};
   uint32_t faults = 0;
+  bool life = true, look = false;           // life: looks around by itself. look: the pad has it
+  float aim[NJ] = {}, l_from[2] = {}, l_to[2] = {}; int rest = 150, l_n = 0, l_len = 0;   // rest: ticks until it comes to life, -1 = never
+  uint32_t looks = 0, rng = 2463534242u;    // looks: how many it has started; the eyes blink with each
+  bool light = LED_N > 0; float light_set = .6f, light_now = 0;
 #if HAS_WALK
   walk_state ws = {};
 #endif
@@ -52,10 +59,34 @@ static void brain_drive(Brain &b, float vx, float wz, float hold_s) {
 static void brain_pose(Brain &b, int p) {
   b.pose = p; b.cmd_vx = b.cmd_wz = 0; b.cmd_left = 0;
   if (b.mode == M_WALK) b.mode = M_POSE;
+#if FIXED_BASE                               // Centre and sleep last until Wake; any other pose for 8 s
+  b.look = false; b.l_len = 0; memcpy(b.aim, POSE[p], sizeof b.aim); b.rest = p == POSE_ZERO || !strcmp(POSE_NAME[p], "sleep") ? -1 : 400;
+#endif
 }
+#if FIXED_BASE
+static const int LJ[2] = {J_PAN, J_TILT};
+static void brain_look(Brain &b, float pan, float tilt, float hold_s) {   // -1..1 of the joints' own range, 0 = straight ahead
+  float v[2] = {clampf(pan, -1, 1), clampf(tilt, -1, 1)};
+  if (b.rest < 0) memcpy(b.aim, b.q, sizeof b.aim);
+  for (int k = 0; k < 2; k++) b.aim[LJ[k]] = v[k] * (v[k] > 0 ? JOINT[LJ[k]].hi : -JOINT[LJ[k]].lo);
+  b.look = true; b.l_len = 0; b.cmd_left = (int)(hold_s / TICK); b.rest = 200;
+}
+static float brain_rand(Brain &b) { b.rng ^= b.rng << 13; b.rng ^= b.rng >> 17; b.rng ^= b.rng << 5; return (b.rng >> 8) / 16777216.f; }
+static void life_look(Brain &b) {            // choose the next thing to look at: often only a small tilt of the head
+  bool small = brain_rand(b) < .35f; float far = 0;
+  for (int k = 0; k < 2; k++) {
+    const JointCfg &c = JOINT[LJ[k]]; float q = b.q[LJ[k]], r = brain_rand(b) + brain_rand(b) - 1;     // r: -1..1, the middle most often
+    float to = small ? q + r * (k ? .2f : .1f) : r * .8f * (r > 0 ? c.hi : -c.lo);
+    b.l_from[k] = q; b.l_to[k] = clampf(to, c.lo * .8f, c.hi * .8f); far = fmaxf(far, fabsf(b.l_to[k] - q));
+  }
+  float s = 1.875f * far / LIFE_RATE; b.l_len = (int)((s < .6f ? .6f : s) / TICK); b.l_n = 0; b.looks++;
+  b.rest = 60 + (int)(190 * brain_rand(b));   // then stay 1.2 to 5 s
+}
+#endif
 static void brain_start(Brain &b) {          // wake up standing, one servo after another
   b.mode = M_START; b.n = 0; b.low_n = 0; b.pose = POSE_STAND; b.vx = b.wz = 0;
-  for (int j = 0; j < NJ; j++) { b.on[j] = false; b.q[j] = POSE[POSE_STAND][j]; }
+  for (int j = 0; j < NJ; j++) { b.on[j] = false; b.q[j] = b.aim[j] = POSE[POSE_STAND][j]; }
+  b.look = false; b.l_len = 0; b.rest = 150;
 }
 static void brain_off(Brain &b, Mode m) { b.mode = m; b.calm_n = 0; for (int j = 0; j < NJ; j++) b.on[j] = false; }
 
@@ -82,8 +113,11 @@ static void brain_feel(Brain &b, const Sense &s) {
   b.drop_n = n < .35f * G0 ? b.drop_n + 1 : 0;
 }
 
+static uint8_t light_level(const Brain &b) { return (uint8_t)lroundf(LED_MAX * powf(b.light_now, 2.2f)); }   // eyes see small steps in the dark best
+
 static void brain_tick(Brain &b, const Sense &s) {
   brain_feel(b, s);
+  b.light_now = toward(b.light_now, b.light ? b.light_set : 0, TICK / LIGHT_S);
 
   // things that stop the robot, most urgent first
   b.tilt_n = b.g[2] > -TILT_COS ? b.tilt_n + 1 : 0;
@@ -98,6 +132,7 @@ static void brain_tick(Brain &b, const Sense &s) {
   for (int j = 0; j < NJ; j++) want[j] = b.q[j];
   bool go = HAS_WALK && b.cmd_left > 0 && (b.cmd_vx != 0 || b.cmd_wz != 0);
   if (b.cmd_left > 0) b.cmd_left--; else go = false;
+  (void)go;                                  // a body that cannot walk has no use for it
 
   switch (b.mode) {
     case M_OFF: return;
@@ -119,6 +154,19 @@ static void brain_tick(Brain &b, const Sense &s) {
     }
     case M_POSE:
       for (int j = 0; j < NJ; j++) want[j] = POSE[b.pose][j];
+#if FIXED_BASE
+      if (b.look && b.cmd_left <= 0) b.look = false;
+      if (b.l_len) {                         // on its way: smooth start, smooth stop
+        float u = (float)++b.l_n / b.l_len, e = u * u * u * (10 + u * (6 * u - 15)); if (b.l_n >= b.l_len) b.l_len = 0;
+        for (int k = 0; k < 2; k++) b.aim[LJ[k]] = b.l_from[k] + e * (b.l_to[k] - b.l_from[k]);
+        for (int j = 0; j < NJ; j++) want[j] = b.aim[j];
+      } else {
+        if (b.rest > 0 && !b.look) b.rest--;
+        if (b.rest == 0 && b.life) life_look(b);
+        rate = LOOK_RATE;
+        for (int j = 0; j < NJ; j++) { float d = b.aim[j] - b.q[j]; want[j] = fabsf(d) < .002f ? b.aim[j] : b.q[j] + .2f * d; }
+      }
+#endif
 #if HAS_WALK
       if (go) {
         b.mode = M_WALK; b.blend = 0; b.idle_n = 0; b.vx = b.wz = 0; memset(&b.ws, 0, sizeof b.ws);
