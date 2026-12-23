@@ -8,7 +8,7 @@ from .rig import ease
 
 FONT = Path(__file__).parent / "fonts"
 # style: x, y (of the line top), size, bold, widest line (px, 1920 wide)
-STYLE = dict(title=(118, 96, 96, 1, 1700), sub=(122, 214, 38, 0, 1500), price=(110, 228, 188, 1, 900), sub3=(122, 462, 34, 0, 470),
+STYLE = dict(title=(118, 96, 96, 1, 1700), sub=(122, 214, 38, 0, 1500), price=(112, 232, 150, 1, 900), sub3=(122, 424, 34, 0, 470),
              quote=(122, 236, 42, 0, 640), note=(122, 940, 30, 0, 1500),
              card=(116, 372, 176, 1, 1100), card2=(124, 580, 52, 1, 1100), card3=(124, 668, 36, 0, 1100))
 

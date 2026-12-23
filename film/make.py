@@ -16,13 +16,13 @@ HEAVY = ROOT.parent.parent / "plans/tools/heavy"
 BLENDER = need("blender")
 
 
-def blender(job, mem=10):
-    q = [str(HEAVY), "--kind", "gpu" if MAC else "cpu", "--mem", str(mem), "--"] if HEAVY.exists() else []
-    p = subprocess.Popen([*q, "nice", "-n", "10", BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "film/stage.py"), "--", str(job)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); tail = []
+def blender(job, mem=10, kind=None):
+    q = [str(HEAVY), "--kind", "gpu" if MAC else kind or "cpu", "--mem", str(mem), "--"] if HEAVY.exists() else []
+    p = subprocess.Popen([*q, "nice", "-n", "10", BLENDER, "-b", "--factory-startup", *(["-t", "3"] if kind == "quick" and not MAC else []), "-P", str(ROOT / "film/stage.py"), "--", str(job)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); tail = []
     for l in p.stdout:
         tail = (tail + [l])[-40:]
         if l.startswith(("SHOT", "FRAME", "STILL", "Traceback", "Error")): print("  " + l.strip(), flush=True)
-    if p.wait() == 0 and any("STAGE MORE" in l for l in tail): return blender(job, mem)
+    if p.wait() == 0 and any("STAGE MORE" in l for l in tail): return blender(job, mem, kind)
     if p.returncode or not any(l.startswith("STAGE DONE") for l in tail): raise SystemExit("Blender stopped:\n" + "".join(tail))
 
 

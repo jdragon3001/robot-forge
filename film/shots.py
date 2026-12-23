@@ -160,7 +160,7 @@ class Film:
             turn = Rot.from_rotvec(unit(axs[k]) * tilt[:, None])
             if r.screw[k]: turn = turn * Rot.from_rotvec(ax * spin[:, None])
             M[:, k] = about(turn, C0[k], D, self.M0[k])
-        tE = head + out_s; top = tE + hold; b0 = (-0.5, 0.8, -0.72, 0.62); b1 = (-0.74, 0.94, -0.94, 0.78)
+        tE = head + out_s; top = tE + hold; b0 = (-0.5, 0.8, -0.72, 0.62); b1 = (-0.44, 0.96, -0.94, 0.74)
         keys = [(0, 34, 14), (s * 0.55, 46, 16), (s - 0.2, 60, 18), (s, 60, 18)] if LEAN else [(0, 34, 14), (tE * 0.85, 42, 15), (top, 74, 19), (s, 88, 15)]
         cam = self.hold_all(M, keys, 60, lambda x: np.array(b0) * (1 - x) + np.array(b1) * x, ramp(t, head, tE) * (1 if LEAN else 1 - ramp(t, top + 0.4, s)))
         if LEAN: top = total - tE - 0.3; s = total

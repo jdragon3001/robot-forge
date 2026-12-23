@@ -244,7 +244,7 @@ def guide(obs, faces, floor, cam):
             for o in driver: o.location = Z[f"{k}.tool"][:3]; o.rotation_quaternion = Z[f"{k}.tool"][3:]
         cam.location = C[:3]; cam.rotation_quaternion = C[3:7]; cam.data.lens = C[7]; cam.data.dof.use_dof = False
         if time.time() - BORN > 60 * JOB.get("minutes", 1e9): print("STAGE MORE", flush=True); sys.stdout.flush(); os._exit(0)
-        if JOB["engine"] == "cycles": flat_passes(k)
+        if JOB["engine"] == "cycles": flat_passes(k, s.get("rgb", 100))
         else:
             S.render.engine = "BLENDER_EEVEE"; S.render.resolution_percentage = 100; S.render.filepath = f"{JOB['out']}/{k}_rgb.png"; bpy.ops.render.render(write_still=True)
             S.render.engine = "BLENDER_WORKBENCH"; S.render.resolution_percentage = 200; d = S.display.shading; S.display.render_aa = "OFF"; d.show_cavity = d.show_shadows = d.show_object_outline = d.show_specular_highlight = False
@@ -253,10 +253,10 @@ def guide(obs, faces, floor, cam):
         print("STILL", k, flush=True)
 
 
-def flat_passes(k):
+def flat_passes(k, pct):
     """The same three pictures without a graphics card: everything through Cycles."""
-    c = S.cycles; vl = S.view_layers[0]; v = S.view_settings; r = S.render; r.resolution_percentage = 100; vl.material_override = None; c.samples = JOB["samples"]; c.use_denoising = True; c.use_adaptive_sampling = True; c.pixel_filter_type = "BLACKMAN_HARRIS"; v.view_transform = "Standard"
-    r.filepath = f"{JOB['out']}/{k}_rgb.png"; bpy.ops.render.render(write_still=True); c.samples = 1; c.use_denoising = c.use_adaptive_sampling = False; c.pixel_filter_type = "BOX"; c.filter_width = 0.01; r.resolution_percentage = 200; v.view_transform = "Raw"
+    c = S.cycles; vl = S.view_layers[0]; v = S.view_settings; r = S.render; r.resolution_percentage = pct; vl.material_override = None; c.samples = JOB["samples"]; c.use_denoising = True; c.use_adaptive_sampling = True; c.pixel_filter_type = "BLACKMAN_HARRIS"; v.view_transform = "Standard"
+    r.filepath = f"{JOB['out']}/{k}_rgb.png"; bpy.ops.render.render(write_still=True); c.samples = 1; c.use_denoising = c.use_adaptive_sampling = False; c.pixel_filter_type = "BOX"; c.filter_width = 0.01; r.resolution_percentage = 2 * pct; v.view_transform = "Raw"
     for name in ("id", "nrm"):
         m = bpy.data.materials.get("pass " + name)
         if not m:
