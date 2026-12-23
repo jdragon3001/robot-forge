@@ -288,7 +288,7 @@ def build(s: RigSpec | None = None) -> Machine:
         b.screw(f"scr_jaw_{k}", "arm", "M3x10", aw(bp0 - 5.2, 30, w), tuple(er), ("jaw", f"nut_{k}"), 18, "clamps the jaw at your phone's width")
     ph = put(prism(rrect(pw, 150, 10), 0, 8.5, 1, 1), frame((U, tl + pw / 2 + .1, 58), (0, 1, 0), (1, 0, 0))); lens = cyl((U - .0, 0, 0), (1, 0, 0), 6, .2)
     ph = ph - cyl((U - 1, 0, 0), (1, 0, 0), 7, 1.6); scr_ = put(prism(rrect(pw - 5, 145, 8), 8.4, 8.6), frame((U, tl + pw / 2 + .1, 58), (0, 1, 0), (1, 0, 0)))
-    b.add("phone", "bought", "arm", arm(ph), 19, [(0, 170, 0)], "#2b2d33", mass_g=s.phone_g, look="glass", note="your own phone, 65 to 85 mm wide", visual=[(tm(arm(ph)), "#2b2d33", "metal"), (tm(arm(scr_)), "#0a0b0d", "glass"), (tm(arm(cyl((U + .8, 0, 0), (1, 0, 0), 5.5, .6))), "#0a0b0d", "glass")])
+    b.add("phone", "bought", "arm", arm(ph), 19, [(0, 170, 0)], "#2b2d33", mass_g=s.phone_g, look="glass", note="your own phone, 65 to 85 mm wide", visual=[(tm(arm(ph)), "#2b2d33", "metal"), (tm(arm(scr_)), "#7fa8d8", "screenlit"), (tm(arm(cyl((U + .8, 0, 0), (1, 0, 0), 5.5, .6))), "#0a0b0d", "glass")])
     swb = box(-10.5, 10.5, -7.5, 7.5, 0, 2) + box(-9.4, 9.4, -6.4, 6.4, -16, 0) + box(-7, -6, -2.5, 2.5, -24, -16) + box(6, 7, -2.5, 2.5, -24, -16)
     b.add("switch", "bought", "base", put(swb, TS), 4, [tuple(30 * TS[:3, 2])], "#1b1d22", part="switch", note="the main switch",
           visual=[(tm(put(swb, TS)), "#1b1d22", "plastic"), (tm(put(hull(box(-8, 8, -5.5, 5.5, 1.9, 2.1), box(4, 8, -5.5, 5.5, 2, 4)), TS)), s.color_accent, "plastic")])

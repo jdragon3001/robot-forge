@@ -15,7 +15,7 @@ body{max-width:920px;margin:0 auto;padding:40px 24px}h1{font-size:44px;line-heig
 .step h3{margin:0 0 6px;font-size:21px;line-height:1.2}.n{font-size:54px;font-weight:700;line-height:.9;color:#191b1f;border-bottom:6px solid var(--a);display:inline-block;padding-bottom:6px;margin-bottom:10px}.step img{width:100%;border-radius:4px;background:#f4f4f2}
 ul{padding-left:18px;margin:8px 0}table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #dcdee3;vertical-align:top}th{font-weight:600}
 .warn{border-left:4px solid var(--a);padding:8px 14px;background:#faf6f1;margin:14px 0}.scr{display:inline-block;height:10px;background:#8a909c;border-radius:0 5px 5px 0;vertical-align:middle;margin-right:8px}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}a{color:inherit}@media(max-width:700px){.step{grid-template-columns:1fr}}@media print{html{font-size:12.5px;line-height:1.38}body{padding:0;max-width:none}h2,h3,.n{break-after:avoid}.step{break-inside:auto;margin-top:14px;padding:10px 0 12px;grid-template-columns:1.25fr 1fr;gap:18px}.step>div+div{break-inside:avoid}.step img{max-height:88mm;object-fit:contain}.step p{margin:6px 0;orphans:3;widows:3}tr,li{break-inside:avoid}.n{font-size:40px}.hero{max-height:110mm;object-fit:contain}}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}a{color:inherit}@media(max-width:700px){.step{grid-template-columns:1fr}}@media print{html{font-size:12.5px;line-height:1.38}body{padding:0;max-width:none}h2.page{break-before:page;margin-top:0}h2,h3,.n{break-after:avoid}.step{break-inside:auto;margin-top:14px;padding:10px 0 12px;grid-template-columns:1fr 1.15fr;gap:18px}.step>div+div{break-inside:avoid}.step img{max-height:88mm;object-fit:contain}.step p{margin:6px 0;orphans:3;widows:3}tr,li{break-inside:avoid}.n{font-size:40px}.hero{max-height:110mm;object-fit:contain}}
 """
 
 
@@ -34,8 +34,12 @@ def anchor(t): return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
 
 
 def paras(text):
-    """A step's text; words in capitals that open a sentence ("FIRMWARE. ...") start a new paragraph."""
-    return "".join(f"<p>{E(p)}</p>" for p in re.split(r"(?<=[.!?]) (?=[A-Z]{4,}(?: [A-Z]{4,})*\. )", text))
+    """A step's text in short paragraphs. The app does the same (app/src/ui.js)."""
+    out = []
+    for s in re.split(r"(?<=[.!?]) (?=[A-Z])", text):          # two or three sentences together, then air: a step is read with a screwdriver in one hand
+        if out and len(out[-1]) + len(s) < 190: out[-1] += " " + s
+        else: out.append(s)
+    return "".join(f"<p>{E(p)}</p>" for p in out)
 
 
 def step_rows(m: Machine):
@@ -89,7 +93,7 @@ def wiring_svg(m: Machine):
     named = dict(red="#d8322a", black="#22242a", yellow="#d9a400", orange="#e8731f", blue="#2766d8", green="#22924a", white="#9aa0ab", brown="#7a4a25", purple="#7b46c2", grey="#888e99")
     ln = []
     for a, b, w in m.nets:
-        (x1, y1), (x2, y2) = pos[tuple(a.partition(".")[::2])], pos[tuple(b.partition(".")[::2])]; c = next((v for k, v in named.items() if k in w.lower()), "#555")
+        (x1, y1), (x2, y2) = pos[tuple(a.partition(".")[::2])], pos[tuple(b.partition(".")[::2])]; c = named.get(re.split(r"\W", w.lower())[0], "#555")
         if x1 == x2: d = f"M{x1},{y1} C{x1 + (40 if x1 < W/2 else -40)},{y1} {x2 + (40 if x2 < W/2 else -40)},{y2} {x2},{y2}"
         else: mx = (x1 + x2) / 2; d = f"M{x1},{y1} C{mx},{y1} {mx},{y2} {x2},{y2}"
         ln.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="1.8"/>')
@@ -107,7 +111,7 @@ From here on the servos take their power from the supply or battery. Pull the US
 def page(m: Machine, bom, out: Path):
     from .gauge import write as gauge
     gauge_g = gauge(m); acc = m.meta.get("accent") or next((i.color for i in m.printed), "#e8731f")
-    img = lambda n, c="": f'<img class="{c}" src="{n}" alt="">' if (out / n).exists() else ""
+    img = lambda n, c="": f'<img class="{c}" src="{n}" alt="">' if (out / n).exists() else (out / n).with_suffix(".svg").read_text() if (out / n).with_suffix(".svg").exists() else ""
     h = [f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Build {E(m.title)}</title><style>:root{{--a:{acc}}}{CSS}</style><h1>Build {E(m.title)}</h1><p class="sub">{E(m.blurb)}</p>', img("exploded.png", "hero")]
     tools = sorted({tool_of(s) for s in m.screws}); mt = m.meta; d = ROOT / "machines" / m.name / "design.py"
     own_family = d.exists() and "forge.families" in (src := d.read_text()) and "SPEC =" in src      # its sizes can be changed in one line
@@ -123,7 +127,7 @@ def page(m: Machine, bom, out: Path):
     h.append("<h2>What to print</h2>" + f"<p>The files are in machines/{E(m.name)}/build/print: one .stl for each part, and .3mf plates that open in OrcaSlicer or Bambu Studio. The gauge is machines/{E(m.name)}/build/gauge.stl.</p>" + img("flatlay.png", "hero") + "<table><tr><th>Part</th><th>Material</th><th>Weight</th></tr>" + ("" if gauge_g is None else f'<tr><td>fit gauge (print first)</td><td>any</td><td class="num">{gauge_g:.1f} g</td></tr>') + "".join(f'<tr><td>{E(pretty(n))}</td><td><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:{c}"></span> {mat}</td><td class="num">{m.mass(n):.1f} g</td></tr>' for (n, c, mat), _ in pr.items()) + "</table>")
     if mt.get("firmware", True) and any((i.part or "").startswith("esp32") for i in m.items):
         h.append('<h2 id="load-the-firmware">Load the firmware</h2>' + "".join(f"<p>{E(p)}</p>" for p in FIRMWARE.format(name=m.name, screen=", or read them on its screen in the first 20 seconds" if any("oled" in (i.part or "") for i in m.items) else "").split("\n")))
-    h.append("<h2>Put it together</h2>")
+    h.append('<h2 class="page">Put it together</h2>')
     for s, parts, scr in step_rows(m):
         li = "".join(f"<li>{q} x {E(n)}</li>" if q > 1 else f"<li>{E(n)}</li>" for n, q in parts)
         sc = "".join(f'<li><span class="scr" style="width:{4 * float(z.split("x")[1]):.0f}px"></span>{q} x {z} {"Phillips" if st == "pan" else "hex"} ({t}): {E(w)}</li>' for z, st, t, w, q in scr)

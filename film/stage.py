@@ -75,7 +75,7 @@ def material(look, color, axis):
         b.inputs["Subsurface Radius"].default_value = (1, 0.4, 0.25)
     elif look == "metal": principled(b, Metallic=1.0, Roughness=0.24); b.inputs["Base Color"].default_value = (*[0.35 + 0.5 * x for x in c], 1)
     elif look == "pcb": principled(b, Roughness=0.32, Specular_IOR_Level=0.6, Coat_Weight=0.5, Coat_Roughness=0.15)
-    elif look in ("screen", "glass"): principled(b, Roughness=0.06, Coat_Weight=1.0, Coat_Roughness=0.03); b.inputs["Base Color"].default_value = (0.004, 0.004, 0.006, 1)
+    elif look in ("screen", "glass", "screenlit"): principled(b, Roughness=0.06, Coat_Weight=1.0, Coat_Roughness=0.03); b.inputs["Base Color"].default_value = (0.004, 0.004, 0.006, 1)
     elif look == "battery":
         principled(b, Roughness=0.28, Coat_Weight=0.6, Coat_Roughness=0.12)      # shrink wrap: glossy, slightly wavy
         w = n.new("ShaderNodeTexNoise", ins={"Vector": pos, "Scale": 90.0, "Detail": 1.0}).outputs["Fac"]

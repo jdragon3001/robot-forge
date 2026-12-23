@@ -29,10 +29,22 @@ def gauge(pid="mg90s"):
     return g - cyl((9 + 10, pitch * .55 + 5, h - .6), (0, 0, 1), .8, 2)                                        # dot marks the size our machines use
 
 
+def drawing():
+    """The gauge from above with a word at every place in it, cut from the same solid that is printed."""
+    g = gauge(); u, out = 6.4, []; B = g.bounding_box(); X = lambda x: (x - B[0]) * u + 20; Y = lambda y: (B[4] - y) * u + 40; pitch = P.servo_dims("mg90s")["W"] + 7
+    for z, c in ((.9, "#e9e6dc"), (4.0, "#f8f6f0"), (8.8, "#f8f6f0")):
+        d = "".join("M" + "L".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in p) + "Z" for p in g.slice(z).to_polygons()); out.append(f'<path d="{d}" fill="{c}" fill-rule="evenodd" stroke="#191b1f" stroke-width="{1.6 if z > 8 else .8}"/>')
+    t = lambda x, y, s, w=400, a="middle": out.append(f'<text x="{X(x):.0f}" y="{Y(y):.0f}" text-anchor="{a}" font-weight="{w}">{s}</text>')
+    for k, s in ((-1, "one dot: tight"), (0, "two dots: ours"), (1, "three dots: loose")): t(-12, k * pitch - 1, s, 700 if k == 0 else 400)
+    t(19, -pitch + 7, "horn"); t(19, pitch * .55 - 5.5, "8 mm screw"); t(50, 0, "switch"); t(-34, B[4] + 2.5, "Print this first. A servo should slide into the pocket with two dots by hand.", 700, "start")
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {X(B[3]) + 20:.0f} {Y(B[1]) + 16:.0f}" font-family="Avenir Next,Inter,system-ui,sans-serif" font-size="15" fill="#191b1f"><rect width="100%" height="100%" fill="#fff"/>{"".join(out)}</svg>'
+
+
 def write(m):
     """Writes the gauge beside the machine's prints and returns its weight in grams, or None when the machine has none of our servo pockets."""
     if not m.meta.get("gauge", any((i.part or "") == "mg90s" for i in m.items)): return None
     g = tm(gauge()); out = ROOT / "machines" / m.name / "build"; out.mkdir(parents=True, exist_ok=True); g.export(out / "gauge.stl")
+    if m.steps and "gauge" in m.steps[0].title.lower(): (out / "guide").mkdir(exist_ok=True); (out / "guide" / f"step_{m.steps[0].n}.svg").write_text(drawing())
     if not g.is_watertight: raise ValueError("the fit gauge is not a closed solid")
     return R.printed_mass_g(g)
 

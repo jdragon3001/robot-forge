@@ -50,7 +50,7 @@ class Link:
         assert len(s) < 120, "the emulated serial port loses lines longer than its 128-byte buffer"
         self.p.stdin.write((s + "\n").encode())
 
-    def ask(self, s, want=lambda l: True, timeout=10):
+    def ask(self, s, want=lambda l: True, timeout=60):
         self.send(s); end = time.time() + timeout
         while time.time() < end:
             l = self.line(end - time.time())

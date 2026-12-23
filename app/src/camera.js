@@ -19,7 +19,9 @@ export class Rig {
   }
   user() { this.touched = performance.now(); this.auto = false; this.az0 = null; this.sway = 0; this.onUser?.(); }
   zoom(f) { const whole = this.g.t.distanceTo(this.home.target) < this.home.radius * .3; this.g.d = clamp(this.g.d * f, whole ? this.home.radius * 1.3 : this.min(), this.max()); }      // looking at the whole machine, the eye stays outside it
-  fit(r, fov = this.g.fov) { const a = Math.min(1, this.cam.aspect * (1 - (this.el.clientWidth > 900 ? Math.abs(this.shiftGoal[0]) * 2 : 0))); return r / Math.sin(fov * Math.PI / 360) / Math.max(a, .45); }
+  fit(r, fov = this.g.fov) { const a = Math.min(1, this.cam.aspect * (1 - Math.abs(this.want()[0]) * 2)); return r / Math.sin(fov * Math.PI / 360) / Math.max(a, .45); }
+  /** Where the picture sits: beside the words in a wide window, left of them in a low one, above them in a narrow one. */
+  want() { const w = this.el.clientWidth, h = this.el.clientHeight, [x, y] = this.shiftGoal, words = Math.abs(x) > .11; if (w > 900 && h > 560) return [x, y]; if (h <= 560 && w > 560) return x > .11 ? [.25, 0] : words ? [0, .22] : [.12, .14]; return [0, words ? .2 : .03]; }
   min() { return this.fit(this.home.radius * .2); }
   max() { return this.fit(this.home.radius * 3.6); }
 
@@ -50,18 +52,18 @@ export class Rig {
   frame() { this.g.t.copy(this.home.target); this.g.d = this.fit(this.home.radius); }
   reset() { this.angle('Corner'); this.setLens('Normal'); this.frame(); this.auto = false; }
   focus(p, r) { this.g.t.copy(p); this.g.d = clamp(this.fit(r), this.min(), this.max()); }
-  look(az, el) { this.g.az = this.near(az); this.g.el = el; }
+  look(az, el) { this.auto = false; this.az0 = null; this.g.az = this.near(az); this.g.el = el; }
   near(az) { return az + Math.round((this.g.az - az) / (2 * Math.PI)) * 2 * Math.PI; }
   angle(n) { const a = Array.isArray(n) ? n : ANGLES[n]; if (a) this.look(...a); }
   setLens(n) { const f = LENS[n]; if (!f) return; this.g.d *= Math.sin(this.g.fov * Math.PI / 360) / Math.sin(f * Math.PI / 360); this.g.fov = f; this.lens = n; }
   carry(v) { this.g.t.add(v); this.c.t.add(v); this.home.target.add(v); }
-  snap() { Object.assign(this.c, this.g, {t: this.g.t.clone()}); this.shift = [...this.shiftGoal]; }
+  snap() { Object.assign(this.c, this.g, {t: this.g.t.clone()}); this.shift = [...this.want()]; }
 
   update(dt) {
     if (this.auto && !this.ptr.size) { if (this.az0 == null) this.g.az += dt * .09; else { this.sway = (this.sway || 0) + dt * .16; this.g.az = this.az0 + Math.sin(this.sway) * .26; } }   // on arrival it sways and keeps the face in view; O orbits
     const k = 1 - Math.exp(-dt * (this.ptr.size ? 16 : 6.5)), g = this.g, c = this.c;
     c.t.lerp(g.t, k); c.az += (g.az - c.az) * k; c.el += (g.el - c.el) * k; c.d *= Math.pow(g.d / c.d, k); c.fov += (g.fov - c.fov) * k;
-    this.up.lerp(this.upGoal, 1 - Math.exp(-dt * 5)).normalize(); for (const i of [0, 1]) this.shift[i] += ((i || this.el.clientWidth > 900 ? this.shiftGoal[i] : 0) - this.shift[i]) * (1 - Math.exp(-dt * 5));
+    this.up.lerp(this.upGoal, 1 - Math.exp(-dt * 5)).normalize(); for (const i of [0, 1]) this.shift[i] += (this.want()[i] - this.shift[i]) * (1 - Math.exp(-dt * 5));
     const q = new THREE.Quaternion().setFromUnitVectors(Z, this.up), floor = Math.max(.004, this.home.radius * .07), off = new THREE.Vector3(); let el = c.el;
     const at = e => off.set(Math.cos(e) * Math.cos(c.az), Math.cos(e) * Math.sin(c.az), Math.sin(e)).applyQuaternion(q).multiplyScalar(c.d);
     at(el); if (c.t.z + off.z < floor) { let lo = el, hi = 1.5; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; at(m); if (c.t.z + off.z < floor) lo = m; else hi = m; } el = hi; at(el); if (g.el < el && !this.ptr.size) g.el += (el - g.el) * k; }

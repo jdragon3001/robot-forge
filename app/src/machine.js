@@ -5,7 +5,7 @@ import {computeBoundsTree, acceleratedRaycast} from 'three-mesh-bvh';
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree; THREE.Mesh.prototype.raycast = acceleratedRaycast;
 const MM = .001, v3 = a => new THREE.Vector3(...a).multiplyScalar(MM), clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
 export const smooth = x => { x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10); };
-const LOOK = {plastic: [0, .56, .5], metal: [1, .3, 1.4], pcb: [0, .66, .35], screen: [0, .06, 1], battery: [0, .32, .8], rubber: [0, .85, .4], glass: [0, .04, 1.2]};
+const LOOK = {plastic: [0, .56, .5], metal: [1, .3, 1.4], pcb: [0, .66, .35], screen: [0, .06, 1], screenlit: [0, .2, .6], battery: [0, .32, .8], rubber: [0, .85, .4], glass: [0, .04, 1.2]};
 
 async function get(url, kind) { const r = await fetch(url); if (!r.ok) return null; try { return await r[kind](); } catch { return null; } }
 
@@ -45,7 +45,7 @@ export class Machine {
         if (!o.isMesh) return; let n = o; while (n && !String(n.userData.name || n.name).includes('|') && n.parent) n = n.parent; const key = String(n?.userData.name || n?.name || o.name || 'part').split('|')[0];
         const geo = o.geometry; geo.applyMatrix4(o.matrixWorld); if (!geo.attributes.normal) geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere(); if (geo.index?.count > 90) geo.computeBoundsTree();
         const [look, hex] = String(o.material.name).split(':'), known = LOOK[look], d = known || LOOK.plastic, c = /^#[0-9a-f]{6}$/i.test(hex) ? new THREE.Color(hex) : o.material.color;
-        const mat = new THREE.MeshPhysicalMaterial({color: c, metalness: d[0], roughness: d[1], envMapIntensity: d[2], specularIntensity: look === 'plastic' ? .42 : look === 'pcb' ? .3 : 1, clearcoat: look === 'battery' ? .4 : 0}); mat.envMapIntensity = d[2]; if (look === 'plastic') { const L = Math.max(mat.color.r, mat.color.g, mat.color.b); if (L < .035) mat.color.addScalar(.035 - L); } mat.userData.c = mat.color.clone(); mat.userData.look = look; if (look === 'plastic') layered(mat);
+        const mat = new THREE.MeshPhysicalMaterial({color: c, metalness: d[0], roughness: d[1], envMapIntensity: d[2], specularIntensity: look === 'plastic' ? .42 : look === 'pcb' ? .3 : 1, clearcoat: look === 'battery' ? .4 : 0}); mat.envMapIntensity = d[2]; if (look === 'plastic') { const L = Math.max(mat.color.r, mat.color.g, mat.color.b); if (L < .055) mat.color.addScalar(.055 - L); } if (look === 'screenlit') { mat.emissive.copy(c).multiplyScalar(.55); mat.userData.lit = true; } mat.userData.c = mat.color.clone(); mat.userData.look = look; if (look === 'plastic') layered(mat);
         if (!by.has(key)) by.set(key, []); by.get(key).push(new THREE.Mesh(geo, mat));
       });
       for (const [k, ms] of by) mk(known.get(k) || {name: k, kind: 'printed', link: this.rootLink, step: 0}, ms);
@@ -97,7 +97,7 @@ export class Machine {
   alpha(i, a) { if (i.alpha === a) return; i.alpha = a; for (const m of i.mats) { m.transparent = a < 1; m.opacity = a; } for (const m of i.meshes) m.castShadow = a > .5; }
   tint(dt) {
     const k = 1 - Math.exp(-dt * 9);
-    for (const i of this.items) { if (Math.abs(i.dim - i.dimTo) < .003 && Math.abs(i.glow - i.glowTo) < .003 && i.dim === i.dimTo) continue; i.dim = Math.abs(i.dim - i.dimTo) < .003 ? i.dimTo : i.dim + (i.dimTo - i.dim) * k; i.glow += (i.glowTo - i.glow) * k; for (const m of i.mats) { m.color.copy(m.userData.c).multiplyScalar(i.dim); m.specularIntensity = (m.userData.look === 'plastic' ? .42 : m.userData.look === 'pcb' ? .3 : 1) * i.dim; m.emissive.copy(i.hot || m.userData.c).multiplyScalar(i.glow * .34).addScalar(i.glow * .02); } }
+    for (const i of this.items) { if (Math.abs(i.dim - i.dimTo) < .003 && Math.abs(i.glow - i.glowTo) < .003 && i.dim === i.dimTo) continue; i.dim = Math.abs(i.dim - i.dimTo) < .003 ? i.dimTo : i.dim + (i.dimTo - i.dim) * k; i.glow += (i.glowTo - i.glow) * k; for (const m of i.mats) { if (m.userData.lit) { m.emissive.copy(m.userData.c).multiplyScalar(.55 * i.dim); continue; } m.color.copy(m.userData.c).multiplyScalar(i.dim); m.specularIntensity = (m.userData.look === 'plastic' ? .42 : m.userData.look === 'pcb' ? .3 : 1) * i.dim; m.emissive.copy(i.hot || m.userData.c).multiplyScalar(i.glow * .34).addScalar(i.glow * .02); } }
   }
   spotlight(set) { for (const i of this.items) { const on = !set || set.has(i); i.dimTo = on ? 1 : .1; i.glowTo = set && on ? .5 : 0; } }
   worldOf(i) { return i.centre.clone().applyMatrix4(i.group.matrixWorld); }

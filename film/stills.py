@@ -118,7 +118,7 @@ class Sheet:
 
         def draw(d, pj):
             for label, kind, ks, lo, hi in info:       # a number under each kind; the names stand in a list below, so they never collide
-                p = pj(np.array([[(lo[0] + hi[0]) / 2, lo[1], 0]]))[0]; self.legend.append((f"{len(ks)} x " if len(ks) > 1 else "") + (name_of(r, ks[0]) if kind != "printed" else pretty(label))); t = str(len(self.legend)); f = font(38); x, y = p[0], p[1] + 32
+                p = pj(np.array([[(lo[0] + hi[0]) / 2, lo[1], 0]]))[0]; self.legend.append((f"{len(ks)} x " if len(ks) > 1 else "") + (name_of(r, ks[0]) if kind != "printed" else re.sub(r"^(front|rear) (left|right) ", "", pretty(label)) if len(ks) > 1 else pretty(label))); t = str(len(self.legend)); f = font(38); x, y = p[0], p[1] + 32
                 d.ellipse((x - 27, y - 27, x + 27, y + 27), fill=INK); d.text((x, y), t, font=f, fill=(255, 255, 255), anchor="mm")
         self.still("flatlay", M, np.full(r.n, 2), fit(P, -90, 89.5, 120, (-0.95, 0.95, -0.90, 0.95), (2400, 1600)), res=(2400, 1600), draw=draw)
 
@@ -182,9 +182,9 @@ def arrow(d, a, b, col, w=9):
 
 def tag(d, at, text, boxes):
     """Name beside the part, never over another name or the border."""
-    f = font(32); w = d.textlength(text, font=f); x = min(at[0] + 46, SIZE[0] - w - 36); y = float(np.clip(at[1] - 22, 20, SIZE[1] - 64))
-    while any(x < b[2] + 8 and x + w > b[0] - 8 and y < b[3] + 8 and y + 44 > b[1] - 8 for b in boxes): y += 12
-    boxes.append((x - 12, y - 4, x + w + 12, y + 44)); d.line((at[0] + 4, at[1], x - 12, y + 20), fill=INK, width=3); d.rounded_rectangle(boxes[-1], 8, fill=(255, 255, 255), outline=INK, width=3); d.text((x, y), text, font=f, fill=INK)
+    f = font(38); w = d.textlength(text, font=f); x = min(at[0] + 46, SIZE[0] - w - 36); y = float(np.clip(at[1] - 22, 20, SIZE[1] - 70))
+    while any(x < b[2] + 8 and x + w > b[0] - 8 and y < b[3] + 8 and y + 50 > b[1] - 8 for b in boxes): y += 12
+    boxes.append((x - 12, y - 4, x + w + 12, y + 50)); d.line((at[0] + 4, at[1], x - 12, y + 20), fill=INK, width=3); d.rounded_rectangle(boxes[-1], 8, fill=(255, 255, 255), outline=INK, width=3); d.text((x, y), text, font=f, fill=INK)
 
 
 def main():

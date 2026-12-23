@@ -44,7 +44,7 @@ def spoil(page, m):
     talk = lambda i: sum(guide.pretty(i.name) in t for n, t in low.items() if n != i.step)                 # the part other steps talk about least: its absence is a fair test
     big = min((i for i in m.printed if i.step > m.steps[2].n), key=lambda i: (talk(i), -m.mass(i)))
     name = guide.pretty(big.name); a = list(cut); i = next(i for i in k if f'<div class="n">{big.step}<' in a[i])
-    a[i] = re.sub(rf"<li>{re.escape(name)} \(printed\)</li>", "", a[i]); a[i] = re.sub(rf"<li>(?:(?!</li>).)*{re.escape(name)}(?:(?!</li>).)*</li>", "", a[i]); a[i] = re.sub(r"<h3>.*?</h3><p>.*?</p>", "<h3>Check your work</h3><p>Look at everything you have built so far.</p>", a[i], count=1, flags=re.S)
+    a[i] = re.sub(rf"<li>{re.escape(name)} \(printed\)</li>", "", a[i]); a[i] = re.sub(rf"<li>(?:(?!</li>).)*{re.escape(name)}(?:(?!</li>).)*</li>", "", a[i]); a[i] = re.sub(r"<h3>.*?</h3>(?:<p>.*?</p>)+", "<h3>Check your work</h3><p>Look at everything you have built so far.</p>", a[i], count=1, flags=re.S)
     for j in k: a[j] = re.sub(rf"[^<>]*\b{re.escape(name)}\b[^<>]*", "", a[j])     # no step may still name it, or a reader may fairly assume it is fitted there
     b = list(cut); x, y = k[2], k[-2]; b[x], b[y] = b[y], b[x]; num = lambda c, n: re.sub(r'(<div class="n">)\d+', rf"\g<1>{n}", c, count=1)
     sx, sy = (re.search(r'class="n">(\d+)', cut[j])[1] for j in (x, y)); b[x], b[y] = num(b[x], sx), num(b[y], sy)

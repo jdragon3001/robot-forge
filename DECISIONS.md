@@ -26,3 +26,4 @@ C6 then failed on one line only: its planted fault (2x weight, motors at a quart
 film/live.mjs steps the app by a fixed time and keeps every picture. Blender took about 6 s a picture on the crowded Mac.
 ## Lamps are judged on holding load
 forge.power now works out what share of a motor's strength holding the head takes (Mochi 9%, Orbit's arm 33%); before, a machine that does not walk could never pass.
+- **11:30, 23 Dec: the chip emulator may take 60 s to answer one line, was 10.** On this overloaded Mac one answer took longer. This is only patience: the numbers it must reach did not change.

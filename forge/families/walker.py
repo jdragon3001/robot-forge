@@ -361,7 +361,7 @@ def switch(b, s, z):
     sh = slab(1.5, w.bw, w.bh, .7, 0, 0, (x + .8, 0, w.z - w.bh / 2)) + box(x - w.deep, x + .3, -w.cw / 2 + .15, w.cw / 2 - .15, w.z - w.ch / 2 + .15, w.z + w.ch / 2 - .15)
     rock = put(slab(w.cw - 3, w.ch - 2.4, 1.6, 1, 0, .5), frame((x + 1.0, 0, w.z), (0, 1, 0), (1, 0, .12)))
     b.add("switch", "bought", "body", sh, 4, [(45, 0, 0)], DARK, part=have("switch"), mass_g=grams("switch", 2), note="main power switch, snaps into the chest",
-          visual=[(tm(sh), DARK, "plastic"), (tm(rock), s.color_accent, "plastic")])
+          visual=[(tm(sh), DARK, "plastic"), (tm(rock), "#ff6f4d", "plastic")])
 
 
 # ---------------------------------------------------------------- deck and boards
@@ -464,7 +464,7 @@ def ears(s, z):
         if e == "pointy":
             pts = [(-9, -8), (9, -8), (8.4, 1), (2.8, 14), (.5, 15), (-2, 13.4), (-9, 0)]; pts = [(sg * -1 * x, y) for x, y in pts]
             m = prism(CS([_hullpts(pts)]), 0, 6.0, .0, 1.6); m = put(m, _yz(hb, sg * (W / 2 - 9.5), hz + H / 2 - 1.5))
-        elif e == "round": m = put(prism(supere(9, 9, 2, 48), 0, 6, 0, 2.2), _yz(hb, sg * (W / 2 - 5), hz + H / 2 + 1))
+        elif e == "round": m = put(prism(supere(9, 9, 2, 48), 0, 6, 0, 2.2) - prism(supere(5.4, 5.4, 2, 48), -1, 1.2, 0, 0), _yz(hb, sg * (W / 2 - 5), hz + H / 2 + 1))
         elif e == "floppy":
             m = put(hull(prism(rrect(11, 8, 3), 0, 6, 0, 2).translate((sg * 2, 6, 0)), prism(supere(8.4, 8.4, 2, 48), 0, 5.5, 0, 2).translate((sg * -4.0, -16, 0))), _yz(hb, sg * (W / 2 - .5), hz + H / 2 - 10))
         elif e == "eyebumps": m = put(prism(supere(9.5, 9.5, 2, 48), 0, 8, 0, 4), _yz(hb, sg * (W / 2 - 11), hz + H / 2 + 1))
