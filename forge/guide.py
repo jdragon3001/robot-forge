@@ -12,14 +12,22 @@ CSS = """
 @page{size:letter;margin:14mm 14mm 16mm}*{box-sizing:border-box}html{font:15px/1.45 "Avenir Next",Inter,system-ui,sans-serif;color:#191b1f;background:#fff}
 body{max-width:920px;margin:0 auto;padding:40px 24px}h1{font-size:44px;line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}h2{font-size:26px;margin:44px 0 12px;letter-spacing:-.01em}
 .sub{color:#5c6270;font-size:18px;max-width:60ch}.hero{width:100%;margin:24px 0;border-radius:6px}.step{break-inside:avoid;border-top:2px solid #191b1f;padding:14px 0 26px;margin-top:26px;display:grid;grid-template-columns:1fr 1.35fr;gap:24px}
-.step h3{margin:0 0 6px;font-size:21px;line-height:1.2}.n{font-size:54px;font-weight:700;line-height:.9;color:var(--a)}.step img{width:100%;border-radius:4px;background:#f4f4f2}
+.step h3{margin:0 0 6px;font-size:21px;line-height:1.2}.n{font-size:54px;font-weight:700;line-height:.9;color:#191b1f;border-bottom:6px solid var(--a);display:inline-block;padding-bottom:6px;margin-bottom:10px}.step img{width:100%;border-radius:4px;background:#f4f4f2}
 ul{padding-left:18px;margin:8px 0}table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #dcdee3;vertical-align:top}th{font-weight:600}
 .warn{border-left:4px solid var(--a);padding:8px 14px;background:#faf6f1;margin:14px 0}.scr{display:inline-block;height:10px;background:#8a909c;border-radius:0 5px 5px 0;vertical-align:middle;margin-right:8px}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}a{color:inherit}@media(max-width:700px){.step{grid-template-columns:1fr}}@media print{body{padding:0;max-width:none}}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}a{color:inherit}@media(max-width:700px){.step{grid-template-columns:1fr}}@media print{html{font-size:12.5px;line-height:1.38}body{padding:0;max-width:none}h2,h3,.n{break-after:avoid}.step{break-inside:auto;margin-top:14px;padding:10px 0 12px;grid-template-columns:1.25fr 1fr;gap:18px}.step>div+div{break-inside:avoid}.step img{max-height:88mm;object-fit:contain}.step p{margin:6px 0;orphans:3;widows:3}tr,li{break-inside:avoid}.n{font-size:40px}.hero{max-height:110mm;object-fit:contain}}
 """
 
 
-def pretty(n): return n.replace("scr_", "").replace("_", " ")
+LEG = {"fl": "front left", "fr": "front right", "rl": "rear left", "rr": "rear right"}
+
+
+def pretty(n):
+    """'upper_rl' -> 'rear left upper leg', 'horn_fl_hip' -> 'front left hip horn'. The app names parts the same way (app/src/ui.js)."""
+    w = n.replace("scr_", "").replace("_", " ").split(); i = next((k for k, x in enumerate(w) if x in LEG), None)
+    if i is None: return " ".join(w)
+    kind, rest = w[:i], w[i + 1:]; num = [rest.pop()] if rest and rest[-1].isdigit() else []; out = [LEG[w[i]], *rest, *(["foot pad"] if kind == ["pad"] else kind)]
+    return " ".join(out + (["leg"] if (kind and kind[-1] in ("upper", "lower") or not kind) and not rest else []) + num)
 
 
 def paras(text):

@@ -44,7 +44,9 @@ export class Sim {
   }
   park(i) { const [j, b] = this.bj[i], q = this.m.jnt_qposadr[j]; this.d.qpos.set([40 + i, 0, 5, 1, 0, 0, 0], q); this.d.qvel.fill(0, this.m.jnt_dofadr[j], this.m.jnt_dofadr[j] + 6); this.m.body_gravcomp[b] = 1; }
   throwBall(p, v) { const i = this.nextBall; this.nextBall = (i + 1) % BALLS; const [j, b] = this.bj[i], q = this.m.jnt_qposadr[j], a = this.m.jnt_dofadr[j]; this.d.qpos.set([p.x, p.y, p.z, 1, 0, 0, 0], q); this.d.qvel.set([v.x, v.y, v.z, 0, 6, 0], a); this.m.body_gravcomp[b] = 0; this.balls[i] = true; this.mj.mj_forward(this.m, this.d); this.now = this.snap(); this.was = this.now; return i; }
-  setFriction(mu) { this.mu = mu; for (const g of [this.floor, ...this.feet]) if (g >= 0) this.m.geom_friction[g * 3] = mu; }
+  setFriction(mu) {                                           // the floor meets feet, hulls and pads: the larger of the two numbers counts, so every one is set
+    this.mu = mu; const F = this.m.geom_friction, own = this.own0 ||= Float64Array.from(F), foot = new Set([this.floor, ...this.feet]); for (let g = 0; g < this.m.ngeom; g++) if (foot.has(g)) F[g * 3] = mu; else if (this.m.geom_contype[g] & 2) F[g * 3] = Math.min(own[g * 3], mu);
+  }
   setSlope(deg) { this.slope = deg; const a = deg * Math.PI / 180; this.g = [-9.81 * Math.sin(a), 0, -9.81 * Math.cos(a)]; this.m.opt.gravity.set(this.g); }
   setPose(name) { const p = this.machine.data.poses?.[name]; this.poseT = p ? this.names.map((n, i) => clamp(p[n] ?? this.stand[i], ...this.lim[i])) : null; this.poseName = p ? name : null; }
   nudge(i, v) { this.poseT ??= [...this.targets]; this.poseT[i] = clamp(v, ...this.lim[i]); }
@@ -60,8 +62,8 @@ export class Sim {
     const moving = this.cmd.v || this.cmd.w; if (moving) { this.poseT = null; this.poseName = null; } let t = this.stand, up = 1;
     if (this.free) { const q = this.quat(this.root).invert(), g = new THREE.Vector3(...(this.g || [0, 0, -9.81])).normalize().applyQuaternion(q), w = d.qvel; up = new THREE.Vector3(0, 0, 1).applyQuaternion(this.quat(this.root)).z; this.fell = up < .5 ? this.fell + .02 : 0; if (this.walker) t = this.walker.tick(this.fell > .1 ? {v: 0, w: 0} : this.cmd, [g.x, g.y, g.z], [w[this.rv + 3], w[this.rv + 4], w[this.rv + 5]]); }
     if (this.poseT) t = this.poseT; const rate = this.poseT || (this.walker?.kind !== 'keys' && !moving) ? .07 : 9; this.targets = t.map((x, i) => ease(this.targets[i], clamp(x, ...this.lim[i]), rate));
-    let load = 0, amp = 0, hot = 0, mean = 0; const n = bank.n; for (let i = 0; i < n; i++) { const l = this.peak?.[i] ?? 0; load = Math.max(load, l); mean += l / n; amp += bank.current(i); hot = Math.max(hot, bank.temperature[i]); } this.loads = this.peak || Array(n).fill(0); this.peak = Array(n).fill(0);
-    this.hist.push({t: this.t, load, mean, amp, hot, v: bank.v}); if (this.hist.length > 600) this.hist.shift();
+    let load = 0, amp = 0, hot = 0, mean = 0; const n = bank.n; for (let i = 0; i < n; i++) { const l = this.peak?.[i] ?? 0; load = Math.max(load, l); mean += l / n; amp += bank.current(i); hot = Math.max(hot, bank.temperature[i]); } const loads = this.loads = this.peak || Array(n).fill(0); this.peak = Array(n).fill(0);
+    this.hist.push({t: this.t, loads, load, mean, amp, hot, v: bank.v}); if (this.hist.length > 600) this.hist.shift();
   }
   step() {
     const {m, d, mj, bank} = this; if (this.n % this.sub === 0) this.control();

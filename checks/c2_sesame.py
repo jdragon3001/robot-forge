@@ -51,7 +51,7 @@ def hits(poses):
     return worst
 
 
-r = F.all(quick="--full" not in sys.argv)
+r = F.all(quick="--full" not in sys.argv); json.dump(r, open("machines/sesame/build/fit.json", "w"), indent=1, default=float)      # the app shows it
 print(f"{r['items']} items, {r['screws']} screws, {r['poses_tested']} poses swept")
 report("static", [((x["a"], x["b"]), f"{x['mm3']} mm3", x["mm3"]) for x in r["static"]])
 report("sweep", [((x["a"], x["b"]), f"{x['mm3']} mm3 at {({k: round(float(np.degrees(v))) for k, v in x['q'].items()})}", x["mm3"]) for x in r["sweep"]])

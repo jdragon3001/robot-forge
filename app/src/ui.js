@@ -5,7 +5,17 @@ export function h(sel, a, ...kids) {
   for (const [k, v] of Object.entries(a)) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e && k !== 'list' && typeof v !== 'string') e[k] = v; else e.setAttribute(k, v === true ? '' : v); }
   for (const k of kids.flat(9)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k)); return e;
 }
-export const pretty = n => String(n).replace(/^scr_/, 'screw ').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+const LEG = {fl: 'front left', fr: 'front right', rl: 'rear left', rr: 'rear right'};
+/** 'upper_rl' -> 'Rear left upper leg', 'horn_fl_hip' -> 'Front left hip horn', 'scr_deck_2' -> 'Deck screw 2' */
+export const pretty = n => {
+  let w = String(n).replace(/^scr_/, '').split(/[_ ]+/); const scr = /^scr_/.test(n) ? ['screw'] : [], tail = /^\d+$/.test(w.at(-1)) ? [w.pop()] : []; const i = w.findIndex(x => LEG[x]);
+  if (i >= 0) { const leg = LEG[w[i]], kind = w.slice(0, i), rest = w.slice(i + 1); w = [leg, ...rest, ...kind]; if (/^(upper|lower)$/.test(kind.at(-1)) && !rest.length) w.push('leg'); if (kind[0] === 'pad') w.splice(-1, 1, 'foot pad'); if (!kind.length && !rest.length) w.push('leg'); }
+  return [...w, ...scr, ...tail].join(' ').replace(/^./, c => c.toUpperCase());
+};
+/** 'Mochi, the shy mint shelf pet' -> ['Mochi', 'The shy mint shelf pet']; 'Pip the Little Red Bear' -> ['Pip', 'The little red bear'] */
+export const naming = t => { const m = String(t).match(/^(.{2,18}?)(?:,\s*|\s+(?=the\s))(.+)$/i); return m ? [m[1], m[2].toLowerCase().replace(/^./, c => c.toUpperCase())] : [String(t), '']; };
+/** A step's words, one paragraph for each heading in capitals ("FIRMWARE. ..."). */
+export const paras = t => String(t || '').split(/(?<=[.!?]) (?=[A-Z]{4,}(?: [A-Z]{4,})*\. )/).map(p => { const m = p.match(/^([A-Z]{4,}(?: [A-Z]{4,})*)\. (.*)$/s); return m ? h('p', h('b', m[1][0] + m[1].slice(1).toLowerCase() + '. '), m[2]) : h('p', p); });
 /** 'mg90s' -> 'MG90S', 'oled_096_ssd1306' -> 'OLED 096 SSD1306', 's2_mini' -> 'S2 Mini' */
 export const partName = id => String(id).split('_').map(w => /\d/.test(w) || /^(oled|mcu|usb|pcb|imu)$/i.test(w) ? w.toUpperCase() : w.replace(/^./, c => c.toUpperCase())).join(' ');
 export const usd = x => x == null ? 'no price yet' : '$' + (+x).toFixed(2);

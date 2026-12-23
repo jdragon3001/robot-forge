@@ -42,7 +42,7 @@ class WalkerSpec:
     leg_angle: float = F(57.0, "direction of the legs at rest, degrees from straight ahead", 55, 60)
     neck: bool = F(True, "a ninth servo that nods the head; without it the head is fixed")
     # skin
-    skin: str = F("tortoise", "which animal it looks like; only tortoise has passed the full fit check, the others are not proven yet", choices=SKINS)
+    skin: str = F("tortoise", "which animal it looks like; every one has passed the full fit check (checks/c2_looks.py)", choices=SKINS)
     ears: str = F("auto", "ears; auto follows the animal", choices=["auto", "none", "pointy", "round", "floppy", "eyebumps"])
     tail: str = F("auto", "tail; auto follows the animal", choices=["auto", "none", "stub", "long", "ball"])
     shell_h: float = F(41.0, "height of the back shell in mm; tall is a dome, low is sleek", 33, 50)
@@ -643,7 +643,7 @@ def build(s: WalkerSpec) -> Machine:
     q = math.radians; lift = tuck_angle(s, z)
     J = [j.name for j in joints]; zero = {j: 0.0 for j in J}; P0 = lambda **k: zero | {a: float(v) for a, v in k.items() if a in zero}
     m.stand = dict(zero)
-    m.poses = dict(stand=dict(zero), tuck=P0(**{f"{n}_knee": lift for n in L}, neck=q(-16)), look_up=P0(neck=q(18)), look_down=P0(neck=q(-16)),
+    m.poses = dict(stand=dict(zero), lie_down=P0(**{f"{n}_knee": lift for n in L}, neck=q(-16)), look_up=P0(neck=q(18)), look_down=P0(neck=q(-16)),
                    sit=P0(rl_knee=q(50), rr_knee=q(50), rl_hip=q(20), rr_hip=q(20), neck=q(10)), wave=P0(fl_hip=q(35), fl_knee=q(62), rr_hip=q(-15), fr_hip=q(-10), neck=q(12)),
                    bow=P0(fl_knee=q(48), fr_knee=q(48), fl_hip=q(25), fr_hip=q(25), neck=q(-10)), stretch=P0(fl_hip=q(35), fr_hip=q(35), rl_hip=q(-35), rr_hip=q(-35)))
     m.remove = {"battery": dict(first=["tail", "scr_tail*"], path=[(-110, 0, 0)])}
@@ -664,7 +664,7 @@ def build(s: WalkerSpec) -> Machine:
     bench = ["head", "visor", "oled", "oled_glass", "face_bar", "neck"] + [i.name for i in b.items if i.name.startswith(("scr_face_", "scr_head_"))]
     m.meta = dict(held_by=held, subassemblies={"head": dict(items=bench, step=(18 if s.neck else 16) + BENCH, insert=[(0, 8, 45), (0, 8, 0)] if s.neck else [(0, 0, 50)])}, wire_mass_g=18.0, imu_pos=(z.imu.x, z.imu.y, z.imu.z), imu_axes="+x+y+z", root_origin=(0, 0, 0), accent=s.color_accent, foot_mu=.8, face=s.face, skin=s.skin,
                   screen=dict(item="oled_glass", active=(z.oled.aw, z.oled.ah), centre=(z.oled.front, 0, z.hz + z.oled.vz)),
-                  tools=([] if s.skin == "tortoise" else [f"Not proven yet: only the tortoise look has passed our full fit check, the {s.skin} look has not. Print the tray and one leg first and try them together with a servo."]) + ["The charger and the USB-C cable in the parts table are tools: you keep them for the next robot. Better than the listed charger is one that can be set to 0.45 A.", "A 2 mm drill bit, turned by hand, only for holes that a screw should pass through freely, never for the holes it bites into; and a 1.5 or 1.6 mm one for the holes in the servo horns.",
+                  tools=["The charger and the USB-C cable in the parts table are tools: you keep them for the next robot. Better than the listed charger is one that can be set to 0.45 A.", "A 2 mm drill bit, turned by hand, only for holes that a screw should pass through freely, never for the holes it bites into; and a 1.5 or 1.6 mm one for the holes in the servo horns.",
                          "Better than PLA for the belly tray and the four upper legs: PETG. They touch the servos, which can reach 55 degrees C, and PLA goes soft at 55 to 60. PETG changes the walking weight a little. PLA works if you keep the walks short.",
                          "Soldering iron and solder: the hub board, the switch, the converters, the display and the motion sensor need joints.", "A multimeter, to check 5 V and the polarity before the first servo is plugged in.",
                          "Nothing to buy for the horns: each servo's bag holds a single-arm horn and the short thick screw for its middle."],

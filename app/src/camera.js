@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 const clamp = (x, a, b) => Math.min(Math.max(x, a), b), Z = new THREE.Vector3(0, 0, 1);
 export const LENS = {Wide: 46, Normal: 27, Long: 14};
-export const ANGLES = {Corner: [.62, .2], Side: [Math.PI / 2, .1], Above: [.5, 1.42], Front: [.0, .1]};
+export const ANGLES = {Corner: [.4, .2], Side: [Math.PI / 2, .1], Above: [.5, 1.42], Front: [.0, .1]};
 
 export class Rig {
   constructor(cam, el) {
@@ -17,11 +17,11 @@ export class Rig {
     el.addEventListener('wheel', e => { e.preventDefault(); this.user(); const k = e.deltaMode === 1 ? 16 : 1; this.zoom(Math.exp(clamp(e.deltaY * k, -240, 240) * (e.ctrlKey ? .009 : .0016))); }, {passive: false});
     el.addEventListener('dblclick', e => this.onDouble?.(e));
   }
-  user() { this.touched = performance.now(); this.auto = false; this.onUser?.(); }
-  zoom(f) { this.g.d = clamp(this.g.d * f, this.min(), this.max()); }
-  fit(r, fov = this.g.fov) { const a = Math.min(1, this.cam.aspect * (1 - Math.abs(this.shiftGoal[0]) * 1.1)); return r / Math.sin(fov * Math.PI / 360) / Math.max(a, .45); }
-  min() { return this.fit(this.home.radius * .12); }
-  max() { return this.fit(this.home.radius * 9); }
+  user() { this.touched = performance.now(); this.auto = false; this.az0 = null; this.sway = 0; this.onUser?.(); }
+  zoom(f) { const whole = this.g.t.distanceTo(this.home.target) < this.home.radius * .3; this.g.d = clamp(this.g.d * f, whole ? this.home.radius * 1.3 : this.min(), this.max()); }      // looking at the whole machine, the eye stays outside it
+  fit(r, fov = this.g.fov) { const a = Math.min(1, this.cam.aspect * (1 - (this.el.clientWidth > 900 ? Math.abs(this.shiftGoal[0]) * 2 : 0))); return r / Math.sin(fov * Math.PI / 360) / Math.max(a, .45); }
+  min() { return this.fit(this.home.radius * .2); }
+  max() { return this.fit(this.home.radius * 3.6); }
 
   down(e) {
     this.el.setPointerCapture?.(e.pointerId); this.ptr.set(e.pointerId, [e.clientX, e.clientY]); this.moved = 0;
@@ -58,10 +58,10 @@ export class Rig {
   snap() { Object.assign(this.c, this.g, {t: this.g.t.clone()}); this.shift = [...this.shiftGoal]; }
 
   update(dt) {
-    if (this.auto && !this.ptr.size) this.g.az += dt * .09;
+    if (this.auto && !this.ptr.size) { if (this.az0 == null) this.g.az += dt * .09; else { this.sway = (this.sway || 0) + dt * .16; this.g.az = this.az0 + Math.sin(this.sway) * .26; } }   // on arrival it sways and keeps the face in view; O orbits
     const k = 1 - Math.exp(-dt * (this.ptr.size ? 16 : 6.5)), g = this.g, c = this.c;
     c.t.lerp(g.t, k); c.az += (g.az - c.az) * k; c.el += (g.el - c.el) * k; c.d *= Math.pow(g.d / c.d, k); c.fov += (g.fov - c.fov) * k;
-    this.up.lerp(this.upGoal, 1 - Math.exp(-dt * 5)).normalize(); for (const i of [0, 1]) this.shift[i] += (this.shiftGoal[i] - this.shift[i]) * (1 - Math.exp(-dt * 5));
+    this.up.lerp(this.upGoal, 1 - Math.exp(-dt * 5)).normalize(); for (const i of [0, 1]) this.shift[i] += ((i || this.el.clientWidth > 900 ? this.shiftGoal[i] : 0) - this.shift[i]) * (1 - Math.exp(-dt * 5));
     const q = new THREE.Quaternion().setFromUnitVectors(Z, this.up), floor = Math.max(.004, this.home.radius * .07), off = new THREE.Vector3(); let el = c.el;
     const at = e => off.set(Math.cos(e) * Math.cos(c.az), Math.cos(e) * Math.sin(c.az), Math.sin(e)).applyQuaternion(q).multiplyScalar(c.d);
     at(el); if (c.t.z + off.z < floor) { let lo = el, hi = 1.5; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; at(m); if (c.t.z + off.z < floor) lo = m; else hi = m; } el = hi; at(el); if (g.el < el && !this.ptr.size) g.el += (el - g.el) * k; }

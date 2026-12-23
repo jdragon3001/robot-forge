@@ -6,7 +6,7 @@ import {Machine} from './machine.js';
 import {Face} from './face.js';
 import {Sound} from './sound.js';
 import {engine} from './sim.js';
-import {h, pretty, count, grams} from './ui.js';
+import {h, pretty, count, grams, naming} from './ui.js';
 import {rooms} from './rooms.js';
 import wasmUrl from '@mujoco/mujoco/mujoco.wasm?url';
 
@@ -31,33 +31,38 @@ app.label = (item, sub) => {
 canvas.addEventListener('pointermove', e => { app.mouse = [e.clientX, e.clientY]; }); canvas.addEventListener('pointerleave', () => { app.mouse = null; });
 canvas.addEventListener('pointerup', e => { if (rig.moved < 4 && e.button === 0) app.room?.click?.(app.pick(e.clientX, e.clientY), e); });
 rig.onDouble = e => { const p = app.pick(e.clientX, e.clientY); if (p) { rig.user(); rig.focus(app.machine.worldOf(p.item), Math.min(Math.max(p.item.r * 1.7, app.machine.R * .16), rig.home.radius * .8)); } else rig.frame(); };
-rig.tryGrab = e => app.room?.grab?.(e) || false; rig.onGrab = e => app.room.drag(e); rig.onRelease = e => app.room.release?.(e);
+rig.tryGrab = e => app.room?.grab?.(e) || false; rig.onGrab = e => app.room?.drag?.(e); rig.onRelease = e => app.room?.release?.(e);
 
 // ---- notes
-let noteT; app.note = (text, act, ms = 3200) => { const n = $('#note'); n.replaceChildren(text, ...(act ? [' ', h('button', {onclick: act[1]}, act[0])] : [])); n.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => n.classList.remove('on'), ms); };
+let noteT; app.note = (text, act, ms = 3200) => { const n = $('#note'); n.replaceChildren(text, ...(act ? [' ', h('button', {onclick: act[1]}, act[0])] : [])); n.classList.add('on'); n.inert = false; clearTimeout(noteT); noteT = setTimeout(app.hush, Math.min(ms, 2e9)); };
+
+app.hush = () => { clearTimeout(noteT); $('#note').classList.remove('on'); $('#note').inert = true; };
 
 // ---- camera panel
 const camBtn = $('#cam'), camP = $('#campanel'), saved = () => { try { return JSON.parse(localStorage.forgeAngles || '[]'); } catch { return []; } };
+const orbit = () => { const on = rig.auto && rig.az0 == null; rig.az0 = null; rig.auto = !on; };
 function drawCam() {
   const pill = (t, on, act) => h('button.pill', {'aria-pressed': on == null ? null : String(on), onclick: () => { act(); drawCam(); }}, t), S = saved();
   camP.replaceChildren(h('div', h('h3', 'Angle'), h('div.row', Object.keys(ANGLES).map(n => pill(n, null, () => rig.angle(n))), S.map((a, i) => pill(`Mine ${i + 1}`, null, () => { rig.look(a[0], a[1]); rig.setLens(a[3]); rig.g.d = a[2] * rig.fit(rig.home.radius); })))),
     h('div.row', pill('Save this angle', null, () => { localStorage.forgeAngles = JSON.stringify([...S, [rig.g.az, rig.g.el, rig.g.d / rig.fit(rig.home.radius), rig.lens]].slice(-3)); }), S.length ? pill('Forget mine', null, () => { localStorage.removeItem('forgeAngles'); }) : null),
     h('div', h('h3', 'Lens'), h('div.row', Object.keys(LENS).map(n => pill(n, rig.lens === n, () => rig.setLens(n))))),
-    h('div.row', pill('Slow orbit', rig.auto, () => { rig.auto = !rig.auto; }), pill('Frame all', null, () => rig.frame()), pill('Reset', null, () => rig.reset())),
+    h('div.row', pill('Slow orbit', rig.auto && rig.az0 == null, orbit), pill('Frame all', null, () => rig.frame()), pill('Reset', null, () => rig.reset())),
     h('p', 'Drag to turn, scroll to zoom, right-drag to slide, double-click to focus. F frames everything, R resets, O orbits, 1 to 4 pick an angle.'));
 }
 camBtn.onclick = () => { const o = camP.hidden; camP.hidden = !o; camBtn.setAttribute('aria-expanded', o); if (o) drawCam(); };
-rig.onUser = () => { if (!camP.hidden) { camP.hidden = true; camBtn.setAttribute('aria-expanded', false); } };
-$('#snd').onclick = e => { const on = sound.toggle(); e.currentTarget.textContent = on ? 'Sound on' : 'Sound off'; e.currentTarget.setAttribute('aria-pressed', on); };
+rig.onUser = () => { if (!localStorage.forgeKnows) { localStorage.forgeKnows = 1; $('#note').classList.remove('on'); } if (!camP.hidden) { camP.hidden = true; camBtn.setAttribute('aria-expanded', false); } };
+$('#snd').onclick = e => { const on = sound.toggle(); e.currentTarget.textContent = on ? 'Sound: on' : 'Sound: off'; e.currentTarget.setAttribute('aria-pressed', on); };
 
 // ---- rooms
 const nav = $('#rooms'); nav.append(...ROOMS.map(([k, t]) => h('button', {onclick: () => app.go(k), 'data-room': k}, t)));
 app.go = (name, opt) => {
-  if (!rooms[name] || (name === app.roomName && !opt?.again)) return; app.freeze(); app.room?.leave?.(); app.label(null); app.machine?.spotlight(null); canvas.className = '';
+  if (!Object.hasOwn(rooms, name) || (name === app.roomName && !opt?.again)) return; app.freeze(); if (app.roomName) app.hush(); app.room?.leave?.(); app.label(null); app.machine?.spotlight(null); canvas.className = '';
   const box = $('#room'); box.replaceChildren(); box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); app.roomName = name; for (const b of nav.children) b.toggleAttribute('aria-current', b.dataset.room === name), b.dataset.room === name && b.setAttribute('aria-current', 'page');
   document.body.dataset.room = name; rig.shiftGoal = [0, 0]; rig.upGoal.set(0, 0, 1); app.grid = 0; app.room = rooms[name](app, box, opt) || {}; hash();
 };
-const hash = () => history.replaceState(null, '', `#/${app.machine?.name || ''}/${app.roomName}`);
+const hash = () => { const to = `#/${app.machine?.name || ''}/${app.roomName}`; if (location.hash !== to) history[app.ready ? 'pushState' : 'replaceState'](null, '', to); };
+const read = () => { const [, want, room] = decodeURIComponent(location.hash).split('/'); return {info: want ? app.list.find(x => x.name === want.toLowerCase()) : null, want, room: Object.hasOwn(rooms, room || '') ? room : 'look'}; };
+addEventListener('popstate', () => { const {info, room} = read(); if (info && info.name !== app.machine?.name) app.open(info.name, {room}); else app.go(room); });      // Back, Forward and a typed address
 /** Remember where every piece is, so the next room can take over without a jump. */
 app.freeze = () => {
   const m = app.machine; if (!m) return; m.root.updateMatrixWorld(true); const o = m.links.get(m.rootLink).matrixWorld, c = m.centre.clone().sub(new THREE.Vector3(0, 0, m.z)).applyMatrix4(o), dx = Math.hypot(c.x, c.y) > m.R ? new THREE.Vector3(-c.x, -c.y, 0) : new THREE.Vector3(); rig.carry(dx);
@@ -71,7 +76,8 @@ function mix(dt) {
 
 // ---- machines
 const nameB = $('#name'), list = $('#list');
-const menu = open => { list.hidden = !open; nameB.setAttribute('aria-expanded', open); if (open) { list.replaceChildren(...app.list.map(x => h('li', {role: 'option', 'aria-selected': String(x.name === app.machine?.name)}, h('button', {onclick: () => { menu(false); app.open(x.name); }}, x.title, h('span', x.items ? `${count(x.items, 'piece')}, ${count(x.motors || 0, 'motor')}` : 'Not drawn yet'))))); list.querySelector('button')?.focus(); } };
+const picture = x => x.thumb ? h('img', {src: `/m/${encodeURIComponent(x.name)}/thumb.png?v=${x.thumb}`, alt: '', loading: 'lazy'}) : h('i.nopic');
+const menu = open => { list.hidden = !open; nameB.setAttribute('aria-expanded', open); if (open) { list.replaceChildren(...app.list.map(x => h('li', {role: 'option', 'aria-selected': String(x.name === app.machine?.name)}, h('button', {onclick: () => { menu(false); app.open(x.name); }}, picture(x), h('div', naming(x.title)[0], h('span', x.name === 'toy' ? 'A test block, not a robot' : x.items ? `${count(x.motors || 0, 'motor')}, ${count(x.items - x.screws, 'part')}, ${count(x.screws, 'screw')}` : 'Not drawn yet')))))); list.querySelector('button')?.focus(); } };
 nameB.onclick = () => menu(list.hidden); addEventListener('pointerdown', e => { if (!e.target.closest('#who')) menu(false); if (!e.target.closest('#hud')) rig.onUser(); });
 app.refresh = async () => { try { app.list = await (await fetch('/api/machines')).json(); } catch { app.note('The forge server has stopped. Open start.command again.', null, 8000); } return app.list; };
 app.open = async (name, opt = {}) => {
@@ -79,9 +85,9 @@ app.open = async (name, opt = {}) => {
   const token = app.token = {}; let n = 0; const bar = $('#veilbar i'); stage.fadeTo = app.machine ? .12 : 0; let m;
   try { m = await Machine.load(info, () => { bar.style.width = ++n * 10 + '%'; }); } catch (e) { console.error(e); app.note(`${info.title} could not be opened.`); stage.fadeTo = 1; return; }
   if (app.token !== token) return m.dispose(); const room = opt.room || app.roomName || 'look'; app.room?.leave?.(); app.room = null; app.roomName = ''; app.machine?.dispose(); app.blend = null; app.machine = m; stage.scene.add(m.root); mountFace(m);
-  document.documentElement.style.setProperty('--a', m.accent); nameB.firstElementChild.textContent = m.title; document.title = `${m.title}, Forge`;
-  const mot = m.joints.filter(j => j.servo).length, scr = m.items.filter(i => i.isScrew).length; const fact = m.empty ? ['Not drawn yet.'] : [m.blurb ? h('span', m.blurb) : null, `${count(mot, 'motor')}, ${count(m.items.length - scr, 'part')}, ${count(scr, 'screw')}, ${grams(m.data.mass_g)}.`].filter(Boolean);
-  $('#facts').replaceChildren(...fact); stage.setSize(m.R, m.H); stage.follow(0, 0); rig.up.set(0, 0, 1); rig.setHome(m.centre, m.R); rig.reset(); rig.c.az = rig.g.az - .5; rig.c.el = .34; rig.c.d = rig.g.d * 1.35; rig.c.t.copy(rig.g.t); rig.touched = 0; rig.auto = !calm;
+  document.documentElement.style.setProperty('--a', m.accent); const [short, rest] = naming(m.title); nameB.firstElementChild.textContent = short; document.title = `${m.title}, Forge`;
+  const mot = m.joints.filter(j => j.servo).length, scr = m.items.filter(i => i.isScrew).length; const fact = m.empty ? ['Not drawn yet.'] : [m.blurb || rest ? h('span', m.blurb || rest + '.') : null, `${count(mot, 'motor')}, ${count(m.items.length - scr, 'part')}, ${count(scr, 'screw')}, ${grams(m.data.mass_g)}.`].filter(Boolean);
+  $('#facts').replaceChildren(...fact); stage.setSize(m.R, m.H); stage.follow(0, 0); rig.up.set(0, 0, 1); rig.setHome(m.centre, m.R); rig.reset(); rig.c.az = rig.g.az - .5; rig.c.el = .34; rig.c.d = rig.g.d * 1.35; rig.c.t.copy(rig.g.t); rig.touched = 0; rig.auto = !calm; rig.az0 = rig.g.az;
   app.go(room, opt); stage.fadeTo = 1; $('#veil').classList.add('off'); app.ready = performance.now(); return m;
 };
 function mountFace(m) { app.faces = []; for (const i of m.items) for (const x of [...i.meshes]) if (x.material.userData.look === 'screen') { const out = i.centre.clone().sub(m.centre).setZ(0).normalize(), f = face.mount(x, out.lengthSq() ? out : new THREE.Vector3(1, 0, 0), i); if (f) { i.group.add(f); app.faces.push(f); } } }
@@ -95,24 +101,27 @@ setInterval(async () => {                                    // a machine being 
 addEventListener('keydown', e => {
   if (e.target.matches?.('textarea,input:not([type=range])') || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape') { menu(false); rig.onUser(); }
   if (app.room?.key?.(e, true)) { e.preventDefault(); return; } const k = e.key.toLowerCase(), A = Object.keys(ANGLES)[+k - 1];
-  if (k === 'f') rig.frame(); else if (k === 'r') rig.reset(); else if (k === 'o') rig.auto = !rig.auto; else if (A) { rig.auto = false; rig.angle(A); }
+  if (k === 'f') rig.frame(); else if (k === 'r') rig.reset(); else if (k === 'o') orbit(); else if (A) { rig.auto = false; rig.angle(A); }
 });
 addEventListener('keyup', e => app.room?.key?.(e, false)); addEventListener('blur', () => app.room?.blur?.());
 
 // ---- loop
 let last = performance.now();
 function frame(now) {
-  requestAnimationFrame(frame); if (app.still) { last = now; return; } const dt = Math.min((now - last) / 1000, .1); last = now; app.t += dt; app.frames++; app.dt = dt;
+  requestAnimationFrame(frame); if (app.still) { last = now; return; } const dt = Math.min((now - last) / 1000, .1); last = now; app.tick(dt);
+}
+app.tick = dt => {                                           // film/live.mjs calls this itself, one film picture at a time
+  app.t += dt; app.frames++; app.dt = dt;
   try { app.room?.update?.(dt, app.t); mix(dt); app.machine?.tint(dt); face.update(dt, app.t); const g = stage.fu.uGrid; g.value += ((app.grid || 0) - g.value) * (1 - Math.exp(-dt * 4)); rig.update(dt); stage.relight(rig.c.az, dt); app.room?.after?.(dt);
     // tests without a GPU: everything lives at full rate, the picture is drawn only when one is asked for (app.draw)
     if (window.FORGE_LEAN && !app.draw) { stage.fade = stage.fadeTo; stage.scene.updateMatrixWorld(); } else { stage.render(dt, app.t); if (app.draw) app.draw--; } }
   catch (e) { if (app.errors.push(String(e.stack || e)) < 4) console.error(e); }
-}
+};
 requestAnimationFrame(frame);
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 (async () => {
-  await Promise.all([app.refresh(), document.fonts.load('700 40px "Archivo Variable"')]); const [, want, room] = location.hash.split('/');
-  await app.open(want || app.list.find(x => x.name === 'tuck' && x.items)?.name || app.list.find(x => x.name === 'sesame' && x.items)?.name, {room: rooms[room] ? room : 'look'}); app.engine();
+  await Promise.all([app.refresh(), document.fonts.load('700 40px "Archivo Variable"')]); const {info, want, room} = read();
+  await app.open(info?.name || app.list.find(x => x.name === 'tuck' && x.items)?.name || app.list.find(x => x.name === 'sesame' && x.items)?.name, {room}); if (want && !info) app.note(`There is no machine called ${want.slice(0, 40)}.`, null, 6000); app.engine(); if (!localStorage.forgeKnows && app.roomName === 'look') setTimeout(() => localStorage.forgeKnows || app.note('Drag to turn it, scroll to come closer, click a part to see what it is.', null, 12000), 1800);
   const s = await fetch('/api/state').then(r => r.json()).catch(() => ({})); if (s.running) app.note('An idea is still being forged.', ['See it', () => app.go('idea')], 7000);
 })();

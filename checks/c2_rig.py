@@ -14,7 +14,7 @@ def say(ok, what):
     print(("ok   " if ok else "FAIL ") + what, flush=True)
     if not ok: bad.append(what)
 
-m = load("rig"); f = Fit(m); r = f.all(); s = tt.RigSpec(); z = tt.layout(s); J = {j.name: j for j in m.joints}
+m = load("rig"); f = Fit(m); r = f.all(); open("machines/rig/build/fit.json", "w").write(json.dumps(r, indent=1, default=float)); s = tt.RigSpec(); z = tt.layout(s); J = {j.name: j for j in m.joints}
 say(r["ok"], f"fit: {r['items']} items, {r['screws']} screws, {r['poses_tested']} poses" + ("" if r["ok"] else " " + json.dumps({k: v for k, v in r.items() if isinstance(v, list) and v}, default=str)[:3000]))
 
 # gears turn together: the free sweep in forge.fit cannot know that, so it is told to look away and this looks instead

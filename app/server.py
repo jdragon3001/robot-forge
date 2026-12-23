@@ -38,9 +38,9 @@ def machines():
             if not NAME.fullmatch(d.name) or not b.is_dir(): continue
             files = {f.name: f.stat().st_mtime_ns // 1_000_000 for f in b.iterdir() if f.is_file()}
             if not files: continue
-            one = dict(name=d.name, title=d.name.replace("_", " ").title(), blurb="", files=files, guide=(b / "guide/index.html").is_file(), pdf=(b / "guide/guide.pdf").is_file(), made=max(files.values()))
+            one = dict(name=d.name, title=d.name.replace("_", " ").title(), blurb="", files=files, guide=(b / "guide/index.html").is_file(), pdf=(b / "guide/guide.pdf").is_file(), made=max(files.values()), thumb=files.get("thumb.png", 0), pictures=sorted(int(p.stem[5:]) for p in (b / "guide").glob("step_*.png") if p.stem[5:].isdigit()))
             try:
-                j = json.loads((b / "machine.json").read_text()); one.update(title=j.get("title") or one["title"], blurb=j.get("blurb") or "", items=len(j.get("items", [])), motors=sum(1 for x in j.get("joints", []) if x.get("servo")))
+                j = json.loads((b / "machine.json").read_text()); one.update(title=j.get("title") or one["title"], blurb=j.get("blurb") or "", items=len(j.get("items", [])), screws=sum(1 for x in j.get("items", []) if x.get("kind") == "screw"), motors=sum(1 for x in j.get("joints", []) if x.get("servo")))
             except (OSError, ValueError): pass
             out.append(one)
     return out

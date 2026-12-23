@@ -5,7 +5,7 @@ import {computeBoundsTree, acceleratedRaycast} from 'three-mesh-bvh';
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree; THREE.Mesh.prototype.raycast = acceleratedRaycast;
 const MM = .001, v3 = a => new THREE.Vector3(...a).multiplyScalar(MM), clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
 export const smooth = x => { x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10); };
-const LOOK = {plastic: [0, .56, .5], metal: [1, .3, 1.4], pcb: [0, .4, .8], screen: [0, .06, 1], battery: [0, .32, .8], rubber: [0, .85, .4], glass: [0, .04, 1.2]};
+const LOOK = {plastic: [0, .56, .5], metal: [1, .3, 1.4], pcb: [0, .66, .35], screen: [0, .06, 1], battery: [0, .32, .8], rubber: [0, .85, .4], glass: [0, .04, 1.2]};
 
 async function get(url, kind) { const r = await fetch(url); if (!r.ok) return null; try { return await r[kind](); } catch { return null; } }
 
@@ -45,7 +45,7 @@ export class Machine {
         if (!o.isMesh) return; let n = o; while (n && !String(n.userData.name || n.name).includes('|') && n.parent) n = n.parent; const key = String(n?.userData.name || n?.name || o.name || 'part').split('|')[0];
         const geo = o.geometry; geo.applyMatrix4(o.matrixWorld); if (!geo.attributes.normal) geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere(); if (geo.index?.count > 90) geo.computeBoundsTree();
         const [look, hex] = String(o.material.name).split(':'), known = LOOK[look], d = known || LOOK.plastic, c = /^#[0-9a-f]{6}$/i.test(hex) ? new THREE.Color(hex) : o.material.color;
-        const mat = new THREE.MeshPhysicalMaterial({color: c, metalness: d[0], roughness: d[1], envMapIntensity: d[2], specularIntensity: look === 'plastic' ? .42 : 1, clearcoat: look === 'battery' ? .4 : 0}); mat.envMapIntensity = d[2]; mat.userData.c = mat.color.clone(); mat.userData.look = look; if (look === 'plastic') layered(mat);
+        const mat = new THREE.MeshPhysicalMaterial({color: c, metalness: d[0], roughness: d[1], envMapIntensity: d[2], specularIntensity: look === 'plastic' ? .42 : look === 'pcb' ? .3 : 1, clearcoat: look === 'battery' ? .4 : 0}); mat.envMapIntensity = d[2]; if (look === 'plastic') { const L = Math.max(mat.color.r, mat.color.g, mat.color.b); if (L < .035) mat.color.addScalar(.035 - L); } mat.userData.c = mat.color.clone(); mat.userData.look = look; if (look === 'plastic') layered(mat);
         if (!by.has(key)) by.set(key, []); by.get(key).push(new THREE.Mesh(geo, mat));
       });
       for (const [k, ms] of by) mk(known.get(k) || {name: k, kind: 'printed', link: this.rootLink, step: 0}, ms);
@@ -76,7 +76,7 @@ export class Machine {
     const T = this.fk(this.stand), b = new THREE.Box3(), z = this.standZ(T), x = new THREE.Box3(); for (const i of this.items) b.union(i.box.clone().applyMatrix4(T.get(i.link) || T.get(this.rootLink)));
     this.R = b.isEmpty() ? .1 : b.getSize(new THREE.Vector3()).length() / 2 * .9; this.spread(T); for (const i of this.items) x.union(i.box.clone().applyMatrix4(T.get(i.link) || T.get(this.rootLink)).translate(i.explode));
     if (b.isEmpty()) b.set(new THREE.Vector3(-.05, -.05, 0), new THREE.Vector3(.05, .05, .08)); else { b.translate(new THREE.Vector3(0, 0, z)); }
-    this.box = b; this.centre = b.getCenter(new THREE.Vector3()); this.R = b.getSize(new THREE.Vector3()).length() / 2 * .9; this.H = b.max.z; this.z = z; if (x.isEmpty()) x.copy(b); const s = x.getSize(new THREE.Vector3()); this.R1 = Math.max(this.R * 1.05, s.length() / 2 * .74); this.centre1 = x.getCenter(new THREE.Vector3()).setZ(s.z / 2 + this.R * .22);
+    this.box = b; this.centre = b.getCenter(new THREE.Vector3()); this.R = b.getSize(new THREE.Vector3()).length() / 2 * .9; this.H = b.max.z; this.z = z; if (x.isEmpty()) x.copy(b); const s = x.getSize(new THREE.Vector3()); this.R1 = Math.max(this.R * 1.05, s.length() / 2 * .84, s.z * .64); this.centre1 = x.getCenter(new THREE.Vector3()).setZ(s.z / 2 + this.R * .22);
   }
   pose(q, z, tilt) { const T = this.fk(q); for (const [n, g] of this.links) g.matrix.copy(T.get(n)); if (z != null) this.root.position.set(0, 0, z); this.root.quaternion.identity(); if (tilt) this.root.rotation.set(...tilt); this.root.updateMatrixWorld(true); return T; }
   /** From the simulator: position and rotation of each body frame. */
@@ -97,7 +97,7 @@ export class Machine {
   alpha(i, a) { if (i.alpha === a) return; i.alpha = a; for (const m of i.mats) { m.transparent = a < 1; m.opacity = a; } for (const m of i.meshes) m.castShadow = a > .5; }
   tint(dt) {
     const k = 1 - Math.exp(-dt * 9);
-    for (const i of this.items) { if (Math.abs(i.dim - i.dimTo) < .003 && Math.abs(i.glow - i.glowTo) < .003 && i.dim === i.dimTo) continue; i.dim = Math.abs(i.dim - i.dimTo) < .003 ? i.dimTo : i.dim + (i.dimTo - i.dim) * k; i.glow += (i.glowTo - i.glow) * k; for (const m of i.mats) { m.color.copy(m.userData.c).multiplyScalar(i.dim); m.specularIntensity = (m.userData.look === 'plastic' ? .42 : 1) * i.dim; m.emissive.copy(i.hot || m.userData.c).multiplyScalar(i.glow * .34).addScalar(i.glow * .02); } }
+    for (const i of this.items) { if (Math.abs(i.dim - i.dimTo) < .003 && Math.abs(i.glow - i.glowTo) < .003 && i.dim === i.dimTo) continue; i.dim = Math.abs(i.dim - i.dimTo) < .003 ? i.dimTo : i.dim + (i.dimTo - i.dim) * k; i.glow += (i.glowTo - i.glow) * k; for (const m of i.mats) { m.color.copy(m.userData.c).multiplyScalar(i.dim); m.specularIntensity = (m.userData.look === 'plastic' ? .42 : m.userData.look === 'pcb' ? .3 : 1) * i.dim; m.emissive.copy(i.hot || m.userData.c).multiplyScalar(i.glow * .34).addScalar(i.glow * .02); } }
   }
   spotlight(set) { for (const i of this.items) { const on = !set || set.has(i); i.dimTo = on ? 1 : .1; i.glowTo = set && on ? .5 : 0; } }
   worldOf(i) { return i.centre.clone().applyMatrix4(i.group.matrixWorld); }
