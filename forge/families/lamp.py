@@ -20,12 +20,13 @@ class LampSpec:
     title: str = F("Lamp", "its title", hidden=True)
     blurb: str = F("A small lamp that looks at you.", "one plain sentence", hidden=True)
     face: str = F("light", "what the head carries: a warm dimmable light, or a screen with eyes", choices=["light", "eyes"])
-    eyes: str = F("sleepy", "eye style, only used when the head has a screen", choices=["sleepy", "round", "happy", "sharp"])
+    eyes: str = F("sleepy", "how the eyes look on the screen: sleepy has heavy lids, round is wide awake, happy smiles, sharp is grumpy with slanted brows", choices=["sleepy", "round", "happy", "sharp"])
     height: float = F(118.0, "height of the tilt axis above the table in mm; taller looks more like a lamp, lower more like a pet", 92, 135)
     base_d: float = F(110.0, "diameter of the round base in mm", 106, 124)
     head_w: float = F(56.0, "head width in mm", 48, 60)
     head_h: float = F(50.0, "head height in mm", 46, 56)
     flare: float = F(8.0, "how far the lamp shade opens towards the front in mm; 0 is a plain cup", 0, 10)
+    mouth: str = F("robot", "what is cut into the chin under the screen; beak makes it a bird, with pointy ears an owl", choices=["robot", "beak", "smile", "cat", "dog", "bear", "frog"])
     ears: str = F("none", "ears on the head", choices=["none", "pointy", "round", "floppy", "eyebumps"])
     color_head: str = F("#f3ead7", "colour of the head, #rrggbb")
     color_base: str = F("#2f5d62", "colour of the round base, #rrggbb")
@@ -44,7 +45,7 @@ UP, DN = (0, 0, 1), (0, 0, -1)
 
 def layout(s: LampSpec):
     light = s.face == "light"
-    ws = WalkerSpec(head_w=max(s.head_w, 56.0) if light else min(s.head_w, 56.0), head_h=max(s.head_h, 48.0) if light else min(s.head_h, 52.0), ears=s.ears, skin="robot", face=s.eyes, neck=True,
+    ws = WalkerSpec(head_w=max(s.head_w, 56.0) if light else min(s.head_w, 56.0), head_h=max(s.head_h, 48.0) if light else min(s.head_h, 52.0), ears=s.ears, mouth=s.mouth, skin="robot", face=s.eyes, neck=True,
                     color_skin=s.color_head, color_tray=s.color_column, color_accent=s.color_accent, servo=s.servo, board=s.board)
     z = W.layout(ws); d = P.servo_dims(s.servo)
     z.R0 = s.base_d / 2; z.l0, z.l1 = 1.8, 4.2                                   # lid
@@ -196,7 +197,7 @@ def build(s: LampSpec | None = None) -> Machine:
     held = {"esp32": "a frame on the lid and foam tape", "jack": "a frame on the lid and a cable tie", "diffuser": "sits between the shade and the ring", "led_ring": "pressed by the light bar", "visor": "sits between the face and the display", "oled": "pressed by the face bar", "oled_glass": "glued to the display board by its maker"}
     held |= {f"pad_{k}": "its own adhesive, in a recess" for k in range(6)}
     bench = [i.name for i in b.items if i.step in (6, 7)]
-    m.meta = dict(held_by=held, subassemblies=dict(head=dict(items=bench, step=10, insert=[(0, 45, 0)]), lid=dict(items=["lid", "esp32", "jack"], step=12, insert=[(0, 0, -60)])), wire_mass_g=15.0, fixed_base=True, walks=False, accent=s.color_accent, face=s.eyes, skin="lamp",
+    m.meta = dict(eyes=s.eyes, held_by=held, subassemblies=dict(head=dict(items=bench, step=10, insert=[(0, 45, 0)]), lid=dict(items=["lid", "esp32", "jack"], step=12, insert=[(0, 0, -60)])), wire_mass_g=15.0, fixed_base=True, walks=False, accent=s.color_accent, face=s.eyes, skin="lamp",
                   tools=["A 1.5 or 1.6 mm drill bit, turned by hand, to open two holes in each servo horn.", "Do not drill the small screw holes of the printed parts: the screws cut their own thread and would not hold in a wider hole.", "Soldering iron and solder, wire cutters and strippers, a small flat screwdriver for the power socket.", "Double-sided foam tape, about 1 mm thick.", "A multimeter, to check 5 V and the polarity before the first servo is plugged in."],
                   warnings=["Use a 5 V supply only. A 9 V or 12 V one fits the same socket and destroys the servos, the light and the controller.", "Do not turn the column by hand while it is on."], after=AFTER)
     tip = tipping(m, z)

@@ -5,6 +5,7 @@ in every rail and in total. Separate converters: supply['rails'] = [{'name','buc
 load must sit on exactly one rail. Without rails, one converter (or `buck_qty` pooled ones) feeds everything."""
 from __future__ import annotations
 import collections, json, sys
+import numpy as np
 from .assembly import load, part, ROOT
 
 MARGIN = 1.25
@@ -44,8 +45,23 @@ def power(m):
     if w.exists():
         d = json.loads(w.read_text()); f = d.get("torque_frac") or d.get("mean_torque_fraction")
         r["mean_load"] = f; r["ok_load"] = bool(f is not None and f < .6)
+    elif not m.meta.get("walks", True): r["mean_load"] = holding(m); r["ok_load"] = r["mean_load"] < .6
     r["ok"] = r["ok_converter"] and r["ok_battery"] and r.get("ok_load", False)
     return r
+
+
+def holding(m):
+    """For a machine that stays where it is: the largest share of a servo's strength that merely holding its load takes,
+    over all named poses and both ends of every joint."""
+    J = [(j, min((part(j.part).get("servo") or {}).get("stall_nm", {}).values(), default=None)) for j in m.joints if j.servo]; J = [(j, s) for j, s in J if s]
+    grams = [m.mass(i) for i in m.items]; at = [np.r_[m.mesh(i).center_mass, 1] for i in m.items]; g = m.meta.get("gears") or {}; worst = 0.0
+    for q in [m.stand, *m.poses.values(), *({**m.stand, j.name: e} for j, _ in J for e in (j.lo, j.hi))]:
+        T = m.fk(q); W = [((T[i.link] @ c)[:3], w, {x.name for x in m.chain(i.link)}) for i, c, w in zip(m.items, at, grams)]
+        for j, stall in J:
+            o = (T[j.child] @ np.r_[j.origin, 1])[:3]; a = T[j.child][:3, :3] @ np.asarray(j.axis, float); a = a / np.linalg.norm(a)
+            t = sum(float(np.cross(p - o, [0, 0, -9.81 * w]) @ a) for p, w, up in W if j.name in up) * 1e-6      # g mm to N m
+            worst = max(worst, abs(t) / stall / (g.get("ratio", 1) if g.get("driven") == j.child else 1))
+    return round(worst, 3)
 
 
 def write(m):

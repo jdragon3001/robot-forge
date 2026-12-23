@@ -13,7 +13,7 @@ var c = PhotogrammetrySession.Configuration()
 c.isObjectMaskingEnabled = a.contains("mask")
 c.featureSensitivity = a.contains("high") ? .high : .normal
 c.sampleOrdering = .unordered
-let model = out.appendingPathComponent("model")
+let model = out.appendingPathComponent("model", isDirectory: true)      // without the slash Apple refuses the folder
 try? FileManager.default.removeItem(at: model)
 try FileManager.default.createDirectory(at: model, withIntermediateDirectories: true)
 let session = try PhotogrammetrySession(input: input, configuration: c)

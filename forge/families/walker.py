@@ -43,6 +43,7 @@ class WalkerSpec:
     neck: bool = F(True, "a ninth servo that nods the head; without it the head is fixed")
     # skin
     skin: str = F("tortoise", "which animal it looks like; every one has passed the full fit check (checks/c2_looks.py)", choices=SKINS)
+    mouth: str = F("auto", "nose and mouth cut into the chin; auto follows the animal", choices=["auto", "beak", "smile", "cat", "dog", "bear", "frog", "robot"])
     ears: str = F("auto", "ears; auto follows the animal", choices=["auto", "none", "pointy", "round", "floppy", "eyebumps"])
     tail: str = F("auto", "tail; auto follows the animal", choices=["auto", "none", "stub", "long", "ball"])
     shell_h: float = F(41.0, "height of the back shell in mm; tall is a dome, low is sleek", 33, 50)
@@ -487,7 +488,8 @@ def marks(skin, H):
     return dict(tortoise=[(arc(0, -8.4, 6.2, -52, 52), .85)], cat=w + [([(sg * 8.6, dz + d), (sg * 12.2, dz + .8 + d)], .6) for sg in (1, -1) for dz in (-11.4, -13.6)],
                 dog=[([(-1.5, -10.4 + d), (1.5, -10.4 + d)], 1.3)] + [([(0, -11 + d), (0, -12.6 + d)], .7)] + [(arc(sg * 2.9, -12.4, 2.9, -90, 70), .75) for sg in (1,)] + [(arc(-2.9, -12.4, 2.9, -70, 90), .75)],
                 bear=[([(-2.0, -10.6 + d), (2.0, -10.6 + d)], 1.4), (arc(0, -10.4, 4.0, -50, 50), .75)], frog=[(arc(0, 4.5, 18.5, -34, 34), .85)],
-                robot=[([(k * 3.2, -11.2 + d), (k * 3.2, -14.2 + d)], .75) for k in range(-3, 4)])[skin]
+                robot=[([(k * 3.2, -11.2 + d), (k * 3.2, -14.2 + d)], .75) for k in range(-3, 4)],
+                beak=[([(-4.2, -9.6 + d), (4.2, -9.6 + d), (0, -15.4 + d), (-4.2, -9.6 + d)], 1.0)])["tortoise" if skin == "smile" else skin]
 
 
 def head(b, s, z):
@@ -508,7 +510,7 @@ def head(b, s, z):
     for y, dz in z.hs: sh = sh - cyl((hb - 1, y, hz + dz), (1, 0, 0), PILOT, 8)
     for sg in (1, -1): sh = sh - cyl((xv - 6, sg * 17.8, hz + bz), (1, 0, 0), PILOT, 7.2)
     # nose and mouth are cut into the chin, so the face still prints flat on the bed
-    for line, r in marks(s.skin, H):
+    for line, r in marks(s.skin if s.mouth == "auto" else s.mouth, H):
         q3 = [ball((hf + .15 - (.0 if abs(y) < 13 else .6), y, hz + dz), r, seg=12) for y, dz in line]
         sh = sh - (union(hull(p, q) for p, q in zip(q3, q3[1:])) if len(q3) > 1 else q3[0].scale((1, 1, 1)))
     b.printed("head", "head", sh, 14, [(60, 0, 0)], s.color_skin, (-1, 0, 0), note="face half of the head")

@@ -11,7 +11,8 @@ Is the number true? `hand()` works out the front knee's load without the simulat
 On Tuck it gives 20% where the simulator says 22% for data-sheet servos. Loads at 1-4x weight stand on ice inside the hand-worked band
 (8, 16, 24, 32%); on a floor with grip the feet push outward and the floor carries most of a standing knee's load. research/walking.md has the table.
 So three times the weight is NOT an overload for Tuck: its feet are only 1.7 cm out from the knee axis, and each knee rests half the time.
-Planted faults, sized by hand() before they were ever run: twice the weight on motors of a quarter strength, 75% by hand; and a converter of half the size.
+Planted faults: twice the weight on motors of a quarter strength (75% by hand on the first gait, 62% on the one with straighter knees), and where that is
+less than 70% by hand, also the weight that brings it over 70%. Every one must be refused. And a converter of half the size.
 Sesame's supply is a real, documented fault of that design (machines/sesame/FINDINGS.md, "The power supply is thin"): shown, not counted against us."""
 import argparse, copy, math, secrets, sys, time
 from pathlib import Path
@@ -60,9 +61,10 @@ if __name__ == "__main__":
     say(r["own_hardest"] < LIMIT, f"{o.machine}: the hardest-working motor averages {r['own_hardest']:.0%} of its own stall over {round(r['success'] * 100)} walks (limit 60%); all leg motors {r['own_frac']:.0%}, or {r['torque_frac']:.0%} of the data sheet with every motor counted; seed {seed}")
     print(f"      the single worst motor of all runs: {r['own_joint_worst']:.0%}. Body on the floor {r['belly_share']:.0%} of the time, {r['fell']} fell")
     print(f"      walking on without a rest, hottest winding settles at {r['steady_C']:.0f} C on a typical robot and {r['steady_C_worst']:.0f} C on the worst; 70 C is passed after {str(r['min_to_70C']) + ' min' if r['min_to_70C'] < 60 else 'more than 60 min, if ever'} (typical servo), {r['min_to_70C_hottest']} min (typical robot, hottest servo) and {r['min_to_70C_worst']} min (worst servo of all)")
-    say(fault > LIMIT + .1, f"the planted fault is an overload by hand calculation ({fault:.0%})")
-    w = FAULT["weight"]; f = T.evaluate(controller(o.machine, strength=FAULT["strength"]), 25, seed=seed + 1, dr=dict(mass=(.85 * w, 1.15 * w)), time_limit=10., raw=True); got = float(f["own_j"].mean())
-    say(got >= LIMIT, f"planted fault, {name}: {got:.0%} in the simulator, body on the floor {f['belly'].mean():.0%} of the time; the check {'refuses it' if got >= LIMIT else 'did not notice'}")
+    heavy = next(w for w in np.arange(2., 5.01, .25) if hand(c, weight=w, strength=FAULT["strength"]) > LIMIT + .1)      # a gait with straighter knees needs more weight to be clearly overloaded
+    for w in dict.fromkeys((FAULT["weight"], float(heavy))):                      # the light fault every gait must be refused with, and one that is a clear overload by hand
+        h = hand(c, weight=w, strength=FAULT["strength"]); f = T.evaluate(controller(o.machine, strength=FAULT["strength"]), 25, seed=seed + 1, dr=dict(mass=(.85 * w, 1.15 * w)), time_limit=10., raw=True); got = float(f["own_j"].mean())
+        say(h > LIMIT and got >= LIMIT, f"planted fault, {w:g}x the weight on motors of {FAULT['strength']:.0%} strength: {h:.0%} by hand, {got:.0%} in the simulator, body on the floor {f['belly'].mean():.0%} of the time; the check {'refuses it' if got >= LIMIT else 'did not notice'}")
     m = load(o.machine); ok, p = supply(m); text = f"supply: {p['worst_case_a']} A with every motor stalled, {p['needed_a']} A with 25% margin; converters give {p['converter_a']} A, battery {p['battery_a']} A of {p['battery_needed_a']} A needed"
     if o.machine in KNOWN and not ok: print(f"KNOWN {text}. A documented fault of the original design: {KNOWN[o.machine]}")
     else:

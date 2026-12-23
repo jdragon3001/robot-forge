@@ -8,13 +8,13 @@ The outcome is a folder a stranger could buy, print and build from. A picture or
 
 ## 1. Find the one thing it must do
 Write one sentence: who uses it, what it does, what makes someone smile. Write 3-6 numbers with how each is tested (budget, size,
-speed, run time, load). Always give a dollar limit; the tool compares it with the price per robot, and the first basket costs two to three times that. Guess what is missing, say what you guessed, go on.
+speed, run time, load). Always give a dollar limit; it means the parts in one robot, and the tool compares it with that, and the first basket costs two to three times that. Guess what is missing, say what you guessed, go on.
 
 ## 2. Pick the body
 | Idea | Family | |
 |---|---|---|
-| animal or pet that walks on four legs | `walker` | walks in simulation; only the tortoise look has had the full fit check |
-| lamp, head, or animal that stays in place and looks around | `lamp` | two axes, no walking; ears: none, pointy, round, floppy, eyebumps |
+| animal or pet that walks on four legs | `walker` | walks in simulation; looks: tortoise, cat, dog, bear, frog, robot, all with the full fit check |
+| lamp, head, or animal that stays in place and looks around | `lamp` | always a head on a post on a round base; turns and tilts, plugs into the wall, no battery. Fields that make the animal: `ears`, `mouth` (beak makes a bird; with pointy ears an owl), `eyes` (sleepy, round, happy, sharp = grumpy) |
 | turns an object; photos of an object | `turntable` | |
 None of these can see or notice a person. If the wish needs that ("when I look at it"), say so before you run, and offer a timed or phone-triggered move.
 Anything else (wheels, arms, two legs, flying): say plainly that no proven family fits. Offer the nearest one, or draft
@@ -23,21 +23,23 @@ Anything else (wheels, arms, two legs, flying): say plainly that no proven famil
 ## 3. Run it
     uv run python -m forge.make '<the sentence, with the numbers>'
 It fills the family's spec, builds, checks, repairs up to 6 rounds, trains the walk, slices the prints and writes `machines/<name>/build/`. The name is in the last line it prints, `machine`.
-Single quotes: in double quotes the shell eats `$60`. It takes about 3 to 6 minutes without a walk, longer with one.
+Single quotes: in double quotes the shell eats `$60`. It takes 1 to 6 minutes without a walk, up to half an hour with one.
 Then the firmware: `uv run python -m forge.firmware <name>`.
 On a shared computer put `../../plans/tools/heavy --kind cpu --mem 4 --` in front of both; the wait in line can be long.
 
 ## 4. Read the report before you speak
-`machines/<name>/build/report.json`. `ok` there leaves out one thing, the motors' average load: read `power` too. Never call it buildable unless all of these are true there:
+`machines/<name>/build/report.json`. Never call it buildable unless all of these are true there:
 | Check | Alone |
 |---|---|
 | nothing collides through the full motion, every screw can be reached, order is possible | `uv run python -m forge.fit <name>` |
 | every print is sound and fits the bed | `uv run python -m forge.plates <name>` |
-| each converter and the battery carry 1.25 x every motor stalled; motors average under 60% | `uv run python -m forge.power <name>` |
+| each converter and the battery carry 1.25 x every motor stalled; motors use under 60% of their strength, walking or (for a machine that stays put) holding its head | `uv run python -m forge.power <name>` |
 | price per robot and price at the till (packs!) | `uv run python -m forge.bom <name>` |
 | walkers only: walks 1 m in at least 90 of 100 random worlds | `build/walk.json` |
 | guide has every step and screw | `uv run python -m forge.guide <name>` |
-Then LOOK: open `machines/<name>/build/guide/index.html`, and the 3D view with `uv run python app/server.py --open`. Does it look like the idea? Is it lovely? If not, go to `robot-refine`.
+Then LOOK. Start the app with `uv run python app/server.py --open --port 5172` and go to `http://127.0.0.1:5172/#/<name>/look`. `node app/test/thumbs.mjs <name>` writes a small picture to `build/thumb.png`, also for the list in the app.
+The guide starts without pictures; `uv run python -m film.stills <name>` draws them (slow, tens of minutes), then run `forge.guide <name>` again.
+Does it look like the idea? Is it lovely? If a field can bring it closer, go to `robot-refine`. If the family cannot make the shape (wings, a tail on a lamp), say so to the person in plain words; do not call it the animal they asked for.
 
 ## 5. Hand over
 Say: what it is, price per robot and at the till, print hours, what is proven and by which kind of proof (simulated, sliced, computed), what

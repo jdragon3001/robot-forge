@@ -1,6 +1,7 @@
 // The scan of the photo turntable, one call per millisecond. No Arduino calls: the chip and the test compile this same file.
 // The plate is counted in half steps of the 28BYJ-48 and only ever turns forward, so the play in its gears stays on one side.
 #pragma once
+#include <stdlib.h>      // labs: the Mac compiler does not bring it along by itself
 #include <math.h>
 #include <stdint.h>
 #include "config.h"

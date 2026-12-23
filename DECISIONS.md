@@ -18,3 +18,11 @@
 - **23 Dec, 09:20, the open screw holes.** Cause: the tray's outline had a 2.4 mm gap between its waist and its corner discs, exactly where the inner ear screw of each hip servo needs a wall. The waist now reaches the discs. `forge/fit.py` measures the closed plastic round every screw that cuts its own thread, for every machine: 2.5 screw diameters where a hobby servo pulls, half of that for covers, boards, bars and the turntable's slow stepper (which has 2.25). Before, only Tuck's servo screws were measured; that limit is unchanged.
 - **Same refit, from the mechanical review:** hip against tray corner 0.7 mm clear, was 0.28; the bar behind the display presses on the board's edges only.
 - **Sesame's findings now carry a size.** Each of the 20 is explained in machines/sesame/findings.json with the largest overlap we saw; a bigger one of the same kind fails the check. The grip of its screws is reported too, which the check did not do before.
+
+## 10:20, 23 Dec: Tuck walks with rubber_down
+Straighter front knees. Over 100 random runs on the real foot: drift 90 mm a metre (was 150), body rocks 1.8 degrees (was 3.2), 86 mm/s (was 90), hardest motor 47% of stall (was 46%).
+C6 then failed on one line only: its planted fault (2x weight, motors at a quarter) is 62% by hand on this easier gait, and the check wanted 70%. The robot itself passed. The check now plants two faults, the old one and a heavier one that is over 70% by hand; both must be refused.
+## The film is taken from the app
+film/live.mjs steps the app by a fixed time and keeps every picture. Blender took about 6 s a picture on the crowded Mac.
+## Lamps are judged on holding load
+forge.power now works out what share of a motor's strength holding the head takes (Mochi 9%, Orbit's arm 33%); before, a machine that does not walk could never pass.

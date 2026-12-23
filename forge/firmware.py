@@ -140,6 +140,7 @@ static const JointCfg JOINT[NJ] = {{
 static const float VBAT_DIV = {f(m.meta.get('vbat_div', BATTERY['divider']))}, VBAT_LOW = {f(low)}, VBAT_BACK = 0.5f, VBAT_NONE = {f(BATTERY["no_reading_below_v"])}, VBAT_HIGH = {f(BATTERY["impossible_above_v"])}, TRIM_MAX = 20.f;
 static const float IMU_R[3][3] = {{{', '.join('{' + ', '.join(f(v) for v in r) + '}' for r in imu_matrix(m.meta.get('imu_axes', '+x+y+z')))}}};   // body axes from chip axes
 #define HAS_IMU {int(has_imu(m))}
+#define FACE_EYES {['round', 'sleepy', 'happy', 'sharp'].index(m.meta.get('eyes', 'round'))}   // 0 round, 1 sleepy, 2 happy, 3 sharp: how the eyes look when nothing else is going on
 #define FIXED_BASE {int(still)}   // stays where it is and looks around with these two joints
 #define J_PAN {names.index("pan") if still else -1}
 #define J_TILT {names.index("tilt") if still else -1}

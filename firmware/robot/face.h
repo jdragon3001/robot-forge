@@ -19,12 +19,15 @@ static void eye(int x, int y, Mood m, float open) {
   int H = max(3, (int)(h * open)); oled.fillRoundRect(x - w / 2, y - H / 2, w, H, min(10, H / 2), 1);
   if (m == HAPPY && open > .6f) oled.fillCircle(x, y + h / 2 + 8, 20, 0);          // cheek pushes the eye up
   if (m == SLEEPY) oled.fillRect(x - w / 2, y - h / 2, w, h / 2 + 2, 0);           // heavy lid
+  if (FACE_EYES == 3 && m != HAPPY && m != SLEEPY) { int in = x < 64 ? 1 : -1, t = y - h / 2 - 1; oled.fillTriangle(x - in * (w / 2 + 1), t, x + in * (w / 2 + 1), t, x + in * (w / 2 + 1), y + 1, 0); }      // brows pulled down to the middle: grumpy
+  if (FACE_EYES == 1 && m == CALM) oled.fillRect(x - w / 2, y - h / 2, w, h / 3, 0);          // heavy lids
   if (open > .6f && m != SLEEPY) oled.fillRoundRect(x + 3, y - H / 2 + 6, 7, 7, 3, 0);
 }
 static void face_draw(const Brain &b, uint32_t ms) {
   if (!s_oled) return;
   static uint32_t next_blink = 3000; static float look = 0;
   Mood m = b.mode == M_FALLEN ? DIZZY : b.mode == M_LOWBATT || b.mode == M_OFF ? SLEEPY : b.mode == M_WALK ? HAPPY : (ms / 9000) % 3 == 2 ? CURIOUS : CALM;
+  if (FACE_EYES == 2 && m == CALM) m = HAPPY;
   float side = b.wz * 12;
 #if FIXED_BASE
   static uint32_t looks = 0;

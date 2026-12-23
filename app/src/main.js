@@ -90,7 +90,7 @@ app.open = async (name, opt = {}) => {
   $('#facts').replaceChildren(...fact); stage.setSize(m.R, m.H); stage.follow(0, 0); rig.up.set(0, 0, 1); rig.setHome(m.centre, m.R); rig.reset(); rig.c.az = rig.g.az - .5; rig.c.el = .34; rig.c.d = rig.g.d * 1.35; rig.c.t.copy(rig.g.t); rig.touched = 0; rig.auto = !calm; rig.az0 = rig.g.az;
   app.go(room, opt); stage.fadeTo = 1; $('#veil').classList.add('off'); app.ready = performance.now(); return m;
 };
-function mountFace(m) { app.faces = []; for (const i of m.items) for (const x of [...i.meshes]) if (x.material.userData.look === 'screen') { const out = i.centre.clone().sub(m.centre).setZ(0).normalize(), f = face.mount(x, out.lengthSq() ? out : new THREE.Vector3(1, 0, 0), i); if (f) { i.group.add(f); app.faces.push(f); } } }
+function mountFace(m) { face.style = m.data.meta?.eyes || 'round'; face.key = ''; app.faces = []; for (const i of m.items) for (const x of [...i.meshes]) if (x.material.userData.look === 'screen') { const out = i.centre.clone().sub(m.centre).setZ(0).normalize(), f = face.mount(x, out.lengthSq() ? out : new THREE.Vector3(1, 0, 0), i); if (f) { i.group.add(f); app.faces.push(f); } } }
 function blank() { $('#veil').classList.add('off'); nameB.firstElementChild.textContent = 'Forge'; $('#facts').textContent = 'No machines yet.'; app.go('idea'); stage.fadeTo = 1; }
 setInterval(async () => {                                    // a machine being made elsewhere shows up by itself
   if (document.hidden || app.busy) return; const old = app.machine?.info, was = app.list; await app.refresh(); const now = app.list.find(x => x.name === old?.name); if (!now || !old) return;
