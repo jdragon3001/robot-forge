@@ -41,3 +41,5 @@
 36. Rig photographs Tuck and compares the real build with the plan
 37. Ball machine writes your name with the small ball's path
 38. Ball machine catches a dropped ball
+39. Rig: measure C8 with the lowest ring at 5 degrees. The setting `RigSpec(low=5, high=61, cove_h=148)` fits (no finding in fit; not measured). A ray test estimates that rings at 5/35/63 see 88% of the owl instead of 82%, and 59% instead of 42% below 20 mm. Photo plan ready: .tmp/rig/sets/low5, job .tmp/rig/w/low5.sh (render, rebuild, measure; about an hour)
+40. Rig: a second pass with the object lying down, joined to the first by its own features. The ray test estimates 98% seen, 94% below 20 mm

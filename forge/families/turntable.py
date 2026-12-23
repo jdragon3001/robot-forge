@@ -29,6 +29,8 @@ class RigSpec:
     title: str = F("Orbit", "the machine's title", hidden=True)
     blurb: str = F("A turntable with a phone arm that photographs a small object from every side.", "one plain sentence", hidden=True)
     lens_r: float = F(300.0, "distance from the phone's lens to the middle of the object in mm; shorter shows more detail but some phones cannot focus", 285, 310)
+    # Lower first ring, "fits, not measured": low=5, high=61, cove_h=148 (servo 84 of its 90 degrees each way). By a ray test it should see more under a belly (IDEAS.md 39);
+    # the ranges below stay where C8 was measured, so forge.make does not offer it yet.
     low: float = F(15.0, "lowest camera height in degrees above level", 12, 22)
     high: float = F(65.0, "highest camera height in degrees above level", 58, 66)
     heights: int = F(3, "how many camera heights in one scan", 2, 4)
