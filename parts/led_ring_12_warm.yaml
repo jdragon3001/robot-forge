@@ -1,0 +1,59 @@
+servo: null
+holes: []
+pins:
+- 5V
+- GND
+- IN
+- OUT
+alt_links: []
+sources:
+  od:
+  - url: https://www.adafruit.com/product/2851
+    kind: maker
+    value: 36.8
+    seen: '2026-12-23'
+  - url: https://www.superlightingled.com/neopixel-ringws2812-12x5050-rgb-led-builtin-full-color-driver-light-p-3688.html
+    kind: shop
+    value: 36.8
+    seen: '2026-12-23'
+  id:
+  - url: https://www.adafruit.com/product/2851
+    kind: maker
+    value: 23.3
+    seen: '2026-12-23'
+  - url: https://www.superlightingled.com/neopixel-ringws2812-12x5050-rgb-led-builtin-full-color-driver-light-p-3688.html
+    kind: shop
+    value: 23.3
+    seen: '2026-12-23'
+assumed:
+- t
+fit_critical:
+- od
+dims_mm:
+  od: 36.8
+  id: 23.3
+  t: 3.25
+id: led_ring_12_warm
+name: Ring of 12 warm white RGBW LEDs, SK6812, 36.8 mm (Adafruit 2851)
+category: display
+mass_g: 3.3
+mass_basis: read
+electrical:
+  v_min: 4.0
+  v_max: 5.5
+  v_nom: 5.0
+  i_idle_a: 0.012
+  i_run_a: 0.22
+  i_stall_a: 0.86
+price_usd: 9.5
+pack:
+  qty: 1
+  price_usd: 9.5
+link: https://www.adafruit.com/product/2851
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+notes: '12 x 18 mA per colour: 0.22 A on the warm white channel alone, 0.86 A with
+  all four channels full. A similar ring is sold as 6.7 mm thick, so a foam ring behind
+  it takes up the difference. Other 12-LED rings are 50 mm: they do not fit.'
+trust: two_sources_agree

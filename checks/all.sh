@@ -1,11 +1,15 @@
 #!/bin/bash
-# Runs every check, saves the output, prints a scoreboard. checks/all.sh [name filter]
+# Runs every check, saves each output, prints a scoreboard. checks/all.sh [name filter]    JOBS=4 at once by default
 cd "$(dirname "$0")/.." || exit 1
-mkdir -p out/checks; bad=0; f=${1:-}
-run() { local n=$1; shift; [[ -n $f && $n != *$f* ]] && return
-  local t=$SECONDS; if "$@" > "out/checks/$n.log" 2>&1; then r=ok; else r=FAIL; bad=1; fi
-  printf "%-5s %-24s %4ds  %s\n" $r $n $((SECONDS-t)) "$(grep -v '^\s*$' out/checks/$n.log | tail -1 | cut -c1-140)" | tee -a out/checks/summary.txt; }
-[[ -z $f ]] && : > out/checks/summary.txt
-for c in checks/*.py; do run $(basename $c .py) uv run python $c; done
-for c in checks/*.mjs; do run $(basename $c .mjs) node $c; done
-exit $bad
+if [ "$1" = "--one" ]; then            # one check, called by the line at the bottom
+  f=$2; n=$(basename "${f%.*}"); t=$SECONDS
+  case $f in *.py) py=.venv/bin/python; [ -x $py ] || py="uv run python"; $py "$f" ;; *) node "$f" ;; esac > "out/checks/$n.log" 2>&1 && r=ok || r=FAIL
+  printf "%-5s %-20s %4ds  %s\n" $r "$n" $((SECONDS-t)) "$(grep -v '^[[:space:]]*$' "out/checks/$n.log" | tail -n 1 | cut -c1-130)"
+  [ $r = ok ]; exit
+fi
+mkdir -p out/checks; f=${1:-}
+# walk_strip draws a picture on request; c3_links needs the internet and is slow: ask for it by name
+ls checks/*.py checks/*.mjs | grep -v walk_strip | { [ -n "$f" ] && grep -- "$f" || grep -v c3_links; } > out/checks/.list
+xargs -n 1 -P "${JOBS:-4}" checks/all.sh --one < out/checks/.list | tee out/checks/.new; bad=$(grep -c ^FAIL out/checks/.new)
+if [ -z "$f" ]; then { date; sort -k2 out/checks/.new; echo "$bad failed"; } > out/checks/summary.txt; fi
+rm -f out/checks/.list out/checks/.new; echo "$bad failed"; [ "$bad" = 0 ]

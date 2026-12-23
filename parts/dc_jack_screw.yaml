@@ -1,0 +1,31 @@
+servo: null
+holes: []
+pins: []
+alt_links: []
+sources: {}
+assumed:
+- l
+- w
+- h
+fit_critical: []
+dims_mm:
+  l: 38.0
+  w: 14.0
+  h: 12.5
+id: dc_jack_screw
+name: 2.1 mm socket with two screw terminals (Adafruit 368)
+category: power
+mass_g: 6
+mass_basis: estimate
+electrical: null
+price_usd: 2.0
+pack:
+  qty: 1
+  price_usd: 2.0
+link: https://www.adafruit.com/product/368
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+notes: 'Sizes are guesses from the picture: the bay leaves 3 mm of play all round
+  and a cable tie holds it.'
+trust: one_source

@@ -1,0 +1,31 @@
+servo: null
+holes: []
+pins: []
+alt_links: []
+sources: {}
+assumed: []
+fit_critical: []
+dims_mm: {}
+id: psu_5v4a
+name: 5 V 4 A wall supply, 2.1 mm plug, UL listed (Adafruit 1466)
+category: power
+mass_g: 150
+mass_basis: estimate
+electrical:
+  v_min: 5.0
+  v_max: 5.0
+  v_nom: 5.0
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+  i_max_a: 4.0
+price_usd: 14.95
+pack:
+  qty: 1
+  price_usd: 14.95
+link: https://www.adafruit.com/product/1466
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+notes: Stays on the floor or at the socket; its mass is not on the machine.
+trust: one_source
