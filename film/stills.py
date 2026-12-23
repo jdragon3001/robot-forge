@@ -13,12 +13,12 @@ from .rig import MM, ROOT, Rot, basis, cam_path, fit, project, rot, trans, unit
 
 INK = (28, 30, 34)
 SIDE, ABOVE, BELOW = ("from the side", (0, -1, 0.12)), ("from above", (0.02, 0, 1)), ("from below", (0.02, 0, -1))
-MORE = {("tuck", 6): [ABOVE], ("tuck", 12): [ABOVE], ("mochi", 3): [BELOW], ("mochi", 8): [SIDE], ("mochi", 11): [ABOVE]}      # second looks that a first-time builder asked for; the last step always gets side and above
+MORE = {("tuck", 6): [ABOVE], ("tuck", 12): [ABOVE], ("pip", 6): [ABOVE], ("pip", 12): [ABOVE], ("mochi", 3): [BELOW], ("mochi", 8): [SIDE], ("mochi", 11): [ABOVE]}      # second looks that a first-time builder asked for; the last step always gets side and above
 ALONE = {("mochi", 11): "lid"}      # built on the table on this piece, away from the robot: the rest is not drawn, and this piece lies still
-BENCH = {("tuck", 2): ["servo_hub"], ("mochi", 2): ["esp32", "jack"]}      # steps done on the table before the piece goes in: show the piece itself, both faces
+BENCH = {("tuck", 2): ["servo_hub"], ("pip", 2): ["servo_hub"], ("mochi", 2): ["esp32", "jack"]}      # steps done on the table before the piece goes in: show the piece itself, both faces
 SIZE = (1600, 1200)
 font = lambda s, b=True: ImageFont.truetype(str(words.FONT / ("Geist-Bold.ttf" if b else "Geist-Regular.ttf")), s)
-pretty = lambda s: re.sub(r"\s+", " ", s.replace("_", " ")).strip()
+from forge.guide import pretty      # "rear left upper leg", the same names as in the guide and the app
 
 
 def name_of(rig, k):
