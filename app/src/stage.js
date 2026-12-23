@@ -70,11 +70,11 @@ export class Stage {
     this.camera = new THREE.PerspectiveCamera(28, 1.6, .01, 30); this.camera.up.set(0, 0, 1);
     this.rig = new THREE.Group(); s.add(this.rig);           // lights follow the machine
     const spot = (c, x, y, z, ang, pen) => { const l = new THREE.SpotLight(c, 1, 0, ang, pen, 2); l.position.set(x, y, z); l.target.position.set(0, 0, .5); this.rig.add(l, l.target); return l; };
-    this.key = spot('#ffe0bf', 2.6, 4.2, 5.2, .36, .75); this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.radius = 3.2; this.key.shadow.normalBias = .0006; this.key.shadow.bias = -.0002;
+    this.key = spot('#ffe0bf', 2.6, 4.2, 5.2, .36, .75); this.key.castShadow = true; this.key.shadow.mapSize.set(...(window.FORGE_LEAN ? [512, 512] : [2048, 2048])); this.key.shadow.radius = 3.2; this.key.shadow.normalBias = .0006; this.key.shadow.bias = -.0002;
     this.rimA = spot('#bcd2ff', -4.6, 2.4, 2.9, .5, .9); this.rimB = spot('#ffd2a6', -3, -4.6, 2.2, .5, .9);
     this.k = {key: 62, rimA: 34, rimB: 20};
     this.floor = this.makeFloor(); s.add(this.floor);
-    const rt = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: 4}); this.composer = new EffectComposer(r, rt);
+    const rt = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: window.FORGE_LEAN ? 0 : 4}); this.composer = new EffectComposer(r, rt);
     this.composer.addPass(new RenderPass(s, this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .07, .4, 1.6); this.composer.addPass(this.bloom);
     this.finish = new ShaderPass(FINISH); this.composer.addPass(this.finish);
@@ -86,7 +86,7 @@ export class Stage {
     const u = this.fu = {tRef: {value: null}, tDep: {value: null}, uTex: {value: new THREE.Matrix4()}, uNF: {value: new THREE.Vector2(.01, 30)}, uRes: {value: new THREE.Vector2(1, 1)}, uH: {value: .2}, uRough: {value: .16},
       uGrid: {value: 0}, uGlow: {value: 1}, uC: {value: new THREE.Vector2()}, uEye: {value: V(0, 0, 1)}, uAccent: {value: new THREE.Color('#ff6a1f')}};
     const dt = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
-    this.mrt = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthTexture: dt});
+    this.mrt = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: window.FORGE_LEAN ? 0 : 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthTexture: dt});
     this.mcam = new THREE.PerspectiveCamera(); u.tRef.value = this.mrt.texture; u.tDep.value = dt;
     const m = new THREE.MeshLambertMaterial({color: '#17161a'});
     m.onBeforeCompile = sh => {
@@ -120,7 +120,7 @@ export class Stage {
   follow(x, y) { this.rig.position.set(x, y, 0); this.floor.position.set(x, y, 0); this.fu.uC.value.set(x, y); }
 
   resize() {
-    const w = this.w = innerWidth, h = this.h = innerHeight, pr = Math.min(Math.max(devicePixelRatio, 1.5), 2) * this.scale;
+    const w = this.w = innerWidth, h = this.h = innerHeight, pr = window.FORGE_LEAN ? .6 : Math.min(Math.max(devicePixelRatio, 1.5), 2) * this.scale;       // lean: tests drawn by the processor
     this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(pr); this.composer.setSize(w, h);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.finish.uniforms.uAsp.value = w / h;
     const mw = Math.round(w * pr * .5), mh = Math.round(h * pr * .5); this.mrt.setSize(mw, mh); this.fu.uRes.value.set(mw, mh);
