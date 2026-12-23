@@ -2,7 +2,7 @@
 
 `uv run python -m forge.guide <machine> [--pdf]`   pictures: film.stills -> build/guide/step_<n>.png"""
 from __future__ import annotations
-import collections, html, json, subprocess, sys
+import collections, html, json, re, subprocess, sys
 from pathlib import Path
 from .assembly import Machine, Screw, load, part, ROOT
 from .fit import tool_of
@@ -20,6 +20,11 @@ ul{padding-left:18px;margin:8px 0}table{border-collapse:collapse;width:100%;font
 
 
 def pretty(n): return n.replace("scr_", "").replace("_", " ")
+
+
+def paras(text):
+    """A step's text; words in capitals that open a sentence ("FIRMWARE. ...") start a new paragraph."""
+    return "".join(f"<p>{E(p)}</p>" for p in re.split(r"(?<=[.!?]) (?=[A-Z]{4,}(?: [A-Z]{4,})*\. )", text))
 
 
 def step_rows(m: Machine):
@@ -83,7 +88,7 @@ def wiring_svg(m: Machine):
 FIRMWARE = """You need a computer with the robot-forge project folder on it and a USB-C cable that carries data. First install two free programs: uv (docs.astral.sh/uv) and arduino-cli (arduino.github.io/arduino-cli). Open a terminal, go into the project folder with cd, and type uv --version and then arduino-cli version: both must answer with a number. Do this with every servo unplugged and the power supply or battery disconnected.
 1. Plug the controller into the computer. In the project folder type: arduino-cli board list. It names the port, such as /dev/cu.usbmodem101. No port: hold BOOT, press RESET, let BOOT go.
 2. Type: uv run python -m forge.firmware {name} --upload PORT (with the port's name). The first time takes some minutes.
-3. Make the robot's own Wi-Fi appear on your phone: open a text line to the robot with arduino-cli monitor -p PORT, type wifi and press Enter, and write down the name and password it answers{screen}. Do this before you pull the cable. Join that Wi-Fi and open http://192.168.4.1.
+3. Make the robot's own Wi-Fi appear on your phone: open a text line to the robot with arduino-cli monitor -p PORT --config baudrate=921600, type wifi and press Enter, and write down the name and password it answers{screen}. Do this before you pull the cable. Join that Wi-Fi and open http://192.168.4.1.
 "Centre", used in the steps, is a button on that page under "Trim the joints". It turns every plugged-in servo to its middle and holds it there until you press another button or cut the power.
 From here on the servos take their power from the supply or battery. Pull the USB cable out before you switch that on: the board may join the two 5 V sources, and that can harm the computer. The phone page does all the rest."""
 
@@ -112,7 +117,7 @@ def page(m: Machine, bom, out: Path):
         li = "".join(f"<li>{q} x {E(n)}</li>" if q > 1 else f"<li>{E(n)}</li>" for n, q in parts)
         sc = "".join(f'<li><span class="scr" style="width:{4 * float(z.split("x")[1]):.0f}px"></span>{q} x {z} {"Phillips" if st == "pan" else "hex"} ({t}): {E(w)}</li>' for z, st, t, w, q in scr)
         pose = "" if not s.q else "<p><b>Turn first:</b> " + ", ".join(f"{E(pretty(k))} {v * 57.2958:+.0f} deg" for k, v in s.q.items()) + "</p>"
-        h.append(f'<div class="step"><div><div class="n">{s.n}</div><h3>{E(s.title)}</h3><p>{E(s.text)}</p>{pose}<ul>{li}{sc}</ul></div><div>{img(f"step_{s.n}.png")}</div></div>')
+        h.append(f'<div class="step"><div><div class="n">{s.n}</div><h3>{E(s.title)}</h3>{paras(s.text)}{pose}<ul>{li}{sc}</ul></div><div>{img(f"step_{s.n}.png")}</div></div>')
     if m.nets:
         h.append("<h2>Wiring</h2>" + wiring_svg(m) + "<table><tr><th>From</th><th>To</th><th>Wire</th></tr>" + "".join(f"<tr><td>{E(a)}</td><td>{E(b)}</td><td>{E(w)}</td></tr>" for a, b, w in m.nets) + "</table>")
     for t, body in mt.get("after", []): h.append(f"<h2>{E(t)}</h2>" + "".join(f"<p>{E(p)}</p>" for p in body.split("\n") if p))
