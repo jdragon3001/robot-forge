@@ -11,11 +11,13 @@ from forge import guide
 ASK = """You are about to build this machine for the first time. You have never seen it and have only the guide below, the parts it lists and the printed parts it lists.
 Work through it step by step in your head as a careful beginner. Fill in the form:
 - steps: every numbered build step in the guide's order. For each: 'screws' = how many of each size that step uses (sizes as printed, e.g. M2x8), and 'parts' = the parts the step fits, in the guide's own words.
+- ledger: go through the printing list line by line (leave out the fit gauge). For every printed part, its name exactly as printed there, and 'step' = the number of the step that puts it on the machine. Use 0 when no step does; do not guess one from the part's name.
 - blockers: anything that would really stop you: a step that needs something fitted only in a later step, a part the printing or buying list has and no step ever fits, a part or screw a step needs and no list has. Leave it empty when there is none. Do not list matters of taste, and do not list spare parts from packs.
 - unclear: things a beginner would have to guess."""
-SCHEMA = {"type": "object", "required": ["steps", "blockers", "unclear"], "properties": {
+SCHEMA = {"type": "object", "required": ["steps", "ledger", "blockers", "unclear"], "properties": {
     "steps": {"type": "array", "items": {"type": "object", "required": ["n", "screws", "parts"], "properties": {"n": {"type": "integer"}, "parts": {"type": "array", "items": {"type": "string"}},
               "screws": {"type": "array", "items": {"type": "object", "required": ["size", "qty"], "properties": {"size": {"type": "string"}, "qty": {"type": "integer"}}}}}}},
+    "ledger": {"type": "array", "items": {"type": "object", "required": ["part", "step"], "properties": {"part": {"type": "string"}, "step": {"type": "integer"}}}},
     "blockers": {"type": "array", "items": {"type": "object", "required": ["step", "what"], "properties": {"step": {"type": "integer"}, "what": {"type": "string"}}}},
     "unclear": {"type": "array", "items": {"type": "string"}}}}
 
@@ -43,6 +45,7 @@ def spoil(page, m):
     big = min((i for i in m.printed if i.step > m.steps[2].n), key=lambda i: (talk(i), -m.mass(i)))
     name = guide.pretty(big.name); a = list(cut); i = next(i for i in k if f'<div class="n">{big.step}<' in a[i])
     a[i] = re.sub(rf"<li>{re.escape(name)} \(printed\)</li>", "", a[i]); a[i] = re.sub(rf"<li>(?:(?!</li>).)*{re.escape(name)}(?:(?!</li>).)*</li>", "", a[i]); a[i] = re.sub(r"<h3>.*?</h3><p>.*?</p>", "<h3>Check your work</h3><p>Look at everything you have built so far.</p>", a[i], count=1, flags=re.S)
+    for j in k: a[j] = re.sub(rf"[^<>]*\b{re.escape(name)}\b[^<>]*", "", a[j])     # no step may still name it, or a reader may fairly assume it is fitted there
     b = list(cut); x, y = k[2], k[-2]; b[x], b[y] = b[y], b[x]; num = lambda c, n: re.sub(r'(<div class="n">)\d+', rf"\g<1>{n}", c, count=1)
     sx, sy = (re.search(r'class="n">(\d+)', cut[j])[1] for j in (x, y)); b[x], b[y] = num(b[x], sx), num(b[y], sy)
     return ("".join(a), name), ("".join(b), (int(sx), int(sy)))
@@ -64,7 +67,11 @@ def main(names):
         bad += ok(not diff, f"{sum(map(lambda c: sum(c.values()), want.values()))} screws found, each in its step {diff or ''}")
         bad += ok(not good["blockers"], "nothing stops the build " + "; ".join(f"step {x['step']}: {x['what']}" for x in good["blockers"])[:900])
         low = lambda r: " ".join(x["what"] for x in r["blockers"]).lower()
-        bad += ok(any(w in low(a) for w in (gone.lower(),)), f"notices that '{gone}' is never fitted" + ("" if gone.lower() in low(a) else f" (it said: {low(a)[:900]})"))
+        led = lambda r: {x["part"].lower().strip(): x["step"] for x in r["ledger"]}; lg, la = led(good), led(a)
+        # the guide may print one line for several equal parts, so its own printing list decides the names
+        lines = {w.split(" |")[0].strip().lower() for w in words(page).split("What to print")[1].split("\n") if re.search(r"\| [\d.]+ g", w)} - {"fit gauge (print first)"}
+        lost = sorted(x for x in lines if not lg.get(x)); bad += ok(not lost, f"all {len(lines)} lines of the printing list are fitted by a step {lost or ''}")
+        bad += ok(gone.lower() in low(a) or la.get(gone.lower()) == 0, f"notices that '{gone}' is never fitted")
         bad += ok(len(b["blockers"]) > 0, f"notices that steps {sw[0]} and {sw[1]} are swapped")
         for u in good["unclear"]: print(f"note  {n}: {u[:260]}")
         (ROOT / "out/checks").mkdir(parents=True, exist_ok=True); (ROOT / f"out/checks/c9_{n}.json").write_text(json.dumps(good, indent=1))

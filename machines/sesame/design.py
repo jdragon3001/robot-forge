@@ -257,16 +257,16 @@ def servo(name, link, c, fix, step, insert):
                 touches={"frame": 22})    # the 0.1 mm labels squeezed in a pocket drawn with no clearance
 
 
-STEPS = [Step(1, "Sort the leg prints", "Lay out the four hip joints (R1, R2, L1, L2) and four feet. Press a one-sided servo horn into each of the two seats of every hip joint, short side first."),
-         Step(2, "Fix the horns, load the feet", "Drive one M2 x 5 through each horn's second hole. Slide a servo into each foot, shaft at the top, lead through the slot."),
-         Step(3, "Screw the feet; load the top cover", "Two M2 x 5 hold each foot servo. Snap the rocker switch into the top cover, slide in the display and clamp it with two M2 x 5."),
+STEPS = [Step(1, "Sort the leg prints", "Lay out the four hip joints (femur R1, R2, L1, L2 in the printing list) and four feet. Press a one-sided servo horn into each of the two seats of every hip joint, short side first."),
+         Step(2, "Fix the horns, load the feet", "Drive one M2 x 5 through each horn's second hole. Slide a servo into each foot, shaft at the top, lead through the slot. Write each servo's name (its foot: L3, L4, R3 or R4) on a piece of tape on its lead now: they look the same later."),
+         Step(3, "Screw the feet; load the top cover", "Two M2 x 5 hold each foot servo. Snap the rocker switch into the top cover, slide in the display and clamp it with two M2 x 5, only until it no longer moves. Solder the display's four wires before it goes in."),
          Step(4, "Lay out the frame", "The notch is the front."),
-         Step(5, "Battery", "Put the pack into the bay from below, leads up through the slot. Solder the pigtail from the parts list to the switch and the converter; the battery's own plug goes into it.", view=(1, -1, -.7)),
+         Step(5, "Battery", "Put the pack into the bay from below, leads up through the slot. Do not plug it in yet. The plug with loose leads from the parts list (the pigtail) goes to the switch and the converter as the Wiring chart shows, and mates with the battery's own plug. Its wire colours are not always the right way round: find battery + and - with a meter first, whatever the colours say. Slide heat shrink on each wire before you solder it.", view=(1, -1, -.7)),
          Step(6, "Four hip servos", "Drop them in, shafts up and at the outer corners. Do not pinch the leads."),
          Step(7, "Screw the hip servos", "Two M2 x 5 in each."),
          Step(8, "Boards", "S2 Mini with its USB port to the rear, protoboard in front. Before this, solder eight 3-pin headers to the protoboard and the wires of the Wiring chart to both boards."),
          Step(9, "Screw the boards", "Two M2 x 5 in each."),
-         Step(10, "Plug in and calibrate", "Fit the 5 V converter, plug in servos 0-7, flash firmware/debugging-firmware/sesame-motor-tester.ino from github.com/dorianborian/sesame-robot with the Arduino IDE (its build guide, part 5, shows how), and send Stand. Every shaft must turn freely now."),
+         Step(10, "Plug in and calibrate", "Stick the 5 V converter down with foam tape beside the boards. No servo plugged in, switch off, battery out: connect the USB cable and load firmware/sesame-firmware-main.ino from github.com/dorianborian/sesame-robot with the Arduino IDE (its firmware/README.md lists the board and the libraries; take ESP32Servo exactly 3.0.9, newer ones move the wrong servos). Pull the USB cable out: never have USB and battery connected together. Now plug in the servos, orange wire to the signal pin, brown to ground, in this order: 0 R1, 1 R2, 2 L1, 3 L2, 4 R4, 5 R3, 6 L3, 7 L4. Plug in the battery and switch on. Join the robot's own Wi-Fi, Sesame-Controller (its published password is 12345678), with your phone and tap Stand. Every shaft must turn there and hold, and nothing may be fixed to a shaft yet."),
          Step(11, "Hip joints on", "With the servos holding Stand, press each hip joint on at 45 degrees."),
          Step(12, "Hip centre screws", "One M2.5 x 5 machine screw into each hip shaft."),
          Step(13, "Legs on, cover on", "Press the legs on in Stand. Bundle the wires and lower the top cover."),

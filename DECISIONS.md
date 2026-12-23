@@ -11,3 +11,4 @@
 - 2026-12-23: C9's reader is a new Claude session without tools; code compares its list with the design, and two spoiled guides must be noticed.
 
 - **05:40, how a machine's price is counted.** "In one robot" now counts wire and heat shrink by the piece used (an estimate, marked in the part record) and adds them to every wired machine; chargers and cables are listed as tools: paid at checkout, left out of the robot's share. This was changed on the night Tuck went over its $80 goal, so note both effects: tools left out makes Sesame cheaper ($69 to $51.50); supplies added makes Tuck dearer (to $81.15). Tuck's list had never counted its charger.
+- **05:58, C9 made stricter.** Its planted "part removed" still left a screw line naming that part, so a reader could fairly miss it; now no step names it. The reader also has to place every line of the printing list in a step, and code checks that on the good guide.
