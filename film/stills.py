@@ -14,6 +14,7 @@ from .rig import MM, ROOT, Rot, basis, cam_path, fit, project, rot, trans, unit
 INK = (28, 30, 34)
 SIDE, ABOVE, BELOW = ("from the side", (0, -1, 0.12)), ("from above", (0.02, 0, 1)), ("from below", (0.02, 0, -1))
 MORE = {("tuck", 6): [ABOVE], ("tuck", 12): [ABOVE], ("mochi", 3): [BELOW], ("mochi", 8): [SIDE], ("mochi", 11): [ABOVE]}      # second looks that a first-time builder asked for; the last step always gets side and above
+ALONE = {("mochi", 11): "lid"}      # built on the table on this piece, away from the robot: the rest is not drawn, and this piece lies still
 BENCH = {("tuck", 2): ["servo_hub"], ("mochi", 2): ["esp32", "jack"]}      # steps done on the table before the piece goes in: show the piece itself, both faces
 SIZE = (1600, 1200)
 font = lambda s, b=True: ImageFont.truetype(str(words.FONT / ("Geist-Bold.ttf" if b else "Geist-Regular.ttf")), s)
@@ -58,10 +59,11 @@ class Sheet:
         r = self.rig; n = s["n"]; M0 = r.pose(s.get("q") or {}); joining = {nm for nm, sb in r.subs.items() if sb["step"] == n}; bench = {r.sub[k] for k in range(r.n) if r.step[k] == n and r.sub[k]}
         new = [k for k in range(r.n) if r.step[k] == n]; moved = [k for k in range(r.n) if r.sub[k] in joining and r.step[k] < n]; built = [k for k in range(r.n) if r.step[k] <= n and (r.join[k] <= n or r.sub[k] in bench)]      # the rest still lies on the bench
         if not new and not moved: return self.bench(s, BENCH[r.name, n]) if (r.name, n) in BENCH else print(f"step {n} ({s['title']}): nothing to show, no picture")
+        base_ = r.idx.get(ALONE.get((r.name, n))); built = new if base_ is not None else built
         state = np.array([0 if k not in built else 2 if k in new or k in moved else 1 for k in range(r.n)]); off = np.zeros((r.n, 3)); paths = {}
         for k in sorted(new, key=lambda k: bool(r.screw[k])):
             i = r.items[k]; Rm = M0[k][:3, :3]; pts = [Rm @ (np.asarray(p, float) * MM) for p in i["insert"]][::-1]; pts = np.array([np.zeros(3), *[p for p in pts if np.linalg.norm(p) > 1e-6]]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
-            if L[-1] == 0: continue
+            if L[-1] == 0 or k == base_: continue
             d = unit(pts[1]); ext = np.ptp(r.pts[k] @ Rm.T @ d); base = np.zeros(3)
             if r.screw[k]: j = r.idx.get((i.get("joins") or [None])[0]); base = off[j] if j in new else base; want = ext * 1.5 + 0.007
             else: want = min(max(ext * 0.7 + 0.010, 0.016), 0.75 * r.R) if r.step[k] > min(r.step) else 0.0
@@ -112,12 +114,12 @@ class Sheet:
     def flatlay(self):
         r = self.rig; M, info = r.flat(1.42, gap=0.085 * r.R); P = r.world(M)
 
+        self.legend = []
+
         def draw(d, pj):
-            boxes = []
-            for label, kind, ks, lo, hi in info:
-                p = pj(np.array([[(lo[0] + hi[0]) / 2, lo[1], 0]]))[0]; n = len(ks); nm = name_of(r, ks[0]) if kind != "printed" else pretty(label); t = (f"{n} x " if n > 1 else "") + nm; f = font(40); w = d.textlength(t, font=f); x, y = float(np.clip(p[0] - w / 2, 12, 2388 - w)), p[1] + 14
-                while any(x < b[2] + 14 and x + w > b[0] - 14 and y < b[3] and y + 48 > b[1] for b in boxes) and y < 1540: y += 48
-                boxes.append((x, y, x + w, y + 48)); d.text((x, y), t, font=f, fill=INK)
+            for label, kind, ks, lo, hi in info:       # a number under each kind; the names stand in a list below, so they never collide
+                p = pj(np.array([[(lo[0] + hi[0]) / 2, lo[1], 0]]))[0]; self.legend.append((f"{len(ks)} x " if len(ks) > 1 else "") + (name_of(r, ks[0]) if kind != "printed" else pretty(label))); t = str(len(self.legend)); f = font(38); x, y = p[0], p[1] + 32
+                d.ellipse((x - 27, y - 27, x + 27, y + 27), fill=INK); d.text((x, y), t, font=f, fill=(255, 255, 255), anchor="mm")
         self.still("flatlay", M, np.full(r.n, 2), fit(P, -90, 89.5, 120, (-0.95, 0.95, -0.90, 0.95), (2400, 1600)), res=(2400, 1600), draw=draw)
 
     def render(self, out, kind=None):
@@ -136,7 +138,13 @@ class Sheet:
                 page = Image.new("RGB", (im.width, im.height + 380), (255, 255, 255)); page.paste(im, (0, 0)); d = ImageDraw.Draw(page); w = 440
                 for i, (label, nm) in enumerate(row): x = 24 + i * (w + 24); y = im.height; page.paste(done[nm].resize((w, 330), Image.LANCZOS), (x, y)); d.rounded_rectangle((x, y, x + w, y + 330), 12, outline=(190, 193, 200), width=3); d.text((x + 14, y + 334), label, font=font(30, False), fill=INK)
                 im = page
+            if n == "flatlay": im = self.listed(im)
             save(im, dest / f"{n}.png")
+
+    def listed(self, im):
+        cols = 3; rows = -(-len(self.legend) // cols); page = Image.new("RGB", (im.width, im.height + rows * 58 + 50), (255, 255, 255)); page.paste(im, (0, 0)); d = ImageDraw.Draw(page)
+        for i, t in enumerate(self.legend): x, y = 60 + (i // rows) * 780, im.height + 20 + (i % rows) * 58; d.text((x + 50, y), str(i + 1), font=font(40), fill=INK, anchor="ra"); d.text((x + 72, y), t, font=font(40, False), fill=INK)
+        return page
 
 
 def save(im, path, wide=1000, limit=100_000):
