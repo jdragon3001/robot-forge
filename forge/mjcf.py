@@ -61,14 +61,14 @@ def build(m: Machine, servo=None, floor=True, timestep=0.002, extra_world="", ex
 
     tree = body(m.root, m.meta.get("root_origin", (0, 0, 0)), np.zeros(3), None, "    ")
     mu = m.meta.get("foot_mu", 0.8); act = [j for j in m.joints if j.servo]
-    ground = f'<geom name="floor" type="plane" size="20 20 0.1" contype="1" conaffinity="1" condim="4" friction="{mu} 0.008 0.0001"/>' if floor else ""
+    ground = f'<geom name="floor" type="plane" size="20 20 0.1" contype="4" conaffinity="2" condim="4" friction="{mu} 0.008 0.0001"/>' if floor else ""
     motors = "\n".join(f'    <motor name="m_{j.name}" joint="{j.name}" gear="1"/>' for j in act)
     xml = f'''<mujoco model="{m.name}">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="{timestep}" integrator="implicitfast" cone="elliptic" impratio="10"/>
   <default>
-    <default class="hull"><geom contype="0" conaffinity="1" group="3" friction="0.4 0.005 0.0001"/></default>
-    <default class="foot"><geom contype="1" conaffinity="1" condim="4" friction="{mu} 0.008 0.0001" solref="0.008 1" solimp="0.9 0.98 0.0015" group="2"/></default>
+    <default class="hull"><geom contype="2" conaffinity="4" group="3" friction="0.4 0.005 0.0001"/></default>
+    <default class="foot"><geom contype="2" conaffinity="4" condim="4" friction="{mu} 0.008 0.0001" solref="0.008 1" solimp="0.9 0.98 0.0015" group="2"/></default>
   </default>
   <asset>
 {chr(10).join(assets)}

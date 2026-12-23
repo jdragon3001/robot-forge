@@ -86,8 +86,8 @@ class Fit:
         d = DRIVERS[tool_of(s)]  # shaft_d, shaft_l, handle_d, handle_l
         a = np.asarray(s.axis, float); a /= np.linalg.norm(a)
         hh = head_height(s)
-        z = mf.Manifold.cylinder(d["shaft_l"], d["shaft_d"] / 2, circular_segments=20) + \
-            mf.Manifold.cylinder(d["handle_l"], d["handle_d"] / 2, circular_segments=24).translate((0, 0, d["shaft_l"]))
+        z = mf.Manifold.cylinder(d["shaft_l"], d["shaft_d"] / 2, quality=20) + \
+            mf.Manifold.cylinder(d["handle_l"], d["handle_d"] / 2, quality=24).translate((0, 0, d["shaft_l"]))
         T = trimesh.geometry.align_vectors([0, 0, 1], -a); T = np.array(T)
         T[:3, 3] = np.asarray(s.head) - a * (hh + inset)
         return z.transform(T[:3, :4])

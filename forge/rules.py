@@ -120,3 +120,22 @@ def driver_channel_d(size, head="pan"):
 
 # --- mass --------------------------------------------------------------------
 DENSITY = {"PLA": 1.24, "PETG": 1.25}   # [TDS]. Orca presets say 1.26 (Bambu PLA Basic), 1.25 (Bambu PETG), 1.27 (generic PETG)
+
+
+def printed_mass_g(mesh, material="PLA", walls=WALL_LOOPS, infill=INFILL):
+    """Grams of a printed part: solid skin (walls, top, bottom) plus sparse core. mesh is a trimesh in mm.
+    Skin thickness ~ walls*0.45 at the sides and 0.6-1.0 at floors; thin parts come out fully solid."""
+    V, A = abs(mesh.volume), mesh.area
+    t = LINE_OUTER + (walls - 1) * LINE_INNER
+    skin = min(V, A * t * max(0.0, 1 - A * t / (4 * V)) if A * t < 2 * V else V)   # shrinking-core correction
+    return DENSITY[material] * (skin + infill * (V - skin)) / 1000
+
+
+# --- screwdrivers a hobbyist owns: shaft and handle envelope, mm ---------------------------------------------
+DRIVERS = {   # precision set: 40-60 mm bare shaft; handles 11-16 mm. [WIHA] PicoFinish sizes, rounded up [GUESS]
+    "PH0": dict(shaft_d=3.0, shaft_l=50, handle_d=13, handle_l=40),
+    "PH1": dict(shaft_d=4.0, shaft_l=60, handle_d=15, handle_l=40),
+    "1.5": dict(shaft_d=4.0, shaft_l=40, handle_d=13, handle_l=40),
+    "2.0": dict(shaft_d=4.0, shaft_l=50, handle_d=13, handle_l=40),
+    "2.5": dict(shaft_d=4.0, shaft_l=60, handle_d=15, handle_l=40),
+}

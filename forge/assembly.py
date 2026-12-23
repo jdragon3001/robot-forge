@@ -181,8 +181,16 @@ class Machine:
             return 0.0
         v = max(one(a, b), one(b, a))
         for s, o in ((a, b), (b, a)):
-            if isinstance(s, Screw) and s.joins and o.name in s.joins: v = max(v, 1e9)
+            if isinstance(s, Screw) and s.joins and o.name == s.joins[-1]: v = max(v, thread_bite(s))
         return v
+
+
+def thread_bite(s):
+    """mm3 a screw is meant to cut out of the part it threads into: thread ring over its length, plus 25%.
+    Bought parts (servo ears, horns) are threaded the same way. A screw in solid plastic with no pilot fails."""
+    from .rules import SCREWS
+    M, L = s.size.split("x"); r = SCREWS[M]
+    return 1.25 * 0.7854 * (r["d"] ** 2 - (r["pilot"] - 0.35) ** 2) * float(L)
 
 
 def part(pid):
