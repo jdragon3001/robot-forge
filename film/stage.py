@@ -15,10 +15,10 @@ def settings():
     r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGBA" if GUIDE else "RGB"; r.image_settings.compression = 15; r.use_overwrite = True
     S.render.film_transparent = GUIDE
     if JOB["engine"] == "cycles":
-        r.engine = "CYCLES"; c = S.cycles; p = bpy.context.preferences.addons["cycles"].preferences; p.compute_device_type = "METAL"; p.get_devices()
-        for d in p.devices: d.use = d.type == "METAL"
-        c.device = "GPU"; c.samples = JOB["samples"]; c.use_adaptive_sampling = True; c.adaptive_threshold = JOB.get("noise", 0.03); c.use_denoising = True
-        c.denoiser = "OPENIMAGEDENOISE"; c.denoising_use_gpu = True; c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+        r.engine = "CYCLES"; c = S.cycles; p = bpy.context.preferences.addons["cycles"].preferences; mac = sys.platform == "darwin"
+        if mac: p.compute_device_type = "METAL"; p.get_devices(); [setattr(d, "use", d.type == "METAL") for d in p.devices]
+        c.device = "GPU" if mac else "CPU"; c.samples = JOB["samples"]; c.use_adaptive_sampling = True; c.adaptive_threshold = JOB.get("noise", 0.03); c.use_denoising = True
+        c.denoiser = "OPENIMAGEDENOISE"; c.denoising_use_gpu = mac; c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
         c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 2; c.sample_clamp_indirect = 4; c.caustics_reflective = c.caustics_refractive = False
         r.use_persistent_data = True
     else:

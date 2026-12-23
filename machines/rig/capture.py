@@ -88,9 +88,9 @@ def render(name, minutes):
         q = (Matrix.Translation(np.array((0, 0, 110)) * MM).translation - Matrix.Translation(np.array(at) * MM).translation).to_track_quat("-Z", "Y"); o.matrix_world = Matrix.Translation(np.array(at) * MM) @ q.to_matrix().to_4x4()
     C = bpy.data.cameras.new("phone"); cam = bpy.data.objects.new("phone", C); sc.collection.objects.link(cam); sc.camera = cam
     C.sensor_width = PHONE["sensor_w"]; C.lens = PHONE["f_mm"]; C.clip_start = .005; C.dof.use_dof = True; C.dof.focus_distance = p["focus_mm"] * MM; C.dof.aperture_fstop = PHONE["fstop"]
-    sc.render.engine = "CYCLES"; pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = "METAL"; pr.get_devices()
-    for x in pr.devices: x.use = x.type == "METAL"
-    sc.cycles.device = "GPU"; sc.cycles.samples = p["spp"]; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .015; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 5; sc.render.use_persistent_data = True
+    sc.render.engine = "CYCLES"; pr = bpy.context.preferences.addons["cycles"].preferences; mac = sys.platform == "darwin"
+    if mac: pr.compute_device_type = "METAL"; pr.get_devices(); [setattr(x, "use", x.type == "METAL") for x in pr.devices]
+    sc.cycles.device = "GPU" if mac else "CPU"; sc.cycles.samples = p["spp"]; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .015; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 5; sc.render.use_persistent_data = True
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W, H, 100; sc.view_settings.view_transform = "Raw"; sc.render.use_border = sc.render.use_crop_to_border = True
     sc.render.image_settings.file_format = "OPEN_EXR"; sc.render.image_settings.color_mode = "RGB"; sc.render.image_settings.color_depth = "16"; f_px = PHONE["f_mm"] / PHONE["sensor_w"] * W
     def pose(T): T = np.array(T); T[:3, 3] *= MM; return Matrix(T.tolist())

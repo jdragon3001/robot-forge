@@ -109,11 +109,12 @@ def page(m: Machine, bom, out: Path):
 
 def write(m, pdf=False):
     from .bom import write as wb
+    from .tools import need
     out = ROOT / "machines" / m.name / "build/guide"; out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page(m, wb(m), out))
     if pdf:
         pdf_path = out / "guide.pdf"; pdf_path.unlink(missing_ok=True)
-        r = subprocess.run(["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+        r = subprocess.run([need("chrome"), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
                         f"--print-to-pdf={out / 'guide.pdf'}", (out / "index.html").as_uri()], capture_output=True, timeout=90)
         # Chrome can exit non-zero on macOS after it has written a whole file: judge the file, not the code
         if not (pdf_path.exists() and pdf_path.read_bytes()[-32:].rstrip().endswith(b"%%EOF")):

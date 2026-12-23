@@ -9,13 +9,14 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, zoom
 from . import shots, sound, words
 from .rig import ROOT
+from forge.tools import MAC, need
 
 HEAVY = ROOT.parent.parent / "plans/tools/heavy"
-BLENDER = shutil.which("blender") or "/Applications/Blender.app/Contents/MacOS/Blender"
+BLENDER = need("blender")
 
 
 def blender(job, mem=10):
-    q = [str(HEAVY), "--kind", "gpu", "--mem", str(mem), "--"] if HEAVY.exists() else []
+    q = [str(HEAVY), "--kind", "gpu" if MAC else "cpu", "--mem", str(mem), "--"] if HEAVY.exists() else []
     p = subprocess.Popen([*q, "nice", "-n", "10", BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "film/stage.py"), "--", str(job)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); tail = []
     for l in p.stdout:
         tail = (tail + [l])[-40:]

@@ -16,11 +16,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import rules
+from . import rules, tools
 
-APP = Path("/Applications/OrcaSlicer.app/Contents")
-EXE = APP / "MacOS/OrcaSlicer"
-PROFILES = APP / "Resources/profiles"
+EXE = Path(tools.find("orca") or "OrcaSlicer-is-not-installed")
+PROFILES = next((p for p in (EXE.parent.parent / "Resources/profiles", EXE.parent / "resources/profiles", EXE.parent.parent / "resources/profiles") if p.is_dir()), EXE.parent)   # Mac app, Linux AppImage
 
 PRINTERS = {
     "Bambu X1C": dict(
@@ -72,7 +71,7 @@ def slice_plate(stls, out_3mf, printer="Bambu X1C", material="PLA", *, walls=rul
     if not stls:
         problems.append("no STL given")
     if not EXE.exists():
-        problems.append(f"OrcaSlicer not found at {EXE}")
+        problems.append(f"OrcaSlicer not found: install it, or set RF_ORCA to the program")
     if problems:
         res["warnings"] = problems
         return res

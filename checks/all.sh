@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/bash
 # Runs every check, saves the output, prints a scoreboard. checks/all.sh [name filter]
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p out/checks; bad=0; f=${1:-}

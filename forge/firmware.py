@@ -5,6 +5,7 @@ arduino-cli, and saves flash and RAM use in build/firmware/size.json. Hand-writt
 from __future__ import annotations
 import argparse, json, math, os, re, shutil, subprocess, sys
 from pathlib import Path
+from . import tools
 from .assembly import Machine, ROOT, load, part
 
 SRC = ROOT / "firmware" / "robot"
@@ -159,12 +160,12 @@ def generate(m: Machine, out: Path, chip="esp32s3", ctrl=None):
 
 def _cli(*a, **k):
     env = dict(os.environ, ARDUINO_DIRECTORIES_USER=str(ROOT / "firmware" / ".arduino"))
-    return subprocess.run(["arduino-cli", *a], env=env, capture_output=True, text=True, **k)
+    return subprocess.run([tools.need("arduino-cli"), *a], env=env, capture_output=True, text=True, **k)
 
 
 def compile(sketch: Path, chip="esp32s3", jobs=2):
     """Returns dict(bin=merged flash image, flash, flash_max, ram, ram_max)."""
-    if not shutil.which("arduino-cli"): sys.exit("arduino-cli is missing: brew install arduino-cli")
+    if not tools.find("arduino-cli"): sys.exit("arduino-cli is missing: brew install arduino-cli (Linux: arduino.cc/en/software)")
     have = _cli("lib", "list", "--format", "json").stdout
     for l in LIBS:
         if f'"{l}"' not in have:

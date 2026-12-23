@@ -16,7 +16,7 @@ def say(ok, what):
 
 P = R / "machines/rig/proof"; best = json.loads((P / "result.json").read_text())
 if "--full" in sys.argv:
-    b = best["set"]; subprocess.run(["zsh", str(R / "machines/rig/rebuild/run.sh"), "c8full", str(b["heights"]), str(b["per"]), str(b["res"]), b["mat"], b["detail"], "77"], check=True, cwd=R)
+    b = best["set"]; subprocess.run(["bash", str(R / "machines/rig/rebuild/run.sh"), "c8full", str(b["heights"]), str(b["per"]), str(b["res"]), b["mat"], b["detail"], "77"], check=True, cwd=R)
     mesh = trimesh.load(R / ".tmp/rig/sets/c8full/out/rebuilt.ply")
 else: mesh = trimesh.load(P / "rebuilt.ply")
 true = trimesh.load(M.TRUE); t0 = time.time(); show = lambda r: f"mean {r['mean_mm']} mm, 95% under {r['p95_mm']} mm; back {r['back_mean_mm']} / {r['back_p95_mm']} mm; {r['coverage_1mm']:.1%} covered; size off by {r['scale_error_pct']}%"

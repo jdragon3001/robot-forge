@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/bash
 # Train one machine as short jobs in the shared queue; each carries on where the last stopped.
 # checks/walk_train.sh <machine or folder> <log> [forge.train options, e.g. --minutes 6 --ppo]
 cd "$(dirname "$0")/.."; m=$1; log=$2; shift 2

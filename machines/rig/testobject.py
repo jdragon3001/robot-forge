@@ -103,5 +103,5 @@ if __name__ == "__main__":
     try: import bpy  # noqa: F401
     except ImportError:
         import subprocess
-        owl(); mat("pattern"); mat("black"); subprocess.run(["blender", "-b", "--factory-startup", "-P", __file__], check=True); finish()
+        owl(); mat("pattern"); mat("black"); from forge.tools import need; subprocess.run([need("blender"), "-b", "--factory-startup", "-P", __file__], check=True); finish()
     else: in_blender()
