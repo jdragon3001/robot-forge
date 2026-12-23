@@ -120,7 +120,7 @@ def build(s: RigSpec | None = None) -> Machine:
     side = CS.hull_points(np.vstack([disc(z.R, n=128).to_polygons()[0], [(-50, z.yo + 1), (50, z.yo + 1)]])); inner = side.offset(-2.4, mf.JoinType.Round)
     body = ext(side, z.lid1 + .2, z.deck) - side.offset(-2.4, mf.JoinType.Round).extrude(z.deck0 - 0).translate((0, 0, 0))
     body = body ^ ext(side, -20, z.deck, 2.4)
-    lidpts = [((z.R - 7.5) * math.cos(math.radians(a)), (z.R - 7.5) * math.sin(math.radians(a))) for a in (20, 75, 130, 188)] + [(-44, z.yo + 9), (44, z.yo + 9)]
+    lidpts = [((z.R - 7.5) * math.cos(math.radians(a)), (z.R - 7.5) * math.sin(math.radians(a))) for a in (20, 75, 130, 167)] + [(-44, z.yo + 9), (44, z.yo + 9)]
     fill = ext(inner, z.lid1 + .2, z.deck0 + .1)
     body += union(cyl((x, y, z.lid1 + .2), up, 4.6, z.deck0 - z.lid1) for x, y in lidpts) + (union(box(*sorted((x * .9, x * 1.1)), *sorted((y * .97, y * 1.09)), z.lid1 + 9, z.deck0 + .1) for x, y in lidpts) ^ fill)
     body -= union(cyl((x, y, z.lid1), up, PM3, 9.5) for x, y in lidpts)
@@ -130,7 +130,7 @@ def build(s: RigSpec | None = None) -> Machine:
     for a in z.rol_a:                                                                       # roller seats: the axle drops in from above, the load holds it down
         T = put_at(a, z.rol_r); body += put(box(-10.5, 10.5, -8, 8, z.rol_z - 8, z.deck0 + .1), T) ^ fill
         body -= put(box(-4.6, 4.6, -12.5, 12.5, z.rol_z - 13, z.deck + 1), T) + put(hull(cyl((-9.7, 0, z.rol_z), (1, 0, 0), 4.15, 19.4), box(-9.7, 9.7, -4.15, 4.15, z.deck + 1, z.deck + 2)), T)
-    postscr = [(-24, -98.0), (36, -98.0), (-24, -114.0), (12, -114.0)]
+    postscr = [(-24, -98.0), (36, -98.0), (-24, -114.0), (-4, -114.0)]
     body += union(cyl((x, y, z.deck0 - 3), up, 5, 3.1) for x, y in postscr) ^ fill
     body -= union(cyl((x, y, 30), up, CM3, 20) + cyl((x, y, 0), up, HM3, z.deck0 - 1.5) for x, y in postscr)
     covs = [math.radians(a) for a in (180 - 44, 180, 180 + 44)]; cr = 101.0; covpt = [(cr * math.cos(a), cr * math.sin(a)) for a in covs]
@@ -140,27 +140,29 @@ def build(s: RigSpec | None = None) -> Machine:
     TS = frame((z.R - 4.2, 0, 24), (0, 1, 0), (1, 0, 0)); TS = rotz(-38) @ TS                       # local x along the wall, z outward
     flat = put(box(-16, 16, -12, 12, -2.4, 0), TS); body -= put(box(-14, 14, -10.5, 10.5, 0, 12), TS); body += flat ^ ext(side, z.lid1 + .2, z.deck)
     body -= put(box(-9.7, 9.7, -6.7, 6.7, -8, 5), TS)
-    body -= box(-z.R - 5, -z.R + 8, 21, 32, 6.5, 13.0) + cyl((-z.R - 5, -20, 14), (1, 0, 0), 2.6, 12)       # USB port of the board; power cable
+    body -= box(-z.R - 5, -z.R + 8, -6, 6, 5.3, 11.9) + cyl((-z.R - 5, -20, 14), (1, 0, 0), 2.6, 12)       # USB port of the board; power cable
     b.printed("body", "base", body, 1, [(0, 0, 80)], s.color_shell, dn)
 
     # ---- lid with the electronics
     lid = ext(side, z.lid0, z.lid1, .8); feet = [(78, 58), (-78, 58), (-46, -104), (46, -104)]
     lid -= union(cyl((x, y, 0), up, CM3, 10) for x, y in lidpts)
     fr = lambda x0, x1, y0, y1, h: box(x0 - 1.6, x1 + 1.6, y0 - 1.6, y1 + 1.6, z.lid1 - .1, z.lid1 + h) - box(x0, x1, y0, y1, 0, 30)
-    ex0 = -z.R + 3.4; ey = 26.5; esp = (ex0 + .3, ex0 + 24.1, ey - 9.3, ey + 9.3); uln = (-20 - 18.2, -20 + 18.2, 48, 81.5)
-    lid += fr(*esp, 3.4) - box(ex0 - 4, ex0 + 1, ey - 6, ey + 6, z.lid1 + .1, 20) + fr(*uln, 4)
+    ex0 = -z.R + 3.4; ey = 0.0; esp = (ex0 + .3, ex0 + 24.1, ey - 9.3, ey + 9.3); uln = (-20 - 18.2, -20 + 18.2, 48, 81.5)
+    lid += fr(*esp, 4.4) - box(ex0 - 4, ex0 + 1, ey - 6, ey + 6, z.lid1 + .1, 20) + fr(*uln, 4)
     lid -= box(esp[1] - 1, esp[1] + 4, ey - 5, ey + 5, z.lid1 + .1, 20) + box(uln[0] + 8, uln[1] - 8, uln[3] - 1, uln[3] + 4, z.lid1 + .1, 20)
     lid += box(-88, -80, -26, -14, z.lid1 - .1, z.lid1 + 9) - box(-90, -78, -22.4, -17.6, z.lid1 + 5.8, 30) - box(-85.5, -82.5, -30, -10, z.lid1 + 1.2, z.lid1 + 3.4)      # saddle and tie slot for the power cable
-    b.printed("lid", "base", lid, 5, [(0, 0, -60)], DARKM, up)
+    lid = lid ^ (ext(side, 0, z.lid1 + .1) + ext(side.offset(-2.8, mf.JoinType.Round), 0, 60))                                  # nothing on the lid reaches into the wall
+    b.printed("lid", "base", lid, 4, [(0, 0, -60)], DARKM, up)
     for k, (x, y) in enumerate(feet): b.add(f"foot_{k}", "bought", "base", cyl((x, y, 0), up, 4, 2.4), 6, [(0, 0, -30)], "#2a2b2f", part="silicone_foot", look="rubber", mass_g=.3, note="stops the base sliding")
-    b.add("board", "bought", "base", box(ex0 + .6, ex0 + 24.1 - .3, ey - 9, ey + 9, z.lid1, z.lid1 + 1) + box(ex0 + 5, ex0 + 20, ey - 6, ey + 6, z.lid1 + 1, z.lid1 + 2.6) + box(ex0 - .7, ex0 + 6.6, ey - 4.5, ey + 4.5, z.lid1 + 1, z.lid1 + 4.2), 4, [(0, 0, 40)], PCB, part="esp32_s3_zero", look="pcb", note="the brain, and the phone's Bluetooth shutter button")
+    zb = z.lid1 + 1.2; b.add("board", "bought", "base", box(ex0 + .6, ex0 + 24.1 - .3, ey - 9, ey + 9, zb, zb + 1) + box(ex0 + 5, ex0 + 20, ey - 6, ey + 6, zb + 1, zb + 2.6) + box(ex0 - .7, ex0 + 6.6, ey - 4.5, ey + 4.5, zb + 1, zb + 4.2), 4, [(0, 0, 40)], PCB, part="esp32_s3_zero", look="pcb", note="the brain, and the phone's Bluetooth shutter button")
     b.add("driver", "bought", "base", box(uln[0] + .7, uln[1] - .7, uln[2] + .7, uln[3] - .7, z.lid1, z.lid1 + 1.6) + box(-28, -8, 58, 65, z.lid1 + 1.6, z.lid1 + 5.5) + box(-27, -13, 69, 76, z.lid1 + 1.6, z.lid1 + 9), 4, [(0, 0, 40)], PCB, part="uln2003", look="pcb", note="drives the plate motor")
     for k, (x, y) in enumerate(lidpts): b.screw(f"scr_lid_{k}", "base", "M3x8", (x, y, z.lid0), up, ("lid", "body"), 5, "closes the base")
 
     # ---- plate motor
     can, shaft = m_motor(); M = np.eye(4); M[2, 3] = z.motor_z
-    b.add("motor", "bought", "base", put(can + shaft, M), 2, [(0, 0, -50)], STEEL, part="stepper_28byj48", look="metal", note="turns the plate",
-          visual=[(tm(put(can, M)), STEEL, "metal"), (tm(put(shaft, M)), "#d8b25a", "metal"), (tm(put(box(-25.1, -17.9, -7.4, 7.4, -17.6, -.7), M)), "#2766d8", "plastic")])
+    b.add("motor", "bought", "base", put(can - cyl((0, 0, -2), (0, 0, 1), 2.7, 9), M), 2, [(0, 0, -50)], STEEL, part="stepper_28byj48", look="metal", note="turns the plate",
+          visual=[(tm(put(can, M)), STEEL, "metal"), (tm(put(box(-25.1, -17.9, -7.4, 7.4, -17.6, -.7), M)), "#2766d8", "plastic")])
+    b.add("motor_shaft", "bought", "plate", put(shaft, M), 2, [(0, 0, -50)], "#d8b25a", mass_g=.8, look="metal", note="flat end of the motor's shaft; comes with the motor")
     for k, (x, y) in enumerate(mot): b.screw(f"scr_motor_{k}", "base", "M3x8", (x, y, z.motor_z - 1), up, ("motor", "body"), 2, "holds the plate motor")
 
     # ---- rollers and plate
@@ -168,7 +170,7 @@ def build(s: RigSpec | None = None) -> Machine:
         T = put_at(a, z.rol_r); axl = cyl((-9.5, 0, z.rol_z), (1, 0, 0), 3.9, 19) - box(-20, 20, -9, 9, z.rol_z - 9, z.rol_z - 3.5)
         b.printed(f"axle_{k}", "base", put(axl, T), 7, [(0, 0, 50)], DARKM, up, touches={f"roller_{k}": 12.0})
         b.add(f"roller_{k}", "bought", "base", put(put(m_608(), frame((0, 0, z.rol_z), (0, 1, 0), (1, 0, 0))), T), 7, [(0, 0, 50)], STEEL, part="bearing_608", look="metal", note="carries the plate, so the motor only turns it")
-    pr = z.plate_r; plate = prism(CS.circle(pr, 160), z.plate0, z.plate, 0, .8) + (ext(CS.circle(pr, 160) - CS.circle(pr - 2.4, 160), z.deck + 2.5, z.plate0 + .1)) + cyl((0, 0, z.motor_z + 2.2), up, 6.5, z.plate0 - z.motor_z - 2.1)
+    pr = z.plate_r; plate = prism(CS.circle(pr, 160), z.plate0, z.plate, 0, .8) + (ext(CS.circle(pr, 160) - CS.circle(pr - 2.4, 160), z.deck + 2.5, z.plate0 + .1)) + cyl((0, 0, z.motor_z + 4.0), up, 6.5, z.plate0 - z.motor_z - 3.9)
     plate -= box(-1.65, 1.65, -2.65, 2.65, 0, z.motor_z + 9) ^ cyl((0, 0, 0), up, 2.7, 60)
     b.printed("plate", "plate", plate, 8, [(0, 0, 60)], DARKM, dn)
 
@@ -224,7 +226,7 @@ def build(s: RigSpec | None = None) -> Machine:
     inner_arm -= union(cyl((u, t, 0), up, CM3, 200) + cyl((u, t, w1 - 3), up, HM3, 20) for u, t in laps) + union(cyl((u, t, 0), up, CM3, 200) for u, t in cws)
     caps = [(12 * math.cos(t), 12 * math.sin(t)) for t in (math.radians(90), math.radians(210), math.radians(330))]
     jw = -z.yi + 12.5; inner_arm -= union(cyl((u, t, jw - 1), up, PM3, 11) for u, t in caps)
-    b.printed("inner_arm", "arm", arm(inner_arm), 14, [(0, -70, 0)], s.color_arm, (0, 1, 0))
+    b.printed("inner_arm", "arm", arm(inner_arm), 12, [(0, -70, 0)], s.color_arm, (0, 1, 0))
     cap = hull(cyl((0, 0, -z.yi + .8), up, 25.8, 5.6, seg=96), cyl((0, 0, jw - .02), up, 26.4 - (12.5 - 6.5) - .1, .01, seg=96))
     cap -= union(cyl((u, t, 0), up, CM3, 200) + cyl((u, t, 0), up, HM3, jw - 5.0) for u, t in caps)
     b.printed("arm_cap", "arm", arm(cap), 15, [(0, 60, 0)], s.color_accent, (0, -1, 0))
@@ -258,14 +260,14 @@ def build(s: RigSpec | None = None) -> Machine:
     for k, (u, t) in enumerate(crs): b.screw(f"scr_cradle_{k}", "arm", "M3x12", aw(u, t, o1b - 2.6), (0, 1, 0), ("outer_arm", "cradle"), 17, "holds the phone cradle")
     pw = 72.0; j = tl + pw + .4                                                                          # jaw drawn for a 72 mm phone
     jaw = box(bp0 - 5.2, bp0 - .2, 12, j + 4, c0 + 3, c0 + 55) + box(bp0 - 5.2, U + 17.5, j, j + 4, c0 + 3, c0 + 55) + box(U + 14.6, U + 17.5, j - 3.5, j + 4, c0 + 3, c0 + 55)
-    for w in jy: jaw -= put(hull(cyl((0, 0, -30), up, CM3, 60), cyl((0, 21, -30), up, CM3, 60)), frame((bp0, 22, w), (0, 0, 1), (1, 0, 0)))
+    for w in jy: jaw -= put(hull(cyl((0, 0, -30), up, CM3, 60), cyl((0, 21, -30), up, CM3, 60)), frame((bp0, 37.5, w), (0, 0, 1), (1, 0, 0)))
     b.printed("jaw", "arm", arm(jaw), 18, [tuple(40 * et)], s.color_accent, (0, 1, 0))
     for k, w in enumerate(jy):
         b.add(f"nut_{k}", "bought", "arm", arm(put(ext(CS.circle(5.5 / math.sqrt(3), 6), 0, 2.4) - cyl((0, 0, -1), up, 1.45, 9), frame((bp1 - 2.45, 30, w), (0, 0, 1), (1, 0, 0)))), 18 - 1, [tuple(40 * er)], STEEL, part="nut_m3", look="metal", note="lets the phone jaw be clamped")
         b.screw(f"scr_jaw_{k}", "arm", "M3x10", aw(bp0 - 5.2, 30, w), tuple(er), ("jaw", f"nut_{k}"), 18, "clamps the jaw at your phone's width")
     ph = put(prism(rrect(pw, 150, 10), 0, 8.5, 1, 1), frame((U, tl + pw / 2 + .1, 58), (0, 1, 0), (1, 0, 0))); lens = cyl((U - .0, 0, 0), (1, 0, 0), 6, .2)
     ph = ph - cyl((U - 1, 0, 0), (1, 0, 0), 7, 1.6); scr_ = put(prism(rrect(pw - 5, 145, 8), 8.4, 8.6), frame((U, tl + pw / 2 + .1, 58), (0, 1, 0), (1, 0, 0)))
-    b.add("phone", "bought", "arm", arm(ph), 19, [tuple(60 * er)], "#2b2d33", mass_g=s.phone_g, look="glass", note="your own phone, 65 to 85 mm wide", visual=[(tm(arm(ph)), "#2b2d33", "metal"), (tm(arm(scr_)), "#0a0b0d", "glass"), (tm(arm(cyl((U + .8, 0, 0), (1, 0, 0), 5.5, .6))), "#0a0b0d", "glass")])
+    b.add("phone", "bought", "arm", arm(ph), 19, [(0, 170, 0)], "#2b2d33", mass_g=s.phone_g, look="glass", note="your own phone, 65 to 85 mm wide", visual=[(tm(arm(ph)), "#2b2d33", "metal"), (tm(arm(scr_)), "#0a0b0d", "glass"), (tm(arm(cyl((U + .8, 0, 0), (1, 0, 0), 5.5, .6))), "#0a0b0d", "glass")])
     swb = box(-10.5, 10.5, -7.5, 7.5, 0, 2) + box(-9.4, 9.4, -6.4, 6.4, -16, 0) + box(-7, -6, -2.5, 2.5, -24, -16) + box(6, 7, -2.5, 2.5, -24, -16)
     b.add("switch", "bought", "base", put(swb, TS), 4, [tuple(30 * TS[:3, 2])], "#1b1d22", part="switch", note="switch on and the scan starts",
           visual=[(tm(put(swb, TS)), "#1b1d22", "plastic"), (tm(put(hull(box(-8, 8, -5.5, 5.5, 1.9, 2.1), box(4, 8, -5.5, 5.5, 2, 4)), TS)), s.color_accent, "plastic")])
@@ -318,7 +320,9 @@ def describe(s, z, b, A):
     m.meta = dict(accent=s.color_accent, fixed_base=True, walks=False, rig=dict(low=s.low, high=s.high, mid=z.mid, heights=s.heights, photos=s.photos, lens_r=s.lens_r),
                   camera=dict(link="arm", design=R3.tolist(), plate=Pl.tolist(), focus_mm=s.lens_r - 30), gears=dict(driver="pinion", driven="arm", ratio=RATIO, teeth=(Z1, Z2), module=MOD),
                   held_by={**{f"foot_{k}": "its own glue" for k in range(4)}, "board": "a snug frame and foam tape", "driver": "a snug frame and foam tape", "switch": "its own spring clips", "plate": "its weight, on the motor's flat shaft",
-                           **{f"{a}_{k}": "the plate above it" for k in range(3) for a in ("roller", "axle")}, "phone": "lip, jaw and its own weight", "shot": "the closed drum"},
+                           **{f"{a}_{k}": "the plate above it" for k in range(3) for a in ("roller", "axle")}, "phone": "lip, jaw and its own weight", "shot": "the closed drum", "motor_shaft": "it is part of the motor"},
+                  subassemblies=dict(electronics=dict(items=["lid", "board", "driver"], step=5, insert=[(0, 0, -60)]),
+                                     arm=dict(items=["inner_arm", "drum", "drum_lid", "shot", *(f"scr_drum_{k}" for k in range(3)), *(f"scr_drumlid_{k}" for k in range(3))], step=14, insert=[(0, -70, 0)])),
                   remove={}, tools=["Phillips screwdrivers PH0, PH1", "Soldering iron, heat-shrink tube, foam tape", "Kitchen scale for the steel shot", "Two desk lamps, each with a sheet of baking paper over the shade", "Printer for the marker sheet (machines/rig/mat_to_print.pdf, at 100%) and a ruler to check it"],
                   warnings=["The arm falls if the drum is empty and the phone is in. Fill the drum first, put the phone in last.", "Keep fingers out of the gear at the side while it runs."],
                   after=AFTER)
@@ -353,7 +357,7 @@ STEPS = [
     (16, "Outer arm", "Lay the outer arm against the inner one and join them with three M3x12."),
     (17, "Phone cradle", "Push the two nuts into the cradle. Screw it to the end of the arm with two M3x12."),
     (18, "Jaw", "Slide the jaw on from above and start two M3x10 screws into the nuts. Leave them loose."),
-    (19, "Phone", "Lay the phone in with its camera at the free end and the screen facing you. Push the jaw down and tighten it."),
+    (19, "Phone", "Slide the phone in from the free side, camera end last, screen facing you. Push the jaw down on it and tighten the two screws. From now on you only slide the phone in and out."),
 ]
 AFTER = [("How much steel shot", "Phone 170 g: 430 g of shot. Phone 200 g: 490 g. Phone 240 g: 570 g. Phone 280 g: 650 g. Check: with the power off, the arm should stay where you leave it, or sink slowly."),
          ("Print the marker sheet", "Print it at 100%, cut it out and lay it on the plate. Measure the printed 100 mm line with a ruler. If it is not 100 mm, type what you measured into the rebuild tool: a 1% wrong print makes a 1% wrong model."),

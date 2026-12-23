@@ -7,7 +7,7 @@
               First over all depths at half size, then at full size close to the surface found so far, which also tilts the windows with it.
 4. fuse()     depths that at least two other photos confirm are averaged in a voxel grid (signed distance); the surface is where it crosses 0.
 The object stands on the sheet, so the grid is closed there with a flat foot at z = 0.
-`uv run --no-sync --with opencv-contrib-python python -m machines.rig.rebuild.dense <photos> <out>`"""
+`uv run --no-sync --with opencv-contrib-python python -m machines.rig.rebuild.dense <photos> <out> [length in mm of the printed 100 mm line]`"""
 from __future__ import annotations
 import json, os, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -245,7 +245,7 @@ def surface_net(g):
     V[:, 2] = np.where(V[:, 2] < h * .6, 0, V[:, 2]); m = trimesh.Trimesh(V, np.vstack(F), process=False); return m
 
 
-def run(photos, out):
+def run(photos, out, line=100.0):
     t0 = time.time(); photos, out = Path(photos), Path(out); seen = json.loads((out / "markers.json").read_text()); log = dict(method="cpu", photos_given=len(list(photos.glob("*.jpg")))); T = lambda: round(time.time() - t0)
     names, P, f, k1, c, pts = bundle(photos, seen, log); log["s_poses"] = T(); nb = near(P, 6, 38, 6); nb = np.array([x + [-1] * (6 - len(x)) for x in nb]); w = out / "dense"; w.mkdir(exist_ok=True); path = str(w / "scene.npz"); np.savez(path, photos=str(photos), names=np.array(names), P=P, f=f, k1=k1, c=c, nb=nb, pts=pts)
     with ProcessPoolExecutor(JOBS, mp_context=get_context("spawn")) as ex:
@@ -254,7 +254,10 @@ def run(photos, out):
         g = tidy(fuse(D, S, K, P, 1.0, 3.0), 1.0); surface_net(g).export(out / "rough.ply")
         for reach, step, win, h, tol, blur in ((2.0, .2, 11, .6, .8, .8), (.8, .1, 9, .4, .4, .6)):
             np.savez(w / "grid.npz", sdf=g[0], lo=g[1], h=g[2]); got = list(ex.map(fine, [(path, k, reach, step, win) for k in range(len(names))])); D, S, K = load("d1", tol); g = tidy(fuse(D, S, K, P, h, 1.5, g), blur); print(f"{T()} s: within {reach} mm, {np.mean(got):.0%} of the surface pixels measured", flush=True)
-    m = surface_net(g); m.export(out / "rebuilt.ply"); log.update(faces=len(m.faces), watertight=bool(m.is_watertight), mm_per_unit=1.0, scale_uncertainty_pct=round(abs(log["scale_from_free_markers"] - 1) * 100, 4), s_total=T(), jobs=JOBS); (out / "scale.json").write_text(json.dumps(log, indent=1)); print(log); return m
+    m = surface_net(g); m.apply_scale(line / 100); m.export(out / "rebuilt.ply"); log.update(faces=len(m.faces), watertight=bool(m.is_watertight), mm_per_unit=1.0, printed_line_mm=line, scale_uncertainty_pct=round(abs(log["scale_from_free_markers"] - 1) * 100, 4), s_total=T(), jobs=JOBS); (out / "scale.json").write_text(json.dumps(log, indent=1)); print(log); return m
 
 
-if __name__ == "__main__": run(sys.argv[1], sys.argv[2])
+if __name__ == "__main__":
+    a = sys.argv
+    if not (Path(a[2]) / "markers.json").exists(): from .mask import run as mask; mask(a[1], a[2])
+    run(a[1], a[2], float(a[3]) if len(a) > 3 else 100.0)
