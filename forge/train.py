@@ -167,7 +167,7 @@ def default_servo(n, meta, rng, dt, k):
 
 
 # ---------------------------------------------------------------- environment
-DR = dict(friction=(.45, 1.1), mass=(.85, 1.15), payload=(-.05, .15), com=.005, 
+DR = dict(friction=(.4, 1.1), mass=(.85, 1.15), payload=(-.05, .15), com=.005, 
           delay=(0., .02), tilt_deg=4., push_dv=.12, push_every=(1.5, 4.), v_bus=(4.7, 5.2), horn=.035, imu_tilt=.03, gyro_noise=.05, grav_noise=.02, gyro_bias=.02)
 
 

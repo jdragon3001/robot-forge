@@ -93,33 +93,56 @@ check("supply sag", many.v < one.v - 0.5 and b[0] < 0.85 * a[0]
       f"1 stalled {one.v:.2f} V, 8 stalled {many.v:.2f} V at {total:.2f} A; "
       f"torque each {a[0]:.3f} -> {b[0]:.3f} N m")
 
-# 3. Backlash: wiggle an unpowered horn with less torque than gear friction can hold
-play = {}
-for deg in (0.0, 1.0, 3.0):
+# 3. Backlash, measured as on a bench: press an unpowered horn slowly each way with less torque than gear friction
+#    can hold. Two rig effects are kept out, as neither is gear play: a sudden push arrives at the far tooth with
+#    speed and drives the gears on, and MuJoCo's default friction is soft and creeps under a steady load.
+#    So the load is ramped and this rig's friction is stiff; the creep of the default is measured by itself below.
+def free_play(deg, stiff=True, load=0.008):
     rig, x = Rig(replace(MG90S, backlash=deg * DEG)), []
-    for load in (0.008, -0.008, 0.008, -0.008):
-        rig.run(0.0, 0.3, load, x, v_bus=0.0)
-    play[deg] = np.ptp(x) / DEG
+    if stiff:
+        rig.m.dof_solref[:], rig.m.dof_solimp[:] = (0.004, 1), (0.99, 0.999, 0.001, 0.5, 2)
+    last = 0.0
+    for end in (load, -load, load, -load):
+        for f in np.linspace(last, end, 100):
+            rig.run(0.0, 0.01, f, x, v_bus=0.0)
+        rig.run(0.0, 0.2, end, x, v_bus=0.0)
+        last = end
+    return np.ptp(x[len(x) // 4:]) / DEG, abs(x[-1] - x[-1 - round(0.1 / DT)]) / DEG / 0.1
+
+
+play = {d: free_play(d)[0] for d in (0.0, 1.0, 3.0)}
 check("backlash", play[0.0] < 0.1 and all(abs(play[d] - d) < 0.2 for d in (1.0, 3.0)),
       ", ".join(f"set {k} deg -> {v:.2f} deg free play" for k, v in play.items()))
+creep = free_play(0.0, stiff=False)[1]
+check("unpowered creep", creep < 2.0, f"{creep:.2f} deg/s at 0.008 N m with MuJoCo's default soft friction "
+      "(a real gear train holds still; a powered servo corrects it)")
 
-# 4. Heating: hold against a load it cannot move, then rest
+# 4. Heat. No published test times a stalled MG90S to burn-out. What was measured (research/servo.md): one MG90S died
+#    after about 15 min of swinging half its maximum torque, so a full stall must reach the winding limit sooner;
+#    and swinging 0.083 N m for an hour brought 9 g housings to a little over 40 C.
 rig = Rig(MG90S, 1.0, 5.0)
 rig.m.jnt_limited[0], rig.m.jnt_range[0] = 1, (-0.02, 2.0)
-temps, frac, hot = [], 0.0, None
-for sec in range(180):
+temps, frac = [], 0.0
+for sec in range(900):
     rig.run(60 * DEG, 1.0)
     temps.append(rig.bank.temperature[0])
     frac = max(frac, rig.bank.stall_fraction[0])
-    if hot is None and rig.bank.overheated[0]:
-        hot = sec + 1
-late = rig.bank.current[0]
+    if rig.bank.overheated[0]:
+        break
+hot, late = len(temps), rig.bank.current[0]
 rig.run(-0.02, 180.0)
-check("stall heating", temps[9] > 40 and hot is not None and frac > 0.95
+check("stall heating", rig.bank.t_max[0] <= max(temps) and temps[9] > 40 and hot < 900 and frac > 0.95
       and late < 0.9 * MG90S.stall_current(5.0) and rig.bank.temperature[0] < temps[-1] - 30,
-      f"{temps[9]:.0f} C at 10 s, {temps[59]:.0f} C at 60 s, passes {MG90S.t_max:.0f} C at {hot} s, "
+      f"{temps[9]:.0f} C at 10 s, {temps[59]:.0f} C at 60 s, reaches {MG90S.t_max:.0f} C after {hot} s, "
       f"stall current {MG90S.stall_current(5.0):.2f} -> {late:.2f} A; "
       f"{rig.bank.temperature[0]:.0f} C after 180 s rest")
+rig, watts, n = Rig(MG90S, 0.0, 5.0, q0=-80 * DEG), 0.0, 0
+for k in range(10):                                   # weight on a pulley: the same torque at every angle
+    for _ in range(round(2.0 / DT)):
+        rig.run(80 * DEG * (-1) ** k, DT, -0.083)
+        watts, n = watts + float(rig.bank._im[0] ** 2 * rig.bank.R[0] * rig.bank.i_gain[0]), n + 1
+house = 25 + watts / n * MG90S.r_case_air
+check("housing under 0.083 N m", 35 < house < 60, f"settles at {house:.0f} C, measured: a little over 40 C")
 
 # 5. Command timing: nothing may move before the pulse has been read and acted on
 rig, x = Rig(replace(MG90S, command_delay=0.008)), []

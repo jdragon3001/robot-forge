@@ -119,16 +119,50 @@ def driver_channel_d(size, head="pan"):
 
 
 # --- mass --------------------------------------------------------------------
-DENSITY = {"PLA": 1.24, "PETG": 1.25}   # [TDS]. Orca presets say 1.26 (Bambu PLA Basic), 1.25 (Bambu PETG), 1.27 (generic PETG)
+DENSITY = {"PLA": 1.24, "PETG": 1.25}   # [TDS]
+ORCA_DENSITY = {"PLA": 1.26, "PETG": 1.25}   # [ORCA] Bambu PLA Basic, PETG Basic; used for mass so it matches the slicer
 
 
-def printed_mass_g(mesh, material="PLA", walls=WALL_LOOPS, infill=INFILL):
-    """Grams of a printed part: solid skin (walls, top, bottom) plus sparse core. mesh is a trimesh in mm.
-    Skin thickness ~ walls*0.45 at the sides and 0.6-1.0 at floors; thin parts come out fully solid."""
-    V, A = abs(mesh.volume), mesh.area
+FLOW = {"PLA": 0.98, "PETG": 0.95}      # [ORCA] filament_flow_ratio: less plastic than the drawn volume
+MIN_SPARSE_AREA = 15.0                  # [ORCA] smaller infill islands are printed solid
+_mass = {}
+
+
+def printed_mass_g(mesh, material="PLA", walls=WALL_LOOPS, infill=INFILL, up=(0, 0, 1)):
+    """Grams of a printed part without support or brim: the slicer's own logic on every layer. The wall band and
+    whatever lies under 5 / over 3 layers is solid, the rest is sparse. mesh is a trimesh in mm, printed with `up` up.
+    Falls back to a volume and area formula when the mesh is not a clean solid. Accuracy: research/print.md."""
+    key = (hash(mesh), material, walls, infill, tuple(up))
+    if key not in _mass:
+        v = _solid_volume(mesh, walls, infill, up)
+        _mass[key] = 0.0 if v is None else ORCA_DENSITY[material] * FLOW[material] * v / 1000
+    return _mass[key]
+
+
+def _solid_volume(mesh, walls, infill, up):
+    """mm3 of plastic drawn."""
+    import manifold3d as mf, numpy as np, trimesh
     t = LINE_OUTER + (walls - 1) * LINE_INNER
-    skin = min(V, A * t * max(0.0, 1 - A * t / (4 * V)) if A * t < 2 * V else V)   # shrinking-core correction
-    return DENSITY[material] * (skin + infill * (V - skin)) / 1000
+    m = mesh.copy(); m.apply_transform(trimesh.geometry.align_vectors(np.asarray(up, float), (0, 0, 1)))
+    m.merge_vertices()
+    try: man = mf.Manifold(mf.Mesh(np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.uint32))); good = man.status() == mf.Error.NoError and man.volume() > 0
+    except Exception: good = False
+    if not good:
+        V, A = abs(mesh.volume), mesh.area
+        if V == 0: return 0.0
+        solid = V * (1 - max(0.0, 1 - A * t / V / 2) ** 2)
+        return solid + infill * (V - solid)
+    z0, z1 = m.bounds[:, 2]; n = max(1, round((z1 - z0) / LAYER_HEIGHT)); h = (z1 - z0) / n
+    S = [man.slice(float(z0 + (i + .5) * h)) for i in range(n)]; total = 0.0
+    for i, s in enumerate(S):
+        a = s.area(); total += a * h
+        if i < BOTTOM_LAYERS or i >= n - TOP_LAYERS or a < MIN_SPARSE_AREA: continue
+        core = s.offset(-t, mf.JoinType.Miter)
+        for k in (*range(i - BOTTOM_LAYERS, i), *range(i + 1, i + TOP_LAYERS + 1)):
+            if core.is_empty(): break
+            core = core ^ S[k]
+        total -= (1 - infill) * h * sum(x for x in (c.area() for c in core.decompose()) if x >= MIN_SPARSE_AREA)
+    return total
 
 
 # --- screwdrivers a hobbyist owns: shaft and handle envelope, mm ---------------------------------------------
