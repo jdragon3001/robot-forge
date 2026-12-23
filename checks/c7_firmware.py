@@ -5,7 +5,7 @@ simulation's controller (under 0.5 deg) and walks the MuJoCo robot; and a wrong 
 
 Without names: every machine with a trained walk (or the bench walker if there is none), every lamp, and 'glow', a lamp with a light ring. --native uses a build of the same source for this computer, not the chip."""
 import json, subprocess, sys, time
-sys.path.insert(0, ".")
+sys.path.insert(0, "."); sys.stdout.reconfigure(line_buffering=True)
 from pathlib import Path
 import numpy as np
 from forge import firmware as fw, hil, mjcf, train

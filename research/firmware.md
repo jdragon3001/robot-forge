@@ -32,7 +32,7 @@ Do steps 1 to 5 with no horn on any servo. The legs cannot swing if they are not
 **Wi-Fi.** The name and password are on the robot's screen for the first 20 s; `wifi` on USB prints them.
 
 ## Bodies that stay put (lamp family)
-- **Alone**, it looks around: a random point within 80 % of its joints' range, the middle most often, or (one time in three) a small tilt; smooth start and stop, 0.7 rad/s at most, then 1.2 to 5 s still. The eyes set off before the head and blink as it starts. It begins 20 s after power-on, 6 s after the pad is let go, 8 s after a pose button. "Look around" on the page switches this off.
+- **Alone**, it looks around: a random point within 80 % of its joints' range, the middle most often, or (one time in three) a small tilt; smooth start and stop, 0.7 rad/s at most, then 0.8 to 3.8 s still. The eyes set off before the head and blink as it starts. It begins 20 s after power-on, 6 s after the pad is let go, 8 s after a pose button. "Look around" on the page switches this off.
 - **Centre and sleep** last until Wake or another button, so nothing turns while a horn goes on.
 - **The pad** points the head: its edge is the end of the joint. Right is the robot's own right, as in the guide and on the pose buttons.
 - **Light ring** (SK6812 RGBW, warm white channel only): 1.5 s fade, slider, on/off, remembered after a power cut. Full brightness is level 245 of 255, which by the part record (18 mA per LED, 12 mA for the ring's chips) stays at its 0.22 A.

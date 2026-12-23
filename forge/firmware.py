@@ -240,7 +240,7 @@ def main():
     d, pins = generate(m, out, chip, c); print(d); [print(" note:", n) for n in pins["notes"]]
     if c is None and m.meta.get("walks", True): print(" note: no build/policy.json yet, so this build poses but does not walk")
     if o.no_compile: return
-    s = compile(d, chip); s.update(chip=chip, core=CORE, walks=c is not None); (out / "size.json").write_text(json.dumps(s, indent=1))
+    s = compile(d, chip); s.update(chip=chip, core=CORE, walks=c is not None); (out / "size.json").write_text(json.dumps({**s, "bin": os.path.relpath(s["bin"], out)}, indent=1))
     print(f"{chip}: flash {s['flash'] / 1024:.0f} of {s['flash_max'] / 1024:.0f} KB ({100 * s['flash'] / s['flash_max']:.0f}%), RAM {s['ram'] / 1024:.0f} of {s['ram_max'] / 1024:.0f} KB, {s['warnings']} warnings in our code\n{s['bin']}")
     if o.upload:
         r = _cli("upload", "-p", o.upload, "--fqbn", BOARDS[chip]["fqbn"], "--input-dir", str(Path(s["bin"]).parent), str(STAGE / chip / "robot")); print(r.stdout[-600:] + r.stderr[-600:]); sys.exit(r.returncode)

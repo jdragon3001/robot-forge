@@ -76,11 +76,12 @@ static void life_look(Brain &b) {            // choose the next thing to look at
   bool small = brain_rand(b) < .35f; float far = 0;
   for (int k = 0; k < 2; k++) {
     const JointCfg &c = JOINT[LJ[k]]; float q = b.q[LJ[k]], r = brain_rand(b) + brain_rand(b) - 1;     // r: -1..1, the middle most often
+    if (!small && !k && r * q > 0 && brain_rand(b) < .7f) r = -r;          // not for ever on one side
     float to = small ? q + r * (k ? .2f : .1f) : r * .8f * (r > 0 ? c.hi : -c.lo);
     b.l_from[k] = q; b.l_to[k] = clampf(to, c.lo * .8f, c.hi * .8f); far = fmaxf(far, fabsf(b.l_to[k] - q));
   }
   float s = 1.875f * far / LIFE_RATE; b.l_len = (int)((s < .6f ? .6f : s) / TICK); b.l_n = 0; b.looks++;
-  b.rest = 60 + (int)(190 * brain_rand(b));   // then stay 1.2 to 5 s
+  b.rest = 40 + (int)(150 * brain_rand(b));   // then stay 0.8 to 3.8 s
 }
 #endif
 static void brain_start(Brain &b) {          // wake up standing, one servo after another
