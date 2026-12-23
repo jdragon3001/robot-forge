@@ -168,7 +168,7 @@ function parts(app, box) {
 }
 
 // ------------------------------------------------------------------ New idea
-const STAGES = [['brief', 'Idea'], ['cad', 'Parts'], ['checks', 'Checks'], ['sim', 'Physics'], ['walk', 'Walking'], ['guide', 'Guide']];
+const STAGES = [['brief', 'Idea'], ['cad', 'Parts'], ['checks', 'Checks'], ['sim', 'Physics'], ['walk', 'Walking'], ['print', 'Print files'], ['guide', 'Guide']];
 function idea(app, box) {
   const m = app.machine; let e = SHOW.e, spin = 0, dead = false, running = false, reader = null, t0 = 0, clock = null; m?.home(); app.rig.shiftGoal = [-.21, .04]; if (m) { app.rig.frame(); app.face.rest('look'); } const pane = h('section.idea'); box.append(pane);
   const ask = (say = '', err) => {

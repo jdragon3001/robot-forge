@@ -176,6 +176,7 @@ def make(idea, minutes=3.0, offline=False):
         else: say("walk", "ok", "Walked 1 m in {} of {} tries on random floors".format(walked.get("ok_n", walked.get("successes", "?")), walked.get("n", "?")), walk=walked)
         rep["power"] = __import__("forge.power", fromlist=["write"]).write(m)
     if m.meta.get("fast_final", True): rep["fit"] = check(m, quick=False)["fit"]
+    rep["plates"] = prints(m)
     from . import guide; _, gbad = guide.write(m); say("guide", "warn" if gbad else "ok", "; ".join(gbad) or "Parts list and assembly guide written")
     if brief["budget_usd"]:                                        # the form was filled in before anything had a price
         share, till = rep["bom"]["share_usd"], rep["bom"]["checkout_usd"]
@@ -184,11 +185,22 @@ def make(idea, minutes=3.0, offline=False):
                 w.update(met="yes" if till <= brief["budget_usd"] else "partly" if share <= brief["budget_usd"] else "no",
                          how=f"This one uses ${share:.2f} of parts. The basket is ${till:.2f}, because many parts come in packs, before tax and shipping.")
         save(spec)
-    ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False
+    ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False and rep["plates"]["ok"] is not False
     (folder / "build/report.json").write_text(json.dumps(dict(ok=ok, seconds=round(time.time() - t0), brief=brief, **rep, walk=walked), indent=1, default=str))
     say("done", "ok" if ok else "warn", "Ready to look at" if ok else "First design is ready, with open problems listed", machine=name, ok=ok, seconds=round(time.time() - t0),
         cost=rep["bom"]["share_usd"], checkout=rep["bom"]["checkout_usd"])
     return 0 if ok else 1
+
+
+def prints(m):
+    """STL files and sliced plates in build/print. Without OrcaSlicer only the STL files."""
+    say("print", "start", "Laying the parts on the print bed")
+    try:
+        from .plates import write
+        r = write(m); t = r["totals"]
+        say("print", "ok" if r["ok"] else "warn", "; ".join(r["problems"]) or f'{t["parts"]} parts on {t["beds"]} beds, {t["grams"]:.0f} g, {t["hours"]:.1f} h'); return dict(ok=r["ok"], **t)
+    except Exception as e:                                         # the STL files are written before the slicer is called
+        say("print", "warn", f"Print files are there, but not sliced: {str(e)[:160]}"); return dict(ok=None, error=str(e)[:300])
 
 
 def again(name):
@@ -200,8 +212,8 @@ def again(name):
     t0 = time.time(); m = load(name); say("cad", "ok", f"{len(m.items)} pieces, {m.total_mass():.0f} g"); rep = check(m, quick=False)
     old = json.loads((folder / "build/report.json").read_text()) if (folder / "build/report.json").exists() else {}
     limit = (old.get("budget") or {}).get("limit"); rep["budget"] = dict(ok=not limit or rep["bom"]["share_usd"] <= limit, limit=limit, share=rep["bom"]["share_usd"])
-    export.write(m); mjcf.write(m); _, gbad = guide.write(m)
-    ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False
+    rep["plates"] = prints(m); export.write(m); mjcf.write(m); _, gbad = guide.write(m)
+    ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False and rep["plates"]["ok"] is not False
     if old: (folder / "build/report.json").write_text(json.dumps(old | dict(ok=ok, again_seconds=round(time.time() - t0)) | rep, indent=1, default=str))
     bad = [k for k in ("fit", "budget", "print") if rep[k]["ok"] is False] + [k for k in ("ok_converter", "ok_battery") if not rep["power"][k]] + gbad
     say("done", "ok" if ok else "warn", "Made again, everything fits" if ok else "Made again, with problems: " + "; ".join(bad), machine=name, ok=ok, seconds=round(time.time() - t0)); return 0 if ok else 1
