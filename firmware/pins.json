@@ -1,0 +1,6 @@
+{
+  "board": "Waveshare ESP32-S3-Zero (part esp32_s3_zero, chip esp32s3)",
+  "pins": {"fl_hip": 4, "fl_knee": 5, "fr_hip": 6, "fr_knee": 7, "rl_hip": 8, "rl_knee": 9, "rr_hip": 10, "rr_knee": 11, "neck": 2, "sda": 12, "scl": 13, "vbat": 1},
+  "free": [3, 43, 44],
+  "why": "Every pin is on the board's edge. GPIO3 is left alone because it is a strapping pin; 43 and 44 (marked TX, RX) stay free for a serial cable. vbat must be GPIO1-10: those are ADC1, and ADC2 (GPIO11-20) does not work while Wi-Fi is on. Battery + goes through 200k to GPIO1, and 100k from GPIO1 to ground: 8.4 V becomes 2.8 V, under the 3.1 V the ADC can read. Set Machine.meta['imu_axes'] to how the MPU-6050's printed arrows lie in the robot, e.g. '+x+y+z' when its X arrow points to the nose and its chip faces up."
+}

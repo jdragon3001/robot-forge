@@ -4,17 +4,19 @@ Records: `parts/*.yaml`. Prices are US dollars before tax and shipping. Each rec
 
 ## Verdict
 
-- One robot uses **$76.98** of parts, under $80, with $3.02 to spare. That leaves out the charger, wire, plugs and filament.
-- Buying it from nothing costs **$131.96**, or **$141.54** with the $9.58 charger, because small parts come in packs.
-- It needs **two** 5 A converters. One 5 A or one 8 A converter does not reach the 25% margin.
+- One robot costs **$74.55** with 180 g of filament at $20/kg, so $5.45 is left under $80. (`forge/bom.py` adds 10% filament waste: $74.91.) Charger, wire, plugs, tax and shipping are not in it.
+- Buying it from nothing costs **$126.64**, or **$139.54** with the $12.90 charger, because small parts come in packs.
+- Power is split: an 8 A converter for the 8 leg servos and a small one for the brain, screen, IMU and neck servo. Both pass the 25% rule, both narrowly.
+- **The pack must not go below 7.0 V under load.** The 8 A converter is specified from 7 V in, not 6 V.
 
 ## The stack
 
 | Part | Qty | This robot, $ | Checkout, $ |
 | --- | --- | --- | --- |
-| MG90S servo (10-pack) | 9 | 26.10 | 28.99 |
+| MG90S servo, Waveshare | 9 | 23.31 | 23.31 |
 | Waveshare ESP32-S3-Zero | 1 | 5.49 | 5.49 |
-| Hobbywing UBEC 5A V2-Air | 2 | 27.98 | 27.98 |
+| ZTW UBEC 8A G2 (`bec_8a`) | 1 | 18.79 | 18.79 |
+| SparkFun BabyBuck 5 V (`buck_mini`) | 1 | 5.95 | 5.95 |
 | TATTU 2S 450 mAh, XT30 | 1 | 7.22 | 7.22 |
 | 0.96 in OLED (5-pack) | 1 | 3.00 | 14.99 |
 | MPU-6050 board (3-pack) | 1 | 2.70 | 8.09 |
@@ -23,9 +25,12 @@ Records: `parts/*.yaml`. Prices are US dollars before tax and shipping. Each rec
 | M2 self-tapping kit: 18 of M2x8, 9 of M2x6 | 27 | 0.38 | 8.25 |
 | M3 kit: 12 of M3x10, 12 nuts | 24 | 0.74 | 12.99 |
 | Rubber feet (100-pack) | 4 | 0.20 | 4.99 |
-| **Total** | | **76.98** | **131.96** |
+| Filament, 180 g | | 3.60 | 3.60 |
+| **Total** | | **74.55** | **126.64** |
 
-Screw counts are a typical guess; the machine's own shopping list has the real ones. The ESP32 is $11.51 on Amazon if you do not want to wait for Waveshare's shipping: the share becomes $83.00, over the limit. Leaving out the IMU, which walking by a fixed gait does not need, makes that $80.30, still 30 cents over.
+Screw counts are a typical guess; the machine's own shopping list has the real ones. A whole 1 kg spool at checkout would add $16.40.
+
+Waveshare ships from abroad and its shipping cost was not visible. With the servos and ESP32 from Amazon instead ($28.99 for ten, $11.51), one robot costs $83.36: over $80.
 
 **No PCA9685.** The ESP32-S3 has 12 MCPWM outputs (Espressif FAQ, read 23 Dec) and 13 GPIO on its edges, enough for 9 servos and I2C. It has only 8 LEDC channels, so the usual Arduino servo code stops at 8.
 
@@ -35,16 +40,30 @@ At 5 V: servo 0.77 A stalled (data sheet 0.75 A at 4.8 V and 0.86 A at 6 V; a sh
 
 | Load | Worst, A | With 25%, A | Supply, A | |
 | --- | --- | --- | --- | --- |
-| Whole robot | 9 x 0.77 + 0.374 = 7.30 | 9.13 | 2 x 5 = 10 | passes |
-| Converter A: 5 servos | 3.85 | 4.81 | 5 | passes |
-| Converter B: 4 servos and boards | 3.45 | 4.32 | 5 | passes |
-| Battery at 6.6 V, converter 88% efficient | 6.29 | 7.86 | 11 (derated) | passes |
+| `bec_8a`: 8 leg servos | 6.16 | 7.70 | 8 continuous | passes, 0.3 A spare |
+| `buck_mini`: neck servo and boards | 1.14 | 1.43 | 1.5 without a heatsink | passes, 0.07 A spare |
+| Battery at 7.0 V, converters 88% efficient | 5.93 | 7.41 | 11 (derated) | passes |
 
-- The margin on converter A is thin. If all five servos were 10% worse than the data sheet, they would need 5.16 A with margin, so it would miss by 0.16 A. The converter also carries 15 A peaks.
-- One ZTW 8A converter ($18.79) saves $9.19 and 28 g. It covers a full stall 1.10 times, not 1.25.
-- At 6 V each servo stalls at 0.86 A and converter A would need 5.38 A: stay at 5 V.
+- **The 8 A is a continuous rating by two shops' words** ("8A continuous, 15A peak"). Neither says what cooling that needs, and the maker's own data sheet was not found. Test it warm.
+- SparkFun calls the BabyBuck a 3 A board with cooling, but tells users to stay under 1.5 A with no heatsink. A stick-on heatsink raises that to about 2.5 A.
+- **Low battery:** no dropout figure is published for either converter. The BabyBuck is specified for 5 V out from 6.0 V in, and cuts in and out below that. The ZTW is specified from 7.0 V. Stop the legs at 7.0 V measured under load.
+- If all eight leg servos were 10% worse than the data sheet, they would need 8.47 A with margin and 6.78 A without.
+- At 6 V each servo stalls at 0.86 A and the legs would need 8.6 A: stay at 5 V.
 - The battery's 75C label would mean 34 A. We count 11 A. Battery and stall figures need a bench test.
-- Walking all the time at 0.25 A a servo gives about 11 minutes from 450 mAh (80% used).
+- Walking all the time at 0.25 A a servo gives about 11 minutes from 450 mAh (80% used), less with the 7.0 V stop.
+
+## Sesame
+
+- **Its own pack cannot meet the all-stalled rule.** Bambu's 14500 pack is limited to 3 A continuous. Eight stalled servos and the board draw about 5.6 A from it, 7.0 A with margin. Its protection trips only near 20 A.
+- The XH plug pair we found has 26 AWG wire, good for about 2 A: use 22 AWG pigtails.
+- Records now exist for every extra it lists, its S2 Mini and its battery. Still without a record: the 5 x 7 cm perfboard and its pin headers.
+
+## Links
+
+- 65 links tried on 23 Dec: 54 opened, 11 blocked by the shop, 0 dead.
+- Of the 12 seen only in search results, 6 now point to pages we opened (servo, charger, both NEMA 17 motors, 28BYJ-48 and its board).
+- Four opened but showed our reader no price: 608 bearing, shutter, rubber feet, 50 mm ball.
+- Two are blocked: the capacitor and the omni wheel. So are two new ones, M2.5x5 screws and cable ties. Open these by hand before buying.
 
 ## Conflicts CAD must allow for
 
@@ -65,4 +84,4 @@ At 5 V: servo 0.77 A stalled (data sheet 0.75 A at 4.8 V and 0.86 A at 6 V; a sh
 - **MG90S centre screw:** M2.5 is cited most, M2 also. Use the one in the bag.
 - **Single horn arm length** (17 mm) and every size listed under `assumed` have no source.
 - **Hole in plastic for the M3 insert:** the shop table says 4.0 mm, `forge/rules.py` uses 4.2 mm in CAD. A test hole decides.
-- **Charger:** about 0.8 A into 450 mAh is 1.8C, faster than the usual 1C.
+- **Charger:** 0.85 A into 450 mAh is 1.9C, faster than the usual 1C.

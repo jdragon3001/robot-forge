@@ -29,7 +29,7 @@ def settings():
     S.display_settings.display_device = "sRGB"
     S.view_settings.view_transform = "Standard" if GUIDE else "AgX"; S.view_settings.look = "None" if GUIDE else "AgX - Medium High Contrast"
     S.view_settings.exposure = JOB.get("exposure", 0)
-    w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]
+    w = bpy.data.worlds.get("w") or bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]
     bg.inputs[0].default_value = (1, 1, 1, 1) if GUIDE else (0.6, 0.75, 1, 1); bg.inputs[1].default_value = 0.75 if GUIDE else 0.0
 
 
@@ -148,7 +148,7 @@ def studio():
     fl.data.materials.append(m); fl.name = "floor"; no = bpy.data.collections.new("no floor"); no.objects.link(fl)
     for c in no.collection_objects: c.light_linking.link_state = "EXCLUDE"
     for nm in L: bpy.data.objects[nm].light_linking.receiver_collection = no      # lamps do not mirror in the floor, the robot does
-    if JOB["engine"] != "cycles":
+    if True:
         bpy.ops.object.lightprobe_add(type="PLANE", location=(0, 0, 0.0002)); p = bpy.context.object; p.scale = (30 * R,) * 3
     return hub, L, fl
 
@@ -179,10 +179,12 @@ def shot(s, obs, faces, hub, L, floor, cam):
     for m in bpy.data.materials:
         if m.node_tree and "layers" in m.node_tree.nodes: m.node_tree.nodes["layers"].outputs[0].default_value = s.get("layers", 0)
     prop(Z[f"{k}.rod"] if f"{k}.rod" in Z else None, F)
-    out = JOB["out"]; todo = [f for f in range(F) if not good(f"{out}/{k}_{f:04d}.png")]; todo = [f for f in todo if f in set(range(*s["range"]))] if s.get("range") else todo
+    if s.get("engine"): JOB["engine"], JOB["samples"] = s["engine"], s["samples"]; settings()      # one shot may ask for another engine
+    out = JOB["out"]; tag = s.get("tag", ""); import time; todo = [f for f in range(F) if not good(f"{out}/{k}{tag}_{f:04d}.png")]; todo = [f for f in todo if f in set(range(*s["range"]))] if s.get("range") else todo
     print(f"SHOT {k}: {len(todo)} of {F} frames to do", flush=True)
     for f in todo:
-        S.frame_set(f + 1); S.render.filepath = f"{out}/part_{os.getpid()}.png"; bpy.ops.render.render(write_still=True); os.replace(S.render.filepath, f"{out}/{k}_{f:04d}.png")
+        t0 = time.time(); S.frame_set(f + 1); S.render.filepath = f"{out}/part_{os.getpid()}.png"; bpy.ops.render.render(write_still=True); os.replace(S.render.filepath, f"{out}/{k}{tag}_{f:04d}.png")
+        if f == todo[0] or f % 30 == 0: print(f"FRAME {k}{tag} {f} {time.time() - t0:.2f} s", flush=True)
 
 
 def good(p): return os.path.exists(p) and os.path.getsize(p) > 0

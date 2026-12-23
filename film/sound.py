@@ -19,7 +19,7 @@ def servo(g):
 
 
 def snap(g):
-    t = T(0.16); f = 1 + 0.5 * (1 - g); x = 0.8 * np.sin(2 * np.pi * 640 * f * t) * np.exp(-t * 60) + 0.5 * np.sin(2 * np.pi * 1730 * f * t) * np.exp(-t * 95) + 0.7 * band(rng.standard_normal(len(t)), 1200, 7000) * np.exp(-t * 170) + 0.9 * g * np.sin(2 * np.pi * 120 * t) * np.exp(-t * 38)
+    t = T(0.16); f = (1 + 0.5 * (1 - g)) * rng.uniform(0.86, 1.16); g *= rng.uniform(0.6, 1.0); x = 0.8 * np.sin(2 * np.pi * 640 * f * t) * np.exp(-t * 60) + 0.5 * np.sin(2 * np.pi * 1730 * f * t) * np.exp(-t * 95) + 0.7 * band(rng.standard_normal(len(t)), 1200, 7000) * np.exp(-t * 170) + 0.9 * g * np.sin(2 * np.pi * 120 * t) * np.exp(-t * 38)
     return 0.20 * (0.4 + 0.6 * g) * x
 
 
@@ -61,8 +61,8 @@ def bed(s, cuts):
 def mix(path, seconds, events, cuts):
     n = int(seconds * SR); dry = np.zeros((n, 2)); near = {}
     for t, kind, g in sorted(events):
-        if t - near.get(kind, -9) < {"tick": 0.035, "snap": 0.03}.get(kind, 0): continue
+        if t - near.get(kind, -9) < {"tick": 0.055, "snap": 0.085}.get(kind, 0): continue
         near[kind] = t; x = KINDS[kind](g); a = int(max(t, 0) * SR); x = x[: max(0, n - a)]; pan = rng.uniform(0.35, 0.65); dry[a:a + len(x)] += x[:, None] * [np.cos(pan * np.pi / 2) * 1.4, np.sin(pan * np.pi / 2) * 1.4]
     tt = T(1.1); ir = rng.standard_normal((len(tt), 2)) * np.exp(-tt * 6.5)[:, None]; ir = np.stack([band(ir[:, c], 250, 5000) for c in (0, 1)], 1); ir /= np.sqrt((ir ** 2).sum(0))
-    wet = np.stack([fftconvolve(dry[:, c], ir[:, c])[:n] for c in (0, 1)], 1); y = bed(seconds, cuts) + dry + 0.22 * wet; y = np.tanh(y * 1.4) / 1.4; y *= min(1.0, 0.7 / np.abs(y).max())
+    wet = np.stack([fftconvolve(dry[:, c], ir[:, c])[:n] for c in (0, 1)], 1); y = bed(seconds, cuts) + dry + 0.22 * wet; y = np.tanh(y * 1.7) / 1.4; y *= min(1.0, 0.7 / np.abs(y).max())
     with wave.open(str(path), "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype("<i2").tobytes())

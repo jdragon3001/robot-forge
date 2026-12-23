@@ -22,10 +22,10 @@ holes: []
 pins: []
 price_usd: 0.0
 pack: null
-link: https://www.amazon.com/dp/B0BXKL5T9Q
+link: https://protosupplies.com/product/stepper-motor-with-uln2003a-driver-board/
 link_checked:
   date: '2026-12-23'
-  how: search_snippet
+  how: fetched
 alt_links: []
 sources:
   l:

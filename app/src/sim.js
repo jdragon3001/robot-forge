@@ -29,12 +29,12 @@ export class Sim {
   }
   makeWalker() {
     if (!this.free || this.feet.length !== 4) return null; const M = this.machine, p = M.policy;
-    const keys = !p && readGait(M.data.gait, this.names); if (keys) return new KeyWalker(keys, this.names, this.stand);
+    const keys = !p && readGait(M.data.gait, M.joints);
     let d = p?.format?.startsWith('robot-forge/walk') ? p : {untrained: true, neutral: this.stand, limits: this.lim, gait: {...START, freq: 1.5, sweep_f: .28, sweep_r: .28}, leg_phase: PHASES.trot, v_ref: .1, ctrl_hz: 50, yaw_hold: 2};
     if (d.joints && d.joints.join() !== this.names.join()) { console.warn('policy joints differ from the model, using the plain gait'); return null; }
     const {m, d: dat, mj} = this, chain = this.feet.map(g => { const out = []; let b = m.geom_bodyid[g]; while (b > 0 && b !== this.root) { this.names.forEach((_, k) => { if (m.jnt_bodyid[this.id(this.O.mjOBJ_JOINT, this.names[k])] === b) out.push(k); }); b = m.body_parentid[b]; } return out; });
     const foot = (q, f) => { mj.mj_resetData(m, dat); q.forEach((v, i) => { dat.qpos[this.qa[i]] = v; }); dat.qpos.set([0, 0, this.z0, 1, 0, 0, 0], this.rq); mj.mj_kinematics(m, dat); return [0, 1, 2].map(i => dat.geom_xpos[this.feet[f] * 3 + i]); };
-    const legs = findLegs(d.neutral, d.limits, this.feet, chain, foot); return legs && new GaitWalker(d, legs);
+    const legs = findLegs(d.neutral, d.limits, this.feet, chain, foot); const plain = legs && new GaitWalker(d, legs); return keys ? new KeyWalker(keys, this.names, this.stand, plain) : plain;
   }
   reset(at) {
     const {m, d, mj} = this, x = at?.x || 0, y = at?.y || 0, yaw = at?.yaw || 0; mj.mj_resetData(m, d); this.hold = null; this.want = {v: 0, w: 0}; this.cmd = {v: 0, w: 0}; this.poseT = null;

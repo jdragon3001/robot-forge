@@ -77,6 +77,28 @@ def qemu(merged_bin, chip, flash, extra=()):
     return Link([qemu_bin(), "-M", chip, "-display", "none", "-monitor", "none", "-serial", "stdio", "-drive", f"file={flash},if=mtd,format=raw", *extra], boots=True)
 
 
+def pwm_registers(trace, n):
+    """What the binary's PWM driver really wrote into the ESP32-S3's MCPWM and GPIO matrix registers, from QEMU's log of every register write.
+    Returns (pins, frames): the GPIO each of n outputs is routed to, and the pulse widths (us) after each tick's writes, 0 = held low."""
+    PWM, GPIO = (0x6001E000, 0x6002C000), 0x60004000; pins, width, forced, frames = {}, [0] * n, [True] * n, []
+    for l in open(trace, errors="replace"):
+        m = re.search(r"memory_region_ops_write .*?addr 0x([0-9a-f]+) value 0x([0-9a-f]+)", l)
+        if not m: continue
+        a, v = int(m[1], 16), int(m[2], 16)
+        if GPIO + 0x554 <= a < GPIO + 0x554 + 4 * 49 and 160 <= (v & 0x1FF) <= 171: pins[(v & 0x1FF) - 160] = (a - GPIO - 0x554) // 4
+        for g, base in enumerate(PWM):
+            o = a - base
+            for op in range(3):
+                for ab in range(2):
+                    k = g * 6 + op * 2 + ab
+                    if k >= n: continue
+                    if o == 0x40 + 0x38 * op + 4 * ab: width[k] = (v & 0xFFFF) / 2; frames.append([0 if f else w for w, f in zip(width, forced)])
+                    if o == 0x4C + 0x38 * op and ab == 0:
+                        for q in range(2):
+                            if k + q < n: forced[k + q] = (v >> (6 + 2 * q)) & 3 == 1      # continuous force mode: 1 = low
+    return [pins.get(k) for k in range(n)], frames
+
+
 def native(sketch, out):
     subprocess.run(["clang++", "-O1", "-std=c++17", "-Wall", "-Wno-unused-function", f"-I{sketch}", str(ROOT / "firmware/native.cpp"), "-o", str(out)], check=True); return Link([str(out)])
 

@@ -55,4 +55,7 @@ sources:
 assumed: []
 notes: 'Three needed, about $53: the dearest line of the ball balancer. Load 3 kg. Confirm which hub comes with it before drawing the 5 mm shaft joint.
   Aluminium 60 mm (Nexus 14145, single row, 73 g) was $15.95 at RobotShop.'
+open_try:
+  date: '2026-12-23'
+  result: blocked, HTTP 500; the RobotShop alternatives are blocked too
 trust: one_source

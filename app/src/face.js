@@ -26,10 +26,10 @@ export class Face {
     else if (this.mood === 'dizzy') { for (const c of [38, 90]) { const a = t * 3; g.lineWidth = 3; g.beginPath(); for (let i = 0; i < 40; i++) { const r = i * .34, z = a + i * .42; g.lineTo(c + Math.cos(z) * r, 32 + Math.sin(z) * r); } g.stroke(); } }
     else if (this.mood === 'sleep') { arc(L, Y - 4, 11, .2, Math.PI - .2); arc(R, Y - 4, 11, .2, Math.PI - .2); }
     else if (this.mood === 'effort') { line(L - 9, Y - 8, L + 7, Y, L - 9, Y + 8); line(R + 9, Y - 8, R - 7, Y, R + 9, Y + 8); }
-    const d = g.getImageData(0, 0, W, H), p = d.data; for (let i = 0; i < p.length; i += 4) { const on = p[i] > 110; p[i] = on ? 214 : 3; p[i + 1] = on ? 232 : 4; p[i + 2] = on ? 255 : 7; } g.putImageData(d, 0, 0);
+    const d = g.getImageData(0, 0, W, H), p = d.data; for (let i = 0; i < p.length; i += 4) { const on = p[i] > 110; p[i] = on ? 214 : 0; p[i + 1] = on ? 232 : 0; p[i + 2] = on ? 255 : 0; } g.putImageData(d, 0, 0);
   }
   /** A pane laid on the biggest outward face of the screen's mesh. */
-  mount(mesh, outward) {
+  mount(mesh, outward, item) {
     const P = mesh.geometry.attributes.position, ix = mesh.geometry.index, n = ix ? ix.count : P.count, at = i => new THREE.Vector3().fromBufferAttribute(P, ix ? ix.getX(i) : i), groups = [];
     for (let i = 0; i < n; i += 3) {
       const a = at(i), b = at(i + 1), c = at(i + 2), N = b.clone().sub(a).cross(c.clone().sub(a)), A = N.length(); if (A < 1e-12) continue; N.divideScalar(A);
@@ -37,8 +37,9 @@ export class Face {
     }
     if (!groups.length) return null; const top = groups.reduce((a, b) => b.s > a.s ? b : a), z = top.n.clone(), ref = Math.abs(z.z) > .9 ? new THREE.Vector3(1, 0, 0).multiplyScalar(z.z > 0 ? 1 : -1) : new THREE.Vector3(0, 0, 1);
     const x = ref.clone().cross(z).normalize(), y = z.clone().cross(x), lo = [1e9, 1e9], hi = [-1e9, -1e9]; for (const p of top.p) [x, y].forEach((v, i) => { const s = p.dot(v); lo[i] = Math.min(lo[i], s); hi[i] = Math.max(hi[i], s); });
-    let w = hi[0] - lo[0], h = hi[1] - lo[1]; const cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2; w *= .94; h *= .94; if (w / h > 2) w = h * 2; else h = w / 2;
+    let w = hi[0] - lo[0], h = hi[1] - lo[1]; const cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2; w *= .94; h *= .94; if (/096/.test(item?.d.part || '')) { w = .0217; h = .01085; }
+    let front = top.d; for (const o of item?.meshes || []) if (/screen|glass/.test(o.material.userData.look)) { const q = o.geometry.attributes.position, p = new THREE.Vector3(); for (let i = 0; i < q.count; i++) front = Math.max(front, p.fromBufferAttribute(q, i).dot(z)); } if (w / h > 2) w = h * 2; else h = w / 2;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: this.tex, color: new THREE.Color(1.7, 1.75, 1.9), polygonOffset: true, polygonOffsetFactor: -2}));
-    m.position.copy(x).multiplyScalar(cx).addScaledVector(y, cy).addScaledVector(z, top.d + 1.2e-4); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); m.name = 'face'; m.raycast = () => {}; return m;
+    m.position.copy(x).multiplyScalar(cx).addScaledVector(y, cy).addScaledVector(z, front + 1.2e-4); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); m.name = 'face'; m.raycast = () => {}; return m;
   }
 }

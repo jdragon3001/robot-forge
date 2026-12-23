@@ -17,12 +17,14 @@ MIRROR = np.diag([-1.0, 1, 1, 1])                       # front <-> rear
 W = lambda x, y, z: tuple(np.round((A @ [x, y, z, 1])[:3], 3).tolist())
 ORDER = ["R1", "R2", "L1", "L2", "R4", "R3", "L3", "L4"]                       # firmware channels 0-7
 STAND = dict(R1=135, R2=45, L1=45, L2=135, R4=0, R3=180, L3=0, L4=180)         # movement-sequences.h runStandPose
-LIMIT = dict(R1=(45, 180), R2=(0, 135), L1=(0, 135), L2=(45, 180))             # Sesame Studio; feet use the full 0-180
+LIMIT = dict(R1=(90, 180), R2=(0, 100), L1=(0, 90), L2=(90, 180))              # widest angles any firmware pose uses; feet use 0-180.
+# Sesame Studio allows 45 degrees more inward; there the femur cuts into frame and cover (FINDINGS.md).
 PINS = dict(zip(ORDER, [1, 2, 4, 6, 8, 10, 13, 14]))                           # S2 Mini, sesame-firmware-main.ino:116
 # STEP child numbers: hip servo, femur, foot shell, foot servo
 CHILD = dict(R1=(1, 15, 16, 14), R2=(2, 4, 5, 6), L1=(0, 11, 12, 13), L2=(3, 7, 8, 9))
 FOOT = dict(R1="R3", R2="R4", L1="L3", L2="L4")
 AXIS = dict(R4=(-1, 1, 0), R3=(1, 1, 0), L3=(1, -1, 0), L4=(-1, -1, 0))        # rising servo degrees turn the foot along this
+SEAT = 1.3        # mm
 ORANGE, DARK = "#ff7a1a", "#2b2e34"
 _cad = None
 
@@ -46,6 +48,7 @@ def solid(n, k):
     good.apply_transform(A); s["mesh"] = good
     return good.copy()
 HULLED = []
+FRAMES = {}      # servo item -> its partslib frame, so that a real MG90S can stand in for the CAD's SG90
 
 
 def man(m): return mf.Manifold(mf.Mesh(np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.uint32)))
@@ -93,18 +96,21 @@ def build():
     add(Item("frame", "printed", shape=fr, mass_g=print_mass("frame", fr), color=DARK, step=4, note="Internal-Frame-v121.stl", **body))
     bat = solid(55, 0)
     add(Item("battery", "bought", shape=bat, mass_g=50.0, color="#1d3b2f", look="battery", step=5, insert=[(0, 0, -60)],
-             note="Bambu Lab 14500 7.4 V 800 mAh, XH2.54 plug", **body))
+             note="Bambu Lab 14500 7.4 V 800 mAh, XH2.54 plug",
+             touches={"frame": 34}, **body))      # clicks past two 0.4 mm lips along the bay on its way in
     add(Item("top_cover", "printed", shape=tc, mass_g=print_mass("top_cover", tc), color=ORANGE, step=3, insert=[(0, 0, 70)], note="Top-Cover-Enclosed", **body))
     add(Item("bottom_cover", "printed", shape=bc, mass_g=print_mass("bottom_cover", bc), color=ORANGE, step=15, insert=[(0, 0, -60)], note="Bottom-Cover-v121.stl", **body))
 
     # ---- display and switch, both in the top cover
     n = np.array([.9397, 0, .342])                                             # display normal
-    ol = [solid(10, k) for k in range(17)]
+    # the STEP holds two displays 2 mm apart; the detailed one pokes 1.7 mm into the cover roof, so it slides down to where the other sits
+    ol = [shift(solid(10, k), np.array([.342, 0, -.9397]) * 1.9) for k in range(17)]
     add(Item("oled", "bought", shape=union(ol[:4] + ol[4:7]), part="oled_096_ssd1306", color="#14224a", look="pcb", step=3, insert=[tuple(-n * 8 - [0, 0, 60]), tuple(-n * 8)],
-             visual=[(ol[0], "#14224a", "pcb"), (ol[1], "#0b0c10", "glass"), (ol[3], "#0b0c10", "glass"), (ol[4], "#b8772e", "plastic"), (ol[2], "#7fe9ff", "screen")],
+             visual=[(ol[0], "#14224a", "pcb"), (ol[1], "#0b0c10", "glass"), (ol[3], "#0b0c10", "glass"), (ol[4], "#b8772e", "plastic"), (shift(ol[2], n * 2.3), "#7fe9ff", "screen")],
              note="0.96 in SSD1306, I2C, SDA 33, SCL 35", **body))
     sw = [solid(18, k) for k in range(8)]
-    add(Item("switch", "bought", shape=union(sw), mass_g=3.0, color="#17181c", step=3, insert=[(-30, 0, 30)], note="KCD1 rocker, snaps in from outside",
+    add(Item("switch", "bought", shape=union(sw), mass_g=3.0, color="#17181c", step=3, insert=[(-30, 0, 30)], note="KCD1 rocker, snaps in from outside", touches={"top_cover": 13},   # its snap barbs, drawn unbent
+            
              visual=[(sw[0], "#17181c", "plastic"), (union(sw[1:4]), "#c9a24a", "metal"), (union(sw[4:]), "#b3202a", "plastic")], **body))
     for k, z in enumerate((17.30, -12.58)):                                    # pilots found in the cover, beside the display
         add(screw(f"scr_oled{k}", "body", np.array(W(-7.7, 28.72, z)) - n * 1.0, n, "M2x5", 3, ("oled", "top_cover")))
@@ -138,16 +144,20 @@ def build():
             add(screw(f"scr_{h}_ear{k}", "body", W(c[1][0], 24.47, c[1][2]), (0, 0, -1), "M2x5", 7, (f"servo_{h}", "frame")))
         # femur with its two horns
         fm = solid(cf, 0); add(Item(f"femur_{h}", "printed", hip, fm, mass_g=print_mass(f"femur_{h}", fm), color=ORANGE, step=1, note=f"{h}-v117.stl"))
-        add(Item(f"horn_{h}", "bought", hip, bored_horn(solid(cs, 13), pivot, (0, 0, 1)), mass_g=.45, color="#f2efe6", step=1, insert=[(0, 0, -25)], note="one-sided horn from the servo bag"))
+        add(Item(f"horn_{h}", "bought", hip, bored_horn(solid(cs, 13), pivot, (0, 0, 1)), mass_g=.45, color="#f2efe6", step=1, insert=[(0, 0, -25)], note="one-sided horn from the servo bag",
+                 touches={f"femur_{h}": 4, f"servo_{h}": 12}))      # pressed 0.13 mm into its seat; spline teeth
         # foot servo: the front pair in the STEP sits 0.3 mm off the femur's horn seat and has no horn, so both come from the rear pair
         rear = {"R1": 6, "L1": 9}.get(h, ck); T = MIRROR if front else np.eye(4)
         ref = move(solid(rear, 11), T).bounds.mean(0); fix = ref - solid(ck, 11).bounds.mean(0)
-        a0, ad = cyl(ck, 12, .8); a0 = a0 + fix
         s = solid(ck, 11).bounds.mean(0) + fix; q = solid(ck, 12).bounds.mean(0) + fix
         shaft = q - s; shaft[2] = 0; shaft /= np.linalg.norm(shaft)            # out of the servo, into the femur's horn
+        # the STEP also draws every foot group 1.3 mm deeper than the horn seat in the femur allows (50 mm3 of overlap): seat it
+        deep = -SEAT * shaft; fix = fix + deep; q = q + deep; a0 = cyl(ck, 12, .8)[0] + fix
         hn = move(solid(rear, 13), T); hn = trimesh.Trimesh(hn.vertices, hn.faces if not front else hn.faces[:, ::-1])
         if hn.volume < 0: hn.invert()
-        add(Item(f"horn_{f}", "bought", hip, bored_horn(hn, a0, shaft), mass_g=.45, color="#f2efe6", step=1, insert=[tuple(-shaft * 25)], note="one-sided horn from the servo bag"))
+        hn = shift(hn, deep)
+        add(Item(f"horn_{f}", "bought", hip, bored_horn(hn, a0, shaft), mass_g=.45, color="#f2efe6", step=1, insert=[tuple(-shaft * 25)], note="one-sided horn from the servo bag",
+                 touches={f"femur_{h}": 6, f"servo_{f}": 12}))      # pressed 0.1 mm into its seat; spline teeth
         # horn screws, from outside, through the femur into the horn arm
         z0 = 39.36; k = 1 / math.sqrt(2) * 11.43                               # 11.43 mm from the shaft in the STEP
         arm = np.array([k * sx, k * np.sign(pivot[1]), 0])
@@ -188,16 +198,31 @@ def build():
         add(screw(f"scr_bot{k}", "body", W(x, 5.0, 2.38), (0, 0, 1), "M2x5", 16, ("bottom_cover", "frame")))
     subs["top cover"] = dict(items=["top_cover", "oled", "switch", "scr_oled0", "scr_oled1"], step=13, insert=[(0, 0, 70)])
 
+    # exploded picture: a leg moves out as a group, then its own parts spread from there
+    for i in I:
+        h = i.link[-2:] if i.link != "body" else None; own = np.asarray(i.insert[0], float)
+        if h:
+            j = next(j for j in joints if j.child == i.link); side = np.sign([j.origin[0], j.origin[1]])
+            base = np.array([*side, 0]) * (28 if i.link.startswith("hip") else 62) + ([0, 0, 22] if i.link.startswith("hip") else [0, 0, 0])
+            own = own / np.linalg.norm(own) * (0 if i.kind == "printed" else 14 if i.kind == "bought" else 24); i.explode = tuple((base + own).round(1).tolist())
+        elif i.name in ("oled", "scr_oled0", "scr_oled1"): i.explode = (70 if i.name == "oled" else 52, 0, 75)
+        elif i.name == "top_cover": i.explode = (0, 0, 95)
+        elif i.name == "switch": i.explode = (-40, 0, 125)
+        elif i.name == "frame": i.explode = (0, 0, 0)
+        elif own[2] > 0: i.explode = (0, 0, {"servo": 28, "scr": 46}.get(i.name.split("_")[0], 34))
+        else: i.explode = (0, 0, {"battery": -28, "bottom_cover": -55}.get(i.name, -72 if i.name.startswith("scr_bot") else -14))
+
     joints.sort(key=lambda j: ORDER.index(j.name))
     m = Machine("sesame", "Sesame", "Dorian Todd's open-source four-legged robot (Apache-2.0), read from its published CAD.", root="body", items=I, joints=joints, feet=feet, wires=wires,
                 steps=STEPS, pins={**{n: f"GPIO{p}" for n, p in PINS.items()}, "OLED_SDA": "GPIO33", "OLED_SCL": "GPIO35"},
                 supply=dict(v_bus=5.0, i_max=3.0, r_source=.15, battery_wh=5.92),
+                remove={'battery': {'first': ['bottom_cover', 'scr_bot*'], 'path': [(0, 0, -60)]}},
                 stand={j.name: 0.0 for j in joints}, extra_parts=EXTRA, gait=GAIT, nets=NETS,
                 poses={"stand": {j.name: 0.0 for j in joints}, "rest": {j.name: math.radians(90 - j.centre_deg) for j in joints}})
     m.meta = dict(root_origin=(0, 0, 15.11), imu_pos=(0, 0, 40), foot_mu=.8, wire_mass_g=9.0, wire_note="harness beyond the servo leads: 22/30 AWG, shrink wrap, zip ties (guess)",
                   subassemblies=subs, source="github.com/dorianborian/sesame-robot, commit fe4a1aa", license="Apache-2.0",
                   held_by={"battery": "bottom cover closes its bay", "switch": "its own snap barbs", "buck": "foam tape and the wire bundle", "servo_plugs": "friction on the pins"},
-                  hulled=HULLED)
+                  hulled=HULLED, servo_frames=FRAMES)
     return m
 
 
@@ -215,10 +240,21 @@ def bored_horn(m, p, d):
 def perp(d): return (0, 0, 1) if abs(d[2]) < .5 else (1, 0, 0)
 
 
+def servo_frame(c, fix=0.0):
+    """(origin on the shaft at the underside of the ears, shaft direction, direction body -> shaft end): partslib's servo frame."""
+    p, _ = cyl(c, 12, .8); v = solid(c, 11).vertices; z = solid(c, 12).bounds.mean(0) - v.mean(0); mid = solid(c, 0).bounds.mean(0)
+    d = cyl(c, 12, .8)[1]; d = d * np.sign(d @ (p - mid) or z @ d); d = d if (solid(c, 12).bounds.mean(0) - mid) @ d > 0 else -d
+    o = p + d * ((v - p) @ d).min(); x = o - mid; x = x - d * (x @ d)
+    return o + fix, d, x / np.linalg.norm(x)
+
+
 def servo(name, link, c, fix, step, insert):
-    case = shift(union([solid(c, k) for k in (0, 1, 2, 7, 8, 9, 10, 11)]), fix); sp = shift(bored(c), fix)
+    FRAMES[name] = tuple(tuple(map(float, a)) for a in servo_frame(c, fix))
+    # the STEP's three stiff lead stubs are picture only: real leads bend. The 0.1 mm side labels stay.
+    case = shift(union([solid(c, k) for k in (0, 1, 2, 7, 11)]), fix); sp = shift(bored(c), fix); lead = shift(union([solid(c, k) for k in (8, 9, 10)]), fix)
     return Item(name, "bought", link, union([case, sp]), part="mg90s", color="#22252b", step=step, insert=insert, note="MG90S, 180 degree, metal gears",
-                visual=[(case, "#2a2d35", "plastic"), (sp, "#d8b25a", "metal")])
+                visual=[(case, "#2a2d35", "plastic"), (sp, "#d8b25a", "metal"), (lead, "#c8641e", "rubber")],
+                touches={"frame": 22})    # the 0.1 mm labels squeezed in a pocket drawn with no clearance
 
 
 STEPS = [Step(1, "Sort the leg prints", "Lay out the four hip joints (R1, R2, L1, L2) and four feet. Press a one-sided servo horn into each of the two seats of every hip joint, short side first."),

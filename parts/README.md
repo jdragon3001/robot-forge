@@ -16,6 +16,7 @@ One YAML per part; the file name is the `id`. CAD (`forge/partslib.py`), the sho
 | `included_with` | comes with that part, price 0 |
 | `no_buy_reason` | no shop link, and why |
 | `link_checked.how` | `fetched`: the page was opened that day. `search_snippet`: only a search result was read, so open it before buying |
+| `open_try` | what happened when we tried to open such a page |
 
 "Two origins" means two web hosts (or two GitHub repositories). It cannot see a shop copying the maker's number, so it is a floor, not a proof.
 

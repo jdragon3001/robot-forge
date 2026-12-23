@@ -6,6 +6,8 @@ export function h(sel, a, ...kids) {
   for (const k of kids.flat(9)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k)); return e;
 }
 export const pretty = n => String(n).replace(/^scr_/, 'screw ').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+/** 'mg90s' -> 'MG90S', 'oled_096_ssd1306' -> 'OLED 096 SSD1306', 's2_mini' -> 'S2 Mini' */
+export const partName = id => String(id).split('_').map(w => /\d/.test(w) || /^(oled|mcu|usb|pcb|imu)$/i.test(w) ? w.toUpperCase() : w.replace(/^./, c => c.toUpperCase())).join(' ');
 export const usd = x => x == null ? 'no price yet' : '$' + (+x).toFixed(2);
 export const safe = u => /^https:\/\//i.test(u || '') ? u : null;
 export const grams = g => g == null ? '' : g < 10 ? `${(+g).toFixed(1)} g` : `${Math.round(g)} g`;

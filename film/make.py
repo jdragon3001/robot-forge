@@ -19,7 +19,7 @@ def blender(job, mem=10):
     p = subprocess.Popen([*q, "nice", "-n", "10", BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "film/stage.py"), "--", str(job)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); tail = []
     for l in p.stdout:
         tail = (tail + [l])[-40:]
-        if l.startswith(("SHOT", "STILL", "Traceback", "Error")): print("  " + l.strip(), flush=True)
+        if l.startswith(("SHOT", "FRAME", "STILL", "Traceback", "Error")): print("  " + l.strip(), flush=True)
     if p.wait() or not any("STAGE DONE" in l for l in tail): raise SystemExit("Blender stopped:\n" + "".join(tail))
 
 

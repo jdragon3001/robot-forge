@@ -1,0 +1,32 @@
+id: xh254_pigtail
+name: 2-pin plug and socket pair, JST XH type (Adafruit 4872)
+category: misc
+dims_mm: {}
+fit_critical: []
+mass_g: 3
+mass_basis: estimate
+electrical:
+  v_min: 0
+  v_max: 60
+  v_nom: 7.4
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+  i_max_a: 2.0
+servo: null
+holes: []
+pins: []
+price_usd: 0.95
+pack:
+  qty: 1
+  price_usd: 0.95
+link: https://www.adafruit.com/product/4872
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources: {}
+assumed: []
+notes: 'WIRES ARE 26 AWG, "a couple amps" by Adafruit: too thin for Sesame at full stall (about 5.6 A from the pack). Keep it under 100 mm, or use 22 AWG
+  pigtails. Check plus and minus before the first plug-in.'
+trust: one_source

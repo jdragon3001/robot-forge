@@ -67,7 +67,6 @@ sources:
     value: 10.0
     seen: '2026-12-23'
 assumed: []
-notes: 'i_max_a is the maker''s CONTINUOUS OUTPUT rating. A 9-servo robot needs TWO: one feeds 5 servos, the other 4 servos and the boards; join only the
-  grounds, never the outputs. v_min is 2S empty (3.0 V a cell), not a printed limit. The second size source is a shop repeating the maker. One ZTW 8A G2
-  (48x22x7 mm, 14 g, $18.79) is cheaper but gives 1.1x, not 1.25x, at full stall.'
+notes: 'i_max_a is the maker''s CONTINUOUS OUTPUT rating. The robot now uses bec_8a and buck_mini instead. v_min is 2S empty, not a printed limit. The second
+  size source is a shop repeating the maker. Two of these (one for 5 servos, one for the rest) also carry a 9-servo robot: $27.98, 42 g.'
 trust: two_sources_agree

@@ -22,11 +22,15 @@ link_checked:
   date: '2026-12-23'
   how: search_snippet
 alt_links:
-- https://www.amazon.com/dp/B08QGFYG8P
+- https://www.adafruit.com/product/550
 sources:
   d:
   - url: https://www.amazon.com/dp/B08QGBHXRC
     kind: shop
+    value: 8.0
+    seen: '2026-12-23'
+  - url: https://www.adafruit.com/product/550
+    kind: similar_part
     value: 8.0
     seen: '2026-12-23'
   h:
@@ -34,7 +38,15 @@ sources:
     kind: shop
     value: 4.0
     seen: '2026-12-23'
+  - url: https://www.adafruit.com/product/550
+    kind: similar_part
+    value: 4.0
+    seen: '2026-12-23'
 assumed: []
-notes: 'Sold as rubber, not proven silicone. The glue will not hold a walking foot alone: seat it 1.5 mm deep and add contact glue. Known-brand choice:
-  3M SJ5302, 7.9x2.2 mm.'
-trust: one_source
+notes: 'Sold as rubber, not proven silicone. The glue will not hold a walking foot alone: seat it 1.5 mm deep and add contact glue. Adafruit 550 (4 for
+  $0.95) was out of stock. Known-brand choice: 3M SJ5302, 7.9x2.2 mm.'
+open_try:
+  date: '2026-12-23'
+  result: 'opened: title and size match, but our reader saw no price and "currently unavailable" (maybe because no US address was set); the price is from
+    the search page the same day'
+trust: two_sources_agree

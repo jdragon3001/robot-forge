@@ -5,7 +5,7 @@ import {computeBoundsTree, acceleratedRaycast} from 'three-mesh-bvh';
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree; THREE.Mesh.prototype.raycast = acceleratedRaycast;
 const MM = .001, v3 = a => new THREE.Vector3(...a).multiplyScalar(MM), clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
 export const smooth = x => { x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10); };
-const LOOK = {plastic: [0, .52, .5], metal: [1, .26, 1.5], pcb: [0, .4, .8], screen: [0, .06, 1], battery: [0, .32, .8], rubber: [0, .85, .4], glass: [0, .04, 1.2]};
+const LOOK = {plastic: [0, .56, .5], metal: [1, .3, 1.4], pcb: [0, .4, .8], screen: [0, .06, 1], battery: [0, .32, .8], rubber: [0, .85, .4], glass: [0, .04, 1.2]};
 
 async function get(url, kind) { const r = await fetch(url); if (!r.ok) return null; try { return await r[kind](); } catch { return null; } }
 
@@ -45,7 +45,7 @@ export class Machine {
         if (!o.isMesh) return; let n = o; while (n && !String(n.userData.name || n.name).includes('|') && n.parent) n = n.parent; const key = String(n?.userData.name || n?.name || o.name || 'part').split('|')[0];
         const geo = o.geometry; geo.applyMatrix4(o.matrixWorld); if (!geo.attributes.normal) geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere(); if (geo.index?.count > 90) geo.computeBoundsTree();
         const [look, hex] = String(o.material.name).split(':'), known = LOOK[look], d = known || LOOK.plastic, c = /^#[0-9a-f]{6}$/i.test(hex) ? new THREE.Color(hex) : o.material.color;
-        const mat = new THREE.MeshPhysicalMaterial({color: c, metalness: d[0], roughness: d[1], envMapIntensity: d[2], specularIntensity: look === 'plastic' ? .62 : 1, clearcoat: look === 'battery' ? .4 : 0}); mat.envMapIntensity = d[2]; mat.userData.c = mat.color.clone(); mat.userData.look = look; if (look === 'plastic') layered(mat);
+        const mat = new THREE.MeshPhysicalMaterial({color: c, metalness: d[0], roughness: d[1], envMapIntensity: d[2], specularIntensity: look === 'plastic' ? .42 : 1, clearcoat: look === 'battery' ? .4 : 0}); mat.envMapIntensity = d[2]; mat.userData.c = mat.color.clone(); mat.userData.look = look; if (look === 'plastic') layered(mat);
         if (!by.has(key)) by.set(key, []); by.get(key).push(new THREE.Mesh(geo, mat));
       });
       for (const [k, ms] of by) mk(known.get(k) || {name: k, kind: 'printed', link: this.rootLink, step: 0}, ms);
@@ -68,10 +68,15 @@ export class Machine {
   bottom(it, M, off) { let z = 1e9; const b = it.box, p = new THREE.Vector3(); for (let i = 0; i < 8; i++) { p.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z); if (off) p.add(off); z = Math.min(z, p.applyMatrix4(M).z); } return z; }
   lowest(T, off, only) { let z = 1e9; for (const i of this.items) if (!only || only(i)) z = Math.min(z, this.bottom(i, T.get(i.link) || T.get(this.rootLink), off?.(i))); return z === 1e9 ? 0 : z; }
   standZ(T) { if (this.feet.length) return -Math.min(...this.feet.map(f => v3(f.pos).applyMatrix4(T.get(f.link)).z - f.r * MM)); return -this.lowest(T); }
+  /** The exploded picture: long throws are shortened, and legs also move outwards from the body. */
+  spread(T) {
+    const L = this.R * 1.5, subs = Object.values(this.data.meta?.subassemblies || {}); for (const i of this.items) { const d = i.d.explode ? v3(i.d.explode) : i.explode.clone(), b = subs.find(s => s.items?.includes(i.name)); if (b?.insert?.[0]) d.multiplyScalar(.45).add(new THREE.Vector3(...b.insert[0]).setLength((35 + 6 * b.step) * MM)); const l = d.length(); if (l > 1e-6) d.multiplyScalar(L * (1 - Math.exp(-l / (this.R * 1.25))) / l); let n = 0, k = i.link; while (this.jointOf.has(k)) { n++; k = this.jointOf.get(k).parent; } if (n) { const o = this.origin.get(i.link).clone().applyMatrix4(T.get(this.jointOf.get(i.link).parent)).setZ(0); if (o.length() > this.R * .12) d.add(o.setLength(this.R * (.28 + .3 * n))); } i.explode = d; }
+  }
   measure() {
-    const T = this.fk(this.stand), b = new THREE.Box3(), z = this.standZ(T), x = new THREE.Box3(); for (const i of this.items) { const c = i.box.clone().applyMatrix4(T.get(i.link) || T.get(this.rootLink)); b.union(c); x.union(c.clone().translate(i.explode)); }
+    const T = this.fk(this.stand), b = new THREE.Box3(), z = this.standZ(T), x = new THREE.Box3(); for (const i of this.items) b.union(i.box.clone().applyMatrix4(T.get(i.link) || T.get(this.rootLink)));
+    this.R = b.isEmpty() ? .1 : b.getSize(new THREE.Vector3()).length() / 2 * .9; this.spread(T); for (const i of this.items) x.union(i.box.clone().applyMatrix4(T.get(i.link) || T.get(this.rootLink)).translate(i.explode));
     if (b.isEmpty()) b.set(new THREE.Vector3(-.05, -.05, 0), new THREE.Vector3(.05, .05, .08)); else { b.translate(new THREE.Vector3(0, 0, z)); }
-    this.box = b; this.centre = b.getCenter(new THREE.Vector3()); this.R = b.getSize(new THREE.Vector3()).length() / 2 * .9; this.H = b.max.z; this.z = z; if (x.isEmpty()) x.copy(b); const s = x.getSize(new THREE.Vector3()); this.R1 = Math.max(this.R * 1.05, s.length() / 2 * .84); this.centre1 = x.getCenter(new THREE.Vector3()).setZ(s.z / 2 + this.R * .22);
+    this.box = b; this.centre = b.getCenter(new THREE.Vector3()); this.R = b.getSize(new THREE.Vector3()).length() / 2 * .9; this.H = b.max.z; this.z = z; if (x.isEmpty()) x.copy(b); const s = x.getSize(new THREE.Vector3()); this.R1 = Math.max(this.R * 1.05, s.length() / 2 * .74); this.centre1 = x.getCenter(new THREE.Vector3()).setZ(s.z / 2 + this.R * .22);
   }
   pose(q, z, tilt) { const T = this.fk(q); for (const [n, g] of this.links) g.matrix.copy(T.get(n)); if (z != null) this.root.position.set(0, 0, z); this.root.quaternion.identity(); if (tilt) this.root.rotation.set(...tilt); this.root.updateMatrixWorld(true); return T; }
   /** From the simulator: position and rotation of each body frame. */
@@ -92,7 +97,7 @@ export class Machine {
   alpha(i, a) { if (i.alpha === a) return; i.alpha = a; for (const m of i.mats) { m.transparent = a < 1; m.opacity = a; } for (const m of i.meshes) m.castShadow = a > .5; }
   tint(dt) {
     const k = 1 - Math.exp(-dt * 9);
-    for (const i of this.items) { if (Math.abs(i.dim - i.dimTo) < .003 && Math.abs(i.glow - i.glowTo) < .003 && i.dim === i.dimTo) continue; i.dim = Math.abs(i.dim - i.dimTo) < .003 ? i.dimTo : i.dim + (i.dimTo - i.dim) * k; i.glow += (i.glowTo - i.glow) * k; for (const m of i.mats) { m.color.copy(m.userData.c).multiplyScalar(i.dim); m.specularIntensity = (m.userData.look === 'plastic' ? .62 : 1) * i.dim; m.emissive.copy(i.hot || m.userData.c).multiplyScalar(i.glow * .34).addScalar(i.glow * .02); } }
+    for (const i of this.items) { if (Math.abs(i.dim - i.dimTo) < .003 && Math.abs(i.glow - i.glowTo) < .003 && i.dim === i.dimTo) continue; i.dim = Math.abs(i.dim - i.dimTo) < .003 ? i.dimTo : i.dim + (i.dimTo - i.dim) * k; i.glow += (i.glowTo - i.glow) * k; for (const m of i.mats) { m.color.copy(m.userData.c).multiplyScalar(i.dim); m.specularIntensity = (m.userData.look === 'plastic' ? .42 : 1) * i.dim; m.emissive.copy(i.hot || m.userData.c).multiplyScalar(i.glow * .34).addScalar(i.glow * .02); } }
   }
   spotlight(set) { for (const i of this.items) { const on = !set || set.has(i); i.dimTo = on ? 1 : .1; i.glowTo = set && on ? .5 : 0; } }
   worldOf(i) { return i.centre.clone().applyMatrix4(i.group.matrixWorld); }

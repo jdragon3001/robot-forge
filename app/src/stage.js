@@ -34,14 +34,14 @@ vec3 mirror(){
   float maxR=uRough*uH/dp;                                   // widest blur, in units of picture height
   float rot=6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   vec3 sum=vec3(0.); float ws=0.;
-  for(int i=0;i<30;i++){
-    float f=(float(i)+.5)/30.; float r=f*sqrt(f); float A=f*f; float a=float(i)*2.39996323+rot;
+  for(int i=0;i<40;i++){
+    float f=(float(i)+.5)/40.; float r=f*sqrt(f); float A=f*f; float a=float(i)*2.39996323+rot;
     vec2 o=r*maxR*vec2(cos(a),sin(a)*1.9); vec2 p=uv+o*vec2(1./asp,1.);
     float d=lin(texture2D(tDep,p).x); float h=clamp(d-dp,0.,uH);          // how far the ray went after the floor
     float mine=max(uRough*h/dp,.0012); float hit=1.-smoothstep(mine*.75,mine*1.1,r*maxR);
     float w=A*hit/(mine*mine+maxR*maxR*.004);
-    float lod=log2(max(mine*uRes.y/5.,1.));
-    vec3 c=min(textureLod(tRef,p,lod).rgb,vec3(6.));
+    float lod=log2(max(mine*uRes.y/3.6,1.));
+    vec3 c=min(textureLod(tRef,p,lod).rgb,vec3(2.2));
     float bg=step(uNF.y*.9,d); sum+=c*w*exp(-h/uH*1.5)*(1.-bg); ws+=mix(w,A/(maxR*maxR),bg);
   }
   return sum/max(ws,1e-5);
@@ -54,7 +54,7 @@ const FINISH = {
   vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
   fragmentShader: `varying vec2 vUv; uniform sampler2D tDiffuse; uniform float uT,uFade,uAsp,uExp;
   // filmic curve (Hable-like by Narkowicz), kept soft in the highlights so orange stays orange
-  vec3 film(vec3 x){ x*=.72*uExp; vec3 y=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14); float l=max(max(y.r,y.g),y.b); return mix(y,vec3(dot(y,vec3(.3,.55,.15))),smoothstep(.93,1.5,l)*.35); }
+  vec3 film(vec3 x){ x*=.72*uExp; vec3 y=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14); float m=max(max(x.r,x.g),x.b)+1e-5; float t=(m*(2.51*m+.03))/(m*(2.43*m+.59)+.14); vec3 z=x/m*t; z=mix(z,vec3(t),smoothstep(1.2,9.,m)*.75); return mix(y,z,.5); }
   float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233))+uT)*43758.5453); }
   void main(){ vec3 c=max(texture2D(tDiffuse,vUv).rgb,0.); vec2 q=(vUv-.5)*vec2(min(uAsp,1.8)/1.3,1.); c*=1.-.42*smoothstep(.25,1.05,length(q));
     c=clamp(film(c),0.,1.); c=mix(12.92*c,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c));
@@ -113,14 +113,14 @@ export class Stage {
   /** The lamps swing round slowly when the camera leaves their good side, so no view is ever unlit. */
   relight(az, dt) {
     const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), off = wrap(az - .62 - (this.lamp || 0)); this.lampGoal ??= 0;
-    if (Math.abs(off) > .8) this.lampGoal = (this.lamp || 0) + off - Math.sign(off) * .8;
-    this.lamp = (this.lamp || 0) + (this.lampGoal - (this.lamp || 0)) * (1 - Math.exp(-dt * 2.2)); this.rig.rotation.z = this.lamp; this.scene.environmentRotation.set(0, 0, this.lamp);
+    if (Math.abs(off) > .42) this.lampGoal = (this.lamp || 0) + off - Math.sign(off) * .42;
+    this.lamp = (this.lamp || 0) + (this.lampGoal - (this.lamp || 0)) * (1 - Math.exp(-dt * 2.2)); this.rig.rotation.z = this.lamp; this.scene.environmentIntensity += ((this.fill ?? .46) - this.scene.environmentIntensity) * (1 - Math.exp(-dt * 3)); this.scene.environmentRotation.set(0, 0, this.lamp);
   }
 
   follow(x, y) { this.rig.position.set(x, y, 0); this.floor.position.set(x, y, 0); this.fu.uC.value.set(x, y); }
 
   resize() {
-    const w = this.w = innerWidth, h = this.h = innerHeight, pr = Math.min(devicePixelRatio, 2) * this.scale;
+    const w = this.w = innerWidth, h = this.h = innerHeight, pr = Math.min(Math.max(devicePixelRatio, 1.5), 2) * this.scale;
     this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(pr); this.composer.setSize(w, h);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.finish.uniforms.uAsp.value = w / h;
     const mw = Math.round(w * pr * .5), mh = Math.round(h * pr * .5); this.mrt.setSize(mw, mh); this.fu.uRes.value.set(mw, mh);

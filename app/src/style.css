@@ -21,6 +21,7 @@ header>*{pointer-events:auto}
 #who{position:relative;max-width:440px}
 #name{display:flex;align-items:baseline;gap:14px;font-stretch:125%;font-weight:700;font-size:clamp(38px,4.1vw,64px);line-height:1;letter-spacing:-.025em;text-align:left}
 #name svg{flex:none;opacity:.55;transition:transform .25s}#name[aria-expanded=true] svg{transform:rotate(180deg)}
+#facts span{display:block;margin-bottom:4px}
 #facts{color:var(--soft);margin-top:12px;max-width:38ch}
 #list{position:absolute;top:calc(100% + 10px);left:-16px;list-style:none;padding:8px;min-width:300px;max-height:60vh;overflow:auto;background:#121114;border-radius:12px;box-shadow:0 24px 60px #000c;z-index:6}
 #list button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:7px;font-size:17px;font-weight:600;font-stretch:112%}#list button span{display:block;font-size:14px;font-weight:400;font-stretch:100%;color:var(--soft)}

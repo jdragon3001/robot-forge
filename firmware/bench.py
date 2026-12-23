@@ -18,6 +18,6 @@ def build():
                    Joint(leg + "_knee", leg + "_upper", leg + "_lower", knee, (1, 0, 0), -.8 if y > 0 else -1.2, 1.2 if y > 0 else .8, "s", sign=-1 if n in (0, 3) else 1,
                          centre_deg=(80, 100)[n % 2], pin=f"GPIO{next(pins)}")]
         feet.append(Foot(leg + "_lower", (33 * x, 64 * y, 5), 5))
-    joints.append(Joint("neck", "body", "head", (54, 0, 50), (0, 1, 0), -.5, .5, "s", pin="GPIO12"))
+    joints.append(Joint("neck", "body", "head", (54, 0, 50), (0, 1, 0), -.5, .5, "s", pin="GPIO2"))
     return Machine("bench", "Bench", items=items, joints=joints, feet=feet, stand={}, poses={"stand": {}, "sit": {j.name: (.9 if "l_" in j.name else -.9) for j in joints if "knee" in j.name}, "nod": {"neck": .4}},
-                   pins={"sda": "GPIO2", "scl": "GPIO3", "vbat": "GPIO1"}, meta=dict(imu_axes="-y+x+z", root_origin=(0, 0, 44)))
+                   pins={"sda": "GPIO12", "scl": "GPIO13", "vbat": "GPIO1"}, meta=dict(imu_axes="-y+x+z", root_origin=(0, 0, 44)))

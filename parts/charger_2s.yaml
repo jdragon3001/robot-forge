@@ -15,26 +15,37 @@ electrical:
   i_idle_a: null
   i_run_a: null
   i_stall_a: null
-  i_charge_a: 0.8
+  i_charge_a: 0.85
 servo: null
 holes: []
 pins: []
-price_usd: 9.58
+price_usd: 12.9
 pack:
   qty: 1
-  price_usd: 9.58
-link: https://www.amazon.com/dp/B0D1MYBRNB
+  price_usd: 12.9
+link: https://tinkersphere.com/batteries-holders/1949-imax-b3-lipo-charger.html
 link_checked:
   date: '2026-12-23'
-  how: search_snippet
+  how: fetched
 alt_links:
 - https://www.amazon.com/dp/B0FDKX4V38
-sources: {}
-assumed:
-- l
-- w
-- h
-notes: 'A tool, not on the robot. About 0.8 A into 450 mAh is 1.8C, faster than the usual 1C: it wears the cell and the maker states no charge limit. Never
-  leave it alone; charge in a LiPo bag. Size and mass: search results for the same case, 90x55x35 to 92x59x36 mm; sellers disagree on current (0.8 to 2
-  A). Safer: a charger that can be set to 0.45 A.'
+sources:
+  l:
+  - url: https://store.flitetest.com/b3-pro-compact-charger-with-battery-alarm/
+    kind: shop
+    value: 90.0
+    seen: '2026-12-23'
+  w:
+  - url: https://store.flitetest.com/b3-pro-compact-charger-with-battery-alarm/
+    kind: shop
+    value: 55.0
+    seen: '2026-12-23'
+  h:
+  - url: https://store.flitetest.com/b3-pro-compact-charger-with-battery-alarm/
+    kind: shop
+    value: 35.0
+    seen: '2026-12-23'
+assumed: []
+notes: 'A tool, not on the robot. 0.85 A into 450 mAh is 1.9C, faster than the usual 1C: it wears the cell and the maker states no charge limit. Never leave
+  it alone; charge in a LiPo bag. Size is of the B3 Pro at another shop. Safer: a charger that can be set to 0.45 A.'
 trust: one_source

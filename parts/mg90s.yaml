@@ -35,7 +35,7 @@ fit_critical:
 - horn_hub_d
 - horn_arm_t
 - horn_arm_r_double
-mass_g: 13.4
+mass_g: 12.2
 mass_basis: read
 electrical:
   v_min: 4.8
@@ -55,21 +55,25 @@ servo:
   spline: 20T or 21T, varies by maker
 holes: []
 pins: []
-price_usd: 2.9
+price_usd: 2.59
 pack:
-  qty: 10
-  price_usd: 28.99
-link: https://www.amazon.com/dp/B0BWJ26PX2
+  qty: 1
+  price_usd: 2.59
+link: https://www.waveshare.com/MG90S-Servo.htm
 link_checked:
   date: '2026-12-23'
-  how: search_snippet
+  how: fetched
 alt_links:
+- https://www.amazon.com/dp/B0BWJ26PX2
 - https://www.amazon.com/dp/B0F6V73TV8
-- https://www.amazon.com/dp/B09V5BR7J5
 sources:
   body_l:
   - url: https://towerpro.com.tw/product/mg90s-3/
     kind: maker
+    value: 22.8
+    seen: '2026-12-23'
+  - url: https://www.waveshare.com/MG90S-Servo.htm
+    kind: shop
     value: 22.8
     seen: '2026-12-23'
   - url: https://github.com/kartchnb/openscad-servo-library/blob/main/servos/mg90s_clone.scad
@@ -308,6 +312,6 @@ notes: 'TWO VARIANTS are sold under this name: ears 18.0-18.5 mm above the case 
   Leave the pocket open below, never rest the case bottom. Slot the ear holes: 27.75 to 28.32 measured. HORNS differ per batch (hub 6.7-7.4, arm 1.5-2.0,
   tip radius 15.6-16.75): use a gauge print or a recess clamped by the centre screw plus two small screws. One calipered horn has its hub standing 1.0 mm
   above the arms (horn_hub_rise); horn_dims draws arms flush with the top. horn_arm_r_single is unsourced; others assume 15.5-16. Bag: usually 3 horns,
-  1 centre screw, 2 ear screws. Centre screw thread unproven, M2.5 most cited, M2 also: use the one in the bag. Stall 0.77 A at 5 V is interpolated from
-  the data sheet; add 10% for a bad unit.'
+  1 centre screw, 2 ear screws. Centre screw thread unproven, M2.5 most cited, M2 also: use the one in the bag. Waveshare gives 12.2 g, Tower Pro 13.4 g.
+  No stock count or US shipping cost shown; Amazon 10-packs were $28.99. Stall 0.77 A at 5 V is interpolated from the data sheet; add 10% for a bad unit.'
 trust: conflict

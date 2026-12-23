@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TOL = 0.3
 KEYS = "id name category dims_mm fit_critical mass_g mass_basis electrical holes pins price_usd pack link link_checked alt_links sources assumed notes trust".split()
 CATS = "servo motor mcu driver display sensor power battery mech bearing screw insert misc".split()
-NEED = "mg90s esp32_s3_zero pca9685 oled_096_ssd1306 imu_mpu6050 buck_5v5a battery_2s charger_2s switch cap_1000uf screw_m2x6 screw_m2x8 screw_m2x10 screw_m25x6 screw_m3x8 screw_m3x10 screw_m3x12 screw_m3x16 screw_m3x20 nut_m3 insert_m3 silicone_foot stepper_28byj48 uln2003 nema17_pancake nema17 tmc2209 bearing_608 bt_shutter phone_generic omni_wheel_58 camera_90fps ball_200 ball_50".split()
+NEED = "mg90s esp32_s3_zero pca9685 oled_096_ssd1306 imu_mpu6050 buck_5v5a battery_2s charger_2s switch cap_1000uf screw_m2x6 screw_m2x8 screw_m2x10 screw_m25x6 screw_m3x8 screw_m3x10 screw_m3x12 screw_m3x16 screw_m3x20 nut_m3 insert_m3 silicone_foot stepper_28byj48 uln2003 nema17_pancake nema17 tmc2209 bearing_608 bt_shutter phone_generic omni_wheel_58 camera_90fps ball_200 ball_50 bec_8a buck_mini s2_mini battery_14500 screw_m2x5 screw_m25x5 usb_c_cable wire_22awg wire_30awg heat_shrink zip_ties xh254_pigtail charger_7v4_xh254".split()
 
 
 def origin(url):
@@ -60,7 +60,7 @@ def problems(r, stem):
             elif f in r["fit_critical"] and not num(s["value"]): e.append(f"source of {f} is not a number")
     if not e and r["trust"] != trust(r): e.append(f"trust says {r['trust']}, sources say {trust(r)}")
     if r["category"] == "servo" and not {"stall_nm", "speed_s_per_60", "travel_deg", "spline"} <= set(r.get("servo") or {}): e.append("servo data")
-    if r["id"].startswith(("buck", "battery")) and not (r["electrical"] or {}).get("i_max_a"): e.append("supply without i_max_a (forge/power.py needs it)")
+    if r["id"].startswith(("buck", "bec", "battery")) and not (r["electrical"] or {}).get("i_max_a"): e.append("supply without i_max_a (forge/power.py needs it)")
     return e
 
 

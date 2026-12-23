@@ -1,0 +1,33 @@
+id: battery_14500
+name: Bambu Lab 14500 2S Li-ion pack, 7.4 V 800 mAh, XH2.54
+category: battery
+dims_mm: {}
+fit_critical: []
+mass_g: 50
+mass_basis: read
+electrical:
+  v_min: 6.0
+  v_max: 8.4
+  v_nom: 7.4
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+  i_max_a: 3.0
+  capacity_ah: 0.8
+servo: null
+holes: []
+pins: []
+price_usd: 4.59
+pack:
+  qty: 1
+  price_usd: 4.59
+link: https://us.store.bambulab.com/products/14500-7-4v-800mah-li-ion-battery-1pcs
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources: {}
+assumed: []
+notes: 'Sesame''s pack. MAKER LIMIT 3 A CONTINUOUS: it cannot meet the all-stalled rule for 8 servos (about 5.6 A, 7 A with margin). Its protection trips
+  only near 20 A, so it would overheat, not switch off. The shop page prints no size; use Sesame''s CAD.'
+trust: one_source

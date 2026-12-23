@@ -26,7 +26,7 @@ static void face_draw(const Brain &b, uint32_t ms) {
   Mood m = b.mode == M_FALLEN ? DIZZY : b.mode == M_LOWBATT || b.mode == M_OFF ? SLEEPY : b.mode == M_WALK ? HAPPY : (ms / 9000) % 3 == 2 ? CURIOUS : CALM;
   float open = 1; int32_t t = ms - next_blink;
   if (t >= 0) { open = fabsf(t - 90) / 90.f; if (t > 180) { next_blink = ms + 1800 + esp_random() % 3500; open = 1; } }
-  look += .3f * (-clampf(b.wz * 12, -14, 14) - look);                             // turning left (wz > 0) is the robot's left: the viewer's right is mirrored on the glass
+  look += .3f * (clampf(b.wz * 12, -14, 14) - look);                              // wz > 0 turns to the robot's left, which is the right side of the glass for whoever looks at it
   int bob = m == HAPPY ? (int)(2 * sinf(ms * .012f)) : 0;
   oled.clearDisplay(); eye(38 + (int)look, 30 + bob, m, open); eye(90 + (int)look, 30 + bob, m, open);
   if (b.mode == M_LOWBATT) { oled.drawRect(52, 54, 22, 9, 1); oled.fillRect(74, 57, 2, 3, 1); oled.fillRect(54, 56, 3, 5, 1); }

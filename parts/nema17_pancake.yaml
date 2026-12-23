@@ -25,16 +25,16 @@ electrical:
 servo: null
 holes: []
 pins: []
-price_usd: 7.99
+price_usd: 11.17
 pack:
   qty: 1
-  price_usd: 7.99
-link: https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-16ncm-22-6oz-in-1a-3-7v-42x42x20mm-4-wires.html
+  price_usd: 11.17
+link: https://oyostepper.com/goods-31-Nema-17-Stepper-Motor-Bipolar-18-deg-13Ncm-184ozin-1A-35V-42x42x20mm-4-Wires.html
 link_checked:
   date: '2026-12-23'
-  how: search_snippet
+  how: fetched
 alt_links:
-- https://www.amazon.com/dp/B0B93PNYCP
+- https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-16ncm-22-6oz-in-1a-3-7v-42x42x20mm-4-wires.html
 sources:
   l:
   - url: https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-16ncm-22-6oz-in-1a-3-7v-42x42x20mm-4-wires.html
@@ -83,7 +83,7 @@ sources:
     seen: '2026-12-23'
 assumed:
 - pilot_d
-notes: 'Holding torque 0.16 N.m by the maker, 0.13 by another shop: design to 0.13. 1 A per phase is coil current, not supply current. Holes M3. The 22
-  mm pilot is the NEMA 17 custom, not read for this motor.'
+notes: 'Holding torque 0.16 N.m by the maker (its shop blocks us; $7.99 there), 0.13 by this shop: design to 0.13. 1 A per phase is coil current, not supply
+  current. Holes M3. The 22 mm pilot is the NEMA 17 custom, not read for this motor.'
 holding_nm: 0.13
 trust: one_source

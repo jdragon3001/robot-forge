@@ -56,4 +56,8 @@ sources:
 assumed: []
 notes: 'Two sellers agree, both on Amazon, so it counts as one origin here; 8x22x7 is the standard 608 size. Print the seat to a gauge: press fit on the
   ring, not on the seal.'
+open_try:
+  date: '2026-12-23'
+  result: 'opened: title and size match, but our reader saw no price and "currently unavailable" (maybe because no US address was set); the price is from
+    the search page the same day'
 trust: one_source

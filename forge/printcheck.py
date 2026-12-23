@@ -27,7 +27,7 @@ def fits_bed(mesh, printer="Bambu X1C", margin=R.BED_MARGIN, up=(0, 0, 1)):
     """Does it lie inside the printable area less the margin, at any turn about the vertical? turn_deg is the first one that works."""
     m = laid(mesh, up); xy = m.convex_hull.vertices[:, :2]; bx, by, bz = R.BED[printer]; lx, ly = bx - 2 * margin, by - 2 * margin
     x, y, z = map(float, m.extents); turn = None; why = []
-    for d in range(0, 180, 3):
+    for d in range(0, -180, -3):   # this way a long bar leaves the X1C's blocked front-left corner free
         c, s = np.cos(np.radians(d)), np.sin(np.radians(d)); w, l = np.ptp(xy @ np.array([[c, s], [-s, c]]), axis=0)
         if w <= lx and l <= ly: turn = d; break
     if turn is None: why.append(f"{x:.0f} x {y:.0f} mm does not fit {lx:.0f} x {ly:.0f} at any turn")
@@ -63,7 +63,8 @@ def best_orientation(mesh, n=24):
     best = None
     for d in downs:
         up = -d / np.linalg.norm(d); r = overhang_report(mesh, up)
-        cost = r["area"] + 0.15 * r["height"] * np.sqrt(mesh.area) / 10 + (1e4 if r["bed_area"] < 20 else 200 / np.sqrt(r["bed_area"]))
+        foot = max(r["bed_area"], 1.0) ** 0.5   # overhang, plus a price for height and for a small foot; the weights [GUESS]
+        cost = r["area"] + 0.2 * r["height"] * mesh.area ** 0.5 + 0.01 * mesh.area * r["height"] / foot   # give the poses Sesame's makers show
         if best is None or cost < best[0] - 1e-6: best = (cost, up, r)
     return tuple(float(x) for x in np.round(best[1], 4) + 0.0), best[2]
 

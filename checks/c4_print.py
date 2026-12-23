@@ -1,5 +1,6 @@
 """C4: good and bad meshes are sorted correctly, mass matches the slicer, and every machine becomes plates.
-Slices through forge.plates, which skips a machine whose meshes have not changed."""
+Slices through forge.plates, which skips a machine whose meshes have not changed.
+--meshes: only the mesh tests, no slicer."""
 import json, sys; sys.path.insert(0, ".")
 from pathlib import Path
 import trimesh
@@ -36,7 +37,7 @@ chir = trimesh.boolean.union([wedge, box((6, 6, 10)).apply_translation((4, 4, 8)
 cr = cm.copy().apply_transform(trimesh.transformations.euler_matrix(1.0, .3, .5))
 say(plates.twin(wedge, turn) == "identical" and plates.twin(wedge, mir) == "identical" and plates.twin(chir, cr) == "mirrored" and plates.twin(wedge, box((20, 18, 10))) is None, "twins: turned, mirrored and different parts told apart")
 
-for d in sorted(Path("machines").iterdir()):
+for d in [] if "--meshes" in sys.argv else sorted(Path("machines").iterdir()):
     if not (d / "design.py").exists(): continue
     try: r = plates.write(load(d.name))
     except Exception as e: say(False, f"{d.name}: {type(e).__name__}: {str(e)[:200]}"); continue

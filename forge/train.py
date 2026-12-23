@@ -203,7 +203,7 @@ def _walk_model(path, meta):
     foot_bodies = set()
     for f in meta["feet"]:
         g = spec.geom(f); foot_bodies.add(g.parent.name); gid = m0.geom(f).id
-        g.parent.add_site(name=f + "_t", pos=m0.geom_pos[gid], size=[float(m0.geom_rbound[gid]) * 1.3] * 3)
+        g.parent.add_site(name=f + "_t", pos=m0.geom_pos[gid], size=[.5] * 3)      # any contact of the foot link: a CAD hull can reach the floor beside the foot sphere
         spec.add_sensor(name=f + "_touch", type=S.mjSENS_TOUCH, objtype=O.mjOBJ_SITE, objname=f + "_t")
         spec.add_sensor(name=f + "_vel", type=S.mjSENS_FRAMELINVEL, objtype=O.mjOBJ_SITE, objname=f + "_t")
         spec.add_sensor(name=f + "_pos", type=S.mjSENS_FRAMEPOS, objtype=O.mjOBJ_SITE, objname=f + "_t")
@@ -563,7 +563,7 @@ def _tune_chunk(xml, meta, G, gait_type, vt, reps, seconds, seed, servo):
     return np.concatenate([pos.T, yaw[None], alive[None], acc, np.minimum(high / e.clear, 1).mean(1)[None]])
 
 
-def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., target_speed=None, seed=0, servo=None, log=lambda x: print(x, flush=True), stop_at=None):
+def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., target_speed=None, seed=0, servo=None, log=lambda x: print(x, flush=True), stop_at=None, min_gens=16):
     """CMA-ES over the 12 gait numbers, each gait tried on `reps` randomised robots at once. Returns (Controller, info)."""
     vt = target_speed or meta.get("target_speed", .15); d = len(GP); rng = np.random.default_rng(seed)
     lo = np.array([G_LO_BY.get(gait_type, {}).get(k, v) for k, v in zip(GP, G_LO)]); hi = G_HI
@@ -589,7 +589,7 @@ def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., 
         if first is None and bv > .6 * vt and ba == 1: first = dict(seconds=round(time.time() - t0, 1), control_steps=steps, gen=g)
         hist.append([g, round(time.time() - t0, 1), steps, round(float(fit[o[0]]), 3), round(bv, 3), ba])
         if log and (g % 5 == 0 or g == gens - 1): log(f"  {gait_type} gen {g:3d} {time.time() - t0:6.1f}s best {fit[o[0]]:.3f} v {bv:.3f} m/s upright {ba:.2f} sigma {sig:.3f}")
-        if stop_at and time.time() - t0 > stop_at: break
+        if stop_at and time.time() - t0 > stop_at and g >= min_gens - 1: break
     gait = lo + np.clip(x, 0, 1) * (hi - lo)
     c = Controller(xml, meta, gait, gait_type, vt)
     c.v_ref = max(.02, evaluate(c, 32, distance=99, time_limit=6., randomize=.01, servo=servo, speed=vt)["speed_all"])      # what full stride really gives
@@ -750,7 +750,7 @@ def teach(name, minutes=3., ppo=False, n=100, gaits=("trot", "walk"), keep=None)
     else:
         share = minutes * 60 * (.45 if ppo else .85) / len(gaits); best = score = None
         for g in gaits:
-            c, i = tune_gait(xml, meta, g, gens=60, stop_at=share); r = evaluate(c, 48, seed=777); info[g] = dict(seconds=i["seconds"], first_walk=i["first_walk"], trial=r)      # seed 777 chooses, seed 12345 judges
+            c, i = tune_gait(xml, meta, g, gens=60, pop=20, reps=6, seconds=4., stop_at=share); r = evaluate(c, 48, seed=777); info[g] = dict(seconds=i["seconds"], generations=len(i["history"]), control_steps=i["control_steps"], first_walk=i["first_walk"], trial=r)      # seed 777 chooses, seed 12345 judges
             print(f"{g}: {r['success']:.0%} of 48 trials, {r['speed_mps']} m/s, drift {r['drift_m']} m, load {r['torque_frac']}", flush=True)
             if score is None or (round(r["success"], 1), r["speed_mps"]) > (round(score["success"], 1), score["speed_mps"]): best, score = c, r
     if ppo:

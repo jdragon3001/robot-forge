@@ -1,0 +1,66 @@
+id: screw_m25x5
+name: M2.5x5 pan head machine screw, Phillips
+category: screw
+dims_mm:
+  d: 2.5
+  length: 5
+  head_d: 5.0
+  head_h: 2.1
+fit_critical:
+- d
+- head_d
+- head_h
+mass_g: 0.42
+mass_basis: calculated
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 0.056
+pack:
+  qty: 100
+  price_usd: 5.59
+link: https://www.zoro.com/zoro-select-m25x045-x-5-mm-phillips-pan-machine-screw-black-oxide-stainless-steel-100-pk-31-bpm-25-5/i/G816462679/
+link_checked:
+  date: '2026-12-23'
+  how: search_snippet
+alt_links: []
+sources:
+  d:
+  - url: https://www.zoro.com/zoro-select-m25x045-x-5-mm-phillips-pan-machine-screw-black-oxide-stainless-steel-100-pk-31-bpm-25-5/i/G816462679/
+    kind: shop
+    value: 2.5
+    seen: '2026-12-23'
+  - url: https://www.fastenersuperstore.com/products/259781/machine-screws
+    kind: shop
+    value: 2.5
+    seen: '2026-12-23'
+  length:
+  - url: https://www.zoro.com/zoro-select-m25x045-x-5-mm-phillips-pan-machine-screw-black-oxide-stainless-steel-100-pk-31-bpm-25-5/i/G816462679/
+    kind: shop
+    value: 5
+    seen: '2026-12-23'
+  head_d:
+  - url: https://www.fastenersuperstore.com/products/259781/machine-screws
+    kind: same_type
+    value: 5.0
+    seen: '2026-12-23'
+  - url: https://www.zoro.com/zoro-select-m25x045-x-6-mm-phillips-pan-machine-screw-passivated-stainless-steel-100-pk-1-mpp-25-6/i/G716462038
+    kind: same_type
+    value: 5.0
+    seen: '2026-12-23'
+  head_h:
+  - url: https://www.fastenersuperstore.com/products/259781/machine-screws
+    kind: same_type
+    value: 2.12
+    seen: '2026-12-23'
+  - url: https://www.zoro.com/zoro-select-m25x045-x-6-mm-phillips-pan-machine-screw-passivated-stainless-steel-100-pk-1-mpp-25-6/i/G716462038
+    kind: same_type
+    value: 2.1
+    seen: '2026-12-23'
+assumed: []
+notes: Horn to servo shaft, where the bag's screw is too short. Head sizes are those of the M2.5x6.
+open_try:
+  date: '2026-12-23'
+  result: blocked, HTTP 403
+trust: two_sources_agree

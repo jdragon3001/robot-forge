@@ -11,8 +11,9 @@ SRC = ROOT / "firmware" / "robot"
 CORE = "4.0.0"                                       # esp32 Arduino core the project is proven with
 LIBS = ["Adafruit SSD1306"]
 BOARDS = {  # chip -> board options, pins free for servos in order, i2c, battery pin (ADC1: ADC2 dies when Wi-Fi is on), banned pins
-    "esp32s3": dict(fqbn="esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=4M,PartitionScheme=default", servo=(4, 5, 6, 7, 8, 9, 10, 11, 12, 13), sda=2, scl=3, vbat=1,
-                    adc1=range(1, 11), bad={0: "boot button", 19: "USB", 20: "USB", 45: "sets the flash voltage at boot", 46: "boot mode", **{p: "flash" for p in range(26, 33)}}, last=48),
+    "esp32s3": dict(fqbn="esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=4M,PartitionScheme=default", servo=(4, 5, 6, 7, 8, 9, 10, 11, 2), sda=12, scl=13, vbat=1,   # Waveshare ESP32-S3-Zero, as in firmware/pins.json
+                    adc1=range(1, 11), bad={0: "boot button", 3: "strapping pin", 19: "USB", 20: "USB", 21: "the board's RGB light", 43: "serial TX", 44: "serial RX", 45: "sets the flash voltage at boot", 46: "boot mode",
+                             **{p: "flash and PSRAM" for p in range(26, 38)}}, last=48),
     "esp32s2": dict(fqbn="esp32:esp32:lolin_s2_mini", servo=(1, 2, 4, 6, 8, 10, 13, 14), sda=33, scl=35, vbat=3, adc1=range(1, 11),   # no emulator exists for this one
                     bad={0: "boot button", 19: "USB", 20: "USB", 45: "sets the flash voltage at boot", 46: "input only", **{p: "flash" for p in range(26, 33)}}, last=46),
     "esp32": dict(fqbn="esp32:esp32:esp32:PartitionScheme=default", servo=(13, 14, 16, 17, 18, 19, 23, 25, 26, 27), sda=21, scl=22, vbat=34,
@@ -36,11 +37,11 @@ def pin_no(p):
 
 def assign_pins(m: Machine, chip):
     """Pins from the design; a machine without any gets the board's defaults. Refuses pins that cannot work."""
-    b = BOARDS[chip]; notes = []
-    have = [pin_no(j.pin) for j in m.joints]
-    if all(p is None for p in have): have = list(b["servo"][:len(have)]); notes.append("servo pins: board defaults (the design names none)")
+    b = BOARDS[chip]; notes = []; other = chip != chip_of(m)
+    have = [None if other else pin_no(j.pin) for j in m.joints]
+    if all(p is None for p in have): have = list(b["servo"][:len(have)]); notes.append("servo pins: board defaults " + (f"(the design is for {chip_of(m)})" if other else "(the design names none)"))
     if None in have or len(have) != len(m.joints): raise PinError(f"joints without a pin: {[j.name for j, p in zip(m.joints, have) if p is None] or 'too many joints'}")
-    low = {str(k).lower(): pin_no(v) for k, v in m.pins.items()}
+    low = {} if other else {str(k).lower(): pin_no(v) for k, v in m.pins.items()}
     def find(*names):
         for k, v in low.items():
             if v is not None and any(n in re.split(r"[^a-z0-9]+", k) for n in names): return v
@@ -83,10 +84,10 @@ def config_h(m: Machine, chip, walk=None):
     names = [j.name for j in m.joints]; rows = []
     for j, p in zip(m.joints, P["servo"]):
         a, b, tr = servo_range(m, j)
-        for q in (j.lo, j.hi):
-            d = j.centre_deg + j.sign * math.degrees(q)
-            if not -.5 <= d <= tr + .5: raise ValueError(f"{j.name}: {math.degrees(q):.0f} deg needs servo angle {d:.0f}, outside 0..{tr:.0f}: change centre_deg")
-        rows.append(f'  {{"{j.name}", {p}, {f(j.sign)}, {f(j.centre_deg)}, {f(j.lo)}, {f(j.hi)}, {f(a)}, {f(b)}, {f(tr)}}},')
+        ends = sorted(j.sign * math.radians(d - j.centre_deg) for d in (0, tr)); lo, hi = max(j.lo, ends[0]), min(j.hi, ends[1])      # what this servo can reach
+        if lo >= hi: raise ValueError(f"{j.name}: its servo cannot reach any of {j.lo:.2f}..{j.hi:.2f} rad: change centre_deg")
+        if lo > j.lo + .01 or hi < j.hi - .01: P["notes"].append(f"{j.name}: the servo ends at {math.degrees(lo):.0f}..{math.degrees(hi):.0f} deg, inside the design's {math.degrees(j.lo):.0f}..{math.degrees(j.hi):.0f}")
+        rows.append(f'  {{"{j.name}", {p}, {f(j.sign)}, {f(j.centre_deg)}, {f(lo)}, {f(hi)}, {f(a)}, {f(b)}, {f(tr)}}},')
     poses = {"stand": m.stand, "zero": {}, **m.poses}
     for n, p in poses.items():
         if set(p) - set(names): raise ValueError(f"pose {n}: unknown joints {set(p) - set(names)}")
@@ -153,7 +154,7 @@ def _cli(*a, **k):
     return subprocess.run(["arduino-cli", *a], env=env, capture_output=True, text=True, **k)
 
 
-def compile(sketch: Path, chip="esp32s3", jobs=4):
+def compile(sketch: Path, chip="esp32s3", jobs=2):
     """Returns dict(bin=merged flash image, flash, flash_max, ram, ram_max)."""
     if not shutil.which("arduino-cli"): sys.exit("arduino-cli is missing: brew install arduino-cli")
     have = _cli("lib", "list", "--format", "json").stdout

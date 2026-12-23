@@ -25,16 +25,16 @@ electrical:
 servo: null
 holes: []
 pins: []
-price_usd: 9.13
+price_usd: 10.13
 pack:
   qty: 1
-  price_usd: 9.13
-link: https://www.omc-stepperonline.com/17hs15-1504s-x1.html
+  price_usd: 10.13
+link: https://oyostepper.com/goods-493-Nema-17-Stepper-Motor-Bipolar-15A-18deg-45Ncm-12V-for-DIY-CNC-3D-PrinterExtrumer.html
 link_checked:
   date: '2026-12-23'
-  how: search_snippet
+  how: fetched
 alt_links:
-- https://www.amazon.com/dp/B0B38GHRH8
+- https://www.omc-stepperonline.com/17hs15-1504s-x1.html
 sources:
   l:
   - url: https://www.omc-stepperonline.com/17hs15-1504s-x1.html
@@ -83,7 +83,7 @@ sources:
     seen: '2026-12-23'
 assumed:
 - pilot_d
-notes: Holding torque 0.45 N.m, 2.3 ohm. The older 17HS15-1504S (0.42) is discontinued. 1.5 A per phase is coil current. The 22 mm pilot is the NEMA 17
-  custom, not read for this motor.
+notes: The maker's own shop had it at $9.13 but blocks us. Holding torque 0.45 N.m, 2.3 ohm. The older 17HS15-1504S (0.42) is discontinued. 1.5 A per phase
+  is coil current. The 22 mm pilot is the NEMA 17 custom, not read for this motor.
 holding_nm: 0.45
 trust: one_source

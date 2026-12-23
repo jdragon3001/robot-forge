@@ -36,7 +36,6 @@ link_checked:
   how: fetched
 alt_links:
 - https://www.amazon.com/dp/B0CHYHGYRH
-- https://docs.waveshare.com/ESP32-S3-Zero
 sources:
   l:
   - url: https://circuitpython.org/board/waveshare_esp32_s3_zero/

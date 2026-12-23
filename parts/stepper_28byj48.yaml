@@ -20,21 +20,21 @@ electrical:
   v_max: 5.5
   v_nom: 5.0
   i_idle_a: 0
-  i_run_a: 0.2
-  i_stall_a: 0.2
+  i_run_a: 0.24
+  i_stall_a: 0.24
 servo: null
 holes: []
 pins: []
-price_usd: 4.0
+price_usd: 2.95
 pack:
-  qty: 2
-  price_usd: 7.99
-link: https://www.amazon.com/dp/B0BXKL5T9Q
+  qty: 1
+  price_usd: 2.95
+link: https://protosupplies.com/product/stepper-motor-with-uln2003a-driver-board/
 link_checked:
   date: '2026-12-23'
-  how: search_snippet
+  how: fetched
 alt_links:
-- https://www.amazon.com/dp/B01CP18J4A
+- https://www.amazon.com/dp/B0BXKL5T9Q
 sources:
   d:
   - url: https://botland.com.pl/en/stepper-motors/12807-stepper-motor-28byj-48-5v-01a-003nm-with-uln2003-controller.html
@@ -83,6 +83,6 @@ sources:
     seen: '2026-12-23'
 assumed:
 - shaft_offset
-notes: '100 mA a coil, two coils on: 0.2 A. 0.03 N.m by one shop. One seller says 32 mm between holes; slot them. The 8 mm shaft offset has no source: slot
-  or gauge it. Gear play is large: always approach from one side.'
+notes: '0.24 A by this shop, drawn while holding too. 0.03 N.m by one shop. One seller says 32 mm between holes; slot them. The 8 mm shaft offset has no
+  source: slot or gauge it. Gear play is large: always approach from one side.'
 trust: conflict

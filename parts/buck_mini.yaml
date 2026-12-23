@@ -1,0 +1,59 @@
+id: buck_mini
+name: SparkFun BabyBuck 5 V (AP63357)
+category: power
+dims_mm:
+  l: 16.0
+  w: 13.2
+  h: 5.0
+fit_critical:
+- l
+- w
+mass_g: 1.5
+mass_basis: estimate
+electrical:
+  v_min: 6.0
+  v_max: 32.0
+  v_nom: 5.0
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+  i_max_a: 1.5
+  i_peak_a: 3.0
+servo: null
+holes: []
+pins: []
+price_usd: 5.95
+pack:
+  qty: 1
+  price_usd: 5.95
+link: https://www.sparkfun.com/sparkfun-babybuck-regulator-breakout-5v-ap63357.html
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links:
+- https://docs.sparkfun.com/SparkFun_Buck_Regulator_AP63357DV-7/single_page
+sources:
+  l:
+  - url: https://docs.sparkfun.com/SparkFun_Buck_Regulator_AP63357DV-7/single_page
+    kind: maker
+    value: 16.0
+    seen: '2026-12-23'
+  - url: https://littlebirdelectronics.com.au/products/sparkfun-babybuck-regulator-breakout-5v-ap63357.json
+    kind: shop
+    value: 16.0
+    seen: '2026-12-23'
+  w:
+  - url: https://docs.sparkfun.com/SparkFun_Buck_Regulator_AP63357DV-7/single_page
+    kind: maker
+    value: 13.2
+    seen: '2026-12-23'
+  - url: https://littlebirdelectronics.com.au/products/sparkfun-babybuck-regulator-breakout-5v-ap63357.json
+    kind: shop
+    value: 13.2
+    seen: '2026-12-23'
+assumed:
+- h
+notes: 'For brain, screen, IMU and neck servo: 1.14 x 1.25 = 1.43 A. SparkFun: under 1.5 A without a heatsink, about 2.5 A with one. Printed size 0.63 x
+  0.52 in; the second source is a shop repeating it. Works from 6.0 V in; below that its lockout cuts in and out (set for 5.6 V at the high end), so stop
+  earlier. No dropout figure is published, only a 6 V minimum for 5 V out. Height and mass are guesses.'
+trust: two_sources_agree

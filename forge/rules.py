@@ -125,6 +125,11 @@ ORCA_DENSITY = {"PLA": 1.26, "PETG": 1.25}   # [ORCA] Bambu PLA Basic, PETG Basi
 
 FLOW = {"PLA": 0.98, "PETG": 0.95}      # [ORCA] filament_flow_ratio: less plastic than the drawn volume
 MIN_SPARSE_AREA = 15.0                  # [ORCA] smaller infill islands are printed solid
+# Fitted to OrcaSlicer on 28 shapes x 4 settings (research/print.md):
+C_EDGE = 0.055      # mm lost along the outline: printed lines have round edges
+C_BRIDGE = 0.32     # extra plastic in the first solid layer over sparse infill, laid as thick bridges
+C_RIM = 0.21        # mm of extra plastic along the edge of the sparse area: the infill anchors
+C_SPREAD = 0.95     # share of a 0.45 mm rim round floors and roofs that is solid too
 _mass = {}
 
 
@@ -142,7 +147,7 @@ def printed_mass_g(mesh, material="PLA", walls=WALL_LOOPS, infill=INFILL, up=(0,
 def _solid_volume(mesh, walls, infill, up):
     """mm3 of plastic drawn."""
     import manifold3d as mf, numpy as np, trimesh
-    t = LINE_OUTER + (walls - 1) * LINE_INNER
+    t = LINE_OUTER + (walls - 1) * LINE_INNER - 0.0215 * (2 * walls - 1)   # rounded lines lie closer than their width
     m = mesh.copy(); m.apply_transform(trimesh.geometry.align_vectors(np.asarray(up, float), (0, 0, 1)))
     m.merge_vertices()
     try: man = mf.Manifold(mf.Mesh(np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.uint32))); good = man.status() == mf.Error.NoError and man.volume() > 0
@@ -153,15 +158,19 @@ def _solid_volume(mesh, walls, infill, up):
         solid = V * (1 - max(0.0, 1 - A * t / V / 2) ** 2)
         return solid + infill * (V - solid)
     z0, z1 = m.bounds[:, 2]; n = max(1, round((z1 - z0) / LAYER_HEIGHT)); h = (z1 - z0) / n
-    S = [man.slice(float(z0 + (i + .5) * h)) for i in range(n)]; total = 0.0
+    S = [man.slice(float(z0 + (i + .5) * h)) for i in range(n)]; J = mf.JoinType.Miter; none = mf.CrossSection(); prev = none; total = 0.0
+    rim = lambda c: sum(float(np.linalg.norm(p - np.roll(p, 1, 0), axis=1).sum()) for p in c.to_polygons())
     for i, s in enumerate(S):
-        a = s.area(); total += a * h
-        if i < BOTTOM_LAYERS or i >= n - TOP_LAYERS or a < MIN_SPARSE_AREA: continue
-        core = s.offset(-t, mf.JoinType.Miter)
+        inner = s.offset(-t, J); core = none if i < BOTTOM_LAYERS or i >= n - TOP_LAYERS else inner
         for k in (*range(i - BOTTOM_LAYERS, i), *range(i + 1, i + TOP_LAYERS + 1)):
             if core.is_empty(): break
             core = core ^ S[k]
-        total -= (1 - infill) * h * sum(x for x in (c.area() for c in core.decompose()) if x >= MIN_SPARSE_AREA)
+        big = [c for c in core.decompose() if c.area() >= MIN_SPARSE_AREA]; core = mf.CrossSection.batch_boolean(big, mf.OpType.Add) if big else none
+        a = s.area() - C_EDGE * rim(s) + C_BRIDGE * ((prev ^ inner) - core).area()
+        if big:
+            spread = ((inner - core).offset(-.05, J).offset(.5, J) ^ core).area()   # solid floors and roofs reach a line further in
+            a += -(1 - infill) * (core.area() - C_SPREAD * spread) + C_RIM * rim(core)
+        total += a * h; prev = core
     return total
 
 

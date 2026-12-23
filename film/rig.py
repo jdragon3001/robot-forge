@@ -103,12 +103,12 @@ class Rig:
         for k in sorted(body, key=lambda k: (self.step[k], k)):        # inside a limb or a bench-built piece: one after the other
             g = self.sub[k] or (self.link[k] if self.link[k] != self.root else None); off[k] = base[k]
             if g: off[k] = off[k] + W[k] * R * 0.20 * (inner[g] > 0); inner[g] += 1
-        g = gap * R
+        g = gap * R; Lo, Hi = np.array([p.min(0) for p in P]), np.array([p.max(0) for p in P])
         for _ in range(rounds):                                        # push overlapping neighbours apart
             hit = False
-            for a in range(len(body)):
-                for b in range(a + 1, len(body)):
-                    i, j = body[a], body[b]; li, hi_, lj, hj = P[i].min(0) + off[i], P[i].max(0) + off[i], P[j].min(0) + off[j], P[j].max(0) + off[j]
+            A, B = Lo[body] + off[body], Hi[body] + off[body]; near = np.triu((np.minimum(B[:, None], B[None]) - np.maximum(A[:, None], A[None]) + g > 0).all(-1), 1)
+            for a, b in np.argwhere(near):
+                    i, j = body[a], body[b]; li, hi_, lj, hj = Lo[i] + off[i], Hi[i] + off[i], Lo[j] + off[j], Hi[j] + off[j]
                     o = np.minimum(hi_, hj) - np.maximum(li, lj) + g
                     if (o <= 0).any(): continue
                     hit = True; mv, st = (j, i) if (self.join[j], self.step[j], j) > (self.join[i], self.step[i], i) else (i, j)
@@ -157,7 +157,7 @@ class Rig:
                 if kind == "screw": lng = -unit(self.items[k]["axis"]); up = unit(np.cross(lng, [0.3, 0.5, 0.8])); Rm = np.array([np.cross(lng, up), lng, up])
                 p = self.pts[k] @ Rm.T; lo, hi = p.min(0), p.max(0); tiles.append((k, Rm, lo, hi - lo))
             w, h = max(t[3][0] for t in tiles), max(t[3][1] for t in tiles); g = gap * (0.45 if kind == "screw" else 0.8); n = len(ks)
-            cols = min(range(1, n + 1), key=lambda c: abs(np.log((c * (w + g)) / (np.ceil(n / c) * (h + g)) / 1.7)) + 0.6 * (c * int(np.ceil(n / c)) - n) / n)
+            cols = min(range(1, n + 1), key=lambda c: abs(np.log((c * (w + g)) / (np.ceil(n / c) * (h + g)) / 1.7)) + 3.0 * (c * int(np.ceil(n / c)) - n) / n)
             rows = int(np.ceil(n / cols)); blocks.append((label, kind, tiles, cols, rows, w, h, g, cols * (w + g) - g, rows * (h + g) - g))
         best = None
         for W in np.linspace(max(b[8] for b in blocks), sum(b[8] + gap * 2 for b in blocks), 80):   # shelves of blocks

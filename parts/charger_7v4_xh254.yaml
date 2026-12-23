@@ -1,0 +1,31 @@
+id: charger_7v4_xh254
+name: Bambu Lab 7.4 V charger, XH2.54 plug, USB-A
+category: power
+dims_mm: {}
+fit_critical: []
+mass_g: 30
+mass_basis: estimate
+electrical:
+  v_min: 5
+  v_max: 5
+  v_nom: 5
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+  i_charge_a: 0.5
+servo: null
+holes: []
+pins: []
+price_usd: 5.49
+pack:
+  qty: 1
+  price_usd: 5.49
+link: https://us.store.bambulab.com/products/7-4v-lithium-battery-charger-with-xh2-54-connector-1pcs
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources: {}
+assumed: []
+notes: A tool. 0.5 A, for the Bambu 14500 pack only. Feed it 5 V, 1-2 A.
+trust: one_source

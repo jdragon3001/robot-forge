@@ -94,13 +94,10 @@ check("supply sag", many.v < one.v - 0.5 and b[0] < 0.85 * a[0]
       f"torque each {a[0]:.3f} -> {b[0]:.3f} N m")
 
 # 3. Backlash, measured as on a bench: press an unpowered horn slowly each way with less torque than gear friction
-#    can hold. Two rig effects are kept out, as neither is gear play: a sudden push arrives at the far tooth with
-#    speed and drives the gears on, and MuJoCo's default friction is soft and creeps under a steady load.
-#    So the load is ramped and this rig's friction is stiff; the creep of the default is measured by itself below.
-def free_play(deg, stiff=True, load=0.005):
+#    can hold. The load is ramped: a sudden push arrives at the far tooth with speed and drives the gears on,
+#    which is real but is not play.
+def free_play(deg, load=0.005):
     rig, x = Rig(replace(MG90S, backlash=deg * DEG)), []
-    if stiff:
-        rig.m.dof_solref[:], rig.m.dof_solimp[:] = (0.004, 1), (0.99, 0.999, 0.001, 0.5, 2)
     last = 0.0
     for end in (load, -load, load, -load):
         for f in np.linspace(last, end, 200):
@@ -113,9 +110,8 @@ def free_play(deg, stiff=True, load=0.005):
 play = {d: free_play(d)[0] for d in (0.0, 1.0, 3.0)}
 check("backlash", play[0.0] < 0.1 and all(abs(play[d] - d) < 0.2 for d in (1.0, 3.0)),
       ", ".join(f"set {k} deg -> {v:.2f} deg free play" for k, v in play.items()))
-creep = free_play(0.0, stiff=False)[1]
-check("unpowered creep", creep < 2.0, f"{creep:.2f} deg/s at 0.008 N m with MuJoCo's default soft friction "
-      "(a real gear train holds still; a powered servo corrects it)")
+creep = free_play(1.0, load=0.008)[1]
+check("a loaded, unpowered horn stays put", creep < 0.05, f"creeps {creep:.3f} deg/s under 0.008 N m")
 
 # 4. Heat. No published test times a stalled MG90S to burn-out. What was measured (research/servo.md): one MG90S died
 #    after about 15 min of swinging half its maximum torque, so a full stall must reach the winding limit sooner;

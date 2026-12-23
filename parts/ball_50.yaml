@@ -20,13 +20,21 @@ link_checked:
   date: '2026-12-23'
   how: search_snippet
 alt_links:
-- https://www.amazon.com/dp/B0G2QHB3SJ
+- https://www.simplybearings.co.uk/products/mg100-50
 sources:
   d:
   - url: https://www.amazon.com/dp/B0CWNM5SFP
     kind: shop
     value: 50.0
     seen: '2026-12-23'
+  - url: https://www.simplybearings.co.uk/products/mg100-50
+    kind: shop
+    value: 50.0
+    seen: '2026-12-23'
 assumed: []
-notes: 'Calculated from 7.83 g/cm3; a shop lists a stainless one at 508 g. Half a kilo: it dents prints and toes.'
-trust: one_source
+notes: 'Calculated from 7.83 g/cm3; a UK shop lists the same ball at 509.85 g (7.74 GBP before tax). Half a kilo: it dents prints and toes.'
+open_try:
+  date: '2026-12-23'
+  result: 'opened: title and size match, but our reader saw no price and "currently unavailable" (maybe because no US address was set); the price is from
+    the search page the same day'
+trust: two_sources_agree

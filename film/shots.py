@@ -7,7 +7,7 @@ from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 from scipy.spatial.transform import Rotation as Rot
 from . import faces as FC
-from .rig import Rig, basis, cam_path, ease, fit, rot, trans, unit, MM
+from .rig import Rig, basis, cam_path, ease, fit, unit, MM
 
 FPS = 30
 MOOD = {m: i for i, m in enumerate(FC.MOODS)}
@@ -18,6 +18,11 @@ def pack(M):
     F, N = M.shape[:2]; q = Rot.from_matrix(M[..., :3, :3].reshape(-1, 3, 3)).as_quat().reshape(F, N, 4)[..., [3, 0, 1, 2]]
     for f in range(1, F): q[f] *= np.where((q[f] * q[f - 1]).sum(-1, keepdims=True) < 0, -1, 1)
     return np.concatenate([M[..., :3, 3], q], -1)
+
+
+def about(turn, c, move, M0):
+    """Turn a resting matrix about the point c, then move it: [F,4,4]."""
+    A = turn.as_matrix(); O = np.tile(np.eye(4), (len(A), 1, 1)); O[:, :3, :3] = A @ M0[:3, :3]; O[:, :3, 3] = A @ (M0[:3, 3] - c) + c + move; return O
 
 
 def ramp(t, a, b, lo=0.0, hi=1.0): return lo + (hi - lo) * ease((t - a) / max(b - a, 1e-6))
@@ -113,10 +118,9 @@ class Film:
             D = path + base + bob; D[:, 2] += lift + nod
             tilt = np.radians(7 if r.screw[k] else 3.5) * fl * np.sin(2 * np.pi * fr[k, 3] * t + ph[k, 3]); dist = np.linalg.norm(path, axis=1)
             if r.screw[k]: ax = -(Rm @ unit(i["axis"])); spin = 2 * np.pi * 5 * (1 - np.exp(-dist / (0.09 * R))) + 0.7 * np.cumsum(fl) / FPS
-            for f in range(F):
-                T = rot(axs[k], tilt[f], C0[k])
-                if r.screw[k]: T = T @ rot(ax, spin[f], C0[k])
-                M[f, k] = trans(D[f]) @ T @ self.M0[k]
+            turn = Rot.from_rotvec(unit(axs[k]) * tilt[:, None])
+            if r.screw[k]: turn = turn * Rot.from_rotvec(ax * spin[:, None])
+            M[:, k] = about(turn, C0[k], D, self.M0[k])
         tE = head + out_s; top = tE + hold; b0 = (-0.5, 0.8, -0.72, 0.60); b1 = (-0.88, 0.90, -0.88, 0.60)
         cam = self.hold_all(M, [(0, 34, 14), (tE * 0.85, 42, 15), (top, 74, 19), (s, 88, 15)], 60, lambda x: np.array(b0) * (1 - x) + np.array(b1) * x, ramp(t, head, tE) * (1 - ramp(t, top + 0.4, s)))
         ns = int(r.screw.sum()); np_ = r.n - ns; sounds = [(tl, "tick" if r.screw[k] else "snap", float(np.clip(np.prod(np.sort(r.hi[k] - r.lo[k])[1:]) ** 0.5 / (0.6 * R), 0.25, 1))) for tl, k in land]
@@ -168,7 +172,7 @@ class Film:
         w = np.array([0.35 if r.screw[k] else 1 for k in tiles]); at = 0.15 + 2.1 * np.r_[0, np.cumsum(w)[:-1]] / w.sum(); hide = np.zeros((F, r.n), bool)
         for a, k in zip(at, tiles):
             h = 1 - ease(np.clip((t - a) / 0.62, 0, 1) * 0.7) / ease(0.7); hide[:, k] = t < a - 0.02
-            for f in range(F): M[f, k] = trans([0, 0, 1.3 * R * h[f]]) @ rot([0.4, 0.7, 0.2], 0.5 * h[f], C1[k]) @ Mf[k]
+            M[:, k] = about(Rot.from_rotvec(unit([0.4, 0.7, 0.2]) * 0.5 * h[:, None]), C1[k], np.array([0, 0, 1.3 * R]) * h[:, None], Mf[k])
             sounds.append((a + 0.56, "tick" if r.screw[k] else "snap", 0.3 if r.screw[k] else 0.5))
         P = r.world(Mf); b = (-0.30, 0.94, -0.90, 0.90); cam = cam_path([(0, fit(P, -90, 74, 70, b)), (s, fit(P, -90, 84, 70, b))], F); bom = r.bom; w = []
         if bom:

@@ -50,31 +50,28 @@ export class GaitWalker {
   }
 }
 
-/** A machine's own key poses, as its firmware plays them. frames: [{q: {joint: rad}, t: seconds to hold}] per direction. */
+/** A machine's own key poses, as its firmware plays them. Frames are [{q: {joint: rad}, t: seconds}]. What the keys do not
+    cover (turning, going back) is handed to the plain gait. */
 export class KeyWalker {
-  constructor(tracks, joints, stand) { this.tracks = tracks; this.j = joints; this.stand = stand; this.kind = 'keys'; this.reset(); }
-  reset() { this.k = 0; this.left = 0; this.was = null; this.q = [...this.stand]; }
-  tick(cmd) {
-    const T = this.tracks, pick = Math.abs(cmd.w) > Math.abs(cmd.v) ? (cmd.w > 0 ? T.left : T.right) : cmd.v > 0 ? T.forward : cmd.v < 0 ? T.back || T.forward : null, flip = cmd.v < 0 && !T.back;
-    if (!pick?.length) { this.was = null; this.q = [...this.stand]; return this.q; }
-    if (this.was !== pick) { this.was = pick; this.k = 0; this.left = 0; }
-    if (this.left <= 0) { const f = pick[flip ? pick.length - 1 - this.k : this.k]; this.j.forEach((n, i) => { if (f.q[n] != null) this.q[i] = f.q[n]; }); this.left = f.t; this.k = (this.k + 1) % pick.length; }
+  constructor(tracks, joints, stand, other) { this.tracks = tracks; this.j = joints; this.stand = stand; this.other = other; this.kind = 'keys'; this.reset(); }
+  reset() { this.k = 0; this.left = 0; this.was = null; this.intro = false; this.q = [...this.stand]; this.other?.reset(); }
+  tick(cmd, grav, gyro) {
+    const T = this.tracks, pick = Math.abs(cmd.w) > Math.abs(cmd.v) * .5 ? (cmd.w > 0 ? T.left : T.right) : cmd.v > 0 ? T.forward : cmd.v < 0 ? T.back : null;
+    if (!pick?.length) { this.was = null; if ((cmd.v || cmd.w) && this.other) return this.other.tick(cmd, grav, gyro); this.other?.reset(); this.q = [...this.stand]; return this.q; }
+    if (this.was !== pick) { this.was = pick; this.k = 0; this.left = 0; this.intro = pick === T.forward && !!T.start?.length; }
+    while (this.left < 1e-9) { const F = this.intro ? T.start : pick, f = F[this.k]; this.j.forEach((n, i) => { if (f.q[n] != null) this.q[i] = f.q[n]; }); this.left += f.t; if (++this.k >= F.length) { this.k = 0; this.intro = false; } }
     this.left -= .02; return this.q;
   }
 }
 
-/** Accept the ways a machine may write its gait down; null when there is none. */
+/** Accept the ways a machine may write its gait down; null when there is none. joints are the machine's Joint records. */
 export function readGait(g, joints) {
-  if (!g || typeof g !== 'object') return null;
-  const frames = x => {
-    const list = Array.isArray(x) ? x : x?.frames || x?.keyframes || x?.keys; if (!Array.isArray(list) || !list.length) return null;
-    const names = x?.joints || g.joints || joints, dt = (x?.frame_ms ?? g.frame_ms ?? (x?.dt ?? g.dt ?? .1) * 1000) / 1000;
-    return list.map(f => {
-      const src = Array.isArray(f) ? f : f.q ?? f.pose ?? f.joints ?? f, q = Array.isArray(src) ? Object.fromEntries(src.map((v, i) => [names[i], v])) : Object.fromEntries(Object.entries(src).filter(([k]) => joints.includes(k)));
-      return {q, t: f.hold ?? f.hold_s ?? (f.ms != null ? f.ms / 1000 : f.hold_ms != null ? f.hold_ms / 1000 : f.dt ?? dt)};
-    });
-  };
-  const pick = (...ks) => { for (const k of ks) { const f = g[k] && frames(g[k]); if (f) return f; } return null; };
-  const forward = pick('forward', 'walk', 'fwd') || frames(g); if (!forward) return null;
-  return {forward, back: pick('back', 'backward', 'reverse'), left: pick('left', 'turn_left'), right: pick('right', 'turn_right')};
+  if (!g || typeof g !== 'object') return null; const by = new Map(joints.map(j => [j.name, j])), rad = (n, deg) => (deg - (by.get(n).centre_deg ?? 90)) * PI / 180 * (by.get(n).sign || 1);
+  if (Array.isArray(g.loop)) {          // firmware groups: [[joint, servo degrees], ...]; a short wait after each channel, a long one after each group
+    const one = (g.servo_ms ?? 0) / 1000, all = (g.frame_ms ?? 100) / 1000;
+    const play = groups => groups.flatMap(G => { const f = G.filter(([n]) => by.has(n)).map(([n, d]) => ({q: {[n]: rad(n, d)}, t: one})); if (f.length) f[f.length - 1].t += all; else f.push({q: {}, t: all}); return f; });
+    const forward = play(g.loop); return forward.some(f => f.t > 0) ? {start: play(g.start || []), forward} : null;
+  }
+  const frames = x => { const L = Array.isArray(x) ? x : x?.frames; return Array.isArray(L) && L.length && L.every(f => f?.q) ? L.map(f => ({q: f.q, t: Math.max(f.t ?? (f.ms ?? g.frame_ms ?? 100) / 1000, .02)})) : null; };
+  const forward = frames(g.forward || g.walk || g); return forward && {forward, back: frames(g.back), left: frames(g.left), right: frames(g.right)};
 }

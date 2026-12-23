@@ -31,5 +31,5 @@ for (const k of ['nominal', 'mixed']) {
 }
 say('gait targets, 400 random gaits', Math.max(...D.gait.map(g => mx(gaitTargets(g[0], g[1], g[2], g[3], D.legs, g[4]), g[5]))), 1e-12);
 say('controller network', Math.max(...D.net.obs.map((o, i) => mx(net(D.net.layers, D.net.mean, D.net.std, o), D.net.act[i]))), 1e-12);
-const kw = new KeyWalker(readGait({walk: [{q: {a: .5}, ms: 100}, {q: {a: -.5}, ms: 100}]}, ['a']), ['a'], [0]), seq = Array.from({length: 12}, () => kw.tick({v: 1, w: 0})[0]); say('key-pose gait timing', mx(seq, [.5, .5, .5, .5, .5, -.5, -.5, -.5, -.5, -.5, .5, .5]), 1e-12);
+const kw = new KeyWalker(readGait({loop: [[['a', 90 + 90 / Math.PI]], [['a', 90 - 90 / Math.PI]]], servo_ms: 20, frame_ms: 80}, [{name: 'a', centre_deg: 90}]), ['a'], [0]), seq = Array.from({length: 12}, () => kw.tick({v: 1, w: 0})[0]); say('key-pose gait timing', mx(seq, [.5, .5, .5, .5, .5, -.5, -.5, -.5, -.5, -.5, .5, .5]), 1e-12);
 console.log(bad ? `${bad} differences` : 'browser and Python agree'); process.exit(bad ? 1 : 0);

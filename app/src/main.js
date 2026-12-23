@@ -80,11 +80,11 @@ app.open = async (name, opt = {}) => {
   try { m = await Machine.load(info, () => { bar.style.width = ++n * 10 + '%'; }); } catch (e) { console.error(e); app.note(`${info.title} could not be opened.`); stage.fadeTo = 1; return; }
   if (app.token !== token) return m.dispose(); const room = opt.room || app.roomName || 'look'; app.room?.leave?.(); app.room = null; app.roomName = ''; app.machine?.dispose(); app.blend = null; app.machine = m; stage.scene.add(m.root); mountFace(m);
   document.documentElement.style.setProperty('--a', m.accent); nameB.firstElementChild.textContent = m.title; document.title = `${m.title}, Forge`;
-  const mot = m.joints.filter(j => j.servo).length, scr = m.items.filter(i => i.isScrew).length; $('#facts').textContent = m.empty ? 'Not drawn yet.' : [m.blurb, `${count(mot, 'motor')}, ${count(m.items.length - scr, 'part')}, ${count(scr, 'screw')}, ${grams(m.data.mass_g)}.`].filter(Boolean).join(' ');
-  stage.setSize(m.R, m.H); stage.follow(0, 0); rig.up.set(0, 0, 1); rig.setHome(m.centre, m.R); rig.reset(); rig.c.az = rig.g.az - .5; rig.c.el = .34; rig.c.d = rig.g.d * 1.35; rig.c.t.copy(rig.g.t); rig.touched = 0; rig.auto = !calm;
+  const mot = m.joints.filter(j => j.servo).length, scr = m.items.filter(i => i.isScrew).length; const fact = m.empty ? ['Not drawn yet.'] : [m.blurb ? h('span', m.blurb) : null, `${count(mot, 'motor')}, ${count(m.items.length - scr, 'part')}, ${count(scr, 'screw')}, ${grams(m.data.mass_g)}.`].filter(Boolean);
+  $('#facts').replaceChildren(...fact); stage.setSize(m.R, m.H); stage.follow(0, 0); rig.up.set(0, 0, 1); rig.setHome(m.centre, m.R); rig.reset(); rig.c.az = rig.g.az - .5; rig.c.el = .34; rig.c.d = rig.g.d * 1.35; rig.c.t.copy(rig.g.t); rig.touched = 0; rig.auto = !calm;
   app.go(room, opt); stage.fadeTo = 1; $('#veil').classList.add('off'); app.ready = performance.now(); return m;
 };
-function mountFace(m) { app.faces = []; for (const i of m.items) for (const x of [...i.meshes]) if (x.material.userData.look === 'screen') { const out = i.centre.clone().sub(m.centre).setZ(0).normalize(), f = face.mount(x, out.lengthSq() ? out : new THREE.Vector3(1, 0, 0)); if (f) { i.group.add(f); app.faces.push(f); } } }
+function mountFace(m) { app.faces = []; for (const i of m.items) for (const x of [...i.meshes]) if (x.material.userData.look === 'screen') { const out = i.centre.clone().sub(m.centre).setZ(0).normalize(), f = face.mount(x, out.lengthSq() ? out : new THREE.Vector3(1, 0, 0), i); if (f) { i.group.add(f); app.faces.push(f); } } }
 function blank() { $('#veil').classList.add('off'); nameB.firstElementChild.textContent = 'Forge'; $('#facts').textContent = 'No machines yet.'; app.go('idea'); stage.fadeTo = 1; }
 setInterval(async () => {                                    // a machine being made elsewhere shows up by itself
   if (document.hidden || app.busy) return; const old = app.machine?.info, was = app.list; await app.refresh(); const now = app.list.find(x => x.name === old?.name); if (!now || !old) return;
@@ -93,7 +93,7 @@ setInterval(async () => {                                    // a machine being 
 
 // ---- keys
 addEventListener('keydown', e => {
-  if (e.target.matches('textarea,input:not([type=range])') || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape') { menu(false); rig.onUser(); }
+  if (e.target.matches?.('textarea,input:not([type=range])') || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape') { menu(false); rig.onUser(); }
   if (app.room?.key?.(e, true)) { e.preventDefault(); return; } const k = e.key.toLowerCase(), A = Object.keys(ANGLES)[+k - 1];
   if (k === 'f') rig.frame(); else if (k === 'r') rig.reset(); else if (k === 'o') rig.auto = !rig.auto; else if (A) { rig.auto = false; rig.angle(A); }
 });

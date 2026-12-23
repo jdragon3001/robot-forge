@@ -1,0 +1,24 @@
+id: heat_shrink
+name: Heat shrink pack, 2.4, 3.2 and 4.8 mm (Adafruit 344)
+category: misc
+dims_mm: {}
+fit_critical: []
+mass_g: 1
+mass_basis: estimate
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 4.95
+pack:
+  qty: 1
+  price_usd: 4.95
+link: https://www.adafruit.com/product/344
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources: {}
+assumed: []
+notes: A robot uses a few centimetres.
+trust: one_source
