@@ -1,0 +1,51 @@
+{
+ "family": "lamp",
+ "why_family": "The owl stays put and turns and tilts to look around, which is what the stationary pan-tilt desk pet does.",
+ "title": "Grumbles, the grumpy brown desk owl",
+ "blurb": "A round little brown owl with a cream face who stays on your desk and peers around with narrowed eyes, as if you've interrupted something important.",
+ "budget_usd": 60,
+ "wishes": [
+  {
+   "wish": "Grumpy little blue owl",
+   "met": "partly",
+   "how": "Now brown with a cream face, as asked after the first version: a round body with folded wings, a beak cut into the chin, swept feather tufts and narrowed eyes."
+  },
+  {
+   "wish": "Sits on one person's desk and stays in place",
+   "met": "yes",
+   "how": "It is a stationary desk robot on a round 110 mm base."
+  },
+  {
+   "wish": "Slowly looks around as if annoyed, making them smile",
+   "met": "partly",
+   "how": "It turns its head and looks around by itself with narrowed eyes. It cannot see you."
+  },
+  {
+   "wish": "Under $60 per robot",
+   "met": "yes",
+   "how": "The parts in one robot cost $39.89. A first order costs more, because many parts come in packs."
+  },
+  {
+   "wish": "Under 200 mm tall",
+   "met": "yes",
+   "how": "130 mm tall."
+  },
+  {
+   "wish": "Turns its head at least 60 degrees each way",
+   "met": "yes",
+   "how": "It turns 60 degrees each way."
+  },
+  {
+   "wish": "Tilts at least 20 degrees",
+   "met": "yes",
+   "how": "It tilts 28 degrees down and 35 up."
+  },
+  {
+   "wish": "Runs at least 2 hours on a charge",
+   "met": "no",
+   "how": "It has no battery. It runs from a 5 V wall supply, for as long as you like."
+  }
+ ],
+ "idea": "A grumpy little blue owl that sits on one person's desk, stays in place and slowly looks around as if annoyed, which makes them smile. Under $60 per robot, under 200 mm tall, turns its head at least 60 degrees each way, tilts at least 20 degrees, runs at least 2 hours on a charge.",
+ "notes": []
+}

@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-DIST = ROOT / "app/dist"
+DIST = Path(os.environ.get("FORGE_DIST") or ROOT / "app/dist")      # tests can serve another build beside the one in use
 MACHINES = [ROOT / "machines"] + [Path(p).resolve() for p in os.environ.get("FORGE_MACHINES", "").split(":") if p]
 MAKE = json.loads(os.environ["FORGE_MAKE"]) if os.environ.get("FORGE_MAKE") else ["uv", "run", "python", "-m", "forge.make"]
 NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_-]{0,60}")
@@ -38,6 +38,7 @@ def machines():
             if not NAME.fullmatch(d.name) or not b.is_dir(): continue
             files = {f.name: f.stat().st_mtime_ns // 1_000_000 for f in b.iterdir() if f.is_file()}
             if not files: continue
+            if (p := b / "print/print.json").is_file(): files["print/print.json"] = p.stat().st_mtime_ns // 1_000_000
             one = dict(name=d.name, title=d.name.replace("_", " ").title(), blurb="", files=files, guide=(b / "guide/index.html").is_file(), pdf=(b / "guide/guide.pdf").is_file(), made=max(files.values()), thumb=files.get("thumb.png", 0), pictures=sorted(int(p.stem[5:]) for p in (b / "guide").glob("step_*.png") if p.stem[5:].isdigit()))
             try:
                 j = json.loads((b / "machine.json").read_text()); one.update(title=j.get("title") or one["title"], blurb=j.get("blurb") or "", items=len(j.get("items", [])), screws=sum(1 for x in j.get("items", []) if x.get("kind") == "screw"), motors=sum(1 for x in j.get("joints", []) if x.get("servo")))

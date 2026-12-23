@@ -1,0 +1,20 @@
+{
+ "name": "grumbles",
+ "title": "Grumbles, the grumpy brown desk owl",
+ "blurb": "A round little brown owl with a cream face who stays on your desk and peers around with narrowed eyes, as if you've interrupted something important.",
+ "face": "eyes",
+ "eyes": "sharp",
+ "height": 92.0,
+ "base_d": 110.0,
+ "head_w": 60.0,
+ "head_h": 52.0,
+ "flare": 0.0,
+ "ears": "none",
+ "color_head": "#f3e6cc",
+ "color_base": "#5c3b25",
+ "color_column": "#7a5233",
+ "color_accent": "#f2a93b",
+ "servo": "mg90s",
+ "board": "esp32_s3_zero",
+ "mouth": "beak"
+}

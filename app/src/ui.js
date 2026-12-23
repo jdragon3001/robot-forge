@@ -15,7 +15,9 @@ export const pretty = n => {
 /** 'Mochi, the shy mint shelf pet' -> ['Mochi', 'The shy mint shelf pet']; 'Pip the Little Red Bear' -> ['Pip', 'The little red bear'] */
 export const naming = t => { const m = String(t).match(/^(.{2,18}?)(?:,\s*|\s+(?=the\s))(.+)$/i); return m ? [m[1], m[2].toLowerCase().replace(/^./, c => c.toUpperCase())] : [String(t), '']; };
 /** A step's words, one paragraph for each heading in capitals ("FIRMWARE. ..."). */
-export const paras = t => String(t || '').split(/(?<=[.!?]) (?=[A-Z]{4,}(?: [A-Z]{4,})*\. )/).map(p => { const m = p.match(/^([A-Z]{4,}(?: [A-Z]{4,})*)\. (.*)$/s); return m ? h('p', h('b', m[1][0] + m[1].slice(1).toLowerCase() + '. '), m[2]) : h('p', p); });
+export const paras = (t, guide) => String(t || '').split(/(?<=[.!?]) (?=[A-Z]{4,}(?: [A-Z]{4,})*\. )/).map(p => { const m = p.match(/^([A-Z]{4,}(?: [A-Z]{4,})*)\. (.*)$/s); return m ? h('p', h('b', m[1][0] + m[1].slice(1).toLowerCase() + '. '), cite(m[2], guide)) : h('p', cite(p, guide)); });
+/** Words that name a chapter of the printed guide become links to it. */
+const CHAPTER = /(Before you start|Load the firmware|Wiring chart|First power-on|Calibration)/, cite = (t, guide) => guide ? t.split(CHAPTER).map(x => CHAPTER.test(x) ? h('a', {href: `${guide}#${x.toLowerCase().replace(/[^a-z]+/g, '-')}`, target: '_blank'}, x) : x) : t;
 /** 'mg90s' -> 'MG90S', 'oled_096_ssd1306' -> 'OLED 096 SSD1306', 's2_mini' -> 'S2 Mini' */
 export const partName = id => String(id).split('_').map(w => /\d/.test(w) || /^(oled|mcu|usb|pcb|imu)$/i.test(w) ? w.toUpperCase() : w.replace(/^./, c => c.toUpperCase())).join(' ');
 export const usd = x => x == null ? 'no price yet' : '$' + (+x).toFixed(2);

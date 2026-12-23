@@ -21,8 +21,8 @@ function layered(m) {
 export class Machine {
   static async load(info, onPart) {
     const u = f => `/m/${encodeURIComponent(info.name)}/${f}?v=${info.files[f] ?? 0}`, has = f => f in info.files, m = new Machine(info), one = async (f, k = 'json') => { const d = has(f) ? await get(u(f), k) : null; onPart?.(); return d; };
-    const [data, glb, robot, xml, policy, bom, fit, report, power, walk] = await Promise.all([one('machine.json'), one('machine.glb', 'arrayBuffer'), one('robot.json'), one('robot.xml', 'text'), one('policy.json'), one('bom.json'), one('fit.json'), one('report.json'), one('power.json'), one('walk.json')]);
-    Object.assign(m, {robot, xml, policy, bom, fit: fit || report?.fit, report, power: power || report?.power, walk: walk || report?.walk}); await m.make(data, glb); return m;
+    const [data, glb, robot, xml, policy, bom, fit, report, power, walk, print] = await Promise.all([one('machine.json'), one('machine.glb', 'arrayBuffer'), one('robot.json'), one('robot.xml', 'text'), one('policy.json'), one('bom.json'), one('fit.json'), one('report.json'), one('power.json'), one('walk.json'), one('print/print.json')]);
+    Object.assign(m, {print, robot, xml, policy, bom, fit: fit || report?.fit, report, power: power || report?.power, walk: walk || report?.walk}); await m.make(data, glb); return m;
   }
   constructor(info) { this.info = info; this.name = info.name; this.root = new THREE.Group(); this.root.name = 'machine'; this.links = new Map(); this.items = []; this.byName = new Map(); }
 

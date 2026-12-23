@@ -58,10 +58,10 @@ const nav = $('#rooms'); nav.append(...ROOMS.map(([k, t]) => h('button', {onclic
 app.go = (name, opt) => {
   if (!Object.hasOwn(rooms, name) || (name === app.roomName && !opt?.again)) return; app.freeze(); if (app.roomName) app.hush(); app.room?.leave?.(); app.label(null); app.machine?.spotlight(null); canvas.className = '';
   const box = $('#room'); box.replaceChildren(); box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); app.roomName = name; for (const b of nav.children) b.toggleAttribute('aria-current', b.dataset.room === name), b.dataset.room === name && b.setAttribute('aria-current', 'page');
-  document.body.dataset.room = name; rig.shiftGoal = [0, 0]; rig.upGoal.set(0, 0, 1); app.grid = 0; app.room = rooms[name](app, box, opt) || {}; hash();
+  document.body.dataset.room = name; rig.shiftGoal = [0, 0]; rig.upGoal.set(0, 0, 1); app.grid = 0; app.room = rooms[name](app, box, opt) || {}; hash(); if (app.down) stopped(); else if (name === 'idea') app.refresh();
 };
 const hash = () => { const to = `#/${app.machine?.name || ''}/${app.roomName}`; if (location.hash !== to) history[app.ready ? 'pushState' : 'replaceState'](null, '', to); };
-const read = () => { const [, want, room] = decodeURIComponent(location.hash).split('/'); return {info: want ? app.list.find(x => x.name === want.toLowerCase()) : null, want, room: Object.hasOwn(rooms, room || '') ? room : 'look'}; };
+const read = () => { let at = location.hash; try { at = decodeURIComponent(at); } catch {} const [, want, room] = at.split('/'); return {info: want ? app.list.find(x => x.name === want.toLowerCase()) : null, want, room: Object.hasOwn(rooms, room || '') ? room : 'look'}; };
 addEventListener('popstate', () => { const {info, room} = read(); if (info && info.name !== app.machine?.name) app.open(info.name, {room}); else app.go(room); });      // Back, Forward and a typed address
 /** Remember where every piece is, so the next room can take over without a jump. */
 app.freeze = () => {
@@ -77,13 +77,17 @@ function mix(dt) {
 // ---- machines
 const nameB = $('#name'), list = $('#list');
 const picture = x => x.thumb ? h('img', {src: `/m/${encodeURIComponent(x.name)}/thumb.png?v=${x.thumb}`, alt: '', loading: 'lazy'}) : h('i.nopic');
-const menu = open => { list.hidden = !open; nameB.setAttribute('aria-expanded', open); if (open) { list.replaceChildren(...app.list.map(x => h('li', {role: 'option', 'aria-selected': String(x.name === app.machine?.name)}, h('button', {onclick: () => { menu(false); app.open(x.name); }}, picture(x), h('div', naming(x.title)[0], h('span', x.name === 'toy' ? 'A test block, not a robot' : x.items ? `${count(x.motors || 0, 'motor')}, ${count(x.items - x.screws, 'part')}, ${count(x.screws, 'screw')}` : 'Not drawn yet')))))); list.querySelector('button')?.focus(); } };
+const menu = open => { list.hidden = !open; nameB.setAttribute('aria-expanded', open); if (open) { list.replaceChildren(...app.list.map(x => h('li', {role: 'option', 'aria-selected': String(x.name === app.machine?.name)}, h('button', {onclick: () => { menu(false); app.open(x.name); }}, picture(x), h('div', naming(x.title)[0], h('span', x.name === 'toy' ? 'A test block, not a robot' : x.items ? `${count(x.motors || 0, 'motor')}, ${count(x.items - x.screws, 'part')}, ${count(x.screws, 'screw')}` : 'Not drawn yet')))))); const now = list.querySelector('[aria-selected=true] button') || list.querySelector('button'); now?.focus({preventScroll: true}); now?.scrollIntoView({block: 'center'}); } };
 nameB.onclick = () => menu(list.hidden); addEventListener('pointerdown', e => { if (!e.target.closest('#who')) menu(false); if (!e.target.closest('#hud')) rig.onUser(); });
-app.refresh = async () => { try { app.list = await (await fetch('/api/machines')).json(); } catch { app.note('The forge server has stopped. Open start.command again.', null, 8000); } return app.list; };
+const stopped = () => app.note('The forge server has stopped. Open start.command again.', null, 1e9);
+app.refresh = async () => {
+  try { app.list = await (await fetch('/api/machines')).json(); if (app.down) { app.down = false; document.body.classList.remove('down'); app.note('The forge is back.'); } }
+  catch { if (!app.down) { app.down = true; document.body.classList.add('down'); stopped(); } } return app.list;
+};
 app.open = async (name, opt = {}) => {
   const info = app.list.find(x => x.name === name) || app.list.find(x => x.items) || app.list[0]; if (!info) return blank();
   const token = app.token = {}; let n = 0; const bar = $('#veilbar i'); stage.fadeTo = app.machine ? .12 : 0; let m;
-  try { m = await Machine.load(info, () => { bar.style.width = ++n * 10 + '%'; }); } catch (e) { console.error(e); app.note(`${info.title} could not be opened.`); stage.fadeTo = 1; return; }
+  try { m = await Machine.load(info, () => { bar.style.width = ++n * 10 + '%'; }); } catch (e) { console.error(e); stage.fadeTo = 1; await app.refresh(); if (app.down) stopped(); else app.note(`${info.title} could not be opened.`); if (app.machine) history.replaceState(null, '', `#/${app.machine.name}/${app.roomName}`); return; }
   if (app.token !== token) return m.dispose(); const room = opt.room || app.roomName || 'look'; app.room?.leave?.(); app.room = null; app.roomName = ''; app.machine?.dispose(); app.blend = null; app.machine = m; stage.scene.add(m.root); mountFace(m);
   document.documentElement.style.setProperty('--a', m.accent); const [short, rest] = naming(m.title); nameB.firstElementChild.textContent = short; document.title = `${m.title}, Forge`;
   const mot = m.joints.filter(j => j.servo).length, scr = m.items.filter(i => i.isScrew).length; const fact = m.empty ? ['Not drawn yet.'] : [m.blurb || rest ? h('span', m.blurb || rest + '.') : null, `${count(mot, 'motor')}, ${count(m.items.length - scr, 'part')}, ${count(scr, 'screw')}, ${grams(m.data.mass_g)}.`].filter(Boolean);
@@ -99,7 +103,7 @@ setInterval(async () => {                                    // a machine being 
 
 // ---- keys
 addEventListener('keydown', e => {
-  if (e.target.matches?.('textarea,input:not([type=range])') || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape') { menu(false); rig.onUser(); }
+  if (e.target.matches?.('textarea,input:not([type=range])') || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape') { if (!list.hidden) { menu(false); nameB.focus(); return; } rig.onUser(); }
   if (app.room?.key?.(e, true)) { e.preventDefault(); return; } const k = e.key.toLowerCase(), A = Object.keys(ANGLES)[+k - 1];
   if (k === 'f') rig.frame(); else if (k === 'r') rig.reset(); else if (k === 'o') orbit(); else if (A) { rig.auto = false; rig.angle(A); }
 });

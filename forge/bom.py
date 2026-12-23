@@ -9,7 +9,20 @@ FILAMENT_USD_KG = 20.0   # ordinary PLA spool
 def supplies(m, n):
     """What every wired machine needs, whether or not its designer listed it: a list without wire or a charger only looks cheap."""
     if not any(part(p).get("category") == "mcu" for p in n): return []
-    return [("wire_22awg", "every plus wire"), ("wire_22awg_black", "every minus wire"), ("wire_30awg", "signal wires"), ("heat_shrink", "over the solder joints"), ("foam_tape", "holds the small boards"), ("usb_c_cable", "loads the firmware")] + ([("charger_2s", "charges the battery")] if n["battery_2s"] else [])
+    return [("wire_22awg", "every plus wire"), ("wire_22awg_black", "every minus wire"), ("wire_30awg", "signal wires"), ("heat_shrink", "over the solder joints"), ("foam_tape", "holds the small boards"), ("usb_c_cable", "loads the firmware; its other plug is USB-A, so a Mac with only USB-C ports needs an adapter, or use a USB-C to USB-C data cable you own")] + ([("charger_2s", "charges the battery")] if n["battery_2s"] else [])
+
+
+def spools(m):
+    """Which filament, how much of each colour: a price by the gram hides that a spool is bought whole."""
+    g = collections.defaultdict(float)
+    for i in m.printed: g[i.material, i.color] += m.mass(i)
+    return [dict(material=k[0], color=k[1], g=round(v)) for k, v in sorted(g.items(), key=lambda x: -x[1])]
+
+
+def measure(p):
+    """The size to check on parts whose sellers disagree and that the fit gauge has no place for."""
+    if p.get("trust") not in ("conflict", "guess") or p["category"] in ("servo", "screw") or p["id"] == "switch": return None
+    d = p["dims_mm"]; k = [d[x] for x in ("l", "w", "d", "h_total", "h", "t") if d.get(x)][:3]; return " x ".join(f"{x:g}" for x in k) + " mm" if len(k) > 1 else None
 
 
 def bom(m: Machine):
@@ -35,15 +48,17 @@ def bom(m: Machine):
                          tool=bool(p.get("tool")), share=None if each is None else round(each * qty * (p.get("robot_uses") or 1), 2), pack_qty=pq, packs=packs,
                          checkout=None if pp is None else round(pp * packs, 2), link=p.get("link"),
                          checked=(p.get("link_checked") or {}).get("date") if isinstance(p.get("link_checked"), dict) else p.get("link_checked"),
-                         trust=p.get("trust"), why="; ".join(why[pid]), mass_g=p.get("mass_g")))
+                         trust=p.get("trust"), measure=measure(p), why="; ".join(why[pid]), mass_g=p.get("mass_g")))
     order = ["servo", "motor", "mcu", "driver", "display", "sensor", "power", "battery", "mech", "bearing", "screw", "insert", "misc"]
     rows.sort(key=lambda r: (order.index(r["category"]) if r["category"] in order else 99, -(r["share"] or 0)))
     g = sum(m.mass(i) for i in m.printed); fil = round(g / 1000 * FILAMENT_USD_KG * 1.1, 2)
     miss = [r["id"] for r in rows if r["share"] is None]
-    return dict(machine=m.name, rows=rows, printed_g=round(g, 1), filament_usd=fil, missing_prices=miss,
+    sp = spools(m); mats = sorted({s["material"] for s in sp})
+    return dict(machine=m.name, rows=rows, printed_g=round(g, 1), filament_usd=fil, spools=sp,
+                filament=f"{' and '.join(mats)} in {len(sp)} colour{'s' * (len(sp) > 1)}, counted by the gram. A whole spool costs about ${FILAMENT_USD_KG:.0f}; one colour is enough if you like", missing_prices=miss,
                 share_usd=round(sum(r["share"] or 0 for r in rows if not r["tool"]) + fil, 2), tools_usd=round(sum(r["checkout"] or 0 for r in rows if r["tool"]), 2),
                 checkout_usd=round(sum(r["checkout"] or 0 for r in rows) + fil, 2),
-                note="share = what this one machine uses, without tools you keep (charger, cable); checkout = what you pay when packs must be bought whole, before tax and shipping")
+                note="share = what this one machine uses, without tools you keep (charger, cable); checkout = what you pay when packs must be bought whole, with filament by the gram, before tax and shipping")
 
 
 def write(m):

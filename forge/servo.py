@@ -146,9 +146,11 @@ class ServoBank:
         if any(p.frame_hz != ps[0].frame_hz for p in ps):
             raise ValueError("one ServoBank has one PWM frame rate")
         self.delay_steps = np.array([round(p.command_delay / dt) for p in ps])
+        self.delays = set(self.delay_steps.tolist())
         if self.delay_steps.max() >= self.frame_steps:
             raise ValueError("command_delay must be shorter than one PWM frame")
         self.drive_steps = np.array([max(1, round(1 / (p.drive_hz * dt))) for p in ps])
+        self.drives = set(self.drive_steps.tolist())
         self.reset(np.zeros(self.n))
 
     def reset(self, q):
@@ -178,15 +180,19 @@ class ServoBank:
             self.pending = cmd * self.travel_gain + self.zero_offset
             self.latched_at = s
         since = s - self.latched_at
-        if since < self.frame_steps:
+        if since in self.delays:                 # some servo acts on the command now
             self.setpoint = np.where(self.delay_steps == since, self.pending, self.setpoint)
         self.step = s + 1
 
         # 2. Position loop: deadband, gain, saturation; duty is held between drive refreshes
-        e = self.setpoint - q
-        e = e - np.minimum(np.maximum(e, -self.deadband), self.deadband)
-        d = np.minimum(np.maximum(self.kp * e, -1.0), 1.0)
-        self.duty = d = np.where(s % self.drive_steps == 0, d, self.duty)
+        d = self.duty
+        if any(s % n == 0 for n in self.drives):
+            e = self.setpoint - q
+            e = e - np.minimum(np.maximum(e, -self.deadband), self.deadband)
+            d = np.minimum(np.maximum(self.kp * e, -1.0), 1.0)
+            if len(self.drives) > 1:
+                d = np.where(s % self.drive_steps == 0, d, self.duty)
+            self.duty = d
 
         # 3. Supply sag, solved in closed form: V = Vs - r * sum(gain * duty * motor current + idle)
         emf = self.k * qd
