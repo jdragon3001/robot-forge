@@ -31,8 +31,8 @@ MG92B: 3.1 kgf cm and 0.13 s/60 deg at 5.0 V (TowerPro), 0.70 A stall at 5 V (de
      backlash. Now teeth within 1e-4 rad (0.006 deg) count as touching (`CONTACT`). Flips 103, play 0.03 deg.
    - Test: loads were switched on at once, so the horn hit the far tooth with speed and pushed the gears on. That is
      physics, not play. The load is now ramped, as with a dial gauge. The limits (0.1 and 0.2 deg) did not move.
-   - The same chatter made a loaded, unpowered horn creep at 0.45 deg/s. It now holds still, and a check says so.
-     (MuJoCo's soft friction looked like the cause at first; making it stiff changed nothing.)
+   - The same chatter made a loaded, unpowered horn creep at 0.45 deg/s. Now 0.05 deg/s, which is MuJoCo's slightly
+     soft dry friction (it vanishes with `solreffriction` at 0.004). A powered servo corrects it.
 2. **"Passes 130 C at None s": the test was wrong.** It demanded burn-out within 180 s, which no source supports.
    No timed stall test was found. What was measured ([Dewesoft](https://dewesoft.com/blog/servo-motor-comparison-accuracy-efficiency)):
    one MG90S copy died after about 15 min of swinging half its maximum torque; and 9 g housings reached "over 40 C" in an

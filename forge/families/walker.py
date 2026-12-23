@@ -107,8 +107,8 @@ def layout(s: WalkerSpec):
     z.hf = z.hb + 26                                           # face plane
     z.bat = NS(l=D(s.battery, "l", 61), w=D(s.battery, "w", 16), h=D(s.battery, "h", 15))
     z.bay = NS(l=D(s.battery, "bay_l", 66), w=D(s.battery, "bay_w", 18), h=D(s.battery, "bay_h", 17))       # packs vary: the bay is bigger
-    z.bk = [NS(pid=p, l=D(p, "l", l), w=D(p, "w", w), h=D(p, "h", h)) for p, l, w, h in ((s.buck_legs, 48, 22, 7), (s.buck_head, 22, 17, 5))]
-    z.bkh = max(k.h for k in z.bk)
+    z.bk = [NS(pid=p, l=D(p, "l", l), w=D(p, "w", w), h=D(p, "h", h), play=y) for p, l, w, h, y in ((s.buck_legs, 48, 22, 7, 0), (s.buck_head, 16, 13.2, 5, 3))]
+    z.bkh = max(k.h + k.play for k in z.bk)                                                                # the small one's height is a guess: 3 mm spare
     z.padh = D("silicone_foot", "h", 4.0) - 1.6; z.padr = D("silicone_foot", "d", 8.0) / 2
     return z
 
@@ -274,14 +274,13 @@ def tray(b, s, z, d):
     by = z.bay.w / 2; bx0 = -ex + 2.2; bx1 = bx0 + 8 + z.bay.l; bh = 9.5; top = f1 + .3 + max(k.w for k in z.bk) + .2; ledge = top + .4
     z.b = NS(x0=bx0 + 8, x1=bx1, z0=f1 + .3, top=top, ky=by + 1.9)
     for sy, K in zip((1, -1), z.bk):
-        Y = lambda a, c: sorted((sy * a, sy * c)); lift = top - K.w - .2
+        Y = lambda a, c: sorted((sy * a, sy * c)); lift = f1; kh = K.h + K.play
         t = t + box(-ex + 1, bx1 + 1.6, *Y(by, by + 1.6), f0 + 1, f1 + bh)
-        if lift > f1 + .6: t = t + box(-K.l / 2 - 2.2, K.l / 2 + 2.2, *Y(by + 1, z.b.ky + K.h + 1.8), f0 + 1, lift)
-        for sx in (1, -1): t = t + box(*sorted((sx * (K.l / 2 + .5), sx * (K.l / 2 + 2.3))), *Y(by + 1, z.b.ky + K.h + 1.8), f0 + 1, lift + 7)
-        for sx in (1, -1): t = t + box(*sorted((sx * 8, sx * (K.l / 2 + 2.3))), *Y(z.b.ky + K.h + .4, z.b.ky + K.h + 2.2), f0 + 1, lift + 7)
-        t = t + box(-px, px, *Y(z.b.ky + K.h + .4, yi + 1.5), f0 + 1, ledge) - cyl((0, sy * clamp_y(z), ledge - 7), (0, 0, 1), PILOT, 7.2)
+        for sx in (1, -1): t = t + box(*sorted((sx * (K.l / 2 + .5), sx * (K.l / 2 + 2.3))), *Y(by + 1, z.b.ky + kh + 1.8), f0 + 1, lift + 7)
+        for sx in (1, -1): t = t + box(*sorted((sx * 8, sx * (K.l / 2 + 2.3))), *Y(z.b.ky + kh + .4, z.b.ky + kh + 2.2), f0 + 1, lift + 7)
+        t = t + box(-px, px, *Y(z.b.ky + kh + .4, yi + 1.5), f0 + 1, ledge) - cyl((0, sy * clamp_y(z), ledge - 7), (0, 0, 1), PILOT, 7.2)
         for x in (-18, -12, 12, 18):                                                                # air to the converters
-            if abs(x) < K.l / 2: t = t - prism(rrect(2.8, K.h - 1, 1.3) + [x, sy * (z.b.ky + K.h / 2)], f0 - 1, lift + .5)
+            if abs(x) < K.l / 2: t = t - prism(rrect(2.8, kh - 1, 1.3) + [x, sy * (z.b.ky + kh / 2)], f0 - 1, lift + .5)
     B = z.bat
     t = t + box(bx1, bx1 + 1.6, -by - 1.6, by + 1.6, f0 + 1, f1 + bh)
     # rear door opening, its two screw posts, and the switch in the chest
@@ -303,7 +302,7 @@ def tray(b, s, z, d):
     b.printed("power_clamp", "body", bar, 5, [(0, 0, 50)], s.color_tray, (0, 0, 1), note="holds both converters down")
     for k, sy in enumerate((1, -1)): b.screw(f"scr_clamp_{k}", "body", "M2x8", (0, sy * cy, cz + 2.6), (0, 0, -1), ("power_clamp", "tray"), 5, "converter clamp")
     for sy, K, n, why in zip((1, -1), z.bk, ("buck_legs", "buck_head"), ("5 V for the eight leg servos", "5 V for the brain, the screen, the sensor and the neck")):
-        c = (0, sy * (z.b.ky + K.h / 2), top - K.w - .1); g = slab(K.l, K.h, K.w, 1.2, .3, .3, c)
+        c = (0, sy * (z.b.ky + K.h / 2), z.b.z0 - .1); g = slab(K.l, K.h, K.w, 1.2, .3, .3, c)
         lab = slab(K.l * .6, K.h + .1, K.w * .5, .5, 0, 0, (0, c[1], c[2] + K.w * .25))
         b.add(n, "bought", "body", g, 4, [(0, 0, 60)], "#23252b", part=have(K.pid), mass_g=grams(K.pid, 14 if n == "buck_legs" else 4), look="plastic", note=why,
               visual=[(tm(g), "#23252b", "plastic"), (tm(lab), "#f2b632", "plastic")])
@@ -588,12 +587,12 @@ def build(s: WalkerSpec) -> Machine:
     wh = 7.4 * .45
     try: e = part(s.battery); wh = (e["electrical"].get("v_nom") or 7.4) * (e["electrical"].get("capacity_ah") or .45)
     except (FileNotFoundError, KeyError): pass
-    m.supply = dict(v_bus=5.0, buck=s.buck_legs, battery=s.battery, battery_wh=round(wh, 2), efficiency=.88, v_batt_low=6.6, r_source=.06,
+    m.supply = dict(v_bus=5.0, buck=s.buck_legs, battery=s.battery, battery_wh=round(wh, 2), efficiency=.88, v_batt_low=7.0, r_source=.06,
                     rails=[dict(name="legs", buck=s.buck_legs, loads={s.servo: 8}),
                            dict(name="head", buck=s.buck_head, loads=({s.servo: 1} if s.neck else {}) | {s.board: 1, "oled_096_ssd1306": 1, "imu_mpu6050": 1})])
     m.extra_parts = [(p, n, why) for p, n, why in (("cap_1000uf", 2, "one on each 5 V rail of the hub, stops restarts when all legs push"),) if have(p)]
     held = {"battery": "a snug bay and the tail door", "tail": "", "esp32": "rails, a stop and the clamp bar", "switch": "its own spring clips", "visor": "sits between the face and the display",
-            "oled": "pressed by the face bar", "oled_glass": "glued to the display board by its maker", "buck_legs": "slot and clamp bar", "buck_head": "slot and clamp bar", "imu": "foam tape in its tray"}
+            "oled": "pressed by the face bar", "oled_glass": "glued to the display board by its maker", "buck_legs": "slot and clamp bar", "buck_head": "foam tape in its slot, under the clamp bar", "imu": "foam tape in its tray"}
     held |= {f"pad_{n}": "its own adhesive, in a recess" for n in L}; held.pop("tail")
     m.meta = dict(held_by=held, wire_mass_g=18.0, imu_pos=(z.imu.x, z.imu.y, z.imu.z), root_origin=(0, 0, 0), accent=s.color_accent, foot_mu=.8, face=s.face, skin=s.skin,
                   screen=dict(item="oled_glass", active=(z.oled.aw, z.oled.ah), centre=(z.oled.front, 0, z.hz + z.oled.vz)),
@@ -642,7 +641,7 @@ def steps(s, z):
     S = [(1, "Build the face", "Lay the face half of the head on its front. Drop in the dark visor, then the display with its pins at the bottom. Put the bar across the back and tighten its two short screws until the display just stops moving. Glass cracks if you force it.", (-1, -.6, .5), "head"),
          (2, "Get the belly tray ready", "Turn the 2 mm drill bit by hand through every small screw hole once. Check that a servo drops into each corner without force.", (1, -1, .9), "tray"),
          (3, "Four hip servos", "Feed each plug through the window in its corner first, then lower the servo in with the shaft nearest the outer corner. Fix each one with two 8 mm screws. Stop when the head touches the ear.", (1, -1, 1.1), "servo_fl_hip"),
-         (4, "Converters and switch", "Stand the big converter on its edge in the slot on the left of the middle bay and the small one in the slot on the right. Push the switch into the chest from the front until it clicks. Leave the wires lying upwards.", (1, -1, 1.1), "buck_legs"),
+         (4, "Converters and switch", "Stand the big converter on its edge in the slot on the left of the middle bay and the small one in the slot on the right, on a strip of foam tape. Push the switch into the chest from the front until it clicks. Leave the wires lying upwards.", (1, -1, 1.1), "buck_legs"),
          (5, "Clamp the converters, centre the hips", "Screw the bar over both converters. Now wire everything on the table as in the Wiring chart, load the firmware, and choose Centre: every servo turns to its middle and holds. Press a single-arm horn on each hip shaft so that the arm points out along the leg, as in the picture.", (1, -1, 1.1), "power_clamp"),
          (6, "Four upper legs", "Set an upper leg over each horn so that the arm drops into its slot. Two 6 mm screws go through the leg into the horn arm, then the fat short screw goes down the middle into the servo shaft. Front legs have their open side to the front, rear legs to the back.", (1, -1, .8), "upper_fl"),
          (7, "Four knee servos", "Feed the plug through the window at the top of the leg, then push the servo in with its shaft at the bottom. Two 8 mm screws hold it.", (1, -.7, .4), "servo_fl_knee"),
@@ -665,7 +664,7 @@ def steps(s, z):
 def after(s):
     return [("First power-on", "Hold the robot in the air. Switch on. The joints wake one at a time and move to the standing pose; the face opens its eyes.\nIf a joint buzzes, jumps or runs to one end, switch off at once and look at that joint's plug and horn.\nIts Wi-Fi name and password are shown on the face. Join it and open the address on the screen."),
             ("Calibration", "Open Trim. Set the robot on a flat table. Each foot should stand flat and each leg should match the picture of the standing pose.\nMove one joint at a time until it does, then press Save. If a joint needs more than 15 degrees, take its horn off and put it back one tooth over."),
-            ("When something is wrong", "It restarts when it stands up: the battery is low, or the big capacitor on the hub is missing.\nOne leg does the opposite of its twin: its plug sits in the wrong place on the hub.\nThe face stays dark: swap nothing, check the blue and green wires first.\nIt slides on the spot: the rubber feet are missing or dusty.\nA leg feels loose: tighten the middle screw of that joint, then its two arm screws.")]
+            ("When something is wrong", "It sits down and will not get up: the battery has sagged to 7.0 V, the least the leg converter needs. Charge it. This protects the battery too.\nIt restarts when it stands up: the battery is low, or the big capacitor on the hub is missing.\nOne leg does the opposite of its twin: its plug sits in the wrong place on the hub.\nThe face stays dark: swap nothing, check the blue and green wires first.\nIt slides on the spot: the rubber feet are missing or dusty.\nA leg feels loose: tighten the middle screw of that joint, then its two arm screws.")]
 
 
 def repair(s: WalkerSpec, rep: dict):

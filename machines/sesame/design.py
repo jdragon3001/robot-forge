@@ -81,7 +81,7 @@ def screw(name, link, head, axis, size, step, joins, style="pan", **kw):
         s -= Box(.6 * d, .2 * d, .8) + Box(.2 * d, .6 * d, .8)
     else: s = P.screw(size)
     x = np.cross(axis, (0, 0, 1)); x = x if np.linalg.norm(x) > .1 else (1, 0, 0)
-    return Screw(name, "screw", link, P.place(s, tuple(map(float, head)), z=tuple(map(float, -axis)), x=tuple(map(float, x))), mass_g=.14 if M == "M2" else .22,
+    return Screw(name, "screw", link, P.place(s, tuple(map(float, head)), z=tuple(map(float, -axis)), x=tuple(map(float, x))), part="screw_" + size.lower().replace(".", ""),
                  color="#c8ccd2", look="metal", step=step, size=size, head=tuple(map(float, head)), axis=tuple(axis.tolist()), joins=joins,
                  insert=[tuple((-axis * 40).tolist())], **kw)
 
@@ -95,7 +95,7 @@ def build():
     fr, bc, tc = solid(53, 0), solid(52, 0), solid(56, 1)
     add(Item("frame", "printed", shape=fr, mass_g=print_mass("frame", fr), color=DARK, step=4, note="Internal-Frame-v121.stl", **body))
     bat = solid(55, 0)
-    add(Item("battery", "bought", shape=bat, mass_g=50.0, color="#1d3b2f", look="battery", step=5, insert=[(0, 0, -60)],
+    add(Item("battery", "bought", shape=bat, part="battery_14500", color="#1d3b2f", look="battery", step=5, insert=[(0, 0, -60)],
              note="Bambu Lab 14500 7.4 V 800 mAh, XH2.54 plug",
              touches={"frame": 34}, **body))      # clicks past two 0.4 mm lips along the bay on its way in
     add(Item("top_cover", "printed", shape=tc, mass_g=print_mass("top_cover", tc), color=ORANGE, step=3, insert=[(0, 0, 70)], note="Top-Cover-Enclosed", **body))
@@ -109,7 +109,7 @@ def build():
              visual=[(ol[0], "#14224a", "pcb"), (ol[1], "#0b0c10", "glass"), (ol[3], "#0b0c10", "glass"), (ol[4], "#b8772e", "plastic"), (shift(ol[2], n * 2.3), "#7fe9ff", "screen")],
              note="0.96 in SSD1306, I2C, SDA 33, SCL 35", **body))
     sw = [solid(18, k) for k in range(8)]
-    add(Item("switch", "bought", shape=union(sw), mass_g=3.0, color="#17181c", step=3, insert=[(-30, 0, 30)], note="KCD1 rocker, snaps in from outside", touches={"top_cover": 13},   # its snap barbs, drawn unbent
+    add(Item("switch", "bought", shape=union(sw), part="switch", color="#17181c", step=3, insert=[(-30, 0, 30)], note="KCD1 rocker, snaps in from outside", touches={"top_cover": 13},   # its snap barbs, drawn unbent
             
              visual=[(sw[0], "#17181c", "plastic"), (union(sw[1:4]), "#c9a24a", "metal"), (union(sw[4:]), "#b3202a", "plastic")], **body))
     for k, z in enumerate((17.30, -12.58)):                                    # pilots found in the cover, beside the display
@@ -118,7 +118,7 @@ def build():
     # ---- main board (hand-wired S2 Mini build), protoboard with the servo plugs, 5 V converter
     bd = _cad and _cad[17]["solids"]; big = [s["k"] for s in bd if s["vol"] > 2]
     parts = [solid(17, k) for k in big]; pcb = max(big, key=lambda k: next(s["vol"] for s in bd if s["k"] == k))
-    add(Item("s2_mini", "bought", shape=union(parts), mass_g=2.4, color="#5b2a86", look="pcb", step=8, insert=[(0, 0, 60)], note="Lolin S2 Mini (ESP32-S2)",
+    add(Item("s2_mini", "bought", shape=union(parts), part="s2_mini", color="#5b2a86", look="pcb", step=8, insert=[(0, 0, 60)], note="Lolin S2 Mini (ESP32-S2)",
              visual=[(solid(17, pcb), "#5b2a86", "pcb"), (union([solid(17, k) for k in big if k != pcb]), "#c8ccd2", "metal")], **body))
     for k, z in enumerate((13.21, -7.19)):
         add(screw(f"scr_s2_{k}", "body", W(33.79, 24.09, z), (0, 0, -1), "M2x5", 9, ("s2_mini", "frame")))
@@ -215,7 +215,7 @@ def build():
     joints.sort(key=lambda j: ORDER.index(j.name))
     m = Machine("sesame", "Sesame", "Dorian Todd's open-source four-legged robot (Apache-2.0), read from its published CAD.", root="body", items=I, joints=joints, feet=feet, wires=wires,
                 steps=STEPS, pins={**{n: f"GPIO{p}" for n, p in PINS.items()}, "OLED_SDA": "GPIO33", "OLED_SCL": "GPIO35"},
-                supply=dict(v_bus=5.0, i_max=3.0, r_source=.15, battery_wh=5.92),
+                supply=dict(v_bus=5.0, i_max=3.0, r_source=.15, battery_wh=5.92, battery="battery_14500"),
                 remove={'battery': {'first': ['bottom_cover', 'scr_bot*'], 'path': [(0, 0, -60)]}},
                 stand={j.name: 0.0 for j in joints}, extra_parts=EXTRA, gait=GAIT, nets=NETS,
                 poses={"stand": {j.name: 0.0 for j in joints}, "rest": {j.name: math.radians(90 - j.centre_deg) for j in joints}})
@@ -274,7 +274,7 @@ STEPS = [Step(1, "Sort the leg prints", "Lay out the four hip joints (R1, R2, L1
          Step(15, "Bottom cover", "Press the wires into their channels and close the bottom.", view=(1, -1, -.7)),
          Step(16, "Last two screws", "Two M2 x 5 from below.", view=(1, -1, -.7))]
 
-EXTRA = [("screw_m2x5", 26, "self-threading, all plastic joints"), ("screw_m25x5", 8, "horn to servo shaft"), ("usb_c_cable", 1, "flashing"), ("wire_22awg", 1, "power"),
+EXTRA = [("usb_c_cable", 1, "flashing"), ("wire_22awg", 1, "power"),
          ("wire_30awg", 1, "signals"), ("heat_shrink", 1, "OLED, switch and battery joints"), ("zip_ties", 1, "wire bundles"), ("xh254_pigtail", 1, "battery to switch"), ("charger_7v4_xh254", 1, "battery charger")]
 
 NETS = [("battery.+", "switch.1", "22 AWG red"), ("switch.2", "buck.IN+", "22 AWG red"), ("battery.-", "buck.IN-", "22 AWG black"), ("buck.OUT+", "servo_plugs.5V", "22 AWG red"),

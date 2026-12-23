@@ -82,7 +82,7 @@
  },
  "assumed": [
   "place and size of buck converter, protoboard and servo plug block (not in the STEP)",
-  "masses of switch 3 g, buck 3.5 g, protoboard 2.6 g, plugs 5 g, spare wire 9 g, screws",
+  "masses without a parts record: buck 3.5 g, protoboard 2.6 g, servo plugs 5 g, spare wire 9 g, horns 0.45 g each",
   "floor friction 0.8; bare PLA on a hard floor can be 0.3-0.4"
  ],
  "published_mass": "none found for the walking robot. sesame-ml uses 384 g and calls it an estimate. The author's flying version, with SG90s and a LiPo, is reported at 264 g (circuitdigest.com).",

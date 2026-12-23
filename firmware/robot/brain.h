@@ -9,6 +9,7 @@
 static const float TICK = 0.02f, G0 = 9.81f, RAD = 57.2957795f;
 static const float FILTER_TAU = 0.5f;       // s, how slowly the accelerometer corrects the gyro
 static const float POSE_RATE = 3.0f;        // rad/s between poses
+static const float SIT_RATE = 0.8f;         // rad/s, sitting down on a flat battery: slow, so it draws little
 static const float JUMP_RATE = 40.0f;       // rad/s, faster than any gait asks: catches a wild target
 static const float BLEND_S = 0.4f;          // pose to gait
 static const float RAMP_S = 0.3f;           // stick to full speed
@@ -110,7 +111,7 @@ static void brain_tick(Brain &b, const Sense &s) {
       if (++b.n > (NJ - 1) * START_GAP + 25) b.mode = M_POSE;
       return;
     case M_LOWBATT: {                        // sit, then let go. Only a charged battery or a restart ends this.
-      bool there = true;
+      bool there = true; rate = SIT_RATE;
       for (int j = 0; j < NJ; j++) { want[j] = POSE[POSE_SIT][j]; there &= fabsf(b.q[j] - want[j]) < .01f; }
       if (there && ++b.n > 50) for (int j = 0; j < NJ; j++) b.on[j] = false;
       if (b.vbat > VBAT_LOW + VBAT_BACK) { brain_start(b); return; }

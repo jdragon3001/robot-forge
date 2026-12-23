@@ -42,11 +42,15 @@ def safety(m, link, bad):
     if link.boots:
         ok("save", "saved"); link.send("reboot"); link.handshake(); got = ok("trim", "trim"); need(f"{j.name}=5.0" in got, "the trim survives a restart (flash)")
         run(8 * len(J) + 60); ok(f"trim {j.name} 0", "trim")
-    n = 0; mode = ""
-    while mode != "lowbatt" and n < 600: mode, us = run(1, v=6.2); n += 1
-    need(mode == "lowbatt" and us.all() and n > 100, f"flat battery: starts to sit after {n * .02:.1f} s")
-    mode, us = run(250, v=6.2); need(not us.any(), "and lets go once it sits")
-
+    low = fw.v_low(m); run(50); mode, us = run(100, v=low + .15); need(mode == "pose" and us.all(), f"stays up at {low + .15:.2f} V")
+    for _ in range(4): run(25, v=low - .6); mode, us = run(75)
+    need(mode == "pose" and us.all(), "half-second dips under load do not sit it down")
+    n, step, seen, before = 0, 0., False, us
+    while (mode != "lowbatt" or us.any()) and n < 900:
+        mode, us = run(1, v=low - .15); n += 1; seen |= mode == "lowbatt" and us.all(); on = (us > 0) & (before > 0)
+        step = max([step, *(abs(fw.pulse_to_q(m, j, b) - fw.pulse_to_q(m, j, a)) * 50 for j, a, b, k in zip(J, before, us, on) if k)]); before = us
+    need(seen and not us.any(), f"flat battery ({low - .15:.2f} V): sits, then lets every servo go, {n * .02:.0f} s in all"); need(step < 1, f"and sits slowly (fastest joint {step:.2f} rad/s)")
+    ok("go 0.1 0 1"); mode, us = run(50, v=low - .15); need(mode == "lowbatt" and not us.any(), "and will not walk again until it is charged")
 
 def main():
     names = [a for a in sys.argv[1:] if not a.startswith("-")]; nat = "--native" in sys.argv; bad = []
