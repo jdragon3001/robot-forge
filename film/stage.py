@@ -21,6 +21,7 @@ def settings():
         c.device = "GPU" if mac else "CPU"; c.samples = JOB["samples"]; c.use_adaptive_sampling = True; c.adaptive_threshold = JOB.get("noise", 0.03); c.use_denoising = True
         c.denoiser = "OPENIMAGEDENOISE"; c.denoising_use_gpu = mac; c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
         c.max_bounces = 3 if LEAN else 5; c.diffuse_bounces = 1 if LEAN else 2; c.glossy_bounces = 2 if LEAN else 3; c.transmission_bounces = 2; c.sample_clamp_indirect = 4; c.caustics_reflective = c.caustics_refractive = False
+        if LEAN: c.denoising_prefilter = "FAST"; c.denoising_quality = "BALANCED"
         r.use_persistent_data = True
     else:
         r.engine = "BLENDER_EEVEE"; e = S.eevee; e.taa_render_samples = JOB["samples"]; e.use_shadows = True; e.use_raytracing = True; e.ray_tracing_method = "SCREEN"
@@ -65,7 +66,8 @@ def material(look, color, axis):
         band = n.new("ShaderNodeTexNoise", ins={"Vector": flat, "Scale": 1100.0, "Detail": 2.0}).outputs["Fac"]
         grain = n.new("ShaderNodeTexNoise", ins={"Vector": pos, "Scale": 2600.0, "Detail": 2.0}).outputs["Fac"]
         rough = n.math("ADD", 0.36, n.math("ADD", n.math("MULTIPLY", band, 0.16), n.math("MULTIPLY", grain, 0.06)))
-        n.put(b, "Roughness", rough)
+        if LEAN: principled(b, Roughness=0.46)
+        else: n.put(b, "Roughness", rough)
         wave = n.math("SINE", n.math("MULTIPLY", xyz, 2 * math.pi / 0.0002)); near = n.new("ShaderNodeValue"); near.name = "layers"; near.outputs[0].default_value = 0
         h = n.math("ADD", n.math("MULTIPLY", n.math("MULTIPLY", wave, near.outputs[0]), 0.000006), n.math("MULTIPLY", band, 0.00002))
         bump = n.new("ShaderNodeBump", ins={"Height": h, "Strength": 0.55, "Distance": 1.0}); bump.name = "relief"; n.put(b, "Normal", bump.outputs[0])
@@ -100,6 +102,9 @@ def parts():
         ax = int(np.argmin(ITEMS[k]["size"])); o["look"] = look; o["col"] = col
         o.data.materials.clear(); o.data.materials.append(injected(k, look, col) if look == "plastic" and ITEMS[k]["kind"] != "printed" and not GUIDE else material(look, col, ax))
         soften(o, ITEMS[k])
+    dg = bpy.context.evaluated_depsgraph_get()                     # rounded edges are worked out once, not again for each frame
+    for o in [o for os_ in obs for o in os_ if o.modifiers]: me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg); o.modifiers.clear(); o.data = me
+    print("triangles", sum(len(o.data.loop_triangles) or len(o.data.polygons) for os_ in obs for o in os_), f"{time.time() - BORN:.0f} s to load", flush=True)
     for o in [o for o in S.objects if o.type == "EMPTY"]: bpy.data.objects.remove(o)
     return obs
 
@@ -129,7 +134,7 @@ def face(obs):
 
 
 # ---------------------------------------------------------------- studio
-def studio():
+def studio(obs):
     hub = bpy.data.objects.new("hub", None); S.collection.objects.link(hub); L = {}
     def area(name, pos, aim, size, watts, col=(1, 1, 1), shape="RECTANGLE", spread=180):
         l = bpy.data.lights.new(name, "AREA"); l.shape = shape; l.size, l.size_y = size[0] * R, size[1] * R; l.energy = watts * R * R; l.color = col; l.spread = math.radians(spread)
@@ -140,16 +145,23 @@ def studio():
     # Units: the robot's half diagonal. Angles are round the robot, with the camera at 0: every shot turns the whole set to its own camera.
     def lamp(name, az, el, dist, aim, *rest): a, e = math.radians(az), math.radians(el); area(name, (dist * math.cos(e) * math.cos(a), dist * math.cos(e) * math.sin(a), dist * math.sin(e) + aim), (0, 0, aim), *rest)
     lamp("top", 165, 66, 3.1, 0.2, (2.2, 1.0), 105, (1, 0.97, 0.93))          # from behind and above: sheen on every upper face
-    lamp("key", -62, 34, 3.0, 0.35, (1.0, 1.0), 62, (1, 0.95, 0.89))          # far to one side, so forms turn from light to dark
-    lamp("rimL", 122, 20, 3.0, 0.4, (0.45, 2.6), 125, (0.86, 0.93, 1))
-    lamp("rimR", -135, 24, 3.2, 0.4, (0.45, 2.6), 150, (0.86, 0.93, 1))
+    lamp("key", -62, 34, 3.0, 0.35, (1.0, 1.0), 74, (1, 0.95, 0.89))          # far to one side, so forms turn from light to dark
+    lamp("rimL", 122, 20, 3.0, 0.4, (0.45, 2.6), 190, (0.86, 0.93, 1))
+    lamp("rimR", -135, 24, 3.2, 0.4, (0.45, 2.6), 230, (0.86, 0.93, 1))
     lamp("fill", 25, 12, 4.4, 0.4, (3.0, 2.0), 14, (0.8, 0.9, 1))
     bpy.ops.mesh.primitive_plane_add(size=400 * R); fl = bpy.context.object; m = bpy.data.materials.new("floor"); n = Nodes(m)
     pos = n.new("ShaderNodeTexCoord").outputs["Object"]; sm = n.new("ShaderNodeTexNoise", ins={"Vector": pos, "Scale": 2.2 / R, "Detail": 4.0}).outputs["Fac"]
-    n.put(n.b, "Roughness", n.math("ADD", 0.07, n.math("MULTIPLY", sm, 0.10))); principled(n.b, Specular_IOR_Level=0.55); n.b.inputs["Base Color"].default_value = (0.0025, 0.0025, 0.003, 1)
+    if LEAN: principled(n.b, Roughness=0.12)
+    else: n.put(n.b, "Roughness", n.math("ADD", 0.07, n.math("MULTIPLY", sm, 0.10)))
+    principled(n.b, Specular_IOR_Level=0.55); n.b.inputs["Base Color"].default_value = (0.0025, 0.0025, 0.003, 1)
     fl.data.materials.append(m); fl.name = "floor"; no = bpy.data.collections.new("no floor"); no.objects.link(fl)
     for c in no.collection_objects: c.light_linking.link_state = "EXCLUDE"
-    for nm in L: bpy.data.objects[nm].light_linking.receiver_collection = no      # lamps do not mirror in the floor, the robot does
+    dull = bpy.data.collections.new("no floor, no glass"); dull.objects.link(fl)      # the display is read by its own light: no lamp may mirror in it
+    for os_ in obs:
+        if any(o["look"] in ("screen", "glass") for o in os_):
+            for o in os_: dull.objects.link(o)
+    for c in dull.collection_objects: c.light_linking.link_state = "EXCLUDE"
+    for nm in L: bpy.data.objects[nm].light_linking.receiver_collection = dull if nm in ("key", "fill") else no      # lamps do not mirror in the floor, the robot does
     if True:
         bpy.ops.object.lightprobe_add(type="PLANE", location=(0, 0, 0.0002)); p = bpy.context.object; p.scale = (30 * R,) * 3
     return hub, L, fl
@@ -184,11 +196,14 @@ def shot(s, obs, faces, hub, L, floor, cam):
         if LEAN and m.node_tree and "relief" in m.node_tree.nodes: b = m.node_tree.nodes["Principled BSDF"].inputs["Normal"]; [m.node_tree.links.remove(l) for l in list(b.links)]; s.get("layers", 0) and m.node_tree.links.new(m.node_tree.nodes["relief"].outputs[0], b)
     prop(Z[f"{k}.rod"] if f"{k}.rod" in Z else None, F)
     if s.get("engine"): JOB["engine"], JOB["samples"] = s["engine"], s["samples"]; settings()      # one shot may ask for another engine
+    S.render.resolution_percentage = int(100 * s.get("scale", 1)); S.render.use_border = f"{k}.box" in Z; S.render.use_crop_to_border = False
     out = JOB["out"]; tag = s.get("tag", ""); todo = [f for f in range(F) if not good(f"{out}/{k}{tag}_{f:04d}.png")]; todo = [f for f in todo if f in set(range(*s["range"]))] if s.get("range") else todo
     print(f"SHOT {k}: {len(todo)} of {F} frames to do", flush=True)
     for f in todo:
         if time.time() - BORN > 60 * JOB.get("minutes", 1e9): print("STAGE MORE", flush=True); sys.stdout.flush(); os._exit(0)      # let others at the GPU; the next run goes on here
-        t0 = time.time(); c0 = os.times(); S.frame_set(f + 1); S.render.filepath = f"{out}/part_{os.getpid()}.png"; bpy.ops.render.render(write_still=True); os.replace(S.render.filepath, f"{out}/{k}{tag}_{f:04d}.png")
+        t0 = time.time(); c0 = os.times(); S.frame_set(f + 1)
+        if S.render.use_border: S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = map(float, Z[f"{k}.box"][f])      # outside is black: no work there
+        S.render.filepath = f"{out}/part_{os.getpid()}.png"; bpy.ops.render.render(write_still=True); os.replace(S.render.filepath, f"{out}/{k}{tag}_{f:04d}.png")
         c1 = os.times()
         if f == todo[0] or f % 24 == 0 or len(todo) < 5: print(f"FRAME {k}{tag} {f} {time.time() - t0:.2f} s, processor {c1.user + c1.system - c0.user - c0.system:.1f} s", flush=True)
 
@@ -220,10 +235,10 @@ def guide(obs, faces, floor, cam):
         n = 0
         for i, os_ in enumerate(obs):
             for o in os_:
-                n += 1; o.hide_render = st[i] == 0; o.location = X[i, :3]; o.rotation_quaternion = X[i, 3:]
+                n += 1; o.hide_render = bool(st[i] == 0); o.location = X[i, :3]; o.rotation_quaternion = X[i, 3:]
                 if o.data.materials[0] != (m := grey if st[i] == 1 else colour[o]): o.data.materials[0] = m
                 h = (n * 0.61803) % 1; o.color = (0.15 + 0.85 * h, 0.15 + 0.85 * ((n * 0.7548) % 1), 0.15 + 0.85 * ((n * 0.5698) % 1), 1)
-        for o, i, md in faces: o.hide_render = st[i] != 2 or md != 0; o.location = X[i, :3]; o.rotation_quaternion = X[i, 3:]
+        for o, i, md in faces: o.hide_render = bool(st[i] != 2 or md != 0); o.location = X[i, :3]; o.rotation_quaternion = X[i, 3:]
         for o in driver: o.hide_render = f"{k}.tool" not in Z; o.color = (0.5, 0.1, 0.1, 1)
         if f"{k}.tool" in Z:
             for o in driver: o.location = Z[f"{k}.tool"][:3]; o.rotation_quaternion = Z[f"{k}.tool"][3:]
@@ -261,7 +276,7 @@ def tool():
 
 
 def main():
-    settings(); obs = parts(); faces = face(obs); hub, L, floor = studio()
+    settings(); obs = parts(); faces = face(obs); hub, L, floor = studio(obs)
     cd = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cd); S.collection.objects.link(cam); S.camera = cam; cam.rotation_mode = "QUATERNION"; cd.sensor_width = 36; cd.sensor_fit = "HORIZONTAL"
     cd.clip_start = R * 0.02; cd.clip_end = R * 500; cd.dof.use_dof = True; cd.dof.aperture_blades = 0; os.makedirs(JOB["out"], exist_ok=True)
     if GUIDE: return guide(obs, faces, floor, cam)

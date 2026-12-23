@@ -9,6 +9,7 @@ from .rig import ease
 FONT = Path(__file__).parent / "fonts"
 # style: x, y (of the line top), size, bold, widest line (px, 1920 wide)
 STYLE = dict(title=(118, 96, 96, 1, 1700), sub=(122, 214, 38, 0, 1500), price=(110, 228, 188, 1, 900), sub3=(122, 462, 34, 0, 470),
+             quote=(122, 236, 42, 0, 640), note=(122, 940, 30, 0, 1500),
              card=(116, 372, 176, 1, 1100), card2=(124, 580, 52, 1, 1100), card3=(124, 668, 36, 0, 1100))
 
 
@@ -27,13 +28,13 @@ def line(segs, style, k, acc):
     x, y, size, bold, wide = STYLE[style]; full = "".join(s[0] for s in segs); f = None
     for z in range(size, 12, -2):
         f = ImageFont.truetype(str(FONT / ("Geist-Bold.ttf" if bold else "Geist-Regular.ttf")), round(z * k))
-        if style == "sub3" or f.getlength(full) <= wide * k: break
+        if style in ("sub3", "quote") or f.getlength(full) <= wide * k: break
     rows = [[]]; w = 0; gap = -0.025 * size * k if bold else 0
     col = {"": (245, 245, 247), "a": acc, "g": (160, 163, 170)}
     for text, c in segs:
-        for word in [p + " " for p in text.split(" ")] if style == "sub3" else [text]:
+        for word in [p + " " for p in text.split(" ")] if style in ("sub3", "quote") else [text]:
             n = f.getlength(word)
-            if style == "sub3" and w + n > wide * k and rows[-1]: rows.append([]); w = 0
+            if style in ("sub3", "quote") and w + n > wide * k and rows[-1]: rows.append([]); w = 0
             rows[-1].append((word, c)); w += n
     lh = int(size * k * 1.3); im = Image.new("RGBA", (int(wide * k) + 60, lh * len(rows) + 20), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     for r, row in enumerate(rows):
