@@ -1,7 +1,9 @@
 servo: null
 holes: []
 pins: []
-alt_links: []
+alt_links:
+- https://www.pololu.com/product/2449
+- https://www.adafruit.com/product/368
 sources: {}
 assumed:
 - l
@@ -13,19 +15,20 @@ dims_mm:
   w: 14.0
   h: 12.5
 id: dc_jack_screw
-name: 2.1 mm socket with two screw terminals (Adafruit 368)
+name: 2.1 mm socket with two screw terminals (SparkFun PRT-10288)
 category: power
 mass_g: 6
 mass_basis: estimate
 electrical: null
-price_usd: 2.0
+price_usd: 3.75
 pack:
   qty: 1
-  price_usd: 2.0
-link: https://www.adafruit.com/product/368
+  price_usd: 3.75
+link: https://www.sparkfun.com/dc-barrel-jack-adapter-female.html
 link_checked:
   date: '2026-12-23'
   how: fetched
-notes: 'Sizes are guesses from the picture: the bay leaves 3 mm of play all round
-  and a cable tie holds it.'
+notes: 'Sizes are guesses from a picture: the bay leaves 3 mm of play all round and
+  a cable tie holds it. Measure yours before you print the lid: it may be up to 40
+  x 16 mm.'
 trust: one_source

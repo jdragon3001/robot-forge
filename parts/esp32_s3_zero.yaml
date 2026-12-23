@@ -1,5 +1,6 @@
 id: esp32_s3_zero
-name: Waveshare ESP32-S3-Zero (ESP32-S3FH4R2, USB-C)
+name: 'Waveshare ESP32-S3-Zero (ESP32-S3FH4R2, USB-C) (choose: 4MB flash, 2MB PSRAM,
+  without header)'
 category: mcu
 dims_mm:
   l: 23.5
@@ -68,7 +69,10 @@ sources:
 assumed:
 - t
 - h_total
-notes: '9 servos + I2C fit without a PCA9685: 13 GPIO on the edges (1-13) plus TX/RX; the S3 has 12 MCPWM outputs (Espressif FAQ) and 8 LEDC channels, so
-  do not use LEDC alone. GPIO3 is a strapping pin, GPIO21 drives the LED, 33-37 are not out. No mounting holes: hold the edges, keep USB-C and the antenna
-  end free. Feed 3.7-6 V at the 5V pad. Currents are design allowances, not measured. Waveshare ships from abroad; Amazon has it at $11.51.'
+notes: '9 servos + I2C fit without a PCA9685: 13 GPIO on the edges (1-13) plus TX/RX;
+  the S3 has 12 MCPWM outputs (Espressif FAQ) and 8 LEDC channels, so do not use LEDC
+  alone. GPIO3 is a strapping pin, GPIO21 drives the LED, 33-37 are not out. No mounting
+  holes: hold the edges, keep USB-C and the antenna end free. Feed 3.7-6 V at the
+  5V pad. Currents are design allowances, not measured. Waveshare ships from abroad;
+  Amazon has it at $11.51.'
 trust: two_sources_agree

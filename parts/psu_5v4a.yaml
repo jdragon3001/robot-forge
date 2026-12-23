@@ -1,13 +1,14 @@
 servo: null
 holes: []
 pins: []
-alt_links: []
+alt_links:
+- https://www.adafruit.com/product/1466
 sources: {}
 assumed: []
 fit_critical: []
 dims_mm: {}
 id: psu_5v4a
-name: 5 V 4 A wall supply, 2.1 mm plug, UL listed (Adafruit 1466)
+name: 5 V 4 A wall supply, 2.1 x 5.5 mm plug, US pins (MEAN WELL GST25U05-P1J)
 category: power
 mass_g: 150
 mass_basis: estimate
@@ -19,13 +20,16 @@ electrical:
   i_run_a: null
   i_stall_a: null
   i_max_a: 4.0
-price_usd: 14.95
+price_usd: 14.3
 pack:
   qty: 1
-  price_usd: 14.95
-link: https://www.adafruit.com/product/1466
+  price_usd: 14.3
+link: https://www.bravoelectro.com/gst25u05-p1j.html
 link_checked:
   date: '2026-12-23'
   how: fetched
-notes: Stays on the floor or at the socket; its mass is not on the machine.
+notes: 'Any 5 V supply of 4 A or 5 A with a 2.1 x 5.5 mm plug, plus in the middle,
+  will do; the first choice (Adafruit 1466) was sold out on 2026-12-23. Not a 2 A
+  one: the robot would restart. The page does not show its stock. Outside the US:
+  GST25E05-P1J has a European plug.'
 trust: one_source

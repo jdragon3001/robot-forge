@@ -48,3 +48,10 @@ C. Each leg hangs on two M2 screws in the nylon horn arm: about 21 MPa, 42 at do
 38. Ball machine catches a dropped ball
 39. Rig: measure C8 with the lowest ring at 5 degrees. The setting `RigSpec(low=5, high=61, cove_h=148)` fits (no finding in fit; not measured). A ray test estimates that rings at 5/35/63 see 88% of the owl instead of 82%, and 59% instead of 42% below 20 mm. Photo plan ready: .tmp/rig/sets/low5, job .tmp/rig/w/low5.sh (render, rebuild, measure; about an hour)
 40. Rig: a second pass with the object lying down, joined to the first by its own features. The ray test estimates 98% seen, 94% below 20 mm
+
+## From the reviewers, 23 Dec (not done tonight)
+- Turntable: the ULN2003 board is 25 x 18 mm on the shop's page and 35 x 32 mm in our record. Measure one before printing the lid.
+- Turntable: list one bottle of shot, and the second only for phones over 200 g ($14 less).
+- Orders: Tuck needs ten shops, so shipping may cost as much as the electronics. Move the capacitor, the small board, the ties and the battery lead to shops already used.
+- Tuck: an inline 10 A fuse and a charger that can be set to 0.45 A belong on the list. A tenth servo costs almost nothing (price break at 10).
+- First-time builder and polish reviews were not held.
