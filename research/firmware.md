@@ -40,7 +40,16 @@ Do steps 1 to 5 with no horn on any servo. The legs cannot swing if they are not
 
 ## What the check proves
 `checks/c7_firmware.py [machine]` compiles the sketch and starts that same flash image in Espressif's QEMU 9.2.2. Nothing is built specially for the emulator.
-RESULT_PENDING
+
+| Measured 2026-12-23 | Chip binary in QEMU | Same source, built for this computer |
+| --- | --- | --- |
+| Tuck, its own trained walk | 0.023 deg worst joint error over 630 ticks (12.6 s) of stand, walk, turn, push; walks 0.53 m and turns 85 deg as the simulation's own controller does; 1072 of 1280 KB flash, 51 KB RAM | not run |
+| Bench walker (turned IMU, uneven centres) | 0.023 deg | 0.023 deg |
+| Lamp with a light ring | 0.020 deg over all poses and pad positions | 0.020 deg |
+| Mochi | MOCHI_PENDING | 0.020 deg |
+| Sesame | SESAME_PENDING | 0.023 deg |
+
+The joints' angles come from the reported pulses by the CAD's numbers, never by `config.h`, and move the MuJoCo robot, whose simulated IMU goes back to the chip. One servo turned round in `config.h` gives 65 to 130 deg of error and is caught every time. The rest is rounding: pulses have steps of 0.5 us, 0.045 deg.
 
 | Exercised in the binary | Not exercised, needs the real board |
 | --- | --- |
