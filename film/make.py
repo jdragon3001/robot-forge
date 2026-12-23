@@ -1,5 +1,5 @@
 """One command from a machine to its film.
-python -m film.make <machine> [--draft] [--only 1,3] [--out DIR] [--engine eevee|cycles] [--size 1920x1080] [--samples N] [--no-render] [--guest MACHINE]
+python -m film.make <machine> [--draft] [--only 1,3] [--out DIR] [--engine eevee|cycles] [--size 1920x1080] [--samples N] [--no-render] [--guest MACHINE] [--short] [--minutes N]
 With a GPU (Mac): EEVEE, 1920x1080, 30 fps. Without one: Cycles on the processor, few samples and a denoiser, 1280x720 enlarged to 1920x1080 under sharp captions, 24 fps.
 Rendered frames are kept: run it again and it goes on where it stopped (a changed machine or storyboard starts fresh)."""
 from __future__ import annotations
@@ -54,9 +54,9 @@ def assemble(reel, out, res, mp4, crf=16):
     return n / fps
 
 
-def prepare(film, out, engine, samples, size):
+def prepare(film, out, engine, samples, size, minutes):
     """Job file plus a check which pictures are still good: a shot's pictures go only when that shot has changed."""
-    job = shots.write(film, out, engine, samples, size, minutes=7); fr = out / "frames"; fr.mkdir(exist_ok=True); stage = (ROOT / "film/stage.py").read_bytes() + (film.rig.dir / "machine.glb").read_bytes()
+    job = shots.write(film, out, engine, samples, size, minutes=minutes); fr = out / "frames"; fr.mkdir(exist_ok=True); stage = (ROOT / "film/stage.py").read_bytes() + (film.rig.dir / "machine.glb").read_bytes()
     for s in film.shots:
         h = hashlib.sha1(stage + json.dumps([size, engine, s["layers"], samples, s.get("scale", 1), s["turn"]]).encode())
         for k in sorted(film.data):
@@ -67,12 +67,12 @@ def prepare(film, out, engine, samples, size):
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("machine"); a.add_argument("--draft", action="store_true"); a.add_argument("--only"); a.add_argument("--guest", help="another machine, shown for one beat before the end"); a.add_argument("--out"); a.add_argument("--size"); a.add_argument("--engine", default="eevee" if MAC else "cycles"); a.add_argument("--samples", type=int); a.add_argument("--no-render", action="store_true"); a = a.parse_args(); t0 = time.time()
+    a = argparse.ArgumentParser(); a.add_argument("machine"); a.add_argument("--draft", action="store_true"); a.add_argument("--only"); a.add_argument("--short", action="store_true", help="about 32 s in place of 45"); a.add_argument("--minutes", type=float, default=7, help="longest turn in the shared queue"); a.add_argument("--guest", help="another machine, shown for one beat before the end"); a.add_argument("--out"); a.add_argument("--size"); a.add_argument("--engine", default="eevee" if MAC else "cycles"); a.add_argument("--samples", type=int); a.add_argument("--no-render", action="store_true"); a = a.parse_args(); t0 = time.time()
     base = Path(a.out) if a.out else ROOT / "machines" / a.machine / "build/film"; out = (base / ("draft" if a.draft else "final")).resolve(); cyc = a.engine == "cycles"; res = (960, 540) if a.draft else (1920, 1080)
-    size = tuple(map(int, a.size.split("x"))) if a.size else (640, 360) if a.draft and cyc else (1280, 720) if cyc and not MAC else res; samples = a.samples or ((4 if a.draft else 8 if not MAC else 32) if cyc else 16 if a.draft else 48)
-    films = [(shots.Film(a.machine).board(set(a.only.split(",")) if a.only else None), out)]
-    if a.guest: films.append((shots.Film(a.guest).guest(), out / "guest"))
-    jobs = [prepare(f, o, a.engine, samples, size) for f, o in films]; reel = [(s, o / "frames", words.accent(f.rig.d)) for f, o in films for s in f.shots]; reel.sort(key=lambda x: x[0]["name"])      # names begin with the place in the film
+    size = tuple(map(int, a.size.split("x"))) if a.size else (640, 360) if a.draft and cyc else (1280, 720) if cyc and not MAC else res; res = size if MAC and a.size else res; samples = a.samples or ((4 if a.draft else 8 if not MAC else 32) if cyc else 16 if a.draft else 48)
+    films = [(shots.Film(a.machine, a.short).board(set(a.only.split(",")) if a.only else None), out)]
+    if a.guest: films.append((shots.Film(a.guest, a.short).guest(), out / "guest"))
+    jobs = [prepare(f, o, a.engine, samples, size, a.minutes) for f, o in films]; reel = [(s, o / "frames", words.accent(f.rig.d)) for f, o in films for s in f.shots]; reel.sort(key=lambda x: x[0]["name"])      # names begin with the place in the film
     n = sum(len(s["play"]) for s, _, _ in reel); print(f"{len(reel)} shots, {n / shots.FPS:.1f} s of film, {sum(s['F'] for s, _, _ in reel)} pictures to make at {size[0]}x{size[1]}, {samples} samples", flush=True); t1 = time.time()
     if not a.no_render: [blender(j, 4) for j in jobs]
     t2 = time.time(); mp4 = out.parent / f"{a.machine}{'_draft' if a.draft else ''}.mp4"; s = assemble(reel, out, res, mp4, 20 if a.draft else 16)
