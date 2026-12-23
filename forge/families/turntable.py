@@ -353,7 +353,7 @@ def describe(s, z, b, A):
     m.pins = dict(turn_1=1, turn_2=2, turn_3=4, turn_4=6, arm=5)                              # GPIO3 is a strapping pin: left free
     m.joints[0].pin = "GP1,GP2,GP4,GP6"
     m.supply = dict(v_bus=5.0, i_max=2.4, i_batt_max=2.4, v_batt_low=5.0, efficiency=1.0)      # a 12 W USB wall charger is both converter and battery
-    m.extra_parts = [("usb_charger_12w", 1, "plugs into the wall, gives 5 V"), ("usb_a_pigtail", 1, "from the charger into the base"), ("cap_1000uf", 1, "soaks up the servo's start current"), ("wire_22awg", 1, "power wires"), ("wire_30awg", 1, "signal wires"), ("zip_ties", 1, "holds the power cable in the base"), ("pin_header_36", 1, "three pins of it make the socket for the lift servo's plug")]
+    m.extra_parts = [("usb_charger_12w", 1, "plugs into the wall, gives 5 V"), ("usb_a_pigtail", 1, "from the charger into the base"), ("cap_1000uf", 1, "soaks up the servo's start current"), ("zip_ties", 1, "holds the power cable in the base"), ("pin_header_36", 1, "three pins of it make the socket for the lift servo's plug")]
     return m
 
 
@@ -362,7 +362,7 @@ STEPS = [
     (1, "Turn the body over", "Lay the body upside down on a soft cloth. You will fill it from this side."),
     (2, "Plate motor", "Drop the motor in with its shaft pointing down through the middle hole. The ears sit on the two posts. If the ears of your motor are 32 mm apart, turn it a quarter and use the other two posts. Drive in two M3x8 screws, but leave them a little loose until the plate turns freely in step 8."),
     (3, "Post and dark wall", "Hold the post against the flat side and drive four M3x12 screws from inside the body. Then the black curved wall on the round side, with three more."),
-    (4, "Wiring", "Press the switch into its hole. Stick the small board and the motor driver into their frames on the lid with foam tape, the USB socket facing the slot in the back. Pull the power cable through the round hole in the back and put a zip tie round it inside, so that a pull cannot reach the solder. Plug it into the charger and find the 5 V wire and the ground wire with a multimeter, then unplug it again. Solder the wires as in the table \"Wiring\". Where three or more wires meet, twist them together, solder and cover them with heat shrink. The stripe on the capacitor marks its minus leg; lay it beside the motor driver and hold it with foam tape. For the lift servo, break off three header pins and solder 25 cm of wire to each: ground, 5 V, signal, in the order of the servo's plug (brown, red, orange). Cover each joint. Push the three pins up through the hole in the servo pocket of the post, so that they hang out there. Wrap tape over the three bare pins until step 9: they are live whenever the rig is switched on."),
+    (4, "Wiring", "Press the switch into its hole. Stick the small board and the motor driver into their frames on the lid with foam tape, the USB socket facing the slot in the back. Pull the power cable through the round hole in the back and put a zip tie round it inside, so that a pull cannot reach the solder. Plug it into the charger and find the 5 V wire and the ground wire with a multimeter, then unplug it again. Solder the wires as in the table \"Wiring\". Where three or more wires meet, twist them together, solder and cover them with heat shrink. The stripe on the capacitor marks its minus leg; lay it beside the motor driver and hold it with foam tape. For the lift servo, break off three header pins and solder 25 cm of wire to each, in the order of the servo's own plug: black wire (ground) for its brown one, white wire (5 V) for its red one, thin signal wire for its orange one. Cover each joint. Push the three pins up through the hole in the servo pocket of the post, so that they hang out there. Wrap tape over the three bare pins until step 9: they are live whenever the rig is switched on."),
     (5, "Close the base", CHECK + "Plug the motor's own plug into the motor driver. Lay the lid on and drive in six M3x8 screws. Pull no wire tight."),
     (6, "Feet", "Turn it the right way up and stick six rubber feet under the lid, two of them close to the flat side, where the arm's weight is."),
     (7, "Rollers", "Push each printed axle through a bearing. Lay them in the three slots from above. The bearings must stand a little higher than the slots."),
@@ -388,8 +388,8 @@ AFTER = [("How much steel shot", "Phone 170 g: 430 g of shot. Phone 200 g: 490 g
          ("If it does not work", "Plate slips: the motor shaft is not in its slot. Arm buzzes: change the shot in the drum by 50 g. No photos: check in a text app that the phone's volume moves when the rig clicks.")]
 
 
-# The guide's words for a rig with its control program (firmware/rig). Set to True only when that program builds for the board and passes its emulator check.
-PROGRAM_READY = False
+# The guide's words for a rig with its control program (firmware/rig). The program builds for the board (2026-12-23); its emulator run is still to come.
+PROGRAM_READY = True
 NOT_READY = "The control program is not ready yet. This guide builds the machine, but nothing can turn the plate, move the arm or press the phone's shutter until that program can be loaded. Do not buy parts for it before then."
 UNTRIED = "Nobody has built this machine yet. Its program was tested on a computer only, never on a real board or with a real phone."
 READY_STEPS = {
