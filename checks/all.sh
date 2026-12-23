@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.." || exit 1
 if [ "$1" = "--one" ]; then            # one check, called by the line at the bottom
   f=$2; n=$(basename "${f%.*}"); t=$SECONDS
-  case $f in *.py) py=.venv/bin/python; [ -x $py ] || py="uv run python"; $py "$f" ;; *) node "$f" ;; esac > "out/checks/$n.log" 2>&1 && r=ok || r=FAIL
+  case $f in *.py) py=.venv/bin/python; [ -x $py ] || py="uv run python"; a=; [ "$n" = c1_sesame ] && a=--no-write; $py "$f" $a ;; *) node "$f" ;; esac > "out/checks/$n.log" 2>&1 && r=ok || r=FAIL
   printf "%-5s %-20s %4ds  %s\n" $r "$n" $((SECONDS-t)) "$(grep -v '^[[:space:]]*$' "out/checks/$n.log" | tail -n 1 | cut -c1-130)"
   [ $r = ok ]; exit
 fi
