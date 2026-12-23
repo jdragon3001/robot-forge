@@ -5,7 +5,7 @@ set -e; cd "$(dirname "$0")/../../.."; S=.tmp/rig/sets/$1; H=../../plans/tools/h
 PY="uv run --no-sync --with opencv-contrib-python python -m"; G=cpu; [[ $(uname) == Darwin ]] && G=gpu
 BL=$(uv run --no-sync python -c 'from forge.tools import need; print(need("blender"))')
 [[ -f machines/rig/proof/owl_true.ply && -f machines/rig/proof/mat_$5.png ]] || $H --kind quick --mem 3 -- $PY machines.rig.testobject
-[[ -f $S/plan.json ]] || $H --kind quick --mem 2 -- $PY machines.rig.capture plan $1 --heights $2 --per $3 --res $4 --mat $5 --seed ${7:-1} --spp ${8:-48}
+[[ -f $S/plan.json ]] || $H --kind quick --mem 2 -- $PY machines.rig.capture plan $1 --heights $2 --per $3 --res $4 --mat $5 --seed ${7:-1} --spp ${8:-12}
 N=$(( $2 * $3 )); while (( $(ls $S/raw 2>/dev/null | grep -c json) < N )); do $H --kind $G --mem 4 -- "$BL" -b --factory-startup -P machines/rig/capture.py -- $1 7 | grep -E "photos|Error|error"; done
 $H --kind quick --mem 3 -- bash -c "$PY machines.rig.capture develop $1 && $PY machines.rig.rebuild.mask $S/photos $S/out"
 if [[ $6 == cpu ]]; then $H --kind cpu --mem 5 -- $PY machines.rig.rebuild.dense $S/photos $S/out; $H --kind quick --mem 3 -- $PY machines.rig.rebuild.measure $S/out

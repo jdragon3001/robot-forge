@@ -22,7 +22,7 @@ else: mesh = trimesh.load(P / "rebuilt.ply")
 true = trimesh.load(M.TRUE); t0 = time.time(); show = lambda r: f"mean {r['mean_mm']} mm, 95% under {r['p95_mm']} mm; back {r['back_mean_mm']} / {r['back_p95_mm']} mm; {r['coverage_1mm']:.1%} covered; size off by {r['scale_error_pct']}%"
 r = M.compare(mesh, true); say(not verdict(r), f"{best['set']['photos']} photos, {best['set']['mat']} mat: " + show(r))
 print("     aligned by turning {} degrees and shifting {} mm, never by scaling; left out: the foot it stands on ({:.1%} of the surface)".format(r["align_turn_deg"], r["align_shift_mm"], r["contact_left_out"]))
-q = M.compare(mesh, true, align=False, n=30000); print("     with no alignment at all, straight from the printed markers:", show(q))
+q = M.compare(mesh, true, align=False, n=30000); say(not verdict(q), "with no alignment at all, straight from the printed markers: " + show(q))
 
 def plant(what, change, **k):
     g = mesh.copy(); g = change(g) or g; r = M.compare(g, true, n=30000, **k); say(bool(verdict(r)), f"{what} is caught ({', '.join(verdict(r)) or 'nothing'}): " + show(r))

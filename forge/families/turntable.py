@@ -33,7 +33,7 @@ class RigSpec:
     high: float = F(65.0, "highest camera height in degrees above level", 58, 66)
     heights: int = F(3, "how many camera heights in one scan", 2, 4)
     photos: int = F(24, "photos in one turn of the plate", 12, 48)
-    cove_h: float = F(126.0, "height of the black curved wall behind the object in mm", 90, 140)
+    cove_h: float = F(136.0, "height of the black curved wall behind the object in mm", 90, 140)
     color_shell: str = F("#f3ead9", "colour of base, post and plate rim, #rrggbb")
     color_arm: str = F("#f3ead9", "colour of the arm, #rrggbb")
     color_accent: str = F("#ff6f4d", "colour of the round balance drum, #rrggbb")
@@ -43,8 +43,9 @@ class RigSpec:
 
 class RigBuild(Build):
     """M3 screws here are the parts library's socket heads: a hex driver, not a Phillips."""
+    def add(b, name, kind, link, s, step, *a, **k): out = super().add(name, kind, link, s, step, *a, **k); b.items[-1].step = step; return out      # our own step numbers, whatever the walker does with its
     def screw(b, name, link, size, head, axis, joins, step, note=""):
-        if size.split("x")[0] != "M3": return super().screw(name, link, size, head, axis, joins, step, note)
+        if size.split("x")[0] != "M3": super().screw(name, link, size, head, axis, joins, step, note); b.items[-1].step = step; return
         a = np.asarray(axis, float); a /= np.linalg.norm(a); x = np.cross((1, 0, 0) if abs(a[0]) < .9 else (0, 1, 0), a)
         b.items.append(Screw(name, "screw", link, tm(put(bought(("hex", size), lambda: P.screw(size, "hex")), frame(head, x, -a))), color=STEEL, look="metal", part="screw_" + size.lower(), step=step, size=size, style="hex",
                              head=tuple(map(float, head)), axis=tuple(map(float, a)), joins=tuple(joins), insert=[tuple(-a * 45)], note=note))
@@ -186,7 +187,7 @@ def build(s: RigSpec | None = None) -> Machine:
     arc = ring(96.0, 98.4, half); cove = ext(arc, z.deck, z1) + (union(cyl((x, y, z.deck), up, 4.6, 14) + cyl((x, y, z.deck + 14), up, 4.6, 9, r2=.6) for x, y in covpt) - cyl((0, 0, 0), up, 96.2, 300, seg=160))
     lim = []                                                                                          # rounded top corners, cut in the unrolled wall
     for sg in (-1, 1):
-        w = 24.0
+        w = 14.0
         for k in range(32):
             a0, a1 = half - w / 97 * (1 - k / 32), half - w / 97 * (1 - (k + 1) / 32) + 1e-3; h = w - math.sqrt(max(0, w * w - (w * (k + .5) / 32) ** 2)); lim.append(put(ext(ring(90, 105, (a1 - a0) / 2), z1 - h, z1 + 1), rotz(sg * math.degrees((a0 + a1) / 2))))
     cove -= union(lim) + union(cyl((x, y, z.deck - 1), up, PM3, 10.5) for x, y in covpt)

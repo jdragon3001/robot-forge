@@ -31,7 +31,7 @@ def rot(axis, deg):
     return trimesh.transformations.rotation_matrix(math.radians(deg), axis)
 
 
-def plan(name, heights, per, res, mat, seed=1, errors=True, twist=True, spp=96):
+def plan(name, heights, per, res, mat, seed=1, errors=True, spp=12):
     from forge.assembly import load
     from forge.families.turntable import camera_poses, ERR
     m = load("rig"); d = SETS / name; d.mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(seed); shots = []; E = ERR if errors else {k: 0 for k in ERR}
@@ -90,7 +90,9 @@ def render(name, minutes):
     C.sensor_width = PHONE["sensor_w"]; C.lens = PHONE["f_mm"]; C.clip_start = .005; C.dof.use_dof = True; C.dof.focus_distance = p["focus_mm"] * MM; C.dof.aperture_fstop = PHONE["fstop"]
     sc.render.engine = "CYCLES"; pr = bpy.context.preferences.addons["cycles"].preferences; mac = sys.platform == "darwin"
     if mac: pr.compute_device_type = "METAL"; pr.get_devices(); [setattr(x, "use", x.type == "METAL") for x in pr.devices]
-    sc.cycles.device = "GPU" if mac else "CPU"; sc.cycles.samples = p["spp"]; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .015; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 5; sc.render.use_persistent_data = True
+    sc.cycles.device = "GPU" if mac else "CPU"; sc.cycles.samples = p["spp"]; sc.cycles.use_adaptive_sampling = False; sc.cycles.max_bounces = 2;
+    sc.cycles.use_denoising = True; sc.cycles.denoiser = "OPENIMAGEDENOISE"; sc.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"        # removes the renderer's own grain (the pigment is in the albedo it gets to see); develop() adds a phone's
+    sc.render.use_persistent_data = True
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W, H, 100; sc.view_settings.view_transform = "Raw"; sc.render.use_border = sc.render.use_crop_to_border = True
     sc.render.image_settings.file_format = "OPEN_EXR"; sc.render.image_settings.color_mode = "RGB"; sc.render.image_settings.color_depth = "16"; f_px = PHONE["f_mm"] / PHONE["sensor_w"] * W
     def pose(T): T = np.array(T); T[:3, 3] *= MM; return Matrix(T.tolist())
@@ -130,6 +132,6 @@ if __name__ == "__main__":
     except ImportError:
         import argparse
         a = argparse.ArgumentParser(); a.add_argument("do", choices=["plan", "develop"]); a.add_argument("name"); a.add_argument("--heights", type=int, default=3); a.add_argument("--per", type=int, default=36)
-        a.add_argument("--res", type=float, default=1.0); a.add_argument("--mat", default="pattern"); a.add_argument("--seed", type=int, default=1); a.add_argument("--spp", type=int, default=96); o = a.parse_args()
+        a.add_argument("--res", type=float, default=1.0); a.add_argument("--mat", default="pattern"); a.add_argument("--seed", type=int, default=1); a.add_argument("--spp", type=int, default=12); o = a.parse_args()
         plan(o.name, o.heights, o.per, o.res, o.mat, o.seed, spp=o.spp) if o.do == "plan" else develop(o.name)
     else: a = sys.argv[sys.argv.index("--") + 1:]; render(a[0], float(a[1]) if len(a) > 1 else 7)
