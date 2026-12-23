@@ -165,15 +165,16 @@ def make(idea, minutes=3.0, offline=False):
         spec = nxt
     from . import export, mjcf
     export.write(m); mjcf.write(m); say("sim", "ok", "Simulation built from the same parts")
-    walked = None
+    walked = None; walk_ok = True
     if m.feet and m.joints and m.meta.get("walks", True):
         say("walk", "start", "Teaching it to walk"); heavy = ROOT.parent.parent / "plans/tools/heavy"
         cmd = [sys.executable, "-m", "forge.train", name, "--minutes", str(minutes)]
         if heavy.exists(): cmd = [str(heavy), "--kind", "cpu", "--mem", "4", "--", *cmd]
         p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
         w = folder / "build/walk.json"; walked = json.loads(w.read_text()) if w.exists() else None
+        walk_ok = not p.returncode and walked is not None and walked.get("rate", 0) >= .9
         if p.returncode or walked is None: say("walk", "warn", "Walking lesson failed: " + (p.stderr or p.stdout)[-300:])
-        else: say("walk", "ok", "Walked 1 m in {} of {} tries on random floors".format(walked.get("ok_n", walked.get("successes", "?")), walked.get("n", "?")), walk=walked)
+        else: say("walk", "ok" if walk_ok else "warn", "Walked 1 m in {} of {} tries on random floors".format(walked.get("ok_n", walked.get("successes", "?")), walked.get("n", "?")), walk=walked)
         rep["power"] = __import__("forge.power", fromlist=["write"]).write(m)
     if m.meta.get("fast_final", True): rep["fit"] = check(m, quick=False)["fit"]
     rep["plates"] = prints(m)
@@ -185,7 +186,7 @@ def make(idea, minutes=3.0, offline=False):
                 w.update(met="yes" if till <= brief["budget_usd"] else "partly" if share <= brief["budget_usd"] else "no",
                          how=f"This one uses ${share:.2f} of parts. The basket is ${till:.2f}, because many parts come in packs, before tax and shipping.")
         save(spec)
-    ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False and rep["plates"]["ok"] is not False and tips(m) is None
+    ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False and rep["plates"]["ok"] is not False and tips(m) is None and walk_ok
     (folder / "build/report.json").write_text(json.dumps(dict(ok=ok, seconds=round(time.time() - t0), brief=brief, **rep, walk=walked), indent=1, default=str))
     say("done", "ok" if ok else "warn", "Ready to look at" if ok else "First design is ready, with open problems listed", machine=name, ok=ok, seconds=round(time.time() - t0),
         cost=rep["bom"]["share_usd"], checkout=rep["bom"]["checkout_usd"])
