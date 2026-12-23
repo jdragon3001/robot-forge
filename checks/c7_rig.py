@@ -119,6 +119,23 @@ def test(make, m, d):
     return fails
 
 
+def pins(m, out):
+    """The first turn again, reading what the binary writes into the chip's own output registers: right pins, right order."""
+    import re
+    from forge import hil
+    want = rf.numbers(m)["pins"]; t = TMP / "rig-trace.log"; t.unlink(missing_ok=True); TMP.mkdir(parents=True, exist_ok=True); d = hil.RigLink(out / "rig", t); r = Rig(d, m)
+    try: r.cmd("rose"); r.run(10); r.cmd("start"); r.run(10900); r.cmd("stop"); r.run(5)
+    finally: d.close()
+    told = [x[3] for i, x in enumerate(r.log) if i == 0 or x[3] != r.log[i - 1][3]]; now, got, n = 0, [], 0
+    for l in open(t, errors="replace"):
+        a = re.search(r"memory_region_ops_write .*?addr 0x6000400([8c]) value 0x([0-9a-f]+)", l)
+        if a and int(a[2], 16) in [1 << p for p in want]:
+            k = want.index(int(a[2], 16).bit_length() - 1); now = now | 1 << k if a[1] == "8" else now & ~(1 << k); n += 1
+            if n % 4 == 0 and (not got or got[-1] != now): got.append(now)         # four pins are written for every change
+    t.unlink(); good = len(told) > 100 and got == told
+    print("  ok  " if good else "  FAIL", f"the chip's output registers: pins {want} fire as IN1..IN4 in the reported order, {len(got)} changes"); return [] if good else [f"output registers: {got[:12]} for {told[:12]}"]
+
+
 def fault(make, m, name, what, d):
     print(f"planted fault: {name}"); fails = []; dev = make(d); r = Rig(dev, m)
     try: r.cmd("rose"); r.run(10); scan(r, 24, fails)
@@ -130,7 +147,7 @@ if __name__ == "__main__":
     m = load("rig"); chip = "chip" in sys.argv; out = ROOT / "machines/rig/build/firmware"
     if chip:
         from forge import hil
-        f = test(lambda d: hil.RigLink(d), m, out / "rig")
+        f = test(lambda d: hil.RigLink(d), m, out / "rig") + pins(m, out)
     else:
         f = test(Native, m, rf.generate(m, out))
         n = rf.numbers(m); a, b = n["rev"]
