@@ -11,6 +11,7 @@ SPOTS = {
     "orca": ["/Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer", HOME / "tools/orca/squashfs-root/AppRun"],
     "chrome": ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", *sorted((HOME / ".cache/ms-playwright").glob("chromium-*/chrome-linux*/chrome"), reverse=True)],
     "arduino-cli": ["/opt/homebrew/bin/arduino-cli", HOME / "tools/arduino/arduino-cli"],
+    "qemu-esp": [HOME / "tools/qemu/qemu/bin/qemu-system-xtensa"],   # Espressif's build; forge/hil.py fetches it when missing
     "colmap": [], "uv": [HOME / ".local/bin/uv", "/opt/homebrew/bin/uv"],
 }
 NAMES = {"orca": ["orca-slicer"], "chrome": ["google-chrome", "chromium"]}

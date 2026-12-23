@@ -91,12 +91,12 @@ def slice_plate(stls, out_3mf, printer="Bambu X1C", material="PLA", *, walls=rul
                *map(str, stls)]
         res["command"] = " ".join(f'"{c}"' if re.search(r"[ ;]", c) else c for c in cmd)
         try:
-            run = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout)
+            run = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout, cwd=tmp)   # on Linux it drops result.json where it stands
         except subprocess.TimeoutExpired:
             res["warnings"] = [f"OrcaSlicer ran longer than {timeout} s"]
             return res
         res["returncode"] = run.returncode
-        # the log is the only place macOS gets slicing warnings: result.json is Linux only
+        # the log is the only place macOS gets slicing warnings: result.json is Linux only, so nothing reads it
         logged = "".join(f.read_text(errors="replace") for f in tmp.glob("orca*.log"))
         warn = re.findall(r"found (?:NON_)?CRITICAL slicing warnings?: *(.+)", logged)
         if run.returncode:

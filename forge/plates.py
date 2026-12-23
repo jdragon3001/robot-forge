@@ -57,7 +57,7 @@ def write(m, out=None, price=PRICE_USD_KG, force=False, printer="Bambu X1C"):
     key = key.hexdigest()
     if js.exists() and not force:
         old = json.loads(js.read_text())
-        if old.get("key") == key and all((out / f).exists() for f in old["files"]): return old
+        if old.get("ok") and old.get("key") == key and all((out / f).exists() for f in old["files"]): return old
     for f in [*out.glob("*.stl"), *out.glob("plate_*")]: f.unlink()
     for i in m.printed:
         laid_m[i.name], r = look(m.mesh(i), i.print_up, i.material); parts[i.name] = dict(color=i.color, material=i.material, **r)

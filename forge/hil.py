@@ -1,12 +1,12 @@
 """Hardware in the loop: the compiled firmware drives the simulated robot, one 20 ms tick at a time.
 
-The firmware (in Espressif's QEMU, on a real board, or built for the Mac) gets the simulated IMU as text over its serial port and
+The firmware (in Espressif's QEMU, on a real board, or built for this computer) gets the simulated IMU as text over its serial port and
 answers with servo pulses. Pulses are turned into angles by the CAD's own numbers, never by config.h, and move MuJoCo."""
 from __future__ import annotations
 import math, os, re, select, shutil, subprocess, sys, time
 from pathlib import Path
 import numpy as np
-from . import firmware as fw, train
+from . import firmware as fw, tools, train
 from .assembly import ROOT
 
 QEMU_TAG, QEMU_VER = "esp-develop-9.2.2-20261109", "esp_develop_9.2.2_20261109"
@@ -15,11 +15,12 @@ G0 = 9.81
 
 
 def qemu_bin():
-    """Espressif's own QEMU build, fetched once (4 MB). Homebrew's QEMU has no ESP32 machine."""
-    d = ROOT / "firmware" / ".arduino" / "qemu" / QEMU_VER; b = d / "qemu" / "bin" / "qemu-system-xtensa"
+    """Espressif's own QEMU build; Homebrew's and Ubuntu's have no ESP32 machine. Fetched once (4 MB) when it is not on this computer."""
+    if tools.find("qemu-esp"): return tools.find("qemu-esp")
+    import platform, urllib.request
+    cpu = {"arm64": "aarch64"}.get(platform.machine(), platform.machine()); osn = {"Darwin": "apple-darwin", "Linux": "linux-gnu"}[platform.system()]
+    d = ROOT / "firmware" / ".arduino" / "qemu" / QEMU_VER / f"{cpu}-{osn}"; b = d / "qemu" / "bin" / "qemu-system-xtensa"      # one folder per platform
     if not b.exists():
-        import platform, urllib.request
-        cpu = {"arm64": "aarch64"}.get(platform.machine(), platform.machine()); osn = {"Darwin": "apple-darwin", "Linux": "linux-gnu"}[platform.system()]
         f = f"qemu-xtensa-softmmu-{QEMU_VER}-{cpu}-{osn}.tar.xz"; d.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(f"https://github.com/espressif/qemu/releases/download/{QEMU_TAG}/{f}", d / f)
         subprocess.run(["tar", "xf", str(d / f), "-C", str(d)], check=True)
