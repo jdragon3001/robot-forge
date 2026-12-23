@@ -30,7 +30,7 @@ def step_rows(m: Machine):
         scr = collections.defaultdict(int)
         for i in m.items:
             if i.step != s.n: continue
-            if isinstance(i, Screw): scr[i.size, i.style, tool_of(i), pretty(i.joins[0]) + " to " + pretty(i.joins[-1])] += 1
+            if isinstance(i, Screw): scr[i.size, i.style, tool_of(i), pretty(i.joins[0]) + " to " + pretty(i.joins[-1]) + ("" if i.part else " (this screw is in the servo's bag)")] += 1
             else: parts[pretty(i.name) + (f" ({part(i.part)['name']})" if i.part else " (printed)" if i.kind == "printed" else f" ({i.note or 'bought'})")] += 1
         out.append((s, sorted(parts.items()), [(*k, v) for k, v in sorted(scr.items())]))
     return out
@@ -80,13 +80,22 @@ def wiring_svg(m: Machine):
     return f'<svg viewBox="0 0 {W} {H + 10}" style="width:100%" font-size="11.5" font-family="inherit">{"".join(ln)}{"".join(sv)}</svg>'
 
 
+FIRMWARE = """You need a computer with this project on it and a USB-C cable that carries data. Do this with every servo unplugged and the power supply or battery disconnected.
+1. Plug the controller into the computer. In the project folder type: arduino-cli board list. It names the port, such as /dev/cu.usbmodem101. No port: hold BOOT, press RESET, let BOOT go.
+2. Type: uv run python -m forge.firmware {name} --upload PORT (with the port's name). The first time takes some minutes.
+3. Make the robot's own Wi-Fi appear on your phone: type wifi in a serial terminal on that port to read its name and password{screen}. Join it and open http://192.168.4.1.
+"Centre", used in the steps, is a button on that page under "Trim the joints". It turns every plugged-in servo to its middle and holds it there.
+From here on the servos take their power from the supply or battery. The USB cable may stay in."""
+
+
 def page(m: Machine, bom, out: Path):
-    acc = m.meta.get("accent") or next((i.color for i in m.printed), "#e8731f")
+    from .gauge import write as gauge
+    gauge_g = gauge(m); acc = m.meta.get("accent") or next((i.color for i in m.printed), "#e8731f")
     img = lambda n, c="": f'<img class="{c}" src="{n}" alt="">' if (out / n).exists() else ""
     h = [f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Build {E(m.title)}</title><style>:root{{--a:{acc}}}{CSS}</style><h1>Build {E(m.title)}</h1><p class="sub">{E(m.blurb)}</p>', img("exploded.png", "hero")]
     tools = sorted({tool_of(s) for s in m.screws}); mt = m.meta
-    h.append("<h2>Before you start</h2><ul><li>Print the fit gauge first and test it with your own servo and screws. If the servo is too tight or loose, change the clearance before printing the rest.</li>"
-             f"<li>Screwdrivers: {', '.join(tools) or 'none'}.</li>" + "".join(f"<li>{E(x)}</li>" for x in mt.get("tools", [])) + "</ul>")
+    h.append("<h2>Before you start</h2><ul>" + ("" if gauge_g is None else "<li>Print the fit gauge first and test it with your own servo and screws. The best pocket has one, two or three dots. Two: print everything as it is. One or three: write -0.05 or 0.10 as \"clear\" in spec.json, or tell the Forge, and make the parts again.</li>")
+             + "<li>Front is where the face looks. Left and right are the robot's own, as if you sat on its back.</li>" + f"<li>Screwdrivers: {', '.join(tools) or 'none'}.</li>" + "".join(f"<li>{E(x)}</li>" for x in mt.get("tools", [])) + "</ul>")
     for w in mt.get("warnings", []): h.append(f'<div class="warn">{E(w)}</div>')
     h.append("<h2>What to buy</h2><table><tr><th>Qty</th><th>Part</th><th>Used for</th><th>This robot</th><th>At checkout</th></tr>")
     for r in bom["rows"]:
@@ -94,7 +103,9 @@ def page(m: Machine, bom, out: Path):
         h.append(f'<tr><td class="num">{r["qty"]}</td><td><a href="{E(r["link"] or "")}">{E(r["name"])}</a></td><td>{E(r["why"])}</td><td class="num">{usd(r["share"])}</td><td class="num">{usd(r["checkout"])}</td></tr>')
     h.append(f'<tr><td></td><td>Filament, about {bom["printed_g"]:.0f} g</td><td></td><td class="num">${bom["filament_usd"]:.2f}</td><td class="num">${bom["filament_usd"]:.2f}</td></tr><tr><th></th><th>Total</th><th></th><th class="num">${bom["share_usd"]:.2f}</th><th class="num">${bom["checkout_usd"]:.2f}</th></tr></table><p>{E(bom["note"])}.</p>')
     pr = collections.Counter((i.name, i.color, i.material) for i in m.printed)
-    h.append("<h2>What to print</h2>" + img("flatlay.png", "hero") + "<table><tr><th>Part</th><th>Material</th><th>Weight</th></tr>" + "".join(f'<tr><td>{E(pretty(n))}</td><td><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:{c}"></span> {mat}</td><td class="num">{m.mass(n):.1f} g</td></tr>' for (n, c, mat), _ in pr.items()) + "</table>")
+    h.append("<h2>What to print</h2>" + img("flatlay.png", "hero") + "<table><tr><th>Part</th><th>Material</th><th>Weight</th></tr>" + ("" if gauge_g is None else f'<tr><td>fit gauge (print first)</td><td>any</td><td class="num">{gauge_g:.1f} g</td></tr>') + "".join(f'<tr><td>{E(pretty(n))}</td><td><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:{c}"></span> {mat}</td><td class="num">{m.mass(n):.1f} g</td></tr>' for (n, c, mat), _ in pr.items()) + "</table>")
+    if mt.get("firmware", True) and any((i.part or "").startswith("esp32") for i in m.items):
+        h.append("<h2>Load the firmware</h2>" + "".join(f"<p>{E(p)}</p>" for p in FIRMWARE.format(name=m.name, screen=", or read them on its screen in the first 20 seconds" if any("oled" in (i.part or "") for i in m.items) else "").split("\n")))
     h.append("<h2>Put it together</h2>")
     for s, parts, scr in step_rows(m):
         li = "".join(f"<li>{q} x {E(n)}</li>" if q > 1 else f"<li>{E(n)}</li>" for n, q in parts)

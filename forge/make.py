@@ -177,6 +177,13 @@ def make(idea, minutes=3.0, offline=False):
         rep["power"] = __import__("forge.power", fromlist=["write"]).write(m)
     if m.meta.get("fast_final", True): rep["fit"] = check(m, quick=False)["fit"]
     from . import guide; _, gbad = guide.write(m); say("guide", "warn" if gbad else "ok", "; ".join(gbad) or "Parts list and assembly guide written")
+    if brief["budget_usd"]:                                        # the form was filled in before anything had a price
+        share, till = rep["bom"]["share_usd"], rep["bom"]["checkout_usd"]
+        for w in brief["wishes"] or []:
+            if re.search(r"\$|cost|budget|price|cheap", w["wish"], re.I):
+                w.update(met="yes" if till <= brief["budget_usd"] else "partly" if share <= brief["budget_usd"] else "no",
+                         how=f"This one uses ${share:.2f} of parts. The basket is ${till:.2f}, because many parts come in packs, before tax and shipping.")
+        save(spec)
     ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False
     (folder / "build/report.json").write_text(json.dumps(dict(ok=ok, seconds=round(time.time() - t0), brief=brief, **rep, walk=walked), indent=1, default=str))
     say("done", "ok" if ok else "warn", "Ready to look at" if ok else "First design is ready, with open problems listed", machine=name, ok=ok, seconds=round(time.time() - t0),

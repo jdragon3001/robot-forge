@@ -37,7 +37,10 @@ def read(text):
 
 def spoil(page, m):
     """(page with one printed part gone from its step, its name), (page with two dependent steps swapped, their numbers)"""
-    cut = re.split(r'(?=<div class="step">)', page); k = [i for i, c in enumerate(cut) if c.startswith('<div class="step">')]; big = max(m.printed, key=lambda i: m.mass(i) if i.step > m.steps[2].n else 0)
+    cut = re.split(r'(?=<div class="step">)', page); k = [i for i, c in enumerate(cut) if c.startswith('<div class="step">')]
+    low = {s.n: words("".join(c for c in cut if f'<div class="n">{s.n}<' in c)).lower() for s in m.steps}
+    talk = lambda i: sum(guide.pretty(i.name) in t for n, t in low.items() if n != i.step)                 # the part other steps talk about least: its absence is a fair test
+    big = min((i for i in m.printed if i.step > m.steps[2].n), key=lambda i: (talk(i), -m.mass(i)))
     name = guide.pretty(big.name); a = list(cut); i = next(i for i in k if f'<div class="n">{big.step}<' in a[i])
     a[i] = re.sub(rf"<li>{re.escape(name)} \(printed\)</li>", "", a[i]); a[i] = re.sub(rf"<li>(?:(?!</li>).)*{re.escape(name)}(?:(?!</li>).)*</li>", "", a[i]); a[i] = re.sub(r"<h3>.*?</h3><p>.*?</p>", "<h3>Check your work</h3><p>Look at everything you have built so far.</p>", a[i], count=1, flags=re.S)
     b = list(cut); x, y = k[2], k[-2]; b[x], b[y] = b[y], b[x]; num = lambda c, n: re.sub(r'(<div class="n">)\d+', rf"\g<1>{n}", c, count=1)

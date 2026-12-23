@@ -1,0 +1,26 @@
+id: diode_1n4001
+name: 1N4001 diode, 10-pack (Adafruit 755)
+category: misc
+dims_mm: {}
+fit_critical: []
+mass_g: 0.4
+mass_basis: estimate
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 0.15
+pack:
+  qty: 10
+  price_usd: 1.5
+link: https://www.adafruit.com/product/755
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources: {}
+assumed: []
+notes: 'In the plus wire of the light ring, stripe towards the ring: the ring then
+  runs at about 4.3 V and accepts the controller''s 3.3 V signal (it needs 0.7 x its
+  supply).'
+trust: one_source

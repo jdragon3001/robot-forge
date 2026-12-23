@@ -150,6 +150,9 @@ def belly(b, s, z):
     b.add("jack", "bought", "body", jb - ho + tb, 10, [(0, 0, 50)], "#15161a", part="dc_jack_screw", note="the power supply plugs in here", visual=[(tm(jb - ho), "#15161a", "plastic"), (tm(tb), "#2f8f5b", "plastic")])
 
 
+LATE = 1 - W.BENCH            # the walker adds its own bench steps; ours has one, wiring the brain
+
+
 def step_of(n):
     """Our step for an item the walker's neck and head code made."""
     if n.startswith(("servo_neck", "scr_servo_neck")): return 7
@@ -162,10 +165,10 @@ def build(s: LampSpec | None = None) -> Machine:
     s = s or LampSpec(); ws, z, d = layout(s); b = Build(); lit = s.face == "light"; q = math.radians
     base(b, s, z, d); column(b, s, z, d)
     k0 = len(b.items); W.neck(b, ws, z, d); light(b, s, ws, z) if lit else W.head(b, ws, z)
-    for i in b.items[:k0]: i.step -= W.BENCH                                         # the walker's own bench step is not ours
-    for i in b.items[k0:]: i.step = step_of(i.name); i.link = "turn" if i.link == "body" else i.link
+    for i in b.items[:k0]: i.step += LATE
+    for i in b.items[k0:]: i.step = step_of(i.name) + 1; i.link = "turn" if i.link == "body" else i.link
     k1 = len(b.items); belly(b, s, z)
-    for i in b.items[k1:]: i.step -= W.BENCH
+    for i in b.items[k1:]: i.step += LATE
     if not lit: z.wire = (z.oled.x - 3, 0, z.hz - 12)
     ren = lambda n: "column" if n == "deck" else n                                   # the walker calls the neck's carrier its deck
     for i in b.items:
@@ -182,16 +185,16 @@ def build(s: LampSpec | None = None) -> Machine:
     m.poses = dict(stand=P0(0, 0), look_up=P0(0, 30), look_down=P0(0, -DOWN), left=P0(50, 5), right=P0(-50, 5), curious=P0(25, 18), sleep=P0(0, -DOWN))
     m.pins = {k: v for k, v in PINS.items() if (k == "light") == lit or k in ("pan", "tilt")} if lit else {k: v for k, v in PINS.items() if k != "light"}
     m.nets = [("psu.+", "jack.+", "the supply's own plug"), ("jack.+", "servo_pan.+", "red 22AWG"), ("jack.+", "servo_neck.+", "red 22AWG"), ("jack.+", "esp32.5V", "red 22AWG"), ("jack.-", "servo_pan.-", "black 22AWG"), ("jack.-", "servo_neck.-", "black 22AWG"), ("jack.-", "esp32.GND", "black 22AWG"),
-              ("esp32.GPIO2", "servo_pan.signal", "yellow 26AWG"), ("esp32.GPIO4", "servo_neck.signal", "yellow 26AWG")]
-    m.nets += [("jack.+", "led_ring.5V", "red 26AWG"), ("jack.-", "led_ring.GND", "black 26AWG"), ("esp32.GPIO5", "led_ring.IN", "green 26AWG, through a 330 ohm resistor")] if lit else \
-              [("esp32.3V3", "oled.VCC", "red 26AWG"), ("esp32.GND", "oled.GND", "black 26AWG"), ("esp32.GPIO11", "oled.SDA", "blue 26AWG"), ("esp32.GPIO12", "oled.SCL", "green 26AWG")]
+              ("esp32.GPIO2", "servo_pan.signal", "yellow 30AWG"), ("esp32.GPIO4", "servo_neck.signal", "yellow 30AWG")]
+    m.nets += [("jack.+", "diode.+", "red 22AWG"), ("diode.stripe", "led_ring.5V", "red 30AWG"), ("jack.-", "led_ring.GND", "black 30AWG"), ("esp32.GPIO5", "led_ring.IN", "green 30AWG")] if lit else \
+              [("esp32.3V3", "oled.VCC", "red 30AWG"), ("esp32.GND", "oled.GND", "black 30AWG"), ("esp32.GPIO11", "oled.SDA", "blue 30AWG"), ("esp32.GPIO12", "oled.SCL", "green 30AWG")]
     m.supply = dict(v_bus=5.0, buck="psu_5v4a", battery="psu_5v4a", v_batt_low=5.0, efficiency=1.0)      # a wall supply is converter and battery in one
-    m.extra_parts = [("psu_5v4a", 1, "the power supply"), ("cap_1000uf", 1, "across the socket's terminals, soaks up the servos' start current"), ("wire_22awg", 1, "power wires"), ("wire_30awg", 1, "signal wires"), ("zip_ties", 1, "holds the power socket")]
+    m.extra_parts = [("psu_5v4a", 1, "the power supply"), ("cap_1000uf", 1, "across the socket's terminals, soaks up the servos' start current"), ("wire_22awg", 1, "power wires"), ("wire_30awg", 1, "signal wires"), ("zip_ties", 1, "holds the power socket"), ("pin_header_36", 1, "two 3-pin plugs for the servos"), ("heat_shrink", 1, "over the solder joints"), ("usb_c_cable", 1, "loads the firmware; must carry data")] + ([("diode_1n4001", 1, "in the plus wire of the light ring, stripe towards the ring")] if lit else [])
     held = {"esp32": "a frame on the lid and foam tape", "jack": "a frame on the lid and a cable tie", "diffuser": "sits between the shade and the ring", "led_ring": "pressed by the light bar", "visor": "sits between the face and the display", "oled": "pressed by the face bar", "oled_glass": "glued to the display board by its maker"}
     held |= {f"pad_{k}": "its own adhesive, in a recess" for k in range(6)}
-    bench = [i.name for i in b.items if i.step in (5, 6)]
-    m.meta = dict(held_by=held, subassemblies=dict(head=dict(items=bench, step=9, insert=[(0, 45, 0)]), lid=dict(items=["lid", "esp32", "jack"], step=11, insert=[(0, 0, -60)])), wire_mass_g=15.0, fixed_base=True, walks=False, accent=s.color_accent, face=s.eyes, skin="lamp",
-                  tools=["A 2 mm drill bit, turned by hand, to clean screw holes that printed tight.", "Soldering iron: the light or screen and the power wires need solder joints.", "A multimeter, to check 5 V and the polarity before the first servo is plugged in."],
+    bench = [i.name for i in b.items if i.step in (6, 7)]
+    m.meta = dict(held_by=held, subassemblies=dict(head=dict(items=bench, step=10, insert=[(0, 45, 0)]), lid=dict(items=["lid", "esp32", "jack"], step=12, insert=[(0, 0, -60)])), wire_mass_g=15.0, fixed_base=True, walks=False, accent=s.color_accent, face=s.eyes, skin="lamp",
+                  tools=["A 2 mm drill bit, turned by hand, to clean screw holes that printed tight.", "Soldering iron and solder, wire cutters and strippers, a small flat screwdriver for the power socket.", "Double-sided foam tape, about 1 mm thick.", "A multimeter, to check 5 V and the polarity before the first servo is plugged in."],
                   warnings=["Use a 5 V supply only. A 9 V or 12 V one fits the same socket and destroys the servos, the light and the controller.", "Do not turn the column by hand while it is on."], after=AFTER)
     tip = tipping(m, z)
     m.meta["tip_push_n"] = tip
@@ -221,19 +224,23 @@ def explode(items, z):
 
 def steps(s):
     lit = s.face == "light"
-    S = [(1, "Print and test the fit gauge", "Print the small gauge first and try your own servo, horn and screws in it. If the servo is loose or tight there, change the clearance before printing the rest.", (1, -1, .9), None),
-         (2, "Servo into the base", "Lay the base upside down. Feed the servo's plug out first, then lower the servo in with its shaft pointing down through the top. Two 8 mm screws go through its ears.", (1, -1, -.8), "servo_pan"),
-         (3, "Centre the first servo", "Connect the servo as in the Wiring chart, load the firmware and choose Centre. Press a single-arm horn on the shaft with the arm pointing to the front, away from the power opening.", (1, -1, .9), "horn_pan"),
-         (4, "The column", "Set the column over the horn so that the arm drops into its slot. Two 6 mm screws hold the arm, then the fat short screw goes down the middle into the shaft.", (1, -1, .9), "column"),
-         (5, "Build the light" if lit else "Build the face", ("Lay the shade on its front. Drop in the white disc, then the ring with its lights towards the disc and three wires soldered on. Lay the bar across and tighten two 6 mm screws until the ring stops moving." if lit else
-          "Lay the face half of the head on its front. Drop in the dark visor, then the display with its pins at the bottom. Put the bar across the back and tighten its two short screws until the display just stops moving."), (-1, -.6, .5), "head"),
-         (6, "Join neck and head", "Lead the cable through the slot in the neck. Put the neck half on the back of the head and drive four 8 mm screws from behind.", (-1, .6, .5), "neck"),
-         (7, "Tilt servo", "Lead its plug down through the hole in the column. Lay the servo between the two posts with its shaft at the front, facing left. Two 8 mm screws go in from the right.", (.6, -1, .6), "servo_neck"),
-         (8, "Centre the tilt servo", "Choose Centre, then press on the horn with its arm pointing forward.", (.6, 1, .6), "horn_neck"),
-         (9, "Put the head on", "Slide the finished head onto the horn from the left. Fit two 6 mm screws and the middle screw. Lead the head's cable down the hole in the column too.", (.4, 1, .5), "neck"),
-         (10, "Controller and power socket", "Work on the loose lid. Press the controller into its frame on foam tape with the USB socket at the edge. Lay the power socket in the other frame, opening outwards, and hold it with a cable tie. Wire everything as in the Wiring chart.", (-1, 1, 1.2), "esp32"),
-         (11, "Close the base", "Check that the cables move freely when you turn the column. Fold the wires in and fix the lid with four 8 mm screws.", (1, -1, -.8), "lid"),
-         (12, "Rubber feet", "Press the six rubber feet into the rings under the lid.", (1, -1, -.8), "pad_0")]
+    dev, n4 = ("ring", "three wires, 30 cm long (5V, GND and IN)") if lit else ("display", "four wires, 30 cm long")
+    S = [(1, "Print and test the fit gauge", "Print the file gauge.stl first and try your own servo, horn and screws in it. \"Before you start\" says what the dots mean.", (1, -1, .9), None),
+         (2, "Wire the brain on the table", "Nothing is mounted yet. Break two 3-pin plugs off the pin header and solder the power wires, the signal wires and these plugs as in the Wiring chart; slide heat shrink over each joint. " + ("The diode sits in the plus wire to the ring, its stripe towards the ring. " if lit else "") + "The servos keep their own plugs: brown is minus, red is plus, orange is the signal. "
+             "All red wires go under the plus screw of the power socket and all black wires under the minus screw, twisted together. The capacitor's long leg goes under plus too, the leg beside the stripe under minus. Set the meter to volts and check 5 V and the polarity before a servo is plugged in. "
+             "Load the firmware, plug in both servos and press Centre: both must turn and hold. Then unplug the servos and the supply.", (1, -1, .9), None),
+         (3, "Servo into the base", "Lay the base upside down, with the low opening for the power plug away from you: that is the back. Lower the servo in with its shaft down through the top and at the middle of the base, its plug hanging out. Two 8 mm screws go through its ears.", (1, -1, -.8), "servo_pan"),
+         (4, "Centre the first servo", "Turn the base the right way up. Plug this servo into the brain on the table, switch the supply on and press Centre. While it holds, press a single-arm horn on the shaft with the arm pointing to the front, away from the power opening. Unplug.", (1, -1, .9), "horn_pan"),
+         (5, "The column", "Set the column over the horn so that the arm drops into its slot. From above, two 6 mm screws hold the arm. Then the short thick screw from the servo's bag goes down the middle hole into the shaft.", (1, -1, .9), "column"),
+         (6, "Build the light" if lit else "Build the face", (f"First solder {n4} to the ring. Lay the shade on its front. Drop in the white disc, then the ring with its lights towards the disc. Lay the bar across and tighten two 6 mm screws until the ring stops moving." if lit else
+          f"First solder {n4} to the back of the display, one colour for each pin. Lay the face half of the head on its front. Drop in the dark visor, then the display with its pins at the bottom. Put the bar across the back and turn its two short screws by turns, only until the display stops rattling: more can crack the glass."), (-1, -.6, .5), "head"),
+         (7, "Join neck and head", f"Lead the {dev}'s wires through the slot in the neck. Put the neck half on the back of the head and drive four 8 mm screws from behind.", (-1, .6, .5), "neck"),
+         (8, "Tilt servo", "Lead its plug down through the hole in the column and the curved slot in the base. Lay the servo between the two posts, shaft towards the front and facing the robot's left. Two 8 mm screws go in from the robot's right.", (.6, -1, .6), "servo_neck"),
+         (9, "Centre the tilt servo", "Plug it into the brain, press Centre, and while it holds press on the horn with its arm pointing forward. Unplug.", (.6, 1, .6), "horn_neck"),
+         (10, "Put the head on", f"Slide the finished head onto the horn from the robot's left. The screws go in from the same side, through the three holes of the neck: two 6 mm screws in the arm, then the short thick one from the servo's bag in the middle. Lead the {dev}'s wires down the hole in the column too.", (.4, 1, .5), "neck"),
+         (11, "Mount the brain", f"Turn the robot on its side. Solder the {dev}'s wires to the controller as in the Wiring chart and plug in both servos. On the loose lid, press the controller into its frame on foam tape, USB socket at the edge. Lay the power socket in the other frame with its opening outwards and pull a cable tie through the two slots beside it.", (-1, 1, 1.2), "esp32"),
+         (12, "Close the base", "Turn the column fully both ways by hand, with the power off: the wires must move freely. Fold them in, match the lid to the two openings and fix it with four 8 mm screws.", (1, -1, -.8), "lid"),
+         (13, "Rubber feet", "Press the six rubber feet into the rings under the lid.", (1, -1, -.8), "pad_0")]
     return [Step(n, t, x, v, f) for n, t, x, v, f in S]
 
 

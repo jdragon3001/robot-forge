@@ -266,7 +266,7 @@ STEPS = [Step(1, "Sort the leg prints", "Lay out the four hip joints (R1, R2, L1
          Step(7, "Screw the hip servos", "Two M2 x 5 in each."),
          Step(8, "Boards", "S2 Mini with its USB port to the rear, protoboard in front. Before this, solder eight 3-pin headers to the protoboard and the wires of the Wiring chart to both boards."),
          Step(9, "Screw the boards", "Two M2 x 5 in each."),
-         Step(10, "Plug in and calibrate", "Fit the 5 V converter, plug in servos 0-7, flash the tester and send Stand. Every shaft must turn freely now."),
+         Step(10, "Plug in and calibrate", "Fit the 5 V converter, plug in servos 0-7, flash firmware/debugging-firmware/sesame-motor-tester.ino from github.com/dorianborian/sesame-robot with the Arduino IDE (its build guide, part 5, shows how), and send Stand. Every shaft must turn freely now."),
          Step(11, "Hip joints on", "With the servos holding Stand, press each hip joint on at 45 degrees."),
          Step(12, "Hip centre screws", "One M2.5 x 5 machine screw into each hip shaft."),
          Step(13, "Legs on, cover on", "Press the legs on in Stand. Bundle the wires and lower the top cover."),
