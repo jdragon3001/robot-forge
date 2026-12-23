@@ -342,7 +342,7 @@ def describe(s, z, b, A):
                            **{f"{a}_{k}": "the plate above it" for k in range(3) for a in ("roller", "axle")}, "phone": "lip, jaw and its own weight", "shot": "the closed drum", "motor_shaft": "it is part of the motor"},
                   subassemblies=dict(electronics=dict(items=["lid", "board", "driver"], step=5, insert=[(0, 0, -60)]),
                                      arm=dict(items=["inner_arm", "drum", "drum_lid", "shot", *(f"scr_drum_{k}" for k in range(3)), *(f"scr_drumlid_{k}" for k in range(3))], step=14, insert=[(0, -70, 0)])),
-                  remove={}, tools=["Phillips screwdrivers PH0, PH1", "Soldering iron, solder and a multimeter", "Kitchen scale for the steel shot", "Two desk lamps, each with a sheet of baking paper over the shade", "Printer for the marker sheet (machines/rig/mat_to_print.pdf, at 100%) and a ruler to check it"],
+                  remove={}, tools=["Phillips screwdrivers PH0, PH1", "Soldering iron, solder, a multimeter, insulating tape", "Kitchen scale for the steel shot", "Two desk lamps, each with a sheet of baking paper over the shade", "Printer for the marker sheet (machines/rig/mat_to_print.pdf, at 100%) and a ruler to check it"],
                   firmware=False, warnings=[NOT_READY if not PROGRAM_READY else UNTRIED, "Never connect the computer's USB cable and the wall charger at the same time. Pull the charger out of the wall first.", "The arm falls if the drum is empty and the phone is in. Fill the drum first, put the phone in last.", "Keep fingers out of the gear at the side while it runs."],
                   after=AFTER if not PROGRAM_READY else READY_AFTER)
     m.steps = [Step(n, *((t, x) if not PROGRAM_READY else READY_STEPS.get(n, (t, x)))) for n, t, x in STEPS]
@@ -353,7 +353,7 @@ def describe(s, z, b, A):
     m.pins = dict(turn_1=1, turn_2=2, turn_3=4, turn_4=6, arm=5)                              # GPIO3 is a strapping pin: left free
     m.joints[0].pin = "GP1,GP2,GP4,GP6"
     m.supply = dict(v_bus=5.0, i_max=2.4, i_batt_max=2.4, v_batt_low=5.0, efficiency=1.0)      # a 12 W USB wall charger is both converter and battery
-    m.extra_parts = [("usb_charger_12w", 1, "plugs into the wall, gives 5 V"), ("usb_a_pigtail", 1, "from the charger into the base"), ("cap_1000uf", 1, "soaks up the servo's start current"), ("zip_ties", 1, "holds the power cable in the base"), ("pin_header_36", 1, "three pins of it make the socket for the lift servo's plug")]
+    m.extra_parts = [("steel_shot", 1, "second bottle: one holds 508 g, a phone over 200 g needs more"), ("usb_charger_12w", 1, "plugs into the wall, gives 5 V"), ("usb_a_pigtail", 1, "from the charger into the base"), ("cap_1000uf", 1, "soaks up the servo's start current"), ("zip_ties", 1, "holds the power cable in the base"), ("pin_header_36", 1, "three pins of it make the socket for the lift servo's plug")]
     return m
 
 
@@ -372,7 +372,7 @@ STEPS = [
     (11, "Gear screws", "Two M2x6 screws into the horn, then the servo's own screw in the middle."),
     (12, "Drum on the arm", "Screw the empty drum to the short end of the inner arm from behind, with three M3x12."),
     (13, "Fill the drum", "Weigh your phone with its case. Pour in the steel shot, about as many grams as the table at the end says, and close the lid with three M3x10. Hold the drum flat while you do it."),
-    (14, "Arm on the post", "Point the long end half way up. Slide the round axle into the post. The teeth of the two gears must slide into each other."),
+    (14, "Arm on the post", "Point the long end half way up. Slide the round axle into the post. The teeth of the two gears must slide into each other. The full drum is heavy: hold the arm until step 15 has locked it."),
     (15, "Lock the arm", "From the plate side, put the round cap on the axle and drive in three M3x12. The arm must turn without wobble. Then put the cover over the gears with two M3x20."),
     (16, "Outer arm", "Lay the outer arm against the inner one and join them with three M3x12."),
     (17, "Phone cradle", "Push the two nuts into the cradle. Screw it to the end of the arm with two M3x12."),
@@ -398,7 +398,7 @@ READY_STEPS = {
     11: ("Gear screws", next(x for n, _, x in STEPS if n == 11) + " Then press \"Stop\" on the page and switch off."),
 }
 SCAN = [
-    ("Load the program", "Pull the charger out of the wall: the board must never get power from it and from the computer at the same time.\nPut the USB-C cable between the board and a computer that has the robot-forge folder, arduino-cli and uv. In that folder type: arduino-cli board list. It names the port. No port: hold BOOT, press RESET, let BOOT go.\nType: uv run python -m forge.firmware rig --upload PORT (with the port's name).\nType: arduino-cli monitor -p PORT, then the word wifi and Enter. It answers with the Wi-Fi name, the password and the address http://192.168.4.1. Write the password down. Pull the USB cable out."),
+    ("Load the program", "Pull the charger out of the wall: the board must never get power from it and from the computer at the same time.\nYou need a computer with three things. The robot-forge folder: this guide is part of it, in machines/rig/build/guide, so whoever gave you the guide has it. arduino-cli: arduino.github.io/arduino-cli. uv: docs.astral.sh/uv.\nPut the USB-C cable between the board and the computer. In the robot-forge folder type: arduino-cli board list. It names the port. No port: hold BOOT, press RESET, let BOOT go.\nType: uv run python -m forge.firmware rig --upload PORT (with the port's name).\nType: arduino-cli monitor -p PORT, then the word wifi and Enter. It answers with the Wi-Fi name, the password and the address http://192.168.4.1. Write the password down. Pull the USB cable out."),
     ("Arm test, once", "Do this with the drum filled and the phone in. Switch on, join the Wi-Fi \"Orbit-...\" and open http://192.168.4.1. Tilt the arm half way up by hand and keep your fingers off the gears. Press \"Test the arm\". It goes to the middle, then slowly a little further. If the phone end went up, press \"Yes, it rose\"; if not, press \"No, it sank: turn it round\". The rig refuses to scan until you have answered."),
     ("First scan", "Lay the marker sheet and the object on the plate. Pair the phone in the cradle with \"Orbit\" in its Bluetooth settings. Open its camera, choose 1x, hold a finger on the object until focus and exposure lock. Press \"Test the shutter\" on the page: the camera must take one picture.\nPress \"Start scan\". You have 10 seconds; then the arm swings to its lowest place, so keep your hands away. The rig turns, waits until the shaking stops and presses the shutter by itself. 72 photos take about 4 minutes. Under \"More\" you can choose 13 photos in a turn instead of 24: 39 photos, under 3 minutes. The page is easiest to use on a second phone or a computer.\nIf the camera does not react to Bluetooth, set the camera's own interval timer to 5 seconds, use \"Start with timer\" under \"More\", and start the camera's timer at the moment the page first says \"waiting until still\"."),
 ]
