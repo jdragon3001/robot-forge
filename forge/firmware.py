@@ -1,4 +1,4 @@
-"""Machine -> firmware for its chip.  uv run python -m forge.firmware <machine> [--no-compile] [--chip esp32s3]
+"""Machine -> firmware for its chip.  uv run python -m forge.firmware <machine> [--no-compile] [--chip esp32s3] [--upload PORT]
 
 Writes machines/<m>/build/firmware/<m>/ (sketch, config.h from the CAD, policy.h from the trained walk), compiles it with
 arduino-cli, and saves flash and RAM use in build/firmware/size.json. Hand-written sources: firmware/robot/."""
@@ -194,7 +194,7 @@ def controller(m: Machine):
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("machine"); a.add_argument("--chip", default=None, choices=BOARDS); a.add_argument("--no-compile", action="store_true"); o = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("machine"); a.add_argument("--chip", default=None, choices=BOARDS); a.add_argument("--no-compile", action="store_true"); a.add_argument("--upload", metavar="PORT", help="also write it to the board on this USB port"); o = a.parse_args()
     if o.machine == "bench":
         m = bench(); out = ROOT / ".tmp" / "firmware" / "bench"
     else: m = load(o.machine); out = ROOT / "machines" / m.name / "build" / "firmware"
@@ -204,6 +204,8 @@ def main():
     if o.no_compile: return
     s = compile(d, chip); s.update(chip=chip, core=CORE, walks=c is not None); (out / "size.json").write_text(json.dumps(s, indent=1))
     print(f"{chip}: flash {s['flash'] / 1024:.0f} of {s['flash_max'] / 1024:.0f} KB ({100 * s['flash'] / s['flash_max']:.0f}%), RAM {s['ram'] / 1024:.0f} of {s['ram_max'] / 1024:.0f} KB, {s['warnings']} warnings in our code\n{s['bin']}")
+    if o.upload:
+        r = _cli("upload", "-p", o.upload, "--fqbn", BOARDS[chip]["fqbn"], "--input-dir", str(Path(s["bin"]).parent), str(d)); print(r.stdout[-600:] + r.stderr[-600:]); sys.exit(r.returncode)
 
 
 if __name__ == "__main__": main()
