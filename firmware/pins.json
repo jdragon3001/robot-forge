@@ -26,6 +26,8 @@
   "cap_f": 1e-07,
   "divider": 3.1277,
   "sit_below_v": 7.0,
+  "no_reading_below_v": 2.5,
+  "impossible_above_v": 8.8,
   "wiring": "battery + (after the switch) -> 100k -> GPIO1; GPIO1 -> 47k -> GND; 100 nF from GPIO1 to GND. 1% resistors, 1/4 W or smaller.",
   "numbers": "8.4 V reads as 2.69 V, inside the 0-2.9 V where the S3's ADC is calibrated. The pair draws 57 uA. 1% resistors (up to 1.4%) and the ADC (about 50 mV) add up to roughly 0.25 V at 7 V in the worst case."
  }

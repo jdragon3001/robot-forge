@@ -3,6 +3,7 @@
 //     -> P <mode> <pulse of each joint in half microseconds, 0 = off>
 //   look <pan> <tilt> [s]  (-1..1, a body that stays put)   life on|off   light on|off|<0-100>
 //   go <vx m/s> <wz rad/s> [s]   stop   pose <name>   trim <joint> <deg>   on   off   status
+// A flat battery ends in deep sleep: robot.ino then says "asleep" and the chip answers nothing more until its reset button.
 // save, wifi, reboot and hil live in robot.ino, because they need the chip.
 #pragma once
 #include <stdio.h>
@@ -58,8 +59,8 @@ static bool shell_line(Brain &b, const char *line, char *out, size_t n, bool all
     if (c == 2 && j >= 0 && isfinite(x)) b.trim[j] = clampf(x, -TRIM_MAX, TRIM_MAX);
     size_t k = snprintf(out, n, c == 2 && j < 0 ? "ERR joints:" : "trim");
     for (int i = 0; i < NJ && k < n; i++) k += snprintf(out + k, n - k, " %s=%.1f", JOINT[i].name, b.trim[i]);
-  } else if (!strcmp(cmd, "on")) { brain_start(b); snprintf(out, n, "ok"); }
-  else if (!strcmp(cmd, "off")) { brain_off(b, M_OFF); snprintf(out, n, "ok"); }
+  } else if (!strcmp(cmd, "on")) { if (brain_empty(b)) snprintf(out, n, "ERR %s", b.mode == M_NOBATT ? "no battery reading" : "battery empty"); else { brain_start(b); snprintf(out, n, "ok"); } }
+  else if (!strcmp(cmd, "off")) { if (brain_empty(b)) for (int j = 0; j < NJ; j++) b.on[j] = false; else brain_off(b, M_OFF); snprintf(out, n, "ok"); }
   else if (!strcmp(cmd, "status"))
     snprintf(out, n, "%s mode=%s vbat=%.2f grav=%.3f,%.3f,%.3f gyro=%.3f,%.3f,%.3f faults=%u", ROBOT_NAME, MODE_NAME[b.mode], b.vbat,
              b.g[0], b.g[1], b.g[2], b.w[0], b.w[1], b.w[2], (unsigned)b.faults);

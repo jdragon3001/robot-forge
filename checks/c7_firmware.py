@@ -20,7 +20,8 @@ def subject(name):
         from forge.families.lamp import LampSpec, build
         m = build(LampSpec(name="glow", title="Glow", face="light")); return m, None, ROOT / ".tmp" / "firmware" / "glow"
     if name != "bench":
-        m = load(name); return m, fw.controller(m), ROOT / "machines" / name / "build" / "firmware"
+        m = load(name)      # a machine with another chip keeps its own build: this one is only for the emulator
+        return m, fw.controller(m), (ROOT / "machines" / name / "build" / "firmware" if fw.chip_of(m) == CHIP else ROOT / ".tmp" / "firmware" / name)
     m = fw.bench(); out = ROOT / ".tmp" / "firmware" / "bench"; out.mkdir(parents=True, exist_ok=True); xml, meta = mjcf.build(m); (out / "robot.xml").write_text(xml)
     d = json.loads((ROOT / "firmware/bench_policy.json").read_text())["meta"]; d["stand_height"] = meta["root_height"]
     return m, train.Controller.load(ROOT / "firmware/bench_policy.json", out / "robot.xml", d), out
@@ -44,7 +45,7 @@ def safety(m, link, watched, bad):
     if link.boots:
         ok("save", "saved"); link.send("reboot"); link.handshake(); got = ok("trim", "trim"); need(f"{j.name}={by}.0" in got, "the trim survives a restart (flash)")
         run(8 * len(J) + 60); ok(f"trim {j.name} 0", "trim")
-    if watched: battery(m, run, ok, need)
+    if watched: battery(m, link, run, ok, need)
 
 
 def fall(run, side, need):
@@ -53,8 +54,14 @@ def fall(run, side, need):
     mode, us = run(1); need(mode == "pose" and us.all(), "then stands again")
 
 
-def battery(m, run, ok, need):
+def battery(m, link, run, ok, need):
     J = m.joints
+    for v, what in ((.3, "battery wire off, or its 100k open (0.3 V)"), (9.6, "47k open (9.6 V)")):         # planted: a broken solder joint
+        run(50); ok("go 0.1 0 1"); walks = run(20)[0]; run(5, v=v); there = run(10)[0]; ok("go 0.1 0 1"); mode, us = run(30, v=v); n = 0
+        while us.any() and n < 400: mode, us = run(1, v=v); n += 1
+        ok("go 0.1 0 1"); a = run(30, v=v); r = ok("on"); b = run(30, v=v)
+        need(walks == there == "walk" and mode == a[0] == b[0] == "nobatt" and not (us.any() or a[1].any() or b[1].any()) and r.startswith("ERR"), f"{what}: a 0.1 s gap is forgiven, then it stops, sits, lets the servos go and will not walk or wake")
+        mode, us = run(60); need(mode == "off" and not us.any(), "  reading back: it stays limp until Wake"); ok("on"); mode, us = run(8 * len(J) + 60); need(mode == "pose" and us.all(), "  and Wake makes it stand")
     low = fw.v_low(m); run(50); mode, us = run(100, v=low + .15); need(mode == "pose" and us.all(), f"stays up at {low + .15:.2f} V")
     for _ in range(4): run(25, v=low - .6); mode, us = run(75)
     need(mode == "pose" and us.all(), "half-second dips under load do not sit it down")
@@ -63,7 +70,28 @@ def battery(m, run, ok, need):
         mode, us = run(1, v=low - .15); n += 1; seen |= mode == "lowbatt" and us.all(); on = (us > 0) & (before > 0)
         step = max([step, *(abs(fw.pulse_to_q(m, j, b) - fw.pulse_to_q(m, j, a)) * 50 for j, a, b, k in zip(J, before, us, on) if k)]); before = us
     need(seen and not us.any(), f"flat battery ({low - .15:.2f} V): sits, then lets every servo go, {n * .02:.0f} s in all"); need(step < 1, f"and sits slowly (fastest joint {step:.2f} rad/s)")
-    ok("go 0.1 0 1"); mode, us = run(50, v=low - .15); need(mode == "lowbatt" and not us.any(), "and will not walk again until it is charged")
+    ok("go 0.1 0 1"); mode, us = run(50, v=low - .15); need(mode == "lowbatt" and not us.any() and ok("on").startswith("ERR"), "and will not walk or wake until it is charged")
+    n = 0                                                         # an unloaded battery recovers a little: that must not keep it awake
+    while mode != "asleep" and n < 2000: mode, us = run(1, v=low + .2); n += 1
+    need(mode == "asleep" and 500 < n < 1500, f"then switches itself off, {n * .02:.0f} s later, though the battery reads {low + .2:.1f} V again")
+    if link.boots:
+        said = []; link.send("status"); end = time.time() + 12
+        while time.time() < end:
+            try: l = link.line(1)
+            except RuntimeError: break
+            if l: said.append(l)
+        need(any(l.startswith("asleep") for l in said) and not any("mode=" in l or "ready" in l or "Guru" in l for l in said), f"the chip says so and is gone: no answer, no restart {said[-3:]}")
+
+
+def cold(m, exe, need):
+    """Switched on with a flat battery or a broken wire: no servo may ever get power. Native build, because it takes 10 simulated minutes."""
+    up = np.array(fw.imu_matrix(m.meta.get("imu_axes", "+x+y+z")), float).T @ [0, 0, 9.81]
+    for v, mode, longest in ((fw.v_low(m) - .3, "lowbatt", 1700), (.0, "nobatt", 30100)):
+        l = hil.Link([str(exe)]); seen, power, n = set(), False, 0
+        try:
+            while "asleep" not in seen and n < longest: a, us = l.tick(up, (0, 0, 0), v); seen.add(a); power |= us.any(); n += 1
+        finally: l.close()
+        need(seen == {"start", mode, "asleep"} and not power, f"switched on at {v:.1f} V: no servo is ever powered, asleep after {n * .02:.0f} s")
 
 def registers(m, size, want, out, bad):
     """Reads what the binary writes into the chip's PWM and pin registers: right pin, right width, for a different trim on every joint."""
@@ -143,6 +171,7 @@ def main():
             L, F = r["legs"], ref["legs"]
             if "turn" in L and not (L["walk"]["dist"] > .7 * F["walk"]["dist"] > .1 and L["turn"]["turn_deg"] > .6 * F["turn"]["turn_deg"] > 5): bad.append(f"{name}: it does not walk or turn like the simulation")
             safety(m, l, wiring["vbat"] >= 0, bad)
+            if nat and wiring["vbat"] >= 0: cold(m, out / "native-good", lambda k, w: (print("  ok  " if k else "  FAIL", w), k or bad.append(w)))
         except StopIteration: pass
         finally: l.close()
         if size: registers(m, size, wiring["servo"], out, bad)

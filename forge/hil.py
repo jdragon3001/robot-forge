@@ -10,7 +10,7 @@ from . import firmware as fw, tools, train
 from .assembly import ROOT
 
 QEMU_TAG, QEMU_VER = "esp-develop-9.2.2-20261109", "esp_develop_9.2.2_20261109"
-MODES = "off start pose walk lowbatt fallen".split()
+MODES = "off start pose walk lowbatt fallen nobatt asleep".split()
 G0 = 9.81
 
 

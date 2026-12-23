@@ -12,6 +12,7 @@ static void face_text(const char *a, const char *b, const char *c) {
   oled.clearDisplay(); oled.setTextSize(1); oled.setCursor(0, 0); oled.println(a); oled.setTextSize(1); oled.setCursor(0, 20); oled.println(b);
   oled.setCursor(0, 42); oled.println(c); oled.display();
 }
+static void face_dark() { if (s_oled) { oled.clearDisplay(); oled.display(); oled.ssd1306_command(SSD1306_DISPLAYOFF); } }
 static void eye(int x, int y, Mood m, float open) {
   const int w = 30, h = m == CURIOUS ? 44 : 36;
   if (m == DIZZY) { for (int k = -1; k < 2; k++) { oled.drawLine(x - 12 + k, y - 12, x + 12 + k, y + 12, 1); oled.drawLine(x - 12 + k, y + 12, x + 12 + k, y - 12, 1); } return; }
@@ -24,8 +25,9 @@ static void face_draw(const Brain &b, uint32_t ms) {
   if (!s_oled) return;
   static uint32_t next_blink = 3000; static float look = 0;
   Mood m = b.mode == M_FALLEN ? DIZZY : b.mode == M_LOWBATT || b.mode == M_OFF ? SLEEPY : b.mode == M_WALK ? HAPPY : (ms / 9000) % 3 == 2 ? CURIOUS : CALM;
-  static uint32_t looks = 0; float side = b.wz * 12;
+  float side = b.wz * 12;
 #if FIXED_BASE
+  static uint32_t looks = 0;
   if (b.looks != looks) { looks = b.looks; if ((int32_t)(ms - next_blink) < 0) next_blink = ms; }             // a blink as the head sets off, as people do
   if (b.look) side = 25 * (b.aim[J_PAN] - b.q[J_PAN]); else if (b.l_len) side = 40 * (b.l_to[0] - b.q[J_PAN]);     // the eyes get there before the head
   if (!strcmp(POSE_NAME[b.pose], "sleep") && b.rest < 0) m = SLEEPY;

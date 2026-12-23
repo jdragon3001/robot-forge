@@ -17,10 +17,12 @@ static const float TILT_COS = 0.574f;       // 55 degrees: fallen, or turned ove
 static const float LOOK_RATE = 2.0f;         // rad/s, a body that stays put, following the pad
 static const float LIFE_RATE = 0.7f;         // rad/s, the fastest moment of a look of its own
 static const float LIGHT_S = 1.5f;           // s, the light from off to full
+static const int EMPTY_TICKS = 1500;         // 30 s from a flat battery to switching itself off
+static const int NOBATT_TICKS = 30000;       // 10 min without a reading, and no computer on the USB: the same, because the battery may be draining unseen
 static const int START_GAP = 8;             // ticks between switching on one servo and the next
 
-enum Mode : uint8_t { M_OFF, M_START, M_POSE, M_WALK, M_LOWBATT, M_FALLEN };
-static const char *const MODE_NAME[] = {"off", "start", "pose", "walk", "lowbatt", "fallen"};
+enum Mode : uint8_t { M_OFF, M_START, M_POSE, M_WALK, M_LOWBATT, M_FALLEN, M_NOBATT, M_SLEEP };   // NOBATT: the battery cannot be read. SLEEP: the last act, only a reset ends it
+static const char *const MODE_NAME[] = {"off", "start", "pose", "walk", "lowbatt", "fallen", "nobatt", "asleep"};
 
 struct Sense { float acc[3], gyro[3]; float vbat; bool imu; };   // IMU chip axes; m/s2, rad/s, V
 
@@ -32,6 +34,7 @@ struct Brain {
   bool g_known = false;
   int pose = POSE_STAND, n = 0, tilt_n = 0, drop_n = 0, calm_n = 0, low_n = 0, idle_n = 0;
   float cmd_vx = 0, cmd_wz = 0, vx = 0, wz = 0; int cmd_left = 0;
+  int bad_n = 0, good_n = 0, empty_n = 0; bool usb = false;                    // bad_n: ticks without a believable battery reading; usb: a computer is on the cable
   float vbat = 0, blend = 1, from[NJ] = {};
   uint32_t faults = 0;
   bool life = true, look = false;           // life: looks around by itself. look: the pad has it
@@ -85,10 +88,11 @@ static void life_look(Brain &b) {            // choose the next thing to look at
 }
 #endif
 static void brain_start(Brain &b) {          // wake up standing, one servo after another
-  b.mode = M_START; b.n = 0; b.low_n = 0; b.pose = POSE_STAND; b.vx = b.wz = 0;
+  b.mode = M_START; b.n = 0; b.empty_n = 0; b.pose = POSE_STAND; b.vx = b.wz = 0;
   for (int j = 0; j < NJ; j++) { b.on[j] = false; b.q[j] = b.aim[j] = POSE[POSE_STAND][j]; }
   b.look = false; b.l_len = 0; b.rest = 150;
 }
+static bool brain_empty(const Brain &b) { return b.mode == M_LOWBATT || b.mode == M_NOBATT || b.mode == M_SLEEP; }
 static void brain_off(Brain &b, Mode m) { b.mode = m; b.calm_n = 0; for (int j = 0; j < NJ; j++) b.on[j] = false; }
 
 static void brain_feel(Brain &b, const Sense &s) {
@@ -117,17 +121,25 @@ static void brain_feel(Brain &b, const Sense &s) {
 static uint8_t light_level(const Brain &b) { return (uint8_t)lroundf(LED_MAX * powf(b.light_now, 2.2f)); }   // eyes see small steps in the dark best
 
 static void brain_tick(Brain &b, const Sense &s) {
+  if (b.mode == M_SLEEP) return;
   brain_feel(b, s);
   b.light_now = toward(b.light_now, b.light ? b.light_set : 0, TICK / LIGHT_S);
 
   // things that stop the robot, most urgent first
   b.tilt_n = b.g[2] > -TILT_COS ? b.tilt_n + 1 : 0;
-  if (b.mode != M_OFF && b.mode != M_FALLEN && (b.tilt_n >= 10 || b.drop_n >= 4)) brain_off(b, M_FALLEN);
-  if (s.vbat > 2.5f) {                       // below that nothing is wired, or it runs from USB
-    b.vbat = b.vbat < 1 ? s.vbat : b.vbat + (s.vbat - b.vbat) * TICK;
+  if (b.tilt_n >= 10 || b.drop_n >= 4) { if (brain_empty(b)) for (int j = 0; j < NJ; j++) b.on[j] = false; else if (b.mode != M_OFF && b.mode != M_FALLEN) brain_off(b, M_FALLEN); }
+#if PIN_VBAT >= 0
+  if (s.vbat > VBAT_NONE && s.vbat < VBAT_HIGH) {
+    b.vbat = b.vbat < 1 || b.bad_n ? s.vbat : b.vbat + (s.vbat - b.vbat) * TICK; b.bad_n = 0; b.good_n++;
     b.low_n = b.vbat < VBAT_LOW ? b.low_n + 1 : 0;
-    if (b.low_n >= 150 && (b.mode == M_POSE || b.mode == M_WALK)) { b.mode = M_LOWBATT; b.n = 0; }
+    if (b.low_n >= 150 && b.mode != M_LOWBATT) { b.mode = M_LOWBATT; b.n = b.empty_n = 0; }                  // in every mode: also lying down or switched off it would drain
+  } else {                                   // nothing there, or more than any 2S pack has: a broken wire. Without the reading nothing protects the battery
+    b.bad_n++; b.good_n = 0;
+    if (b.bad_n >= 25 && !brain_empty(b)) { b.mode = M_NOBATT; b.n = b.empty_n = 0; }
   }
+  if (b.mode == M_LOWBATT || (b.mode == M_NOBATT && !b.usb)) b.empty_n++;
+  if (b.empty_n >= (b.mode == M_LOWBATT ? EMPTY_TICKS : NOBATT_TICKS)) { brain_off(b, M_SLEEP); return; }
+#endif
 
   float want[NJ], rate = POSE_RATE;
   for (int j = 0; j < NJ; j++) want[j] = b.q[j];
@@ -136,21 +148,23 @@ static void brain_tick(Brain &b, const Sense &s) {
   (void)go;                                  // a body that cannot walk has no use for it
 
   switch (b.mode) {
-    case M_OFF: return;
+    case M_OFF: case M_SLEEP: return;
     case M_FALLEN: {
       bool calm = b.g[2] < -.9f && b.drop_n == 0 && fabsf(b.w[0]) + fabsf(b.w[1]) + fabsf(b.w[2]) < .3f;
       if ((b.calm_n = calm ? b.calm_n + 1 : 0) >= 100) brain_start(b);   // set down, level and still for 2 s
       return;
     }
     case M_START:
+      if (!b.n && (b.low_n || b.bad_n)) return;       // no servo gets power before the battery is known to be good
       if (b.n % START_GAP == 0 && b.n / START_GAP < NJ) b.on[b.n / START_GAP] = true;
       if (++b.n > (NJ - 1) * START_GAP + 25) b.mode = M_POSE;
       return;
-    case M_LOWBATT: {                        // sit, then let go. Only a charged battery or a restart ends this.
+    case M_LOWBATT: case M_NOBATT: {         // sit, then let go. Only a charged battery or a restart ends this.
       bool there = true; rate = SIT_RATE;
       for (int j = 0; j < NJ; j++) { want[j] = POSE[POSE_SIT][j]; there &= fabsf(b.q[j] - want[j]) < .01f; }
       if (there && ++b.n > 50) for (int j = 0; j < NJ; j++) b.on[j] = false;
-      if (b.vbat > VBAT_LOW + VBAT_BACK) { brain_start(b); return; }
+      if (b.mode == M_NOBATT) { if (b.good_n >= 50) { brain_off(b, M_OFF); return; } }      // read again, but a wire that comes and goes must not make it stand up: "Wake" does
+      else if (b.vbat > VBAT_LOW + VBAT_BACK && !b.bad_n) { brain_start(b); return; }
       break;
     }
     case M_POSE:

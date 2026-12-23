@@ -137,7 +137,7 @@ static const JointCfg JOINT[NJ] = {{
 #define PIN_VBAT {P['vbat']}
 #define OLED_ADDR {m.meta.get('oled_addr', '0x3C')}
 #define OLED_ROT {int(m.meta.get('oled_rot', 0))}
-static const float VBAT_DIV = {f(m.meta.get('vbat_div', BATTERY['divider']))}, VBAT_LOW = {f(low)}, VBAT_BACK = 0.5f, TRIM_MAX = 20.f;
+static const float VBAT_DIV = {f(m.meta.get('vbat_div', BATTERY['divider']))}, VBAT_LOW = {f(low)}, VBAT_BACK = 0.5f, VBAT_NONE = {f(BATTERY["no_reading_below_v"])}, VBAT_HIGH = {f(BATTERY["impossible_above_v"])}, TRIM_MAX = 20.f;
 static const float IMU_R[3][3] = {{{', '.join('{' + ', '.join(f(v) for v in r) + '}' for r in imu_matrix(m.meta.get('imu_axes', '+x+y+z')))}}};   // body axes from chip axes
 #define HAS_IMU {int(has_imu(m))}
 #define FIXED_BASE {int(still)}   // stays where it is and looks around with these two joints

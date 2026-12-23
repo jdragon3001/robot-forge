@@ -9,6 +9,7 @@
 #include <Preferences.h>
 #include <esp_task_wdt.h>
 #include <esp_system.h>
+#include <esp_sleep.h>
 #include "shell.h"
 #include "servo_out.h"
 #include "imu.h"
@@ -41,9 +42,14 @@ static void control_task(void *) {
     light_write(w);
   }
 }
+static volatile bool face_up = false;
 static void face_task(void *) {
   if (!face_begin()) vTaskDelete(nullptr);
-  for (;; vTaskDelay(pdMS_TO_TICKS(60))) {
+  for (face_up = true;; vTaskDelay(pdMS_TO_TICKS(60))) {
+    Mode now; { Hold h; now = brain.mode; }
+    if (now == M_SLEEP) { face_dark(); face_up = false; vTaskDelete(nullptr); }
+    if (now == M_LOWBATT) { face_text("BATTERY EMPTY", "Switch off, then\nunplug the battery.", "Charge it outside\nthe robot."); continue; }
+    if (now == M_NOBATT && millis() > 20000) { face_text("NO BATTERY READING", "I will not walk.\nCheck the two sense", "resistors and\ntheir wire."); continue; }
     if (millis() < 20000 && ap_pass.length() && !WiFi.softAPgetStationNum()) { face_text(("Wi-Fi: " + ap_name).c_str(), ("Password:\n" + ap_pass).c_str(), "then open\nhttp://192.168.4.1"); continue; }
     Brain b; { Hold h; b = brain; }
     face_draw(b, millis());
@@ -129,7 +135,22 @@ void setup() {
   for (int i = 0; i < N_PORT; i++) PORT[i]->printf("%s ready, last reset %d\n", ROBOT_NAME, (int)esp_reset_reason());
 }
 
+// Flat battery: everything that can be switched off by software is. The converter and the servos' own electronics still draw a little, so the switch and the plug are the real end.
+static void go_dark() {
+  for (int i = 0; i < N_PORT; i++) { PORT[i]->println("asleep: battery empty or not readable. Switch off and unplug it. Only RESET wakes this chip."); }
+  { Hold h; write_pulses(); }
+  light_write(0);
+  for (int i = 0; i < 20 && face_up; i++) delay(50);
+  if (!hil) { server.stop(); dns.stop(); WiFi.softAPdisconnect(true); WiFi.mode(WIFI_OFF); }
+  delay(100); esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL); esp_deep_sleep_start();
+}
+
 void loop() {
+  { Mode now; { Hold h; now = brain.mode;
+#if ARDUINO_USB_CDC_ON_BOOT
+    brain.usb = !hil && Serial.isPlugged();
+#endif
+  } if (now == M_SLEEP) go_dark(); }
   static char out[512];
   for (int i = 0; i < N_PORT; i++) if (read_port(*PORT[i], s_buf[i], s_n[i])) { run_line(s_buf[i], out, sizeof out); PORT[i]->println(out); }
 #if LED_N                                                // the light comes back as it was left; written 3 s after the last change to spare the flash
