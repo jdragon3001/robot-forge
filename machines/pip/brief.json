@@ -1,0 +1,41 @@
+{
+ "family": "walker",
+ "why_family": "You want something that walks on your desk, and the small four-legged walker does that with a bear look.",
+ "title": "Pip the Little Red Bear",
+ "blurb": "Pip is a chubby little red bear with round ears, big eyes and soft feet, made to toddle across your desk.",
+ "budget_usd": null,
+ "wishes": [
+  {
+   "wish": "Round",
+   "met": "yes",
+   "how": "A tall domed oval shell, a short body, a big head, round ears and wide round feet."
+  },
+  {
+   "wish": "Little",
+   "met": "yes",
+   "how": "It uses the short body length and is a small desk-sized robot."
+  },
+  {
+   "wish": "Red bear",
+   "met": "partly",
+   "how": "It has a red shell and skin with bear ears, a ball tail and cream trim, but the bear look has not yet passed the full fit check (only the tortoise has)."
+  },
+  {
+   "wish": "Walks across my desk",
+   "met": "partly",
+   "how": "It is designed to walk on eight leg servos, but it cannot see, so watch that it does not walk off the edge, and the bear version is not proven yet."
+  },
+  {
+   "wish": "Can be made with a small printer",
+   "met": "partly",
+   "how": "The parts are small, but I don't know your printer's bed size, so check the largest part against it before printing."
+  },
+  {
+   "wish": "Fits in a free weekend",
+   "met": "partly",
+   "how": "I can't confirm the print and assembly time, and you will need servos, electronics and a screen on hand before the weekend, plus spare time for fit fixes."
+  }
+ ],
+ "idea": "I want a round little red bear that walks across my desk. I have a small printer and a free weekend.",
+ "notes": []
+}
