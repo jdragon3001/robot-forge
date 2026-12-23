@@ -54,4 +54,5 @@ C. Each leg hangs on two M2 screws in the nylon horn arm: about 21 MPa, 42 at do
 - Turntable: list one bottle of shot, and the second only for phones over 200 g ($14 less).
 - Orders: Tuck needs ten shops, so shipping may cost as much as the electronics. Move the capacitor, the small board, the ties and the battery lead to shops already used.
 - Tuck: an inline 10 A fuse and a charger that can be set to 0.45 A belong on the list. A tenth servo costs almost nothing (price break at 10).
-- First-time builder and polish reviews were not held.
+- Lamp robots: a `head_round` field (2.8 to 4.6) so that a face can be really round; today every screen head is a soft box.
+- Polish reviews of the app were not held.
