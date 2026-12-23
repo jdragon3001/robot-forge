@@ -340,18 +340,18 @@ def describe(s, z, b, A):
                            **{f"{a}_{k}": "the plate above it" for k in range(3) for a in ("roller", "axle")}, "phone": "lip, jaw and its own weight", "shot": "the closed drum", "motor_shaft": "it is part of the motor"},
                   subassemblies=dict(electronics=dict(items=["lid", "board", "driver"], step=5, insert=[(0, 0, -60)]),
                                      arm=dict(items=["inner_arm", "drum", "drum_lid", "shot", *(f"scr_drum_{k}" for k in range(3)), *(f"scr_drumlid_{k}" for k in range(3))], step=14, insert=[(0, -70, 0)])),
-                  remove={}, tools=["Phillips screwdrivers PH0, PH1", "Soldering iron, heat-shrink tube, foam tape", "Kitchen scale for the steel shot", "Two desk lamps, each with a sheet of baking paper over the shade", "Printer for the marker sheet (machines/rig/mat_to_print.pdf, at 100%) and a ruler to check it"],
-                  warnings=["The arm falls if the drum is empty and the phone is in. Fill the drum first, put the phone in last.", "Keep fingers out of the gear at the side while it runs."],
+                  remove={}, tools=["Phillips screwdrivers PH0, PH1", "Soldering iron, solder and a multimeter", "Kitchen scale for the steel shot", "Two desk lamps, each with a sheet of baking paper over the shade", "Printer for the marker sheet (machines/rig/mat_to_print.pdf, at 100%) and a ruler to check it"],
+                  firmware=False, warnings=["The control program is not written yet. This guide builds the machine, but nothing can turn the plate, move the arm or press the phone's shutter until that program exists. Do not buy parts for it before then.", "The arm falls if the drum is empty and the phone is in. Fill the drum first, put the phone in last.", "Keep fingers out of the gear at the side while it runs."],
                   after=AFTER)
     m.steps = [Step(n, t, x) for n, t, x in STEPS]
     v = lambda a, *p: [(a, tuple(map(float, q))) for q in p]
     m.wires = [Wire("servo lead", v("base", (z.sx - 18, z.yi - 4, z.sz), (4, z.yi - 4.5, 38), (-40, -40, 14), (-84, 18, 9)), 250.0), Wire("motor lead", v("base", (-25, 0, 26), (-34, 40, 16), (-20, 72, 12)), 200.0)]
     m.nets = [("charger.5V", "switch.IN", "red 22AWG"), ("switch.OUT", "board.5V", "red 22AWG"), ("switch.OUT", "servo_lift.+", "red 22AWG"), ("switch.OUT", "driver.+", "red 22AWG"), ("charger.GND", "board.GND", "black 22AWG"), ("charger.GND", "servo_lift.-", "black 22AWG"), ("charger.GND", "driver.-", "black 22AWG"),
-              ("switch.OUT", "capacitor.+", "red 22AWG"), ("charger.GND", "capacitor.-", "black 22AWG"), *[(f"board.GP{k}", f"driver.IN{k}", "blue 30AWG") for k in (1, 2, 4, 6)], ("board.GP5", "servo_lift.S", "orange 30AWG")]
+              ("switch.OUT", "capacitor.+", "red 22AWG"), ("charger.GND", "capacitor.-", "black 22AWG"), *[(f"board.GP{k}", f"driver.IN{n}", "blue 30AWG") for n, k in enumerate((1, 2, 4, 6), 1)], ("board.GP5", "servo_lift.S", "orange 30AWG")]
     m.pins = dict(turn_1=1, turn_2=2, turn_3=4, turn_4=6, arm=5)                              # GPIO3 is a strapping pin: left free
     m.joints[0].pin = "GP1,GP2,GP4,GP6"
     m.supply = dict(v_bus=5.0, i_max=2.4, i_batt_max=2.4, v_batt_low=5.0, efficiency=1.0)      # a 12 W USB wall charger is both converter and battery
-    m.extra_parts = [("usb_charger_12w", 1, "plugs into the wall, gives 5 V"), ("usb_a_pigtail", 1, "from the charger into the base"), ("cap_1000uf", 1, "soaks up the servo's start current"), ("wire_22awg", 1, "power wires"), ("wire_30awg", 1, "signal wires"), ("zip_ties", 1, "holds the power cable in the base")]
+    m.extra_parts = [("usb_charger_12w", 1, "plugs into the wall, gives 5 V"), ("usb_a_pigtail", 1, "from the charger into the base"), ("cap_1000uf", 1, "soaks up the servo's start current"), ("wire_22awg", 1, "power wires"), ("wire_30awg", 1, "signal wires"), ("zip_ties", 1, "holds the power cable in the base"), ("pin_header_36", 1, "three pins of it make the socket for the lift servo's plug")]
     return m
 
 
@@ -359,13 +359,13 @@ STEPS = [
     (1, "Turn the body over", "Lay the body upside down on a soft cloth. You will fill it from this side."),
     (2, "Plate motor", "Drop the motor in with its shaft pointing down through the middle hole. The ears sit on the two posts. If the ears of your motor are 32 mm apart, turn it a quarter and use the other two posts. Drive in two M3x8 screws, but leave them a little loose until the plate turns freely in step 8."),
     (3, "Post and dark wall", "Hold the post against the flat side and drive four M3x12 screws from inside the body. Then the black curved wall on the round side, with three more."),
-    (4, "Wiring", "Press the switch into its hole. Stick the small board and the motor driver into their frames on the lid with foam tape, the USB socket facing the slot in the back. Pull the power cable through the round hole, tie it down, and solder the wires as in the wiring picture."),
-    (5, "Close the base", "Plug in the motor. Lay the lid on and drive in six M3x8 screws. Pull no wire tight."),
+    (4, "Wiring", "Press the switch into its hole. Stick the small board and the motor driver into their frames on the lid with foam tape, the USB socket facing the slot in the back. Pull the power cable through the round hole in the back and put a zip tie round it inside, so that a pull cannot reach the solder. Plug it into the charger and find the 5 V wire and the ground wire with a multimeter, then unplug it again. Solder the wires as in the table \"Wiring\". Where three or more wires meet, twist them together, solder and cover them with heat shrink. The stripe on the capacitor marks its minus leg; lay it beside the motor driver and hold it with foam tape. For the lift servo, break off three header pins and solder 25 cm of wire to each: ground, 5 V, signal, in the order of the servo's plug (brown, red, orange). Cover each joint. Push the three pins up through the hole in the servo pocket of the post, so that they hang out there."),
+    (5, "Close the base", "Plug the motor's own plug into the motor driver. Lay the lid on and drive in six M3x8 screws. Pull no wire tight."),
     (6, "Feet", "Turn it the right way up and stick six rubber feet under the lid, two of them close to the flat side, where the arm's weight is."),
     (7, "Rollers", "Push each printed axle through a bearing. Lay them in the three slots from above. The bearings must stand a little higher than the slots."),
     (8, "Plate", "Turn the flat shaft of the motor to match the slot under the plate and lower the plate on. Turn it by hand once: it must run on all three bearings. Now tighten the motor screws through the lid's opening, or take the lid off again."),
-    (9, "Lift servo", "Feed the servo's plug through the hole in its pocket and down into the base. Push the servo in and drive two M2x8 screws through its ears."),
-    (10, "Small gear", "Switch the power on once so that the servo goes to its middle, then off. Lay the two-arm horn in the small gear and push both on the servo, with the marks level."),
+    (9, "Lift servo", "Push the servo's plug on the three pins that hang out of its pocket, brown wire to ground. Tape round the joint and push it down through the hole. Then push the servo in with its shaft on the side of the round axle hole and drive two M2x8 screws through its ears."),
+    (10, "Small gear", "Turn the servo by hand, gently, from one end to the other and set it half way. Lay the two-arm horn in the small gear and push both on the servo, with the marks level."),
     (11, "Gear screws", "Two M2x6 screws into the horn, then the servo's own screw in the middle."),
     (12, "Drum on the arm", "Screw the empty drum to the short end of the inner arm from behind, with three M3x12."),
     (13, "Fill the drum", "Weigh your phone with its case. Pour in the steel shot, about as many grams as the table at the end says, and close the lid with three M3x10. Hold the drum flat while you do it."),
@@ -378,8 +378,9 @@ STEPS = [
 ]
 AFTER = [("How much steel shot", "Phone 170 g: 430 g of shot. Phone 200 g: 490 g. Phone 240 g: 570 g. Phone 280 g: 650 g. Check: with the power off, the arm should stay where you leave it, or sink slowly."),
          ("Print the marker sheet", "Print it at 100%, cut it out and lay it on the plate. Measure the printed 100 mm line with a ruler. If it is not 100 mm, type what you measured into the rebuild tool: a 1% wrong print makes a 1% wrong model."),
-         ("First scan", "Pair the phone with \"Orbit\" in its Bluetooth settings. Open the camera, choose 1x, hold a finger on the object until focus and exposure lock. Switch the rig off and on. It turns, waits until the shaking stops, and presses the shutter by itself."),
+         ("First scan (needs the control program)", "Pair the phone with \"Orbit\" in its Bluetooth settings. Open the camera, choose 1x, hold a finger on the object until focus and exposure lock. Switch the rig off and on. It turns, waits until the shaking stops, and presses the shutter by itself."),
          ("Turn photos into a model", "Copy the photos of one scan into an empty folder on your computer. In the robot-forge folder run: uv run --with opencv-contrib-python python -m machines.rig.rebuild.dense <photo folder> <result folder> 100. The last number is the length in mm you measured on the printed 100 mm line. The model is rebuilt.ply, in millimetres, standing on z = 0. It is free and needs no graphics card."),
+         ("What it cannot see", "The lowest camera looks down by 15 degrees, so places under a belly, a wing or a chin are guessed and come out too full. If such a place matters, make a second scan with the object lying on its side. You then get two models: this tool does not join them, so do that by hand in a 3D program such as Blender."),
          ("Light", "Use two soft lamps, no flash and no sun. The lamps stand still. Shiny or clear things do not work: dust them with dry shampoo or chalk first."),
          ("If it does not work", "Plate slips: the motor shaft is not in its slot. Arm buzzes: change the shot in the drum by 50 g. No photos: check in a text app that the phone's volume moves when the rig clicks.")]
 
