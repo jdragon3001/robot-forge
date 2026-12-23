@@ -1,0 +1,121 @@
+"""Assembly guide from the same description the checks use: build/guide/index.html (and guide.pdf through Chrome).
+
+`uv run python -m forge.guide <machine> [--pdf]`   pictures: film.stills -> build/guide/step_<n>.png"""
+from __future__ import annotations
+import collections, html, json, subprocess, sys
+from pathlib import Path
+from .assembly import Machine, Screw, load, part, ROOT
+from .fit import tool_of
+
+E = html.escape
+CSS = """
+@page{size:letter;margin:14mm 14mm 16mm}*{box-sizing:border-box}html{font:15px/1.45 "Avenir Next",Inter,system-ui,sans-serif;color:#191b1f;background:#fff}
+body{max-width:920px;margin:0 auto;padding:40px 24px}h1{font-size:44px;line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}h2{font-size:26px;margin:44px 0 12px;letter-spacing:-.01em}
+.sub{color:#5c6270;font-size:18px;max-width:60ch}.hero{width:100%;margin:24px 0;border-radius:6px}.step{break-inside:avoid;border-top:2px solid #191b1f;padding:14px 0 26px;margin-top:26px;display:grid;grid-template-columns:1fr 1.35fr;gap:24px}
+.step h3{margin:0 0 6px;font-size:21px;line-height:1.2}.n{font-size:54px;font-weight:700;line-height:.9;color:var(--a)}.step img{width:100%;border-radius:4px;background:#f4f4f2}
+ul{padding-left:18px;margin:8px 0}table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #dcdee3;vertical-align:top}th{font-weight:600}
+.warn{border-left:4px solid var(--a);padding:8px 14px;background:#faf6f1;margin:14px 0}.scr{display:inline-block;height:10px;background:#8a909c;border-radius:0 5px 5px 0;vertical-align:middle;margin-right:8px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}a{color:inherit}@media(max-width:700px){.step{grid-template-columns:1fr}}@media print{body{padding:0;max-width:none}}
+"""
+
+
+def pretty(n): return n.replace("scr_", "").replace("_", " ")
+
+
+def step_rows(m: Machine):
+    """[(step, parts [(label, qty)], screws [(size, style, tool, qty, what it holds)])]"""
+    out = []
+    for s in m.steps:
+        parts = collections.Counter(); names = {}
+        scr = collections.defaultdict(int)
+        for i in m.items:
+            if i.step != s.n: continue
+            if isinstance(i, Screw): scr[i.size, i.style, tool_of(i), pretty(i.joins[0]) + " to " + pretty(i.joins[-1])] += 1
+            else: parts[pretty(i.name) + (f" ({part(i.part)['name']})" if i.part else " (printed)")] += 1
+        out.append((s, sorted(parts.items()), [(*k, v) for k, v in sorted(scr.items())]))
+    return out
+
+
+def check(m: Machine):
+    """Every item belongs to a described step; returns problems."""
+    ns = {s.n for s in m.steps}; bad = [f"{i.name}: step {i.step} is not in the guide" for i in m.items if i.step not in ns]
+    bad += [f"step {s.n} has no words" for s in m.steps if not s.text.strip()]
+    bad += [f"steps out of order at {b}" for a, b in zip([s.n for s in m.steps], [s.n for s in m.steps][1:]) if b <= a]
+    return bad
+
+
+def wiring_svg(m: Machine):
+    """Boxes for boards, one line for each net, coloured like the wire."""
+    if not m.nets: return ""
+    dev = collections.OrderedDict()
+    for a, b, _ in m.nets:
+        for x in (a, b): d, _, p = x.partition("."); dev.setdefault(d, []); p in dev[d] or dev[d].append(p)
+    deg = collections.Counter(x.partition(".")[0] for a, b, _ in m.nets for x in (a, b)); hub = deg.most_common(1)[0][0]
+    rest = [d for d in dev if d != hub]; L, Rr = rest[::2], rest[1::2]; pos = {}; sv = []; W = 900; rh = 17
+    def col(ds, x):
+        y = 20
+        for d in ds:
+            h = 26 + rh * len(dev[d]); sv.append(f'<rect x="{x}" y="{y}" width="190" height="{h}" rx="5" fill="#fff" stroke="#191b1f"/><text x="{x+10}" y="{y+17}" font-weight="700">{E(pretty(d))}</text>')
+            for k, p in enumerate(dev[d]):
+                yy = y + 34 + k * rh; right = x < W / 2
+                pos[d, p] = (x + (190 if right else 0), yy - 4); sv.append(f'<text x="{x + (182 if right else 8)}" y="{yy}" text-anchor="{"end" if right else "start"}">{E(p)}</text>')
+            y += h + 14
+        return y
+    ha = col(L, 10); hb = col(Rr, W - 200); H = max(ha, hb, 60 + rh * len(dev[hub])); hx = W / 2 - 80; hy = 20
+    sv.append(f'<rect x="{hx}" y="{hy}" width="160" height="{34 + rh * len(dev[hub])}" rx="5" fill="#191b1f"/><text x="{hx+80}" y="{hy+18}" text-anchor="middle" fill="#fff" font-weight="700">{E(pretty(hub))}</text>')
+    side = {}
+    for a, b, _ in m.nets:
+        for x, o in ((a, b), (b, a)):
+            if x.startswith(hub + "."): side[x.partition(".")[2]] = o.partition(".")[0] in L
+    for k, p in enumerate(dev[hub]):
+        yy = hy + 38 + k * rh; l = side.get(p, True); pos[hub, p] = (hx if l else hx + 160, yy - 4)
+        sv.append(f'<text x="{hx + (8 if l else 152)}" y="{yy}" text-anchor="{"start" if l else "end"}" fill="#fff">{E(p)}</text>')
+    named = dict(red="#d8322a", black="#22242a", yellow="#d9a400", orange="#e8731f", blue="#2766d8", green="#22924a", white="#9aa0ab", brown="#7a4a25", purple="#7b46c2", grey="#888e99")
+    ln = []
+    for a, b, w in m.nets:
+        (x1, y1), (x2, y2) = pos[tuple(a.partition(".")[::2])], pos[tuple(b.partition(".")[::2])]; c = next((v for k, v in named.items() if k in w.lower()), "#555")
+        if x1 == x2: d = f"M{x1},{y1} C{x1 + (40 if x1 < W/2 else -40)},{y1} {x2 + (40 if x2 < W/2 else -40)},{y2} {x2},{y2}"
+        else: mx = (x1 + x2) / 2; d = f"M{x1},{y1} C{mx},{y1} {mx},{y2} {x2},{y2}"
+        ln.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="1.8"/>')
+    return f'<svg viewBox="0 0 {W} {H + 10}" style="width:100%" font-size="11.5" font-family="inherit">{"".join(ln)}{"".join(sv)}</svg>'
+
+
+def page(m: Machine, bom, out: Path):
+    acc = m.meta.get("accent") or next((i.color for i in m.printed), "#e8731f")
+    img = lambda n, c="": f'<img class="{c}" src="{n}" alt="">' if (out / n).exists() else ""
+    h = [f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Build {E(m.title)}</title><style>:root{{--a:{acc}}}{CSS}</style><h1>Build {E(m.title)}</h1><p class="sub">{E(m.blurb)}</p>', img("exploded.png", "hero")]
+    tools = sorted({tool_of(s) for s in m.screws}); mt = m.meta
+    h.append("<h2>Before you start</h2><ul><li>Print the fit gauge first and test it with your own servo and screws. If the servo is too tight or loose, change the clearance before printing the rest.</li>"
+             f"<li>Screwdrivers: {', '.join(tools) or 'none'}.</li>" + "".join(f"<li>{E(x)}</li>" for x in mt.get("tools", [])) + "</ul>")
+    for w in mt.get("warnings", []): h.append(f'<div class="warn">{E(w)}</div>')
+    h.append("<h2>What to buy</h2><table><tr><th>Qty</th><th>Part</th><th>Used for</th><th>This robot</th><th>At checkout</th></tr>")
+    for r in bom["rows"]:
+        usd = lambda x: "?" if x is None else f"${x:.2f}"
+        h.append(f'<tr><td class="num">{r["qty"]}</td><td><a href="{E(r["link"] or "")}">{E(r["name"])}</a></td><td>{E(r["why"])}</td><td class="num">{usd(r["share"])}</td><td class="num">{usd(r["checkout"])}</td></tr>')
+    h.append(f'<tr><td></td><td>Filament, about {bom["printed_g"]:.0f} g</td><td></td><td class="num">${bom["filament_usd"]:.2f}</td><td class="num">${bom["filament_usd"]:.2f}</td></tr><tr><th></th><th>Total</th><th></th><th class="num">${bom["share_usd"]:.2f}</th><th class="num">${bom["checkout_usd"]:.2f}</th></tr></table><p>{E(bom["note"])}.</p>')
+    pr = collections.Counter((i.name, i.color, i.material) for i in m.printed)
+    h.append("<h2>What to print</h2>" + img("flatlay.png", "hero") + "<table><tr><th>Part</th><th>Material</th><th>Weight</th></tr>" + "".join(f'<tr><td>{E(pretty(n))}</td><td><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:{c}"></span> {mat}</td><td class="num">{m.mass(n):.1f} g</td></tr>' for (n, c, mat), _ in pr.items()) + "</table>")
+    h.append("<h2>Put it together</h2>")
+    for s, parts, scr in step_rows(m):
+        li = "".join(f"<li>{q} x {E(n)}</li>" if q > 1 else f"<li>{E(n)}</li>" for n, q in parts)
+        sc = "".join(f'<li><span class="scr" style="width:{4 * float(z.split("x")[1]):.0f}px"></span>{q} x {z} {"Phillips" if st == "pan" else "hex"} ({t}): {E(w)}</li>' for z, st, t, w, q in scr)
+        pose = "" if not s.q else "<p><b>Turn first:</b> " + ", ".join(f"{E(pretty(k))} {v * 57.2958:+.0f} deg" for k, v in s.q.items()) + "</p>"
+        h.append(f'<div class="step"><div><div class="n">{s.n}</div><h3>{E(s.title)}</h3><p>{E(s.text)}</p>{pose}<ul>{li}{sc}</ul></div><div>{img(f"step_{s.n}.png")}</div></div>')
+    if m.nets:
+        h.append("<h2>Wiring</h2>" + wiring_svg(m) + "<table><tr><th>From</th><th>To</th><th>Wire</th></tr>" + "".join(f"<tr><td>{E(a)}</td><td>{E(b)}</td><td>{E(w)}</td></tr>" for a, b, w in m.nets) + "</table>")
+    for t, body in mt.get("after", []): h.append(f"<h2>{E(t)}</h2>" + "".join(f"<p>{E(p)}</p>" for p in body.split("\n") if p))
+    return "".join(h)
+
+
+def write(m, pdf=False):
+    from .bom import write as wb
+    out = ROOT / "machines" / m.name / "build/guide"; out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page(m, wb(m), out))
+    if pdf:
+        subprocess.run(["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+                        f"--print-to-pdf={out / 'guide.pdf'}", (out / "index.html").as_uri()], check=True, capture_output=True, timeout=90)
+    return out, check(m)
+
+
+if __name__ == "__main__":
+    o, bad = write(load(sys.argv[1]), "--pdf" in sys.argv); print(o, *bad, sep="\n"); sys.exit(bool(bad))

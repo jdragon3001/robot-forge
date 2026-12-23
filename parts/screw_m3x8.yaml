@@ -1,0 +1,27 @@
+id: screw_m3x8
+name: M3x8 socket head cap screw
+category: fastener
+dims_mm:
+  d: 3.0
+  length: 8
+  head_d: 5.5
+  head_h: 3.0
+fit_critical:
+- d
+- length
+- head_d
+mass_g: null
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 0.03
+pack: null
+link: https://www.amazon.com/dp/B0D9S6HKJ7
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources: {}
+notes: FIRST DRAFT.
+trust: one_source

@@ -1,0 +1,39 @@
+id: buck_5v5a
+name: Hobbywing UBEC 5A V2-Air (2-8S in, 5/6/7.4 V out)
+category: power
+dims_mm:
+  l: 50
+  w: 17
+  h: 10
+fit_critical:
+- l
+- w
+- h
+mass_g: 21
+electrical:
+  v_min: 7
+  v_max: 33.6
+  v_nom: 5.0
+  i_idle_a: null
+  i_run_a: 5.0
+  i_stall_a: 15.0
+servo: null
+holes: []
+pins: []
+price_usd: 13.99
+pack:
+  qty: 1
+  price_usd: 13.99
+link: https://chinahobbyline.com/products/hobbywing-5a-ubec-v2-air-2-8s-lipo
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources:
+  l:
+  - url: https://chinahobbyline.com/products/hobbywing-5a-ubec-v2-air-2-8s-lipo
+    kind: shop
+    value: 50x17x10
+    seen: '2026-12-23'
+notes: 'FIRST DRAFT. electrical is the OUTPUT side: 5 A continuous, 15 A momentary.'
+trust: one_source

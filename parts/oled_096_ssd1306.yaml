@@ -1,0 +1,48 @@
+id: oled_096_ssd1306
+name: 0.96 in 128x64 OLED, SSD1306, I2C 4-pin
+category: display
+dims_mm:
+  l: 27.3
+  w: 27.8
+  t: 1.2
+  h_total: 4.0
+  glass_l: 26.7
+  glass_w: 19.3
+  active_l: 21.74
+  active_w: 10.86
+  hole_spacing_x: 23.5
+  hole_spacing_y: 23.8
+  hole_d: 2.0
+fit_critical:
+- l
+- w
+- hole_spacing_x
+- hole_spacing_y
+mass_g: 5
+electrical:
+  v_min: 3.3
+  v_max: 5
+  v_nom: 3.3
+  i_idle_a: 0.002
+  i_run_a: 0.02
+  i_stall_a: null
+servo: null
+holes: []
+pins: []
+price_usd: 3.0
+pack:
+  qty: 5
+  price_usd: 14.99
+link: https://www.amazon.com/dp/B09T6SJBV5
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources:
+  l:
+  - url: http://www.lcdwiki.com/0.96inch_OLED_Module_MC096GX
+    kind: maker
+    value: 27.3x27.8
+    seen: '2026-12-23'
+notes: 'FIRST DRAFT: hole pattern varies by maker, use a clip frame with adjustable room, not posts.'
+trust: conflict

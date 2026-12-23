@@ -1,0 +1,39 @@
+id: esp32_s3_zero
+name: Waveshare ESP32-S3-Zero
+category: controller
+dims_mm:
+  l: 23.5
+  w: 18.0
+  t: 1.0
+  h_total: 4.0
+fit_critical:
+- l
+- w
+mass_g: null
+electrical:
+  v_min: 3.7
+  v_max: 6
+  v_nom: 5
+  i_idle_a: 0.08
+  i_run_a: 0.35
+  i_stall_a: null
+servo: null
+holes: []
+pins: []
+price_usd: 5.49
+pack:
+  qty: 1
+  price_usd: 5.49
+link: https://www.waveshare.com/esp32-s3-zero.htm
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources:
+  price:
+  - url: https://www.waveshare.com/esp32-s3-zero.htm
+    kind: shop
+    value: '5.49'
+    seen: '2026-12-23'
+notes: FIRST DRAFT.
+trust: one_source

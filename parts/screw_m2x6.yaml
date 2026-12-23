@@ -1,0 +1,27 @@
+id: screw_m2x6
+name: M2x6 pan head self-tapping screw
+category: fastener
+dims_mm:
+  d: 2.0
+  length: 6
+  head_d: 4.0
+  head_h: 1.6
+fit_critical:
+- d
+- length
+- head_d
+mass_g: null
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 0.03
+pack: null
+link: https://www.amazon.com/dp/B0FFLVGMD5
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links: []
+sources: {}
+notes: FIRST DRAFT.
+trust: one_source

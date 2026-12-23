@@ -1,0 +1,39 @@
+id: battery_2s
+name: TATTU 450 mAh 2S 75C LiPo, XT30, long pack
+category: battery
+dims_mm:
+  l: 61
+  w: 16
+  h: 15
+fit_critical:
+- l
+- w
+- h
+mass_g: 37
+electrical:
+  v_min: 6.4
+  v_max: 8.4
+  v_nom: 7.4
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+servo: null
+holes: []
+pins: []
+price_usd: 10.0
+pack:
+  qty: 4
+  price_usd: 39.99
+link: https://www.amazon.com/dp/B07K18DJG5
+link_checked:
+  date: '2026-12-23'
+  how: search_snippet
+alt_links: []
+sources:
+  l:
+  - url: https://www.amazon.com/dp/B07K18DJG5
+    kind: shop
+    value: 61x16x15
+    seen: '2026-12-23'
+notes: FIRST DRAFT.
+trust: one_source

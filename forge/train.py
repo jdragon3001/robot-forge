@@ -27,7 +27,7 @@ import mujoco
 import numpy as np
 from mujoco import rollout as mjroll
 
-WORKERS = 8             # the M2 Max has 8 fast cores
+WORKERS = int(os.environ.get("FORGE_WORKERS", 4))   # this Mac is shared; the M2 Max has 8 fast cores
 CTRL_DT = 0.02          # 50 Hz, one hobby-servo PWM frame
 RESIDUAL = 0.30         # rad, the most the network may add to the gait
 YAW_HOLD = 2.0          # 1/s, heading error -> requested turn rate, from the integrated gyro
