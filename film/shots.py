@@ -84,7 +84,7 @@ class Film:
         self.add("1_reveal", self.still(s), cam, self.front(), 9, mood=[(0, 1.9, "blink"), (1.9, 3.7, "open"), (3.7, 3.82, "blink"), (3.82, 99, "open")], lights=L,
                  words=[(2.0, s - 0.15, [["Meet ", ""], [self.short + ".", "a"]], "title")], sounds=[(0.2, "swell", 1), (1.9, "chirp", 1)])
         if LEAN:                               # rims only, then all lamps, then eyes open; the light grows between the pictures
-            self.data["1_reveal.cam"][:] = self.data["1_reveal.cam"][int(0.7 * F)]; self.data["1_reveal.box"][:] = self.data["1_reveal.box"][int(0.7 * F)]; full = F - 1; dark = int(1.4 * FPS)
+            self.data["1_reveal.cam"][:] = self.data["1_reveal.cam"][int(0.7 * F)]; self.data["1_reveal.box"][:] = self.data["1_reveal.box"][int(0.7 * F)]; full = int(2.8 * FPS); dark = int(1.4 * FPS)      # 2.8 s: eyes open, no blink
             for l in L: self.data[f"1_reveal.light.{l}"][dark] = 1.0 if l.startswith("rim") else 0.0; self.data[f"1_reveal.light.{l}"][int(1.8 * FPS)] = 1
             z = 1 + 0.07 * t / s; w = ramp(t, 1.2, 1.9); g = ramp(t, 0.15, 1.4); self.pick([dark, int(1.8 * FPS), full], [(2, 2, 0, 1, z[f]) if x >= 1.9 and not 3.7 <= x < 3.82 else (0, 1, w[f] if x < 1.9 else 1, g[f], z[f]) for f, x in enumerate(t)], 1.5)
 
@@ -186,8 +186,8 @@ class Film:
         s = self.T["walk"]
         t = np.load(self.rig.dir / "walk.npz")["t"]; t0 = min(0.6, max(0, t[-1] - s)); s = min(s, t[-1] - t0); root, M = self.take("walk.npz", t0, s); d = root[-1][:3, 3] - root[0][:3, 3]; far = float(np.linalg.norm(d[:2])); hd = np.degrees(np.arctan2(d[1], d[0]))
         P = self.rig.world(M[0]); b = (-0.45, 0.62, -0.62, 0.45); C, c = self.follow(M, [(0, fit(P, hd + 58, 5, 50, b)), (s * 0.55, fit(P, hd + 30, 8, 50, b)), (s, fit(P, hd + 14, 10, 50, b, zoom=1.12))])
-        hub = c.copy(); hub[:, 2] = 0; sp = far / (t[-1] - t[0]) * 100
-        self.add("4_walk", M, C, c, 7, hub=hub, words=[(0.5, s - 0.2, [["It ", ""], ["walks.", "a"]], "title"), (1.0, s - 0.2, [[f"{sp:.0f} cm/s in physics simulation", "g"]], "sub")], sounds=[(x, "servo", 0.55) for x in np.arange(0.1, s - 0.4, 0.42)] + [(x, "step", 0.6) for x in self.steps(M)], mood=[(0, 3, "open"), (3, 3.12, "blink"), (3.12, 99, "open")])
+        hub = c.copy(); hub[:, 2] = 0
+        self.add("4_walk", M, C, c, 7, hub=hub, words=[(0.5, s - 0.2, [["It ", ""], ["walks.", "a"]], "title"), (1.0, s - 0.2, [["in physics simulation", "g"]], "sub")], sounds=[(x, "servo", 0.55) for x in np.arange(0.1, s - 0.4, 0.42)] + [(x, "step", 0.6) for x in self.steps(M)], mood=[(0, 3, "open"), (3, 3.12, "blink"), (3.12, 99, "open")])
 
     def steps(self, M):
         """Times when a foot comes down (from the recording)."""
@@ -230,9 +230,9 @@ class Film:
     def end(self):
         s = self.T["end"]
         F = int(s * FPS); t = np.arange(F) / FPS; b = (-0.05, 0.88, -0.66, 0.62); cam = cam_path([(0, fit(self.P0, 24, 9, 85, b)), (s, fit(self.P0, 32, 10, 85, b, zoom=0.95))], F); d = self.rig.d; bom = self.rig.bom
-        bits = ([f"${bom['share_usd']:.0f} in parts"] if bom and not bom.get("missing_prices") else []) + [f"{round(d['mass_g'])} g", f"{sum(1 for i in d['items'] if i['kind'] == 'printed')} printed parts"]; out = 1 - ramp(t, s - 0.7, s - 0.05); walks = (self.rig.dir / "walk.npz").exists()
+        bits = ([f"${bom['share_usd']:.0f} in parts"] if bom and not bom.get("missing_prices") else []) + [f"{round(d['mass_g'])} g", f"{sum(1 for i in d['items'] if i['kind'] == 'printed')} printed parts"]; out = 1 - ramp(t, s - 0.7, s - 0.05)
         self.add("7_end", self.still(s), cam, self.front(), 9, mood=[(0, 1.6, "open"), (1.6, 1.72, "blink"), (1.72, 99, "happy")], lights=(L := {k: out for k in ("top", "key", "rimL", "rimR", "fill")}),
-                 words=[(0.2, s - 0.1, [[self.short, "a"]], "card"), (0.6, s - 0.1, [["Print it. Build it." + (" Watch it walk." if walks else ""), ""]], "card2"), (1.0, s - 0.1, [["   ".join(bits), "g"]], "card3")], sounds=[(0.1, "swell", 0.6), (1.72, "chirp", 1)])
+                 words=[(0.2, s - 0.1, [[self.short, "a"]], "card"), (0.6, s - 0.1, [["Print it. Build it.", ""]], "card2"), (1.0, s - 0.1, [["   ".join(bits), "g"]], "card3")], sounds=[(0.1, "swell", 0.6), (1.72, "chirp", 1)])
         if LEAN:
             for w in ("cam", "box"): self.data[f"7_end.{w}"][:] = self.data[f"7_end.{w}"][int(0.4 * F)]
             for k in L: self.data[f"7_end.light.{k}"][:] = 1
