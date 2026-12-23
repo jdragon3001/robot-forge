@@ -75,6 +75,12 @@ def slot(p, q, r, n=24):
     return CS.hull_points(np.array(c(p) + c(q)))
 
 
+def union2(s):
+    out = CS()
+    for x in s: out = out + x
+    return out
+
+
 def disc(r, at=(0, 0), n=96): return CS.circle(r, n).translate(at)
 
 
@@ -138,7 +144,7 @@ def build(s: RigSpec | None = None) -> Machine:
     body -= box(-1, 11, z.yi - 9, z.yi - 2, 30, 50)                                          # servo lead, plug first
     sw = (z.R * math.cos(math.radians(-38)), z.R * math.sin(math.radians(-38)))               # switch on a flat at the front right
     TS = frame((z.R - 4.2, 0, 24), (0, 1, 0), (1, 0, 0)); TS = rotz(-38) @ TS                       # local x along the wall, z outward
-    flat = put(box(-16, 16, -12, 12, -2.4, 0), TS); body -= put(box(-14, 14, -10.5, 10.5, 0, 12), TS); body += flat ^ ext(side, z.lid1 + .2, z.deck)
+    body += put(box(-16.4, 16.4, -12.9, 12.9, -2.4, 3), TS) ^ ext(side, z.lid1 + .2, z.deck); body -= put(box(-14, 14, -10.5, 10.5, 0, 12), TS)
     body -= put(box(-9.7, 9.7, -6.7, 6.7, -8, 5), TS)
     body -= box(-z.R - 5, -z.R + 8, -6, 6, 5.3, 11.9) + cyl((-z.R - 5, -20, 14), (1, 0, 0), 2.6, 12)       # USB port of the board; power cable
     b.printed("body", "base", body, 1, [(0, 0, 80)], s.color_shell, dn)
@@ -148,7 +154,7 @@ def build(s: RigSpec | None = None) -> Machine:
     lid -= union(cyl((x, y, 0), up, CM3, 10) for x, y in lidpts)
     fr = lambda x0, x1, y0, y1, h: box(x0 - 1.6, x1 + 1.6, y0 - 1.6, y1 + 1.6, z.lid1 - .1, z.lid1 + h) - box(x0, x1, y0, y1, 0, 30)
     ex0 = -z.R + 3.4; ey = 0.0; esp = (ex0 + .3, ex0 + 24.1, ey - 9.3, ey + 9.3); uln = (-20 - 18.2, -20 + 18.2, 48, 81.5)
-    lid += fr(*esp, 4.4) - box(ex0 - 4, ex0 + 1, ey - 6, ey + 6, z.lid1 + .1, 20) + fr(*uln, 4)
+    lid += fr(*esp, 4.4) - box(ex0 - 4, ex0 + 1.6, ey - 14, ey + 14, z.lid1, 20) + fr(*uln, 4)
     lid -= box(esp[1] - 1, esp[1] + 4, ey - 5, ey + 5, z.lid1 + .1, 20) + box(uln[0] + 8, uln[1] - 8, uln[3] - 1, uln[3] + 4, z.lid1 + .1, 20)
     lid += box(-88, -80, -26, -14, z.lid1 - .1, z.lid1 + 9) - box(-90, -78, -22.4, -17.6, z.lid1 + 5.8, 30) - box(-85.5, -82.5, -30, -10, z.lid1 + 1.2, z.lid1 + 3.4)      # saddle and tie slot for the power cable
     lid = lid ^ (ext(side, 0, z.lid1 + .1) + ext(side.offset(-2.8, mf.JoinType.Round), 0, 60))                                  # nothing on the lid reaches into the wall
@@ -181,14 +187,14 @@ def build(s: RigSpec | None = None) -> Machine:
     lim = []                                                                                          # rounded top corners, cut in the unrolled wall
     for sg in (-1, 1):
         w = 24.0
-        for k in range(12):
-            a0, a1 = half - w / 97 * (1 - k / 12), half - w / 97 * (1 - (k + 1) / 12) + 1e-3; h = w - math.sqrt(max(0, w * w - (w * (k + .5) / 12) ** 2)); lim.append(put(ext(ring(90, 105, (a1 - a0) / 2), z1 - h, z1 + 1), rotz(sg * math.degrees((a0 + a1) / 2))))
+        for k in range(32):
+            a0, a1 = half - w / 97 * (1 - k / 32), half - w / 97 * (1 - (k + 1) / 32) + 1e-3; h = w - math.sqrt(max(0, w * w - (w * (k + .5) / 32) ** 2)); lim.append(put(ext(ring(90, 105, (a1 - a0) / 2), z1 - h, z1 + 1), rotz(sg * math.degrees((a0 + a1) / 2))))
     cove -= union(lim) + union(cyl((x, y, z.deck - 1), up, PM3, 10.5) for x, y in covpt)
     b.printed("cove", "base", cove, 3, [(0, 0, 90)], "#17181b", up)
     for k, (x, y) in enumerate(covpt): b.screw(f"scr_cove_{k}", "base", "M3x12", (x, y, z.deck0), up, ("body", "cove"), 3, "holds the dark wall")
 
     # ---- post with the lift servo and the arm's bearing
-    XZ = frame((0, 0, 0), (1, 0, 0), (0, -1, 0)); out = CS.hull_points(np.vstack([disc(35, (0, z.zp)).to_polygons()[0], [(-33, z.deck), (45, z.deck), (-33, z.deck + 14), (45, z.deck + 20)]]))
+    XZ = frame((0, 0, 0), (1, 0, 0), (0, -1, 0)); out = CS.hull_points(np.vstack([disc(35, (0, z.zp)).to_polygons()[0], [(-33, z.deck), (50, z.deck), (-33, z.deck + 14), (50, z.deck + 14)]]))
     post = put(ext(out, -z.yi, -z.yo, 1.6), XZ); jr = 20.0; g = R.GAP["free"] + R.PROCESS_ERR["bore"] / 2
     ax = lambda y, r, l, r2=None: cyl((0, y, z.zp), (0, -1, 0), r, l, r2, seg=96)
     post -= ax(0, jr + g, 200) + ax(z.yi + 1, 26.4, 7.5) + ax(z.yi - 6.5, 26.4, 6.4 - g, jr + g)
@@ -197,6 +203,7 @@ def build(s: RigSpec | None = None) -> Machine:
     pk += union(cyl((cx + k * d["hole"] / 2, 0, -8), up, R.SCREWS["M2"]["pilot"] / 2, 9) for k in (-1, 1)) + box(cx - L - 4.5, cx - L + 1, -4.6, 4.6, -d["below"] - .6, -d["below"] + 5)
     lx = z.sx + cx - L; post -= put(pk, SV) + box(lx - 4.5, lx + 4.7, z.yi - 7, z.yi - 1.9, z.deck - 1, z.sz)
     post -= union(cyl((x, y, z.deck - 1), up, PM3 + .05, 11) for x, y in postscr)
+    gc = [(-12, z.deck + 10), (46, z.deck + 3.6)]; post -= put(union(cyl((x, y, -z.yo - 5.6), up, PM3, 9) for x, y in gc), XZ)
     b.printed("post", "base", post, 3, [(0, 0, 80)], s.color_shell, (0, -1, 0))
     for k, (x, y) in enumerate(postscr): b.screw(f"scr_post_{k}", "base", "M3x12", (x, y, z.deck0 - 1.5), up, ("body", "post"), 3, "holds the post")
     from .walker import servo_visual, m_servo, m_horn
@@ -208,7 +215,7 @@ def build(s: RigSpec | None = None) -> Machine:
     pin2 = (tp + disc(MOD * Z1 / 2 - 1.25 * MOD)).rotate(math.degrees(th) + 180 / Z1)
     hornT = SV @ np.eye(4)
     rec = bought(("rec2", .2), lambda: P.horn_recess(.2, "double", "mg90s")).translate((0, 0, z.horn)); HR = 8.0; hs = z.g0 + 1.3
-    pinion = prism(disc(18.6), z.top + 1.2, z.g0 - .5, .4, .4) + ext(pin2, z.g0 - .6, z.g1, .0)
+    pinion = prism(disc(17.6), z.top + 1.2, z.g0 - .5, .4, .4) + ext(pin2, z.g0 - .6, z.g1, .0)
     pinion -= rec + cyl((0, 0, z.htop - .01), up, 3.1, 30) + union(cyl((k * HR, 0, 0), up, R.SCREWS["M2"]["clearance"] / 2, 40) + cyl((k * HR, 0, hs), up, R.head_recess_d("M2") / 2, 20) for k in (-1, 1))
     b.add("horn_lift", "bought", "pinion", put(bought(("horn2", "mg90s"), horn2).translate((0, 0, z.horn)), hornT), 10, [(0, -40, 0)], CREAMY, mass_g=.7, touches={"servo_lift": 12.0}, note="two-arm horn from the servo's bag")      # the spline bites into the hub
     b.printed("pinion", "pinion", put(pinion, hornT), 10, [(0, -50, 0)], DARKM, (0, -1, 0), touches={"inner_arm": 1e5})
@@ -232,9 +239,18 @@ def build(s: RigSpec | None = None) -> Machine:
     b.printed("arm_cap", "arm", arm(cap), 15, [(0, 60, 0)], s.color_accent, (0, -1, 0))
     for k, (u, t) in enumerate(caps): b.screw(f"scr_cap_{k}", "arm", "M3x12", aw(u, t, jw - 5.0), (0, -1, 0), ("arm_cap", "inner_arm"), 15, "keeps the arm in the post")
 
+    # ---- gear cover: a round shield that hides the teeth and keeps fingers out. It hangs on two posts beside the small gear.
+    pv, pn = np.array([0, z.zp]), np.array([z.sx, z.sz]); arcp = lambda q, a0, a1: [pv + q * np.array([math.cos(t), math.sin(t)]) for t in np.linspace(a0, a1, 40)]; sw = span + z.half + .06; f0, f1 = w1 + 1.0, w1 + 3.6
+    crest = CS([np.array(arcp(ro := MOD * Z2 / 2 + MOD + 1.5, z.gdir - sw, z.gdir + sw) + arcp(27, z.gdir + sw, z.gdir - sw))]); face = crest + disc(21.5, pn) + union2(CS.hull_points(np.vstack([disc(5.2, q).to_polygons()[0], disc(12, pn).to_polygons()[0]])) for q in gc)
+    face = face.offset(3, mf.JoinType.Round).offset(-6, mf.JoinType.Round).offset(3, mf.JoinType.Round); cover = ext(face, f0, f1) ^ (ext(face, 0, f1 - .9) + ext(face.offset(-.7, mf.JoinType.Round), 0, f1))
+    fence = (disc(21.5, pn) - disc(19.3, pn)) - disc(ro + .8, pv) - CS.square((200, 60)).translate((-100, z.deck - 60 + .3)); cover += ext(fence, -z.yo + .2, f0 + .1) + union(cyl((x, y, -z.yo), up, 3.7, f0 + .1 + z.yo) for x, y in gc)
+    cover -= union(cyl((x, y, 0), up, CM3, 200) + cyl((x, y, f1 - 1.8), up, HM3, 20) for x, y in gc)
+    b.printed("gear_cover", "base", put(cover, XZ), 15, [(0, -50, 0)], s.color_shell, (0, 1, 0))
+    for k, (x, y) in enumerate(gc): b.screw(f"scr_cover_{k}", "base", "M3x20", (x, -(f1 - 1.8), y), (0, 1, 0), ("gear_cover", "post"), 15, "holds the gear cover")
+
     # ---- balance drum, filled with steel shot
     cw_ = z.cw_r; cup = ext(disc(cw_, cw), w1, w1 + z.cw_h - 3, 0) ^ (ext(disc(cw_, cw), w1 + 1.2, w1 + 90) + ext(disc(cw_ - .6, cw), w1 + .5, w1 + 9) + ext(disc(cw_ - 1.2, cw), w1, w1 + 9))
-    lids = [tuple(cw + (cw_ - 6) * np.array([math.cos(t), math.sin(t)])) for t in (math.radians(0), math.radians(120), math.radians(240))]
+    lids = [tuple(cw + (cw_ - 8) * np.array([math.cos(t), math.sin(t)])) for t in (math.radians(0), math.radians(120), math.radians(240))]
     cup -= ext(disc(cw_ - 2.2, cw), w1 + 8.2, w1 + 90) - union(cyl((u, t, 0), up, 4.4, 300) for u, t in lids); cup = cup + (ext(disc(cw_, cw), w1 + 9, w1 + z.cw_h - 3) ^ union(cyl((u, t, w1 + 5), up, 4.4, z.cw_h - 8) for u, t in lids))
     cup -= union(cyl((u, t, w1 - 1), up, PM3, 8.4) for u, t in cws) + union(cyl((u, t, w1 + z.cw_h - 3 - 8.5), up, PM3, 20) for u, t in lids)
     b.printed("drum", "arm", arm(cup), 12, [(0, -60, 0)], s.color_accent, (0, -1, 0))
@@ -242,12 +258,12 @@ def build(s: RigSpec | None = None) -> Machine:
     dl = ext(disc(cw_, cw), w1 + z.cw_h - 3, w1 + z.cw_h) ^ union(ext(disc(cw_ - 1.6 * k / 5, cw), 0, w1 + z.cw_h - 1.6 + 1.6 * (1 - math.cos(math.pi / 2 * k / 5)) + (.32 if k == 5 else 0)) for k in range(6)); dl -= union(cyl((u, t, 0), up, CM3, 300) for u, t in lids)
     b.printed("drum_lid", "arm", arm(dl), 13, [(0, -60, 0)], s.color_accent, (0, 1, 0))
     for k, (u, t) in enumerate(lids): b.screw(f"scr_drumlid_{k}", "arm", "M3x10", aw(u, t, w1 + z.cw_h), (0, 1, 0), ("drum_lid", "drum"), 13, "closes the drum")
-    shot_g = shot_needed(s, z); vol = shot_g / 4.75 * 1000; fw0 = w1 + 8.25; area = math.pi * (cw_ - 2.4) ** 2 - 3 * 45; fh = vol / area
+    shot_g = shot_needed(s, z); vol = shot_g / 4.75 * 1000; fw0 = w1 + 8.25; area = math.pi * (cw_ - 2.4) ** 2 - 3 * 61; fh = vol / area
     b.add("shot", "bought", "arm", arm(ext(disc(cw_ - 2.4, cw), fw0, fw0 + fh) - union(cyl((u, t, 0), up, 4.6, 300) for u, t in lids)), 13, [(0, -30, 0)], "#a8673c", mass_g=shot_g, look="metal", part="steel_shot", note=f"about {round(shot_g, -1):.0f} g balances a {s.phone_g:.0f} g phone")
 
     # ---- outer arm and phone cradle
     o1 = w0 - .3; o0 = o1 - 8; oprof = CS.hull_points(np.vstack([slot((z.lap0, 0), (z.lap0, 0), 15).to_polygons()[0], slot((z.end - 15, 6), (z.end - 15, 6), 14).to_polygons()[0]])); crs = [(z.end - 34, 4), (z.end - 14, 10)]
-    o1b = w0; outer = ext(oprof, o0, o1b) - union(cyl((u, t, w0 - 8.0), up, PM3, 20) for u, t in laps) - union(cyl((u, t, 0), up, CM3, 200) + cyl((u, t, o1b - 2.6), up, HM3, 20) for u, t in crs)
+    o1b = w0; outer = ext(oprof, o0, o1b) - union(cyl((u, t, w0 - 9.0), up, PM3, 20) for u, t in laps) - union(cyl((u, t, 0), up, CM3, 200) + cyl((u, t, o1b - 2.6), up, HM3, 20) for u, t in crs)
     b.printed("outer_arm", "arm", arm(outer), 16, [(0, 60, 0)], s.color_arm, (0, 1, 0))
     for k, (u, t) in enumerate(laps): b.screw(f"scr_lap_{k}", "arm", "M3x12", aw(u, t, w1 - 3), (0, 1, 0), ("inner_arm", "outer_arm"), 16, "joins the two halves of the arm")
     U = s.lens_r; c0, c1 = z.cradle_w[0], o0; tl = -18.0; bp0, bp1 = U - 6.0, U - .6                  # back plate: the phone leans on it
@@ -353,7 +369,7 @@ STEPS = [
     (12, "Drum on the arm", "Screw the empty drum to the short end of the inner arm from behind, with three M3x12."),
     (13, "Fill the drum", "Weigh your phone with its case. Pour in the steel shot, about as many grams as the table at the end says, and close the lid with three M3x10. Hold the drum flat while you do it."),
     (14, "Arm on the post", "Point the long end half way up. Slide the round axle into the post. The teeth of the two gears must slide into each other."),
-    (15, "Lock the arm", "From the plate side, put the round cap on the axle and drive in three M3x12. The arm must turn without wobble."),
+    (15, "Lock the arm", "From the plate side, put the round cap on the axle and drive in three M3x12. The arm must turn without wobble. Then put the cover over the gears with two M3x20."),
     (16, "Outer arm", "Lay the outer arm against the inner one and join them with three M3x12."),
     (17, "Phone cradle", "Push the two nuts into the cradle. Screw it to the end of the arm with two M3x12."),
     (18, "Jaw", "Slide the jaw on from above and start two M3x10 screws into the nuts. Leave them loose."),

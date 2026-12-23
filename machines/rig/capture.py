@@ -54,7 +54,7 @@ def render(name, minutes):
     if not todo: print("all rendered"); return
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; W, H = round(PHONE["w"] * p["res"]), round(PHONE["h"] * p["res"])
     def mesh(n, v, f, mats):
-        me = bpy.data.meshes.new(n); me.from_pydata((np.asarray(v) * MM).tolist(), [], np.asarray(f).tolist()); me.validate(); o = bpy.data.objects.new(n, me); sc.collection.objects.link(o); me.materials.append(mats); return o
+        me = bpy.data.meshes.new(n); me.from_pydata((np.asarray(v) * MM).tolist(), [], [tuple(map(int, t)) for t in f]); me.validate(); o = bpy.data.objects.new(n, me); sc.collection.objects.link(o); me.materials.append(mats); return o
     def material(n, color, rough=.6, metal=0.0):
         x = bpy.data.materials.new(n); x.use_nodes = True; b = x.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (*color, 1); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal; return x, b
     # the object: glazed clay, mottled, on the plate frame
@@ -94,14 +94,15 @@ def render(name, minutes):
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W, H, 100; sc.view_settings.view_transform = "Raw"; sc.render.use_border = sc.render.use_crop_to_border = True
     sc.render.image_settings.file_format = "OPEN_EXR"; sc.render.image_settings.color_mode = "RGB"; sc.render.image_settings.color_depth = "16"; f_px = PHONE["f_mm"] / PHONE["sensor_w"] * W
     def pose(T): T = np.array(T); T[:3, 3] *= MM; return Matrix(T.tolist())
-    n = 0
+    n = 0; print(f"scene ready after {time.time() - t0:.0f} s", flush=True)
     for k in todo:
+        t1, c1 = time.time(), time.process_time()
         s = p["shots"][k]; q = outline(np.array(s["cam"]), np.array(s["plate"]), f_px, W, H, grow=10); x0, y0 = np.clip(np.floor(q.min(0)).astype(int), 0, (W - 1, H - 1)); x1, y1 = np.clip(np.ceil(q.max(0)).astype(int), 1, (W, H))
         r = sc.render; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (x0 + .25) / W, (x1 + .25) / W, (H - y1 + .25) / H, (H - y0 + .25) / H       # a quarter pixel in: Blender cuts to whole pixels
         for o in turn: o.matrix_world = pose(s["plate"])
         for l, os_ in links.items():
             for o in os_: o.matrix_world = pose(p["links"][k][l])
-        cam.matrix_world = pose(s["cam"]); r.filepath = str(d / "raw" / (s["name"] + ".exr")); bpy.ops.render.render(write_still=True); (d / "raw" / (s["name"] + ".json")).write_text(json.dumps([int(v) for v in (x0, y0, x1, y1)])); n += 1
+        cam.matrix_world = pose(s["cam"]); r.filepath = str(d / "raw" / (s["name"] + ".exr")); bpy.ops.render.render(write_still=True); (d / "raw" / (s["name"] + ".json")).write_text(json.dumps([int(v) for v in (x0, y0, x1, y1)])); n += 1; print(f"photo {s['name']}: {time.time() - t1:.0f} s, {time.process_time() - c1:.0f} s of processor", flush=True)
         if (time.time() - t0) / 60 > minutes: break
     print(f"{n} photos in {time.time() - t0:.0f} s, {len(todo) - n} left")
 
