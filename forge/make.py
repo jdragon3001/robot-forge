@@ -185,7 +185,7 @@ def make(idea, minutes=3.0, offline=False):
                 w.update(met="yes" if till <= brief["budget_usd"] else "partly" if share <= brief["budget_usd"] else "no",
                          how=f"This one uses ${share:.2f} of parts. The basket is ${till:.2f}, because many parts come in packs, before tax and shipping.")
         save(spec)
-    ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False and rep["plates"]["ok"] is not False
+    ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False and rep["plates"]["ok"] is not False and tips(m) is None
     (folder / "build/report.json").write_text(json.dumps(dict(ok=ok, seconds=round(time.time() - t0), brief=brief, **rep, walk=walked), indent=1, default=str))
     say("done", "ok" if ok else "warn", "Ready to look at" if ok else "First design is ready, with open problems listed", machine=name, ok=ok, seconds=round(time.time() - t0),
         cost=rep["bom"]["share_usd"], checkout=rep["bom"]["checkout_usd"])
@@ -203,19 +203,39 @@ def prints(m):
         say("print", "warn", f"Print files are there, but not sliced: {str(e)[:160]}"); return dict(ok=None, error=str(e)[:300])
 
 
+def tips(m):
+    """The push that tips the machine over, in newton, when it is under its limit; else None."""
+    t = (getattr(m, "spec", None) or {}).get("push_to_tip_n"); return t["value"] if t and t["value"] < t["limit"] else None
+
+
+def out_of_range(folder):
+    """Numbers in spec.json, written by hand, that lie outside the range their family gives."""
+    import importlib
+    src = (folder / "design.py").read_text(); f = re.search(r"from forge\.families\.(\w+) import (\w+Spec)", src)
+    if not f or not (folder / "spec.json").exists(): return []
+    fields = getattr(importlib.import_module("forge.families." + f[1]), f[2]).__dataclass_fields__; bad = []
+    for k, v in json.loads((folder / "spec.json").read_text()).items():
+        if k not in fields: bad.append(f"{k} is not a field"); continue
+        lo, hi = fields[k].metadata.get("lo"), fields[k].metadata.get("hi")
+        if lo is not None and isinstance(v, (int, float)) and not lo <= v <= hi: bad.append(f"{k} is {v}, allowed {lo} to {hi}")
+    return bad
+
+
 def again(name):
     """Make every file of an existing machine again, after its spec.json was changed by hand. The walk is kept, not taught again."""
     from .assembly import load
     from . import export, mjcf, guide
     folder = ROOT / "machines" / name
     if not (folder / "design.py").exists(): say("done", "fail", f"There is no machine called {name}", machine=None); return 2
+    out = out_of_range(folder)
+    if out: say("done", "fail", "Outside what this family was tested for: " + "; ".join(out), machine=name); return 2
     t0 = time.time(); m = load(name); say("cad", "ok", f"{len(m.items)} pieces, {m.total_mass():.0f} g"); rep = check(m, quick=False)
     old = json.loads((folder / "build/report.json").read_text()) if (folder / "build/report.json").exists() else {}
     limit = (old.get("budget") or {}).get("limit"); rep["budget"] = dict(ok=not limit or rep["bom"]["share_usd"] <= limit, limit=limit, share=rep["bom"]["share_usd"])
     rep["plates"] = prints(m); export.write(m); mjcf.write(m); _, gbad = guide.write(m)
-    ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False and rep["plates"]["ok"] is not False
+    ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False and rep["plates"]["ok"] is not False and tips(m) is None
     if old: (folder / "build/report.json").write_text(json.dumps(old | dict(ok=ok, again_seconds=round(time.time() - t0)) | rep, indent=1, default=str))
-    bad = [k for k in ("fit", "budget", "print") if rep[k]["ok"] is False] + [k for k in ("ok_converter", "ok_battery") if not rep["power"][k]] + gbad
+    bad = [k for k in ("fit", "budget", "print") if rep[k]["ok"] is False] + [k for k in ("ok_converter", "ok_battery") if not rep["power"][k]] + gbad + ([f"a push of {tips(m)} N tips it over"] if tips(m) is not None else [])
     say("done", "ok" if ok else "warn", "Made again, everything fits" if ok else "Made again, with problems: " + "; ".join(bad), machine=name, ok=ok, seconds=round(time.time() - t0)); return 0 if ok else 1
 
 

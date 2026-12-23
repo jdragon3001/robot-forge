@@ -29,7 +29,7 @@ On a busy Mac put `../../plans/tools/heavy --kind cpu --mem 4 --` in front.
 | Check | Alone |
 |---|---|
 | nothing collides through the full motion, every screw can be reached, order is possible | `python -m forge.fit <name>` |
-| every print is sound and fits the bed | `python -m forge.printcheck <name>` |
+| every print is sound and fits the bed | `python -m forge.plates <name>` |
 | each converter and the battery carry 1.25 x every motor stalled; motors average under 60% | `python -m forge.power <name>` |
 | price per robot and price at the till (packs!) | `python -m forge.bom <name>` |
 | walks 1 m in at least 90 of 100 random worlds | `build/walk.json` |
