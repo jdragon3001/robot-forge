@@ -74,7 +74,11 @@ class Sheet:
             for k in ks: off[k] = v
         M = np.array([trans(off[k]) @ M0[k] for k in range(r.n)]); v = np.asarray(s.get("view") or (1, -1, 0.7), float); az, el = np.degrees(np.arctan2(v[1], v[0])), np.degrees(np.arctan2(v[2], np.hypot(v[0], v[1]))); el = float(np.clip(el, -75, 80))
         P = np.vstack([r.world(M, new + moved), r.world(M0, new + moved)]); box = (-0.86, 0.86, -0.84, 0.84); cam = fit(P, az, el, 110, box, SIZE); whole = fit(np.vstack([r.world(M0, built), P]), az, el, 110, box, SIZE)
-        if cam["dist"] < 0.62 * whole["dist"]: f = 0.62 * whole["dist"]; w = 0.45; cam = {**cam, "dist": f, "target": np.asarray(cam["target"]) * (1 - w) + np.asarray(whole["target"]) * w}
+        if cam["dist"] < 0.62 * whole["dist"]: 
+            for w in (0.45, 0.3, 0.15, 0.0):   # step back and look a little towards the whole, as long as the new parts stay in the picture
+                c = {**cam, "dist": 0.62 * whole["dist"], "target": np.asarray(cam["target"]) * (1 - w) + np.asarray(whole["target"]) * w}; q = project(P, cam_path([(0, c)], 1)[0], SIZE)
+                if q.min() > 30 and q[:, 0].max() < SIZE[0] - 30 and q[:, 1].max() < SIZE[1] - 30: break
+            cam = c
         tool = tl = None; back = basis(az, el)[2]; sc = [k for k in new if r.screw[k]]
         if sc:
             tl = max(sc, key=lambda k: (M0[k][:3, 3] + r.c[k]) @ back - 0.3 * abs(unit(M0[k][:3, :3] @ -np.asarray(r.items[k]["axis"], float)) @ back) * r.R); i = r.items[tl]; out = unit(M0[tl][:3, :3] @ -np.asarray(i["axis"], float))
@@ -137,9 +141,9 @@ class Sheet:
 
 def save(im, path, wide=1000, limit=100_000):
     """Small enough to keep in the repository: 256 colours or fewer, under 100 KB."""
-    wide = 1200 if im.width > 2000 else wide; im = im.resize((wide, round(im.height * wide / im.width)), Image.LANCZOS)
-    for n in (256, 128, 64, 32):
-        im.quantize(n, dither=Image.Dither.NONE).save(path, optimize=True)
+    wide = 1200 if im.width > 2000 else wide
+    for w, n in ((wide, 256), (wide, 128), (wide, 64), (wide * 0.85, 64), (wide * 0.7, 64), (wide * 0.6, 48)):
+        im.resize((round(w), round(im.height * w / im.width)), Image.LANCZOS).quantize(n, dither=Image.Dither.NONE).save(path, optimize=True)
         if path.stat().st_size < limit: break
     print(f"{path}  {path.stat().st_size / 1000:.0f} KB", flush=True)
 
