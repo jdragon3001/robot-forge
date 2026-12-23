@@ -10,7 +10,7 @@ research/notes/.dl/
 machines/*/build/firmware/obj-*/
 machines/*/build/firmware/bin-*/
 machines/*/build/firmware/wrong-sign/
-machines/*/build/firmware/flash-*.bin
+machines/*/build/firmware/flash-*
 machines/*/build/firmware/native-*
 machines/*/build/firmware/compile.log
 machines/*/build/print/*.gcode

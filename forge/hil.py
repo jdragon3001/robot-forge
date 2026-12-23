@@ -32,7 +32,9 @@ class Link:
     def __init__(self, cmd, boots=False):
         self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0); self.buf = b""; self.log = []
         os.set_blocking(self.p.stdout.fileno(), False); self.boots = boots
-        if boots: self.handshake()
+        if boots:
+            try: self.handshake()
+            except BaseException: self.close(); raise
 
     def line(self, timeout):
         end = time.time() + timeout
@@ -43,7 +45,9 @@ class Link:
             if select.select([self.p.stdout], [], [], left)[0]: self.buf += self.p.stdout.read(65536) or b""
         l, self.buf = self.buf.split(b"\n", 1); l = l.decode("latin1").strip(); self.log.append(l); return l
 
-    def send(self, s): self.p.stdin.write((s + "\n").encode())
+    def send(self, s):
+        assert len(s) < 120, "the emulated serial port loses lines longer than its 128-byte buffer"
+        self.p.stdin.write((s + "\n").encode())
 
     def ask(self, s, want=lambda l: True, timeout=10):
         self.send(s); end = time.time() + timeout
@@ -74,8 +78,11 @@ class Link:
 
 def qemu(merged_bin, chip, flash, extra=()):
     """flash: a scratch copy of the image; the emulated chip writes its saved trims into it."""
-    shutil.copy(merged_bin, flash)
-    return Link([qemu_bin(), "-M", chip, "-display", "none", "-monitor", "none", "-serial", "stdio", "-drive", f"file={flash},if=mtd,format=raw", *extra], boots=True)
+    shutil.copy(merged_bin, flash); fuse = []
+    if chip == "esp32s3":      # say "ADC calibrated at the factory", as every sold chip does (eFuse block 2, bit 128); without it ESP-IDF calibrates at boot and waits for ever for an ADC the emulator does not have
+        f = Path(flash).with_suffix(".efuse"); b = bytearray(1024); b[64] = 1; f.write_bytes(b)
+        fuse = ["-drive", f"file={f},if=none,format=raw,id=efuse", "-global", "driver=nvram.esp32s3.efuse,property=drive,value=efuse"]
+    return Link([qemu_bin(), "-M", chip, "-display", "none", "-monitor", "none", "-serial", "stdio", "-drive", f"file={flash},if=mtd,format=raw", *fuse, *extra], boots=True)
 
 
 def pwm_registers(trace, n):
