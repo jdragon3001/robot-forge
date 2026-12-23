@@ -364,7 +364,7 @@ STEPS = [
     (6, "Feet", "Turn it the right way up and stick six rubber feet under the lid, two of them close to the flat side, where the arm's weight is."),
     (7, "Rollers", "Push each printed axle through a bearing. Lay them in the three slots from above. The bearings must stand a little higher than the slots."),
     (8, "Plate", "Turn the flat shaft of the motor to match the slot under the plate and lower the plate on. Turn it by hand once: it must run on all three bearings. Now tighten the motor screws through the lid's opening, or take the lid off again."),
-    (9, "Lift servo", "Push the servo's plug on the three pins that hang out of its pocket, brown wire to ground. Tape round the joint and push it down through the hole. Then push the servo in with its shaft on the side of the round axle hole and drive two M2x8 screws through its ears."),
+    (9, "Lift servo", "Push the servo's plug on the three pins that hang out of its pocket, brown wire to ground. Tape round the joint and push it down through the hole. Then push the servo in, the end with its wire at the notch for the wire, and drive two M2x8 screws through its ears."),
     (10, "Small gear", "Turn the servo by hand, gently, from one end to the other and set it half way. Lay the two-arm horn in the small gear and push both on the servo, with the marks level."),
     (11, "Gear screws", "Two M2x6 screws into the horn, then the servo's own screw in the middle."),
     (12, "Drum on the arm", "Screw the empty drum to the short end of the inner arm from behind, with three M3x12."),
