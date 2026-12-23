@@ -30,7 +30,7 @@ app.label = (item, sub) => {
 };
 canvas.addEventListener('pointermove', e => { app.mouse = [e.clientX, e.clientY]; }); canvas.addEventListener('pointerleave', () => { app.mouse = null; });
 canvas.addEventListener('pointerup', e => { if (rig.moved < 4 && e.button === 0) app.room?.click?.(app.pick(e.clientX, e.clientY), e); });
-rig.onDouble = e => { const p = app.pick(e.clientX, e.clientY); if (p) { rig.user(); rig.focus(app.machine.worldOf(p.item), Math.max(p.item.r * 1.7, app.machine.R * .16)); } else rig.frame(); };
+rig.onDouble = e => { const p = app.pick(e.clientX, e.clientY); if (p) { rig.user(); rig.focus(app.machine.worldOf(p.item), Math.min(Math.max(p.item.r * 1.7, app.machine.R * .16), rig.home.radius * .8)); } else rig.frame(); };
 rig.tryGrab = e => app.room?.grab?.(e) || false; rig.onGrab = e => app.room.drag(e); rig.onRelease = e => app.room.release?.(e);
 
 // ---- notes
@@ -103,7 +103,9 @@ addEventListener('keyup', e => app.room?.key?.(e, false)); addEventListener('blu
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); if (app.still) { last = now; return; } const dt = Math.min((now - last) / 1000, .1); last = now; app.t += dt; app.frames++; app.dt = dt;
-  try { app.room?.update?.(dt, app.t); mix(dt); app.machine?.tint(dt); face.update(dt, app.t); const g = stage.fu.uGrid; g.value += ((app.grid || 0) - g.value) * (1 - Math.exp(-dt * 4)); rig.update(dt); stage.relight(rig.c.az, dt); app.room?.after?.(dt); stage.render(dt, app.t); }
+  try { app.room?.update?.(dt, app.t); mix(dt); app.machine?.tint(dt); face.update(dt, app.t); const g = stage.fu.uGrid; g.value += ((app.grid || 0) - g.value) * (1 - Math.exp(-dt * 4)); rig.update(dt); stage.relight(rig.c.az, dt); app.room?.after?.(dt);
+    // tests without a GPU: everything lives at full rate, the picture is drawn only when one is asked for (app.draw)
+    if (window.FORGE_LEAN && !app.draw) { stage.fade = stage.fadeTo; stage.scene.updateMatrixWorld(); } else { stage.render(dt, app.t); if (app.draw) app.draw--; } }
   catch (e) { if (app.errors.push(String(e.stack || e)) < 4) console.error(e); }
 }
 requestAnimationFrame(frame);
