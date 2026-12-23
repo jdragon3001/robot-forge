@@ -46,6 +46,9 @@ sources:
     value: 35.0
     seen: '2026-12-23'
 assumed: []
-notes: 'A tool, not on the robot. 0.85 A into 450 mAh is 1.9C, faster than the usual 1C: it wears the cell and the maker states no charge limit. Never leave
-  it alone; charge in a LiPo bag. Size is of the B3 Pro at another shop. Safer: a charger that can be set to 0.45 A.'
+notes: 'A tool, not on the robot. 0.85 A into 450 mAh is 1.9C, faster than the usual
+  1C: it wears the cell and the maker states no charge limit. Never leave it alone;
+  charge in a LiPo bag. Size is of the B3 Pro at another shop. Safer: a charger that
+  can be set to 0.45 A.'
 trust: one_source
+tool: true

@@ -9,3 +9,5 @@
 - 2026-12-23: App tests on a computer without a GPU run the logic at full rate and draw only when a picture is asked for (`FORGE_LEAN`). The user never gets this mode.
 - 2026-12-23: Third family `lamp`, on a 5 V 4 A wall supply instead of USB: two servos at stall plus the light need more than a USB socket promises.
 - 2026-12-23: C9's reader is a new Claude session without tools; code compares its list with the design, and two spoiled guides must be noticed.
+
+- **05:40, how a machine's price is counted.** "In one robot" now counts wire and heat shrink by the piece used (an estimate, marked in the part record) and adds them to every wired machine; chargers and cables are listed as tools: paid at checkout, left out of the robot's share. This was changed on the night Tuck went over its $80 goal, so note both effects: tools left out makes Sesame cheaper ($69 to $51.50); supplies added makes Tuck dearer (to $81.15). Tuck's list had never counted its charger.

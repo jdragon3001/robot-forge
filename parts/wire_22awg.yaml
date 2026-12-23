@@ -26,5 +26,8 @@ sources:
     value: 1.6
     seen: '2026-12-23'
 assumed: []
-notes: 'Power leads. White only on this page: mark plus and minus, or buy red and black. Mass is what a robot uses, about 1 m.'
+notes: 'Power leads. White only on this page: mark plus and minus, or buy red and
+  black. Mass is what a robot uses, about 1 m.'
 trust: one_source
+robot_uses: 0.15
+robot_uses_basis: 'estimate: about 1.1 m of 7.6 m'

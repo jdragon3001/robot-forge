@@ -22,3 +22,4 @@ sources: {}
 assumed: []
 notes: A tool for flashing, not on the robot. Charge-only cables cannot flash.
 trust: one_source
+tool: true

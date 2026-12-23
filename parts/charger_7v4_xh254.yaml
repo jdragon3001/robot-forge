@@ -29,3 +29,4 @@ sources: {}
 assumed: []
 notes: A tool. 0.5 A, for the Bambu 14500 pack only. Feed it 5 V, 1-2 A.
 trust: one_source
+tool: true

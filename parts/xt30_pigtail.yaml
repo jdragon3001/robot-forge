@@ -1,5 +1,5 @@
 id: xt30_pigtail
-name: XT30 lead, 18 AWG, 10 cm, 3-pack (Lumenier XT30U)
+name: XT30 battery lead, 16 AWG, 10 cm, 5-pack (Lumenier)
 category: power
 dims_mm: {}
 fit_critical: []
@@ -9,19 +9,18 @@ electrical: null
 servo: null
 holes: []
 pins: []
-price_usd: 3.33
+price_usd: 2.0
 pack:
-  qty: 3
+  qty: 5
   price_usd: 9.99
-link: https://www.lumenier.com/products/xt30u-18awg-male-female-pigtail-3pcs
+link: https://www.lumenier.com/products/xt30-lipo-pigtail-16awg-5pcs
 link_checked:
   date: '2026-12-23'
   how: fetched
 alt_links:
-- https://www.amazon.com/TMH-Connector-Female-Silicone-Battery/dp/B0D7C7RFVC
+- https://www.lumenier.com/products/xt30u-18awg-male-female-pigtail-3pcs
 sources: {}
 assumed: []
-notes: 'Joins the battery to the switch. The shop sells "male to bare wire" and "female
-  to bare wire": take the one that fits the plug on your battery, normally the male
-  one, because battery packs carry the female half. Never leave both bare ends touching.'
+notes: The half that plugs into an XT30 battery, with 10 cm of wire. Never let its
+  two bare ends touch while a battery is plugged in.
 trust: one_source

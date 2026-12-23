@@ -22,3 +22,5 @@ sources: {}
 assumed: []
 notes: A robot uses a few centimetres.
 trust: one_source
+robot_uses: 0.1
+robot_uses_basis: 'estimate: a few centimetres'

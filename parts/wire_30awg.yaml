@@ -28,3 +28,5 @@ sources:
 assumed: []
 notes: 'Signals only: about 0.8 A by Adafruit. Some colours are out of stock.'
 trust: one_source
+robot_uses: 0.75
+robot_uses_basis: 'estimate: about 1.5 m of 2 m'
