@@ -3,7 +3,7 @@ simulation's controller (under 0.5 deg) and walks the MuJoCo robot; and a wrong 
 
     uv run python checks/c7_firmware.py [machine ...] [--native]
 
-Without names: every machine with a trained walk, or the bench walker if there is none. --native uses the Mac build of the same source."""
+Without names: every machine with a trained walk, or the bench walker if there is none. --native uses a build of the same source for this computer, not the chip."""
 import json, subprocess, sys, time
 sys.path.insert(0, ".")
 from pathlib import Path
@@ -60,7 +60,7 @@ def main():
         def link(sketch, tag):
             if nat: return hil.native(sketch, out / f"native-{tag}")
             nonlocal size; size = fw.compile(sketch, CHIP); return hil.qemu(size["bin"], CHIP, out / f"flash-{tag}.bin")
-        who = "Mac build" if nat else f"{CHIP} binary in QEMU"
+        who = "native build" if nat else f"{CHIP} binary in QEMU"
         l = link(d, "good")
         if size: print(f"{name}: flash {size['flash'] / 1024:.0f} KB of {size['flash_max'] / 1024:.0f}, RAM {size['ram'] / 1024:.0f} KB of {size['ram_max'] / 1024:.0f}; ready after {time.time() - t:.0f} s")
         try:

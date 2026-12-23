@@ -154,7 +154,7 @@ def generate(m: Machine, out: Path, chip="esp32s3", ctrl=None):
     put("config.h", cfg)
     if walk: t = Path(out) / "policy.tmp"; train.export_c(ctrl, t); put("policy.h", t.read_text()); t.unlink()
     for f in d.iterdir():
-        if f.name not in keep: f.unlink()
+        if f.is_file() and f.name not in keep: f.unlink()
     return d, pins
 
 
