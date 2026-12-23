@@ -67,9 +67,20 @@ def mat(kind):
         s = int(MARK * PXMM); m = cv2.aruco.generateImageMarker(D, i, s)
         H = cv2.getPerspectiveTransform(np.float32([[0, 0], [s, 0], [s, s], [0, s]]), px(q).astype(np.float32))
         w = cv2.warpPerspective(m, H, (n, n), flags=cv2.INTER_AREA, borderValue=0); a = cv2.warpPerspective(np.full_like(m, 255), H, (n, n)); img = np.where(a > 127, w, img)
-    cv2.imwrite(str(HERE / f"proof/mat_{kind}.png"), img); d = cv2.aruco.ArucoDetector(D).detectMarkers(cv2.resize(img, (n // 3, n // 3), interpolation=cv2.INTER_AREA))
+    cv2.imwrite(str(HERE / f"proof/mat_{kind}.png"), img)
+    if kind == "pattern": sheet(img)
+    d = cv2.aruco.ArucoDetector(D).detectMarkers(cv2.resize(img, (n // 3, n // 3), interpolation=cv2.INTER_AREA))
     got = {int(k): c[0] * 3 for k, c in zip(d[1].ravel(), d[0])}; err = max(np.abs(got[i] - px(q)).max() for i, _, q in markers()) / PXMM
     print(kind, len(got), "markers read back, corner error mm", round(float(err), 3)); assert len(got) == NM and err < .3
+
+
+def sheet(img):
+    """The page a buyer prints at 100%: the round mat, a cutting line and a 100 mm line to check the printer with. Fits A4 and US letter."""
+    from PIL import Image, ImageDraw
+    W, H = 200 * PXMM, 250 * PXMM; pg = Image.new("L", (W, H), 255); n = img.shape[0]; x0, y0 = (W - n) // 2, 12 * PXMM; m = Image.new("L", (n, n), 0); ImageDraw.Draw(m).ellipse((0, 0, n - 1, n - 1), fill=255); pg.paste(Image.fromarray(img), (x0, y0), m)
+    d = ImageDraw.Draw(pg); d.ellipse((x0, y0, x0 + n, y0 + n), outline=0, width=4); y = y0 + n + 25 * PXMM; a = W // 2 - 50 * PXMM
+    d.line((a, y, a + 100 * PXMM, y), fill=0, width=6); [d.line((a + k * 10 * PXMM, y - (60 if k % 10 else 120), a + k * 10 * PXMM, y), fill=0, width=6) for k in range(11)]
+    d.text((a, y + 40), "This line must be 100 mm long. Print at 100%, not \"fit to page\".", fill=0, font_size=90); pg.save(HERE / "mat_to_print.pdf", resolution=PXMM * 25.4)
 
 
 def in_blender():

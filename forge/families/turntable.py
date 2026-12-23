@@ -319,7 +319,7 @@ def describe(s, z, b, A):
                   camera=dict(link="arm", design=R3.tolist(), plate=Pl.tolist(), focus_mm=s.lens_r - 30), gears=dict(driver="pinion", driven="arm", ratio=RATIO, teeth=(Z1, Z2), module=MOD),
                   held_by={**{f"foot_{k}": "its own glue" for k in range(4)}, "board": "a snug frame and foam tape", "driver": "a snug frame and foam tape", "switch": "its own spring clips", "plate": "its weight, on the motor's flat shaft",
                            **{f"{a}_{k}": "the plate above it" for k in range(3) for a in ("roller", "axle")}, "phone": "lip, jaw and its own weight", "shot": "the closed drum"},
-                  remove={}, tools=["Phillips screwdrivers PH0, PH1", "Soldering iron, heat-shrink tube, foam tape", "Kitchen scale for the steel shot", "Two desk lamps, each with a sheet of baking paper over the shade", "Printer for the marker sheet (machines/rig/proof/mat_pattern.png at 168 mm wide) and a ruler to check it"],
+                  remove={}, tools=["Phillips screwdrivers PH0, PH1", "Soldering iron, heat-shrink tube, foam tape", "Kitchen scale for the steel shot", "Two desk lamps, each with a sheet of baking paper over the shade", "Printer for the marker sheet (machines/rig/mat_to_print.pdf, at 100%) and a ruler to check it"],
                   warnings=["The arm falls if the drum is empty and the phone is in. Fill the drum first, put the phone in last.", "Keep fingers out of the gear at the side while it runs."],
                   after=AFTER)
     m.steps = [Step(n, t, x) for n, t, x in STEPS]
