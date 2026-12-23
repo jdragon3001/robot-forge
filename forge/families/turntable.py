@@ -379,14 +379,21 @@ STEPS = [
 AFTER = [("How much steel shot", "Phone 170 g: 430 g of shot. Phone 200 g: 490 g. Phone 240 g: 570 g. Phone 280 g: 650 g. Check: with the power off, the arm should stay where you leave it, or sink slowly."),
          ("Print the marker sheet", "Print it at 100%, cut it out and lay it on the plate. Measure the printed 100 mm line with a ruler. If it is not 100 mm, type what you measured into the rebuild tool: a 1% wrong print makes a 1% wrong model."),
          ("First scan", "Pair the phone with \"Orbit\" in its Bluetooth settings. Open the camera, choose 1x, hold a finger on the object until focus and exposure lock. Switch the rig off and on. It turns, waits until the shaking stops, and presses the shutter by itself."),
+         ("Turn photos into a model", "Copy the photos of one scan into an empty folder on your computer. In the robot-forge folder run: uv run --with opencv-contrib-python python -m machines.rig.rebuild.dense <photo folder> <result folder> 100. The last number is the length in mm you measured on the printed 100 mm line. The model is rebuilt.ply, in millimetres, standing on z = 0. It is free and needs no graphics card."),
          ("Light", "Use two soft lamps, no flash and no sun. The lamps stand still. Shiny or clear things do not work: dust them with dry shampoo or chalk first."),
          ("If it does not work", "Plate slips: the motor shaft is not in its slot. Arm buzzes: change the shot in the drum by 50 g. No photos: check in a text app that the phone's volume moves when the rig clicks.")]
 
 
 def repair(spec, report):
-    """One change for one complaint; None when there is nothing left to turn."""
-    n = {x for k in ("static", "sweep") for f in report.get("fit", {}).get(k, []) for x in (f["a"], f["b"])}
-    if n & {"drum", "drum_lid"} and spec.high > 58: return replace(spec, high=max(58.0, spec.high - 3))
-    if n & {"cradle", "phone", "outer_arm"} and spec.low < 22: return replace(spec, low=min(22.0, spec.low + 3))
-    if "cove" in n and spec.cove_h > 90: return replace(spec, cove_h=max(90.0, spec.cove_h - 12))
-    return None
+    """Findings in, one better spec out; None when nothing here can help. Same contract as the walker family: called again until the report is clean."""
+    fit = report.get("fit") or {}; md = RigSpec.__dataclass_fields__; ch = {}
+    n = {x for k in ("static", "sweep") for f in fit.get(k, []) for x in (f["a"], f["b"])} | {x for f in fit.get("order", []) for x in (f["item"], *f.get("hits", {}))}
+    def toward(f, by):                                                              # a step, never past the range that is known to work
+        lo, hi = md[f].metadata["lo"], md[f].metadata["hi"]; v = getattr(spec, f); w = max(v + by, lo) if by < 0 else min(v + by, hi)
+        if (w - v) * by > 0: ch[f] = type(v)(w)
+    if n & {"drum", "drum_lid", "shot", "gear_cover"}: toward("high", -4)                 # the drum swings lowest when the phone is highest
+    if n & {"cradle", "phone", "outer_arm", "jaw"}: toward("low", 3); toward("high", -4)
+    if "cove" in n: toward("cove_h", -12)
+    if not ch and n & {"inner_arm", "pinion"}: toward("high", -4); toward("low", 3)
+    if (report.get("power") or {}).get("ok_load") is False: toward("phone_g", -20)         # the same machine, promised for a lighter phone
+    return replace(spec, **ch) if ch else None

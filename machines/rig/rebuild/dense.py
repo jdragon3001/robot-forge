@@ -39,6 +39,7 @@ def project(X, R, t, f, k1, c):
 
 def adjust(P, f, k1, c, X, fixed, cam, pt, uv, rounds=25, huber=1.0):
     """Levenberg-Marquardt over poses, focal length, bend and free points. fixed: points that are printed on the sheet."""
+    from scipy.sparse import bsr_matrix, csr_matrix
     P = P.copy(); X = X.copy(); m = len(P); n = len(X); lam = 1e-3; nc = 6 * m + 2
     def err(P, f, k1, X): p, Jc, Jg, Jp = project(X[pt], P[cam, :3, :3], P[cam, :3, 3], f, k1, c); return p - uv, Jc, Jg, Jp
     def cost(e): r = np.linalg.norm(e, axis=1); return np.where(r < huber, r * r, 2 * huber * r - huber ** 2).sum()
@@ -48,11 +49,11 @@ def adjust(P, f, k1, c, X, fixed, cam, pt, uv, rounds=25, huber=1.0):
         ix = np.c_[6 * cam[:, None] + np.arange(6), np.broadcast_to(np.arange(6 * m, nc), (len(cam), 2))]; JJ = np.einsum("nki,nkj,n->nij", J, J, w)
         np.add.at(H, (ix[:, :, None], ix[:, None, :]), JJ); np.add.at(g, ix, np.einsum("nki,nk,n->ni", J, e, w))
         V = np.zeros((n, 3, 3)); b = np.zeros((n, 3)); np.add.at(V, pt[free], np.einsum("nki,nkj,n->nij", Jp, Jp, w)[free]); np.add.at(b, pt[free], np.einsum("nki,nk,n->ni", Jp, e, w)[free])
-        W = np.einsum("nki,nkj,n->nij", J, Jp, w); o = np.flatnonzero(free); o = o[np.argsort(pt[o], kind="stable")]; groups = np.split(o, np.flatnonzero(np.diff(pt[o])) + 1)
+        W = np.einsum("nki,nkj,n->nij", J, Jp, w); o = np.flatnonzero(free)
+        Ws = csr_matrix((W[o].ravel(), (np.repeat(ix[o], 3, 1).ravel(), (3 * pt[o][:, None, None] + np.broadcast_to(np.arange(3), (len(o), 8, 3))).ravel())), (nc, 3 * n))
         while True:
             Vi = np.linalg.inv(V + (lam * np.trace(V, axis1=1, axis2=2)[:, None, None] / 3 + 1e-9) * np.eye(3)); S = H + np.diag(lam * np.diag(H) + 1e-9); q = g.copy()
-            for k in groups:
-                U = np.zeros((nc, 3)); np.add.at(U, ix[k], W[k]); a = np.r_[ix[k][:, :6].ravel(), nc - 2, nc - 1]; T = U[a] @ Vi[pt[k[0]]]; S[np.ix_(a, a)] -= T @ U[a].T; q[a] -= T @ b[pt[k[0]]]
+            WV = Ws @ bsr_matrix((Vi, np.arange(n), np.arange(n + 1)), (3 * n, 3 * n)); S -= (WV @ Ws.T).toarray(); q -= WV @ b.ravel()                # every free point eliminated (Schur)
             d = -np.linalg.solve(S, q); r = b.copy(); np.add.at(r, pt[o], np.einsum("nij,ni->nj", W[o], d[ix[o]])); dX = -np.einsum("nij,nj->ni", Vi, r); dX[fixed] = 0
             P2 = P.copy()
             for i in range(m): D = exp(d[6 * i:6 * i + 3]); P2[i, :3, :3] = D @ P[i, :3, :3]; P2[i, :3, 3] = P[i, :3, 3] + d[6 * i + 3:6 * i + 6]
@@ -74,7 +75,7 @@ def near(P, lo, hi, k):
 def bundle(photos, seen, log):
     import cv2
     names = sorted(seen); P = np.array([FLIP @ np.linalg.inv(np.array(seen[n]["cam"])) for n in names]); W, H = seen[names[0]]["size"]; f = float(seen[names[0]]["f_px"]); c = np.array([(W - 1) / 2, (H - 1) / 2]); kp, de = [], []
-    sift = cv2.SIFT_create(nfeatures=4000, contrastThreshold=.02)
+    sift = cv2.SIFT_create(nfeatures=3000, contrastThreshold=.02)
     for n in names:
         g = cv2.imread(str(Path(photos) / n), 0); m = np.zeros_like(g); q = outline(np.array(seen[n]["cam"]), np.eye(4), f, W, H).astype(np.float32); cv2.fillConvexPoly(m, cv2.convexHull(q).astype(np.int32), 255); k, d = sift.detectAndCompute(g, m)
         kp.append(np.array([x.pt for x in k])); d = np.sqrt(d / d.sum(1, keepdims=True)); de.append(d.astype(np.float32))
@@ -82,14 +83,12 @@ def bundle(photos, seen, log):
     def root(i):
         while up[i] != i: up[i] = up[up[i]]; i = up[i]
         return i
-    K = np.array([[f, 0, c[0]], [0, f, c[1]], [0, 0, 1]]); Ki = np.linalg.inv(K); pairs = {tuple(sorted((i, j))) for i, x in enumerate(near(P, 3, 45, 8)) for j in x}; bf = cv2.BFMatcher(cv2.NORM_L2); nm = 0
+    K = np.array([[f, 0, c[0]], [0, f, c[1]], [0, 0, 1]]); Ki = np.linalg.inv(K); pairs = {tuple(sorted((i, j))) for i, x in enumerate(near(P, 3, 45, 8)) for j in x}; nm = 0
     for i, j in pairs:
         T = P[j] @ np.linalg.inv(P[i]); t = T[:3, 3]; E = np.array([[0, -t[2], t[1]], [t[2], 0, -t[0]], [-t[1], t[0], 0]]) @ T[:3, :3]; F = Ki.T @ E @ Ki
-        ab = {a.queryIdx: a.trainIdx for a, b in bf.knnMatch(de[i], de[j], k=2) if a.distance < .8 * b.distance}; ba = {a.queryIdx: a.trainIdx for a, b in bf.knnMatch(de[j], de[i], k=2) if a.distance < .8 * b.distance}
-        for a, b in ab.items():
-            if ba.get(b) != a: continue
-            l = F @ np.r_[kp[i][a], 1]; l2 = F.T @ np.r_[kp[j][b], 1]; r = abs(np.r_[kp[j][b], 1] @ l) * max(1 / np.hypot(*l[:2]), 1 / np.hypot(*l2[:2]))
-            if r < 4 * W / 1600 + 1: up[root(base[i] + a)] = root(base[j] + b); nm += 1
+        A = np.c_[kp[i], np.ones(len(kp[i]))].astype(np.float32) @ F.T.astype(np.float32); B = np.c_[kp[j], np.ones(len(kp[j]))].astype(np.float32); off = np.abs(A @ B.T) / np.hypot(A[:, 0], A[:, 1])[:, None]      # pixels from the line where the point must lie
+        M = de[i] @ de[j].T; M[off > 4 * W / 1600 + 1] = -1; a = np.arange(len(M)); b = M.argmax(1); s1 = M[a, b].copy(); M[a, b] = -1; s2 = M.max(1); M[a, b] = s1; good = (M.argmax(0)[b] == a) & (s1 > .8) & (1 - s1 < .64 * (1 - s2))     # both ways, clearly better than the second
+        for x, y in zip(a[good], b[good]): up[root(base[i] + x)] = root(base[j] + y); nm += 1
     own = np.repeat(np.arange(len(names)), np.diff(base)); allkp = np.vstack(kp); r = np.array([root(i) for i in range(base[-1])]); order = np.argsort(r, kind="stable"); X, cam, pt, uv = [], [], [], []
     for g in np.split(order, np.flatnonzero(np.diff(r[order])) + 1):
         if len(g) < 3 or len(set(own[g])) < len(g): continue                                       # at least three photos, never two points in one photo
@@ -103,7 +102,7 @@ def bundle(photos, seen, log):
     X = np.array(X + [np.r_[known[i][j], 0] for i, j in mk]); fixed = np.arange(len(X)) >= nx; cam, pt, uv = np.array(cam), np.array(pt), np.array(uv); print(f"{nm} matches, {nx} joined points, {len(mk)} marker corners", flush=True)
     k1 = 0.0
     for cut in (6, 2.0, 1.2):                                                                      # drop what does not fit, then fit again
-        P, f, k1, X, e = adjust(P, f, k1, c, X, fixed, cam, pt, uv, 12); ok = e < cut * max(1, W / 2400); cnt = np.bincount(pt[ok], minlength=len(X)); ok &= (cnt[pt] >= 3) | fixed[pt]; cam, pt, uv, e = cam[ok], pt[ok], uv[ok], e[ok]
+        P, f, k1, X, e = adjust(P, f, k1, c, X, fixed, cam, pt, uv, 6); ok = e < cut * max(1, W / 2400); cnt = np.bincount(pt[ok], minlength=len(X)); ok &= (cnt[pt] >= 3) | fixed[pt]; cam, pt, uv, e = cam[ok], pt[ok], uv[ok], e[ok]
     P, f, k1, X, e = adjust(P, f, k1, c, X, fixed, cam, pt, uv, 12); on = fixed[pt]
     # how well the marker corners, set free, fall back on the sheet: the honest error of the scale
     T = []; Q = []
@@ -144,37 +143,47 @@ def _image(k, half):
 def _rays(K, shape): y, x = np.mgrid[:shape[0], :shape[1]].astype(np.float32); return np.stack([(x - K[0, 2]) / K[0, 0], (y - K[1, 2]) / K[1, 1], np.ones_like(x)])
 
 
-def _score(k, half, depths, win):
-    """depths: iterable of depth maps. Returns, per map, the mean of the better half of the neighbours' correlations."""
+def _score(k, half, depths, wins):
+    """depths: depth maps, or plain numbers for whole planes. Returns, per window size and per depth, the mean of the better half of the neighbours' correlations."""
     import cv2
-    S = _S; I, K, m = _image(k, half); ray = _rays(K, I.shape); blur = lambda a: cv2.blur(a, (win, win), borderType=cv2.BORDER_REFLECT); I = I - I[m].mean(); mi = blur(I); vi = np.maximum(blur(I * I) - mi * mi, 0); nb = [j for j in S["nb"][k] if j >= 0]; N = []
-    for j in nb: J, Kj, _ = _image(j, half); T = S["P"][j] @ np.linalg.inv(S["P"][k]); N.append((J - J.mean(), np.einsum("ij,jhw->ihw", (Kj @ T[:3, :3]).astype(np.float32), ray), (Kj @ T[:3, 3]).astype(np.float32)))
-    out = []; top = max(2, (len(nb) + 1) // 2)
+    S = _S; I, K, m = _image(k, half); ray = _rays(K, I.shape); Kr = np.linalg.inv(K); blur = lambda a, w: cv2.blur(a, (w, w), borderType=cv2.BORDER_REFLECT); I = I - I[m].mean(); N = []; ref = []
+    for w in wins: mi = blur(I, w); ref.append((mi, np.maximum(blur(I * I, w) - mi * mi, 0)))
+    nb = [j for j in S["nb"][k] if j >= 0][:4 if half else 6]; top = max(2, (len(nb) + 1) // 2); out = [[] for _ in wins]
+    for j in nb: J, Kj, _ = _image(j, half); T = S["P"][j] @ np.linalg.inv(S["P"][k]); A = Kj @ T[:3, :3]; N.append((J - J.mean(), A, np.einsum("ij,jhw->ihw", A.astype(np.float32), ray), (Kj @ T[:3, 3])))
     for D in depths:
-        s = []
-        for J, a, b in N:
-            z = np.maximum(a[2] * D + b[2], 1); u = ((a[0] * D + b[0]) / z).astype(np.float32); v = ((a[1] * D + b[1]) / z).astype(np.float32); G = cv2.remap(J, u, v, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0); mg = blur(G); vg = np.maximum(blur(G * G) - mg * mg, 0)
-            q = (blur(I * G) - mi * mg) / np.sqrt(vi * vg + 9.0); q[(u < 2) | (v < 2) | (u > J.shape[1] - 3) | (v > J.shape[0] - 3)] = -1; s.append(q)
-        s = np.sort(np.array(s), 0)[-top:]; out.append(s.mean(0).astype(np.float16))
-    return np.array(out), vi, m
+        s = [[] for _ in wins]
+        for J, A, a, b in N:
+            if np.isscalar(D): M = A @ Kr * D; M[:, 2] += b; G = cv2.warpPerspective(J, M, (I.shape[1], I.shape[0]), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderValue=-1000)
+            else: b = b.astype(np.float32); z = np.maximum(a[2] * D + b[2], 1); G = cv2.remap(J, (a[0] * D + b[0]) / z, (a[1] * D + b[1]) / z, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=-1000)
+            GG, IG = G * G, I * G
+            for n, (w, (mi, vi)) in enumerate(zip(wins, ref)): mg = blur(G, w); q = (blur(IG, w) - mi * mg) / cv2.sqrt(vi * cv2.max(blur(GG, w) - mg * mg, 0.0) + 9.0); q[mg < -300] = -1; s[n].append(q)
+        for n, x in enumerate(s):
+            for a in range(min(top, len(x) - 1)):                                             # the `top` best bubble to the front, much faster than a sort
+                for b in range(len(x) - 1, a, -1): x[b - 1], x[b] = cv2.max(x[b - 1], x[b]), cv2.min(x[b - 1], x[b])
+            t = x[0].copy()
+            for y in x[1:top]: t += y
+            out[n].append((t / top).astype(np.float32))
+    return [np.array(o) for o in out], [v for _, v in ref], m
 
 
 def _peak(V):
     """Best step, between-step position, its score."""
-    V = V.astype(np.float32); b = V.argmax(0); i = np.clip(b, 1, len(V) - 2); t = lambda o: np.take_along_axis(V, (i + o)[None], 0)[0]; a, m, c = t(-1), t(0), t(1); den = a - 2 * m + c
+    b = V.argmax(0); i = np.clip(b, 1, len(V) - 2); t = lambda o: np.take_along_axis(V, (i + o)[None], 0)[0]; a, m, c = t(-1), t(0), t(1); den = a - 2 * m + c
     d = np.where(den < -1e-6, .5 * (a - c) / np.minimum(den, -1e-6), 0); return i + np.clip(d, -1, 1), V.max(0), (b > 0) & (b < len(V) - 1)
 
 
 def coarse(arg):
     path, k = arg; S = _open(path); I, K, _ = _image(k, True); P = S["P"][k]; b = np.array([[x, y, z, 1] for x in (-1, 1) for y in (-1, 1) for z in (0, 1)]) * (ROI["plate_r"] / 1.41, ROI["plate_r"] / 1.41, BOX[1, 2], 1); z = (b @ P.T)[:, 2]; a = np.radians(24)
-    z0, z1 = z.min() - 3, z.max() + 3; n = int((1 / z0 - 1 / z1) * K[0, 0] * z.mean() * np.tan(a) / .7); inv = np.linspace(1 / z1, 1 / z0, n)               # steps of about .7 pixel in a neighbour 24 degrees away
-    V, vi, m = _score(k, True, (np.float32(1 / q) for q in inv), 9); i, s, ok = _peak(V); D = 1 / np.interp(i, np.arange(n), inv); D[~(ok & m & (s > .7) & (vi > 6))] = 0
+    z0, z1 = z.min() - 3, z.max() + 3; n = int((1 / z0 - 1 / z1) * K[0, 0] * z.mean() * np.tan(a) / 1.0); inv = np.linspace(1 / z1, 1 / z0, n)               # steps of about one pixel in a neighbour 24 degrees away
+    V, vi, m = _score(k, True, [float(1 / q) for q in inv], (9, 5)); D, s = np.zeros(I.shape), np.zeros(I.shape)
+    for U, v, least in zip(V, vi, (.7, .75)):                                              # the small window only where the large one straddles an edge
+        i, sc, ok = _peak(U); ok &= m & (sc > least) & (v > 6) & (D == 0); D = np.where(ok, 1 / np.interp(i, np.arange(n), inv), D); s = np.where(ok, sc, s)
     np.savez(Path(path).parent / f"d0_{k}.npz", D=D.astype(np.float32), s=s.astype(np.float32), K=K); return float((D > 0).mean())
 
 
 def fine(arg):
-    path, k, reach, step, win = arg; S = _open(path); I, K, m = _image(k, False); G = np.load(Path(path).parent / "grid.npz"); D0, cos = raycast(G["sdf"], G["lo"], float(G["h"]), S["P"][k], K, I.shape); off = np.arange(-reach, reach + 1e-6, step, np.float32); base = np.where(D0 > 0, D0, 300).astype(np.float32)
-    V, vi, _ = _score(k, False, (base + o for o in off), win); i, s, ok = _peak(V); D = base + np.interp(i, np.arange(len(off)), off); D[~(ok & m & (D0 > 0) & (s > .6) & (vi > 6) & (cos > .15))] = 0
+    path, k, reach, step, win = arg; S = _open(path); I, K, m = _image(k, False); G = np.load(Path(path).parent / "grid.npz"); D0, cos = raycast(G["sdf"], G["lo"], float(G["h"]), S["P"][k], K, I.shape); off = np.arange(-reach, reach + 1e-6, step, np.float32); r = np.einsum("ji,jhw->ihw", S["P"][k][:3, :3], _rays(K, I.shape)); o = -S["P"][k][:3, :3].T @ S["P"][k][:3, 3]; t = -o[2] / np.minimum(r[2], -1e-6); mat = (D0 == 0) & (np.hypot(o[0] + t * r[0], o[1] + t * r[1]) < ROI["plate_r"] - 1); D0 = np.where(mat, t, D0); cos = np.where(mat, .5, cos); base = np.where(D0 > 0, D0, 300).astype(np.float32)
+    (V,), (vi,), _ = _score(k, False, (base + np.float32(o) for o in off), (win,)); i, s, ok = _peak(V); D = base + np.interp(i, np.arange(len(off)), off); D[~(ok & m & (D0 > 0) & (s > .6) & (vi > 6) & (cos > .15))] = 0
     np.savez(Path(path).parent / f"d1_{k}.npz", D=D.astype(np.float32), s=(s * cos).astype(np.float32), K=K); return float((D > 0).sum() / max(1, (D0 > 0).sum()))
 
 
@@ -216,7 +225,7 @@ def fuse(D, Sc, K, P, h, tr, prior=None):
         e = z - Y[g, 2]; free[g] += e > tr; back[g] += e < -tr; b = np.abs(e) <= tr; q = np.maximum(c[v[g[b]], u[g[b]]], .05) ** 2; s[g[b]] += e[b] * q; w[g[b]] += q
     hit = w > (.5 if prior is None else .3); val = np.where(hit, s / np.maximum(w, 1e-6), tr)
     if prior is None: val = np.where(hit & (free < 3 + 2 * w), val, np.where((free >= 2) | (back < 3), tr, -tr)); out = val.reshape(n)
-    else: val = np.where(hit, val, old[near_]); old[near_] = val; out = old.reshape(n)
+    else: val = np.where(hit & (free < 2 + 2 * w), val, np.where(free >= 2, np.maximum(old[near_], .3 * h), old[near_])); old[near_] = val; out = old.reshape(n)
     foot = int(np.ceil((.7 - lo[2]) / h)); out[:, :, :foot] = out[:, :, foot:foot + 1]                # the last .7 mm above the sheet: straight down
     return out.astype(np.float32), lo, h
 
@@ -226,7 +235,15 @@ def tidy(g, blur):
     from scipy.ndimage import gaussian_filter, label
     s, lo, h = g; s = gaussian_filter(s, blur) if blur else s; L, n = label(s < 0)
     if n > 1: big = np.bincount(L.ravel())[1:].argmax() + 1; s = np.where((s < 0) & (L != big), .5 * h, s)
-    L, n = label(s >= 0); air = L[0, 0, -1]; return np.where((s >= 0) & (L != air), -.5 * h, s).astype(np.float32), lo, h
+    L, n = label(s >= 0); air = L[0, 0, -1]; s = np.where((s >= 0) & (L != air), -.5 * h, s).astype(np.float32)
+    for _ in range(50):                                                                    # where solid meets solid only along an edge the net would fold: fill it, so the mesh is closed
+        bad = np.zeros(s.shape, bool); i = s < 0
+        for a, b in ((0, 1), (0, 2), (1, 2)):
+            at = lambda x, y: tuple(slice(x, s.shape[k] - 1 + x) if k == a else slice(y, s.shape[k] - 1 + y) if k == b else slice(None) for k in range(3)); p, q, r, t = i[at(0, 0)], i[at(1, 1)], i[at(0, 1)], i[at(1, 0)]
+            bad[at(0, 1)] |= p & q & ~r & ~t; bad[at(0, 0)] |= r & t & ~p & ~q
+        if not bad.any(): break
+        s[bad] = -.05 * h
+    return s, lo, h
 
 
 def surface_net(g):

@@ -31,7 +31,7 @@ def rot(axis, deg):
     return trimesh.transformations.rotation_matrix(math.radians(deg), axis)
 
 
-def plan(name, heights, per, res, mat, seed=1, errors=True, spp=8):
+def plan(name, heights, per, res, mat, seed=1, errors=True, spp=4):
     from forge.assembly import load
     from forge.families.turntable import camera_poses, ERR
     m = load("rig"); d = SETS / name; d.mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(seed); shots = []; E = ERR if errors else {k: 0 for k in ERR}
@@ -138,6 +138,6 @@ if __name__ == "__main__":
     except ImportError:
         import argparse
         a = argparse.ArgumentParser(); a.add_argument("do", choices=["plan", "develop"]); a.add_argument("name"); a.add_argument("--heights", type=int, default=3); a.add_argument("--per", type=int, default=36)
-        a.add_argument("--res", type=float, default=1.0); a.add_argument("--mat", default="pattern"); a.add_argument("--seed", type=int, default=1); a.add_argument("--spp", type=int, default=8); o = a.parse_args()
+        a.add_argument("--res", type=float, default=1.0); a.add_argument("--mat", default="pattern"); a.add_argument("--seed", type=int, default=1); a.add_argument("--spp", type=int, default=4); o = a.parse_args()
         plan(o.name, o.heights, o.per, o.res, o.mat, o.seed, spp=o.spp) if o.do == "plan" else develop(o.name)
     else: a = sys.argv[sys.argv.index("--") + 1:]; render(a[0], float(a[1]) if len(a) > 1 else 7)

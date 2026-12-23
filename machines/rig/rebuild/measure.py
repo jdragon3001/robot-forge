@@ -92,5 +92,13 @@ def best_scale(y, T):
     return s
 
 
+def keep(out, r):
+    """Save this rebuild as the proof that checks/c8_rebuild.py measures again."""
+    out = Path(out); p = json.loads((out.parent / "plan.json").read_text()); j = json.loads((out / "scale.json").read_text()); n = len(p["shots"]); trimesh.load(out / "rebuilt.ply").export(HERE / "proof/rebuilt.ply")
+    s = dict(photos=n, heights=p["heights"], per=p["per"], res=p["res"], mat=p["mat"], detail="cpu" if j.get("method") == "cpu" else "medium", samples=p["spp"], seed=p["seed"], motor_errors=p["errors"])
+    (HERE / "proof/result.json").write_text(json.dumps(dict(set=s, error=r, scale=j), indent=1)); print("kept as the proof")
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1]); m = scale(out)[0] if "apple" in sys.argv else trimesh.load(out / "rebuilt.ply"); r = compare(m); (out / "error.json").write_text(json.dumps(r, indent=1)); print(json.dumps(r, indent=1))
+    if "keep" in sys.argv: keep(out, r)
