@@ -38,6 +38,18 @@ Do steps 1 to 5 with no horn on any servo. The legs cannot swing if they are not
 - **Light ring** (SK6812 RGBW, warm white channel only): 1.5 s fade, slider, on/off, remembered after a power cut. Full brightness is level 245 of 255, which by the part record (18 mA per LED, 12 mA for the ring's chips) stays at its 0.22 A.
 - Machines without an IMU in their parts (lamps, Sesame) never pretend to have one: they cannot notice a fall, and Sesame walks by its clock alone.
 
+## Orbit, the photo turntable
+It is not a robot, so it has its own program: `firmware/rig/`, built with `python -m forge.firmware rig`; numbers from the CAD through `forge/rig_firmware.py`.
+- **A scan**: 10 s to open the camera, arm to its lowest height, the plate takes up its gears' play (8 deg back and forth), then for every photo: turn, 1 s still, volume-up key over Bluetooth, 1.5 s for the phone to save. 24 (or 13) photos in a turn at 15, 40 and 65 deg: 72 photos in 4.2 min, or 39 in 2.6 min. Then coils off, and the servo lets go with the arm at its lowest.
+- **Use**: join its Wi-Fi, open http://192.168.4.1; start, stop, progress. The board's BOOT button starts and stops too. It never starts by itself at power-on.
+- **First the arm test**: the lift's direction (`LIFT_DIR`, longer pulse = arm down) is worked out from the gears, not tried. The page moves the arm 6 deg up from the middle, slowly, and asks whether it rose; "No, it sank" turns it round for good. Until that is answered it refuses to scan.
+- **Stop** cuts the coils at once and holds the arm for 30 s, so the phone does not drop.
+- **Phone lost**: the scan waits and makes the same photo when it is back.
+- **No Bluetooth shutter**: "Start with timer" moves the plate just after each beat of the camera's own interval timer.
+- **Motor**: one turn is 4075.77 half steps, not 4096. Read: [an owner opened one and counted the teeth](https://forum.arduino.cc/t/geared-stepper-motor/71308) (read 2026-12-23), others there measured 4076; one owner says 4096, so look at a pencil mark after the first scan. The fraction is carried from the start of the scan and never adds up. Coils fire in the order IN1, IN2, IN3, IN4.
+- **Checked** by `checks/c7_rig.py`: a model of the rotor follows the coils. Each photo at the CAD's plate angle within 0.044 deg, back at the start 0.32 step short after 3 turns, 72 and 39 presses, stop in 25 tries at random moments, and three planted faults caught (64:1 motor, 2:1 lift gear, wrong lift direction). RIG_CHIP_PENDING
+- **Not tried**: a real motor and servo, pairing, and whether a given camera app shoots on a Bluetooth volume key.
+
 ## What the check proves
 `checks/c7_firmware.py [machine]` compiles the sketch and starts that same flash image in Espressif's QEMU 9.2.2. Nothing is built specially for the emulator.
 
@@ -46,7 +58,7 @@ Do steps 1 to 5 with no horn on any servo. The legs cannot swing if they are not
 | Tuck, its own trained walk | 0.023 deg worst joint error over 630 ticks (12.6 s) of stand, walk, turn, push; walks 0.53 m and turns 85 deg as the simulation's own controller does; 1072 of 1280 KB flash, 51 KB RAM | not run |
 | Bench walker (turned IMU, uneven centres) | 0.023 deg | 0.023 deg |
 | Lamp with a light ring | 0.020 deg over all poses and pad positions | 0.020 deg |
-| Mochi | MOCHI_PENDING | 0.020 deg |
+| Mochi (lamp body, pan and tilt) | 0.020 deg; alone for 50 s it made 39 looks and moved 31 % of the time, at 0.71 rad/s at most; 1061 of 1280 KB flash, 50 KB RAM | 0.020 deg |
 | Sesame | SESAME_PENDING | 0.023 deg |
 
 The joints' angles come from the reported pulses by the CAD's numbers, never by `config.h`, and move the MuJoCo robot, whose simulated IMU goes back to the chip. One servo turned round in `config.h` gives 65 to 130 deg of error and is caught every time. The rest is rounding: pulses have steps of 0.5 us, 0.045 deg.
