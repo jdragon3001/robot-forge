@@ -59,7 +59,7 @@ It is not a robot, so it has its own program: `firmware/rig/`, built with `pytho
 
 | Measured 2026-12-23 | Chip binary in QEMU | Same source, built for this computer |
 | --- | --- | --- |
-| Tuck, its own trained walk | 0.023 deg worst joint error over 630 ticks (12.6 s) of stand, walk, turn, push; walks 0.53 m and turns 85 deg as the simulation's own controller does; 1072 of 1280 KB flash, 51 KB RAM | not run |
+| Tuck, its own trained walk | 0.023 deg worst joint error over 630 ticks (12.6 s) of stand, walk, turn, push; walks 0.53 m and turns 85 deg as the simulation's own controller does; broken battery wire (0.3 V and 9.6 V) and flat battery to deep sleep pass; 1083 of 1280 KB flash, 51 KB RAM | not run |
 | Bench walker (turned IMU, uneven centres) | 0.023 deg | 0.023 deg |
 | Lamp with a light ring | 0.020 deg over all poses and pad positions | 0.020 deg |
 | Mochi (lamp body, pan and tilt) | 0.020 deg; alone for 50 s it made 39 looks and moved 31 % of the time, at 0.71 rad/s at most; 1061 of 1280 KB flash, 50 KB RAM | 0.020 deg |
