@@ -431,7 +431,7 @@ class Controller:
         r = lambda a: np.round(np.asarray(a, float), 7).tolist()
         d = dict(format="robot-forge/walk-1", joints=self.meta["joints"], neutral=self.meta["neutral"], limits=self.meta["limits"], gait_type=self.gait_type,
                  gait=dict(zip(GP, r(self.gait))), leg_phase=PHASES[self.gait_type], v_ref=self.v_ref, ctrl_hz=1 / CTRL_DT, residual_rad=RESIDUAL,
-                 yaw_hold=YAW_HOLD if self.heading_hold else 0, obs=OBS, model=self.xml, meta=self.meta)
+                 yaw_hold=YAW_HOLD if self.heading_hold else 0, obs=OBS, model=os.path.relpath(self.xml, Path(path).parent), meta=self.meta)
         if self.net: d.update(obs_mean=r(self.mean), obs_std=r(self.std), layers=[dict(W=r(W.T), b=r(b)) for W, b in self.net], activation="tanh, last layer clipped to [-1,1]")
         Path(path).parent.mkdir(parents=True, exist_ok=True); Path(path).write_text(json.dumps(d)); return path
 
@@ -439,7 +439,7 @@ class Controller:
     def load(cls, path, xml=None, meta=None):
         d = json.loads(Path(path).read_text())
         net = [(np.array(l["W"]).T, np.array(l["b"])) for l in d["layers"]] if "layers" in d else None
-        return cls(xml or d["model"], meta or d["meta"], [d["gait"][k] for k in GP], d["gait_type"], d["v_ref"], net,
+        return cls(xml or Path(path).parent / d["model"], meta or d["meta"], [d["gait"][k] for k in GP], d["gait_type"], d["v_ref"], net,
                    np.array(d["obs_mean"]) if net else None, np.array(d["obs_std"]) if net else None, bool(d["yaw_hold"]))
 
 
@@ -807,7 +807,7 @@ def teach(name, minutes=3., ppo=False, n=100, gaits=("trot", "walk"), keep=None,
                foot_lift_mm=np.round(np.percentile(lift, 98, axis=0) * 1000, 1).tolist(), foot_air_share=np.round(w["air"][50:].mean(0), 2).tolist(), foot_slip_per_m=r["slip_per_m"], belly_share=r["belly_share"],
                shove=dict(sideways_m_s=.3, force_n=round(sh["push_N"], 2), fell=sh["fell"]), commands=_command_test(best), test="walk 1 m along +x without falling, each run a new random robot and floor",
                randomised={**DR, **meta["dr"], "servo": "ServoParams.sample, 30% weak copies"}, training=info, seconds=round(S["spent"] + time.time() - t0))
-    best.save(b / "policy.json"); export_c(best, b / "policy.h")
+    best.save(b / "policy.json"); export_c(Controller.load(b / "policy.json"), b / "policy.h")      # from the file, so the header holds the same rounded numbers
     for f, p in (("walk", w), ("shove", sh)): np.savez_compressed(b / f"{f}.npz", **{k: p[k] for k in ("t", "root_pos", "root_quat", "q", "foot_height", "push_t", "push_N")})
     (b / "walk.json").write_text(json.dumps(out, indent=1)); sf.unlink(missing_ok=True); print(json.dumps({k: v for k, v in out.items() if k not in ("training", "randomised")}, indent=1)); return out
 
