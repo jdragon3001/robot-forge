@@ -162,8 +162,10 @@ def build(s: LampSpec | None = None) -> Machine:
     s = s or LampSpec(); ws, z, d = layout(s); b = Build(); lit = s.face == "light"; q = math.radians
     base(b, s, z, d); column(b, s, z, d)
     k0 = len(b.items); W.neck(b, ws, z, d); light(b, s, ws, z) if lit else W.head(b, ws, z)
+    for i in b.items[:k0]: i.step -= W.BENCH                                         # the walker's own bench step is not ours
     for i in b.items[k0:]: i.step = step_of(i.name); i.link = "turn" if i.link == "body" else i.link
-    belly(b, s, z)
+    k1 = len(b.items); belly(b, s, z)
+    for i in b.items[k1:]: i.step -= W.BENCH
     if not lit: z.wire = (z.oled.x - 3, 0, z.hz - 12)
     ren = lambda n: "column" if n == "deck" else n                                   # the walker calls the neck's carrier its deck
     for i in b.items:
