@@ -1,5 +1,5 @@
 """The known test object (a 100 mm clay owl, made by script, no source model) and the printed mats that turn with it.
-`uv run --offline --no-sync --with opencv-contrib-python python -m machines.rig.testobject`  -> .tmp/rig/{owl.npy, mat_*.png}, then Blender turns the
+`uv run --no-sync --with opencv-contrib-python python -m machines.rig.testobject`  -> .tmp/rig/{owl.npy, mat_*.png}, then Blender turns the
 grid into proof/owl_true.ply. The rendered mesh and the ruler are the same file, so there is no hidden smoothing."""
 from __future__ import annotations
 import json, sys

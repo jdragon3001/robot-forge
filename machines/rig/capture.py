@@ -1,6 +1,6 @@
 """Photos the rig would take: Blender renders what the phone sees at the poses the CAD gives, with the errors of cheap motors.
 
-  P="uv run --offline --no-sync --with opencv-contrib-python python -m machines.rig.capture"
+  P="uv run --no-sync --with opencv-contrib-python python -m machines.rig.capture"
   $P plan a40 --heights 3 --per 13 --res .4 --mat pattern       writes .tmp/rig/sets/a40/plan.json
   blender -b --factory-startup -P machines/rig/capture.py -- a40 7     renders for 7 minutes, then stops; run again to go on
   $P develop a40                                                 linear pixels -> noise, sRGB, JPEG with EXIF
@@ -97,7 +97,7 @@ def render(name, minutes):
     n = 0
     for k in todo:
         s = p["shots"][k]; q = outline(np.array(s["cam"]), np.array(s["plate"]), f_px, W, H, grow=10); x0, y0 = np.clip(np.floor(q.min(0)).astype(int), 0, (W - 1, H - 1)); x1, y1 = np.clip(np.ceil(q.max(0)).astype(int), 1, (W, H))
-        r = sc.render; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0 / W, x1 / W, 1 - y1 / H, 1 - y0 / H
+        r = sc.render; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (x0 + .25) / W, (x1 + .25) / W, (H - y1 + .25) / H, (H - y0 + .25) / H       # a quarter pixel in: Blender cuts to whole pixels
         for o in turn: o.matrix_world = pose(s["plate"])
         for l, os_ in links.items():
             for o in os_: o.matrix_world = pose(p["links"][k][l])
@@ -115,7 +115,7 @@ def develop(name):
     names = [s["name"] for s in p["shots"] if (d / "raw" / (s["name"] + ".json")).exists()]; rd = lambda n: cv2.imread(str(d / "raw" / f"{n}.exr"), cv2.IMREAD_UNCHANGED)[..., ::-1]
     gain = .72 / np.percentile(rd(names[len(names) // 2]), 97)                     # exposure locked on one middle photo, as the guide says
     for n in names:
-        x0, y0, x1, y1 = json.loads((d / "raw" / f"{n}.json").read_text()); a = np.clip(rd(n) * gain, 0, 1); a = a[: y1 - y0, : x1 - x0]
+        x0, y0, x1, y1 = json.loads((d / "raw" / f"{n}.json").read_text()); a = np.clip(rd(n) * gain, 0, 1); assert a.shape[:2] == (y1 - y0, x1 - x0), (n, a.shape)
         e = a * PHONE["full_well"]; a = np.clip((e + rng.normal(size=a.shape) * np.sqrt(e + PHONE["read_e"] ** 2)) / PHONE["full_well"], 0, 1)
         s = np.where(a <= .0031308, 12.92 * a, 1.055 * a ** (1 / 2.4) - .055); full = np.zeros((H, W, 3), np.uint8); full[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] = np.round(s * 255)
         ex = Image.Exif(); ex[0x010F] = "robot-forge"; ex[0x0110] = "simulated phone"; ex[0x0112] = 1; i = ex.get_ifd(0x8769)

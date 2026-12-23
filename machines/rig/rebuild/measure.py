@@ -1,10 +1,10 @@
 """Steps 3 and 4: millimetres from the printed markers, then the distance to the true object.
 
-scale(out)    the marker corners seen in the photos + the solver's own camera poses -> corners in the solver's space -> similarity to
+scale(out)    (Apple's rebuild only; dense.py works in mm from the start) the marker corners seen in the photos + the solver's own camera poses -> corners in the solver's space -> similarity to
               the printed sheet. The true mesh plays no part. Writes rebuilt.ply (mm) and scale.json.
 compare(...)  RIGID alignment only (turn and shift, no scaling), then distances both ways. Points that lie nearer to the flat mat than
               to the object belong to the mat and are left out; of the true surface only the foot it stands on is left out.
-`uv run --no-sync python -m machines.rig.rebuild.measure <out folder>`"""
+`uv run --no-sync python -m machines.rig.rebuild.measure <out folder> [apple]`"""
 from __future__ import annotations
 import json, sys
 from pathlib import Path
@@ -39,7 +39,7 @@ def scale(out):
         if n not in poses: continue
         R = Rotation.from_quat(poses[n]["q_xyzw"]).as_matrix(); C = np.array(poses[n]["t"]); W, H = v["size"]
         for k, c in v["corners"].items():
-            for j, p in enumerate(c): rows.setdefault((int(k), j), []).append((R, C, np.array(p) - (W / 2, H / 2)))
+            for j, p in enumerate(c): rows.setdefault((int(k), j), []).append((R, C, np.array(p) - ((W - 1) / 2, (H - 1) / 2)))
     rows = {k: r for k, r in rows.items() if len(r) >= 4}; f0 = next(iter(seen.values()))["f_px"]
     fun = lambda x: np.concatenate([triangulate(r, x[0] * f0, x[1])[1].ravel() for r in rows.values()])
     fit = least_squares(fun, [1.0, 0.0], loss="soft_l1", diff_step=1e-3); f, k1 = fit.x[0] * f0, fit.x[1]                 # the solver refines the lens but does not tell us: find it back
@@ -93,4 +93,4 @@ def best_scale(y, T):
 
 
 if __name__ == "__main__":
-    out = Path(sys.argv[1]); m, _ = scale(out); r = compare(m); (out / "error.json").write_text(json.dumps(r, indent=1)); print(json.dumps(r, indent=1))
+    out = Path(sys.argv[1]); m = scale(out)[0] if "apple" in sys.argv else trimesh.load(out / "rebuilt.ply"); r = compare(m); (out / "error.json").write_text(json.dumps(r, indent=1)); print(json.dumps(r, indent=1))
