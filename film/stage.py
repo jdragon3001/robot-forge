@@ -6,12 +6,13 @@ from mathutils import Matrix, Quaternion, Vector
 
 JOB = json.load(open(sys.argv[sys.argv.index("--") + 1])); Z = np.load(JOB["npz"]); MACH = json.load(open(JOB["machine"]))
 BORN = time.time(); ITEMS = MACH["items"]; R = JOB["R"]; GUIDE = JOB["style"] == "guide"; S = bpy.context.scene
+LEAN = JOB["engine"] == "cycles" and sys.platform != "darwin"      # no GPU: leave out what costs much and shows little
 srgb = lambda h: [((c / 255) / 12.92 if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4) for c in (int(h[i:i + 2], 16) for i in (1, 3, 5))]
 
 
 # ---------------------------------------------------------------- render settings
 def settings():
-    r = S.render; r.resolution_x, r.resolution_y = JOB["res"]; r.resolution_percentage = 100; r.fps = 30
+    r = S.render; r.resolution_x, r.resolution_y = JOB["res"]; r.resolution_percentage = 100; r.fps = JOB.get('fps', 30)
     r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGBA" if GUIDE else "RGB"; r.image_settings.compression = 15; r.use_overwrite = True
     S.render.film_transparent = GUIDE
     if JOB["engine"] == "cycles":
@@ -19,7 +20,7 @@ def settings():
         if mac: p.compute_device_type = "METAL"; p.get_devices(); [setattr(d, "use", d.type == "METAL") for d in p.devices]
         c.device = "GPU" if mac else "CPU"; c.samples = JOB["samples"]; c.use_adaptive_sampling = True; c.adaptive_threshold = JOB.get("noise", 0.03); c.use_denoising = True
         c.denoiser = "OPENIMAGEDENOISE"; c.denoising_use_gpu = mac; c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
-        c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 2; c.sample_clamp_indirect = 4; c.caustics_reflective = c.caustics_refractive = False
+        c.max_bounces = 3 if LEAN else 5; c.diffuse_bounces = 1 if LEAN else 2; c.glossy_bounces = 2 if LEAN else 3; c.transmission_bounces = 2; c.sample_clamp_indirect = 4; c.caustics_reflective = c.caustics_refractive = False
         r.use_persistent_data = True
     else:
         r.engine = "BLENDER_EEVEE"; e = S.eevee; e.taa_render_samples = JOB["samples"]; e.use_shadows = True; e.use_raytracing = True; e.ray_tracing_method = "SCREEN"
@@ -67,8 +68,8 @@ def material(look, color, axis):
         n.put(b, "Roughness", rough)
         wave = n.math("SINE", n.math("MULTIPLY", xyz, 2 * math.pi / 0.0002)); near = n.new("ShaderNodeValue"); near.name = "layers"; near.outputs[0].default_value = 0
         h = n.math("ADD", n.math("MULTIPLY", n.math("MULTIPLY", wave, near.outputs[0]), 0.000006), n.math("MULTIPLY", band, 0.00002))
-        n.put(b, "Normal", n.new("ShaderNodeBump", ins={"Height": h, "Strength": 0.55, "Distance": 1.0}).outputs[0])
-        principled(b, Specular_IOR_Level=0.45, Subsurface_Weight=0.06 if lum > 0.05 else 0, Subsurface_Scale=0.0012)
+        bump = n.new("ShaderNodeBump", ins={"Height": h, "Strength": 0.55, "Distance": 1.0}); bump.name = "relief"; n.put(b, "Normal", bump.outputs[0])
+        principled(b, Specular_IOR_Level=0.45, Subsurface_Weight=0.06 if lum > 0.05 and not LEAN else 0, Subsurface_Scale=0.0012)
         b.inputs["Subsurface Radius"].default_value = (1, 0.4, 0.25)
     elif look == "metal": principled(b, Metallic=1.0, Roughness=0.24); b.inputs["Base Color"].default_value = (*[0.35 + 0.5 * x for x in c], 1)
     elif look == "pcb": principled(b, Roughness=0.32, Specular_IOR_Level=0.6, Coat_Weight=0.5, Coat_Roughness=0.15)
@@ -136,12 +137,13 @@ def studio():
         o.rotation_quaternion = (Vector(aim) - Vector(pos)).to_track_quat("-Z", "Y"); o.parent = hub; L[name] = (l, watts * R * R); return o
     if GUIDE:
         s = bpy.data.lights.new("sun", "SUN"); s.energy = 2.2; s.angle = 0.5; o = bpy.data.objects.new("sun", s); S.collection.objects.link(o); o.rotation_euler = (0.6, 0.25, 0.3); return hub, L, o
-    # x forward. Lights in units of the robot's half diagonal.
-    area("top", (-0.6, 0.3, 3.4), (0, 0, 0.2), (2.6, 1.2), 95, (1, 0.97, 0.93))
-    area("key", (2.6, 2.5, 2.3), (0, 0, 0.4), (1.5, 1.5), 85, (1, 0.95, 0.89))
-    area("rimL", (-2.6, 2.2, 1.5), (0, 0, 0.45), (0.5, 2.6), 120, (0.86, 0.93, 1))
-    area("rimR", (-2.4, -2.6, 1.7), (0, 0, 0.45), (0.5, 2.6), 150, (0.86, 0.93, 1))
-    area("fill", (3.2, -2.6, 0.9), (0, 0, 0.4), (2.4, 2.0), 16, (0.8, 0.9, 1))
+    # Units: the robot's half diagonal. Angles are round the robot, with the camera at 0: every shot turns the whole set to its own camera.
+    def lamp(name, az, el, dist, aim, *rest): a, e = math.radians(az), math.radians(el); area(name, (dist * math.cos(e) * math.cos(a), dist * math.cos(e) * math.sin(a), dist * math.sin(e) + aim), (0, 0, aim), *rest)
+    lamp("top", 165, 66, 3.1, 0.2, (2.2, 1.0), 105, (1, 0.97, 0.93))          # from behind and above: sheen on every upper face
+    lamp("key", -62, 34, 3.0, 0.35, (1.0, 1.0), 62, (1, 0.95, 0.89))          # far to one side, so forms turn from light to dark
+    lamp("rimL", 122, 20, 3.0, 0.4, (0.45, 2.6), 125, (0.86, 0.93, 1))
+    lamp("rimR", -135, 24, 3.2, 0.4, (0.45, 2.6), 150, (0.86, 0.93, 1))
+    lamp("fill", 25, 12, 4.4, 0.4, (3.0, 2.0), 14, (0.8, 0.9, 1))
     bpy.ops.mesh.primitive_plane_add(size=400 * R); fl = bpy.context.object; m = bpy.data.materials.new("floor"); n = Nodes(m)
     pos = n.new("ShaderNodeTexCoord").outputs["Object"]; sm = n.new("ShaderNodeTexNoise", ins={"Vector": pos, "Scale": 2.2 / R, "Detail": 4.0}).outputs["Fac"]
     n.put(n.b, "Roughness", n.math("ADD", 0.07, n.math("MULTIPLY", sm, 0.10))); principled(n.b, Specular_IOR_Level=0.55); n.b.inputs["Base Color"].default_value = (0.0025, 0.0025, 0.003, 1)
@@ -174,18 +176,21 @@ def shot(s, obs, faces, hub, L, floor, cam):
     mood = Z[f"{k}.mood"]
     for o, i, md in faces: move(o, X[:, i]); bake(o, {("hide_render", 0): (mood != md).astype(float)}, F)
     move(cam, C[:, :7]); bake(cam.data, {("lens", 0): C[:, 7], ("dof.focus_distance", 0): C[:, 8], ("dof.aperture_fstop", 0): C[:, 9]}, F)
-    hubp = Z[f"{k}.hub"]; bake(hub, {("location", i): hubp[:, i] for i in range(3)}, F)
+    hubp = Z[f"{k}.hub"]; bake(hub, {("location", i): hubp[:, i] for i in range(3)}, F); hub.rotation_euler = (0, 0, s.get("turn", 0))
     for nm, (l, w) in L.items(): bake(l, {("energy", 0): w * Z[f"{k}.light.{nm}"] if f"{k}.light.{nm}" in Z else np.array([w])}, F)
     for m in bpy.data.materials:
         if m.node_tree and "layers" in m.node_tree.nodes: m.node_tree.nodes["layers"].outputs[0].default_value = s.get("layers", 0)
+    for m in bpy.data.materials:            # relief costs a processor a lot: only where the camera is close
+        if LEAN and m.node_tree and "relief" in m.node_tree.nodes: b = m.node_tree.nodes["Principled BSDF"].inputs["Normal"]; [m.node_tree.links.remove(l) for l in list(b.links)]; s.get("layers", 0) and m.node_tree.links.new(m.node_tree.nodes["relief"].outputs[0], b)
     prop(Z[f"{k}.rod"] if f"{k}.rod" in Z else None, F)
     if s.get("engine"): JOB["engine"], JOB["samples"] = s["engine"], s["samples"]; settings()      # one shot may ask for another engine
     out = JOB["out"]; tag = s.get("tag", ""); todo = [f for f in range(F) if not good(f"{out}/{k}{tag}_{f:04d}.png")]; todo = [f for f in todo if f in set(range(*s["range"]))] if s.get("range") else todo
     print(f"SHOT {k}: {len(todo)} of {F} frames to do", flush=True)
     for f in todo:
         if time.time() - BORN > 60 * JOB.get("minutes", 1e9): print("STAGE MORE", flush=True); sys.stdout.flush(); os._exit(0)      # let others at the GPU; the next run goes on here
-        t0 = time.time(); S.frame_set(f + 1); S.render.filepath = f"{out}/part_{os.getpid()}.png"; bpy.ops.render.render(write_still=True); os.replace(S.render.filepath, f"{out}/{k}{tag}_{f:04d}.png")
-        if f == todo[0] or f % 30 == 0: print(f"FRAME {k}{tag} {f} {time.time() - t0:.2f} s", flush=True)
+        t0 = time.time(); c0 = os.times(); S.frame_set(f + 1); S.render.filepath = f"{out}/part_{os.getpid()}.png"; bpy.ops.render.render(write_still=True); os.replace(S.render.filepath, f"{out}/{k}{tag}_{f:04d}.png")
+        c1 = os.times()
+        if f == todo[0] or f % 24 == 0 or len(todo) < 5: print(f"FRAME {k}{tag} {f} {time.time() - t0:.2f} s, processor {c1.user + c1.system - c0.user - c0.system:.1f} s", flush=True)
 
 
 def good(p): return os.path.exists(p) and os.path.getsize(p) > 0
@@ -210,6 +215,7 @@ def guide(obs, faces, floor, cam):
     colour = {o: o.data.materials[0] for os_ in obs for o in os_}
     driver = tool()
     for s in JOB["shots"]:
+        if all(good(f"{JOB['out']}/{s['name']}_{x}.png") for x in ("rgb", "id", "nrm")): continue
         k = s["name"]; X, C, st = Z[f"{k}.items"][0], Z[f"{k}.cam"][0], Z[f"{k}.state"]; S.render.resolution_x, S.render.resolution_y = s["res"]
         n = 0
         for i, os_ in enumerate(obs):
@@ -222,11 +228,27 @@ def guide(obs, faces, floor, cam):
         if f"{k}.tool" in Z:
             for o in driver: o.location = Z[f"{k}.tool"][:3]; o.rotation_quaternion = Z[f"{k}.tool"][3:]
         cam.location = C[:3]; cam.rotation_quaternion = C[3:7]; cam.data.lens = C[7]; cam.data.dof.use_dof = False
-        S.render.engine = "BLENDER_EEVEE"; S.render.resolution_percentage = 100; S.render.filepath = f"{JOB['out']}/{k}_rgb.png"; bpy.ops.render.render(write_still=True)
-        S.render.engine = "BLENDER_WORKBENCH"; S.render.resolution_percentage = 200; d = S.display.shading; S.display.render_aa = "OFF"; d.show_cavity = d.show_shadows = d.show_object_outline = d.show_specular_highlight = False
-        d.light = "FLAT"; d.color_type = "OBJECT"; S.render.filepath = f"{JOB['out']}/{k}_id.png"; bpy.ops.render.render(write_still=True)
-        d.light = "MATCAP"; d.studio_light = "check_normal+y.exr"; d.color_type = "SINGLE"; d.single_color = (1, 1, 1); S.render.filepath = f"{JOB['out']}/{k}_nrm.png"; bpy.ops.render.render(write_still=True)
+        if time.time() - BORN > 60 * JOB.get("minutes", 1e9): print("STAGE MORE", flush=True); sys.stdout.flush(); os._exit(0)
+        if JOB["engine"] == "cycles": flat_passes(k)
+        else:
+            S.render.engine = "BLENDER_EEVEE"; S.render.resolution_percentage = 100; S.render.filepath = f"{JOB['out']}/{k}_rgb.png"; bpy.ops.render.render(write_still=True)
+            S.render.engine = "BLENDER_WORKBENCH"; S.render.resolution_percentage = 200; d = S.display.shading; S.display.render_aa = "OFF"; d.show_cavity = d.show_shadows = d.show_object_outline = d.show_specular_highlight = False
+            d.light = "FLAT"; d.color_type = "OBJECT"; S.render.filepath = f"{JOB['out']}/{k}_id.png"; bpy.ops.render.render(write_still=True)
+            d.light = "MATCAP"; d.studio_light = "check_normal+y.exr"; d.color_type = "SINGLE"; d.single_color = (1, 1, 1); S.render.filepath = f"{JOB['out']}/{k}_nrm.png"; bpy.ops.render.render(write_still=True)
         print("STILL", k, flush=True)
+
+
+def flat_passes(k):
+    """The same three pictures without a graphics card: everything through Cycles."""
+    c = S.cycles; vl = S.view_layers[0]; v = S.view_settings; r = S.render; r.resolution_percentage = 100; vl.material_override = None; c.samples = JOB["samples"]; c.use_denoising = True; c.use_adaptive_sampling = True; c.pixel_filter_type = "BLACKMAN_HARRIS"; v.view_transform = "Standard"
+    r.filepath = f"{JOB['out']}/{k}_rgb.png"; bpy.ops.render.render(write_still=True); c.samples = 1; c.use_denoising = c.use_adaptive_sampling = False; c.pixel_filter_type = "BOX"; c.filter_width = 0.01; r.resolution_percentage = 200; v.view_transform = "Raw"
+    for name in ("id", "nrm"):
+        m = bpy.data.materials.get("pass " + name)
+        if not m:
+            m = bpy.data.materials.new("pass " + name); n = Nodes(m); em = n.new("ShaderNodeEmission"); n.t.links.new(em.outputs[0], n.t.nodes["Material Output"].inputs[0])
+            if name == "id": n.put(em, 0, n.new("ShaderNodeObjectInfo").outputs["Color"])
+            else: n.put(em, 0, n.new("ShaderNodeVectorMath", operation="MULTIPLY_ADD", ins={0: n.new("ShaderNodeNewGeometry").outputs["True Normal"], 1: (0.5, 0.5, 0.5), 2: (0.5, 0.5, 0.5)}).outputs[0])
+        vl.material_override = m; r.filepath = f"{JOB['out']}/{k}_{name}.png"; bpy.ops.render.render(write_still=True)
 
 
 def tool():

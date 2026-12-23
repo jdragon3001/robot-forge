@@ -1,14 +1,14 @@
 """Pictures for the printed guide: one per assembly step, the exploded view, the labelled parts sheet.
 uv run python -m film.stills <machine> [--steps 1,2]   -> machines/<m>/build/guide/{step_<n>,exploded,flatlay}.png"""
 from __future__ import annotations
-import argparse, collections, re, sys
+import argparse, collections, hashlib, re, shutil
 from pathlib import Path
 import numpy as np
 import yaml
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import binary_dilation
 from . import shots, words
-from .make import blender
+from .make import MAC, blender
 from .rig import MM, ROOT, Rot, basis, cam_path, fit, project, rot, trans, unit
 
 INK = (28, 30, 34)
@@ -98,8 +98,10 @@ class Sheet:
         self.still("flatlay", M, np.full(r.n, 2), fit(P, -90, 89.5, 120, (-0.95, 0.95, -0.90, 0.95), (2400, 1600)), res=(2400, 1600), draw=draw)
 
     def render(self, out):
-        self.film.data, self.film.shots = self.data, self.jobs; job = shots.write(self.film, out, "eevee", 24, SIZE, style="guide", blur=False); fr = job.parent / "frames"; dest = self.rig.dir / "guide"; dest.mkdir(exist_ok=True)
-        blender(job, 6); done = {}
+        self.film.data, self.film.shots = self.data, self.jobs; job = shots.write(self.film, out, "eevee" if MAC else "cycles", 24, SIZE, style="guide", blur=False, minutes=7); fr = job.parent / "frames"; dest = self.rig.dir / "guide"; dest.mkdir(exist_ok=True)
+        h = hashlib.sha1((ROOT / "film/stage.py").read_bytes() + (self.rig.dir / "machine.glb").read_bytes() + b"".join(np.round(np.asarray(self.data[k], float), 6).tobytes() + k.encode() for k in sorted(self.data))).hexdigest(); mark = job.parent / "key"
+        if not mark.exists() or mark.read_text() != h: shutil.rmtree(fr, ignore_errors=True); mark.write_text(h)      # pictures already made are kept when nothing has changed
+        blender(job, 4); done = {}
         for j in self.jobs:
             C, res, draw = self.draw[j["name"]]; im = compose(fr, j["name"])
             if draw: draw(ImageDraw.Draw(im), lambda P, C=C, res=res: project(P, C, res))

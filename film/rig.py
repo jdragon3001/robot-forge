@@ -1,13 +1,14 @@
 """What the film knows about a machine: items, points, poses, the exploded layout and cameras that frame by themselves.
 Metres, z up. Every item matrix carries design-pose world points to where they are in the shot."""
 from __future__ import annotations
-import collections, json, re
+import collections, json, re, sys
 from pathlib import Path
 import numpy as np, trimesh
 from scipy.spatial.transform import Rotation as Rot
 
 ROOT = Path(__file__).resolve().parent.parent
 MM = 1e-3
+FPS = 30 if sys.platform == "darwin" else 24      # a computer without a GPU renders fewer frames of the same film
 unit = lambda v: np.asarray(v, float) / max(np.linalg.norm(v), 1e-12)
 
 
@@ -200,7 +201,7 @@ def fit(P, az, el, lens=70, box=(-0.8, 0.8, -0.8, 0.8), res=(1920, 1080), zoom=1
     return dict(target=eye - b * d, az=az, el=el, dist=d / zoom, lens=lens, roll=0.0)
 
 
-def cam_path(keys, F, fps=30, smooth=True):
+def cam_path(keys, F, fps=FPS):
     """keys: [(second, camera)] -> per frame [eye3, quat wxyz, lens]. Eased, no stops at the keys in between."""
     from scipy.interpolate import PchipInterpolator
     t = np.array([k[0] for k in keys], float); V = np.array([[*k[1]["target"], k[1]["az"], k[1]["el"], np.log(k[1]["dist"]), k[1]["lens"], k[1].get("roll", 0)] for k in keys], float)

@@ -13,7 +13,7 @@ def low(x, f, n=2): return sosfilt(butter(n, f, "low", fs=SR, output="sos"), x)
 
 
 def servo(g):
-    t = T(0.55); f = 310 * (1 + 0.45 * np.sin(np.pi * t / t[-1]) ** 0.8) * (1 + 0.012 * np.sin(2 * np.pi * 31 * t)); ph = 2 * np.pi * np.cumsum(f) / SR
+    t = T(0.55); f = 310 * rng.uniform(0.93, 1.07) * (1 + 0.45 * np.sin(np.pi * t / t[-1]) ** 0.8) * (1 + 0.012 * np.sin(2 * np.pi * 31 * t)); ph = 2 * np.pi * np.cumsum(f) / SR
     x = 0.5 * np.sin(ph) + 0.3 * np.sin(2 * ph + 0.4) + 0.22 * np.sin(5 * ph) + 0.12 * np.sin(9 * ph) + 0.25 * band(rng.standard_normal(len(t)), 2200, 5200)
     return 0.05 * g * band(x, 350, 6000) * np.sin(np.pi * t / t[-1]) ** 0.45
 

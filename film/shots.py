@@ -7,9 +7,8 @@ from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 from scipy.spatial.transform import Rotation as Rot
 from . import faces as FC
-from .rig import Rig, basis, cam_path, ease, fit, unit, MM
+from .rig import FPS, Rig, basis, cam_path, ease, fit, unit, MM
 
-FPS = 30
 MOOD = {m: i for i, m in enumerate(FC.MOODS)}
 
 
@@ -42,7 +41,8 @@ class Film:
         self.data |= {f"{name}.items": pack(M), f"{name}.cam": C, f"{name}.mood": md, f"{name}.hub": np.broadcast_to(np.zeros(3) if hub is None else hub, (F, 3)).copy()}
         for k, v in (lights or {}).items(): self.data[f"{name}.light.{k}"] = np.broadcast_to(np.asarray(v, float), F).copy()
         if rod is not None: self.data[f"{name}.rod"] = rod
-        self.shots.append(dict(name=name, F=F, words=list(words), sounds=list(sounds), layers=layers))
+        b = back[len(back) // 2]; turn = float(np.arctan2(b[1], b[0]))      # the lamps stand where this shot's camera wants them
+        self.shots.append(dict(name=name, F=F, turn=turn, words=list(words), sounds=list(sounds), layers=layers))
 
     def still(self, s): return np.repeat(self.M0[None], int(s * FPS), 0)
 
@@ -51,7 +51,7 @@ class Film:
         return self.mid
 
     # ---- 1
-    def reveal(self, s=5.6):
+    def reveal(self, s=5.0):
         d = self.rig.d; F = int(s * FPS); t = np.arange(F) / FPS; b = (-0.62, 0.86, -0.72, 0.66)
         cam = cam_path([(0, fit(self.P0, 52, 7, 70, b, zoom=1.12)), (s, fit(self.P0, 26, 13, 70, b))], F)
         on = ramp(t, 1.5, 3.6); L = dict(rimL=1.1 * ramp(t, 0.2, 2.0), rimR=0.9 * ramp(t, 0.8, 2.6), top=0.1 * ramp(t, 0.3, 1.5) + 0.9 * on, key=on, fill=on)
@@ -67,7 +67,7 @@ class Film:
             cam = cam_path([(0, fit(P, az + 24, el + 5, 85, bx)), (s, fit(P, az + 10, el + 1, 85, bx, zoom=1.10))], F)
             self.add("2a_face", self.still(s), cam, c, 14, mood=[(0, .9, "open"), (.9, 1.02, "blink"), (1.02, 1.7, "open"), (1.7, 99, "happy")], layers=1.0, lights=dict(key=0.55, fill=0.7, top=0.7), sounds=[(1.7, "chirp", 1)])
         if not js: return
-        s = 4.4; F = int(s * FPS); t = np.arange(F) / FPS; l = max(r.links[1:], key=self.leaf); ch = []
+        s = 4.0; F = int(s * FPS); t = np.arange(F) / FPS; l = max(r.links[1:], key=self.leaf); ch = []
         while l != r.root: ch.append(r.joint_of[l]); l = r.joint_of[l]["parent"]
         M = np.empty((F, r.n, 4, 4)); env = ramp(t, 0.2, 0.9) * (1 - ramp(t, s - 0.9, s - 0.1))
         for f in range(F):                     # the nearest limb flexes joint by joint, inside its own limits
@@ -94,7 +94,7 @@ class Film:
         c = np.mean([(self.M0[k] @ np.r_[self.rig.c[k], 1])[:3] for k in ks], 0); return c[0] * 0.8 + c[1] - c[2] * 0.7
 
     # ---- 3
-    def explode(self, out_s=3.6, hold=4.6, back=3.2, tail=0.9, head=0.35):
+    def explode(self, out_s=3.2, hold=3.6, back=2.9, tail=0.8, head=0.3):
         r, R = self.rig, self.R; off = r.layout(self.M0); order = r.order(); s = head + out_s + hold + back + tail; F = int(s * FPS); t = np.arange(F) / FPS
         w = np.array([0.45 if r.screw[k] else 1.6 for k in order]); at = np.r_[0, np.cumsum(w)[:-1]] / w.sum(); dur, durb = 1.35, 0.72
         e = np.zeros((F, r.n)); land = []; start = {}
@@ -130,7 +130,7 @@ class Film:
 
     # ---- 4, 5
     def take(self, file, t0, s):
-        """A piece of recorded physics at 30 fps."""
+        """A piece of recorded physics at the frame rate of the film."""
         t, M, root = self.rig.track(self.rig.dir / file); X = pack(M); F = int(s * FPS); u = np.clip(t0 + np.arange(F) / FPS, t[0], t[-1]); i = np.clip(np.searchsorted(t, u, "right") - 1, 0, len(t) - 2); a = ((u - t[i]) / (t[i + 1] - t[i]))[:, None, None]
         Y = X[i] * (1 - a) + X[i + 1] * a; q = Y[..., 3:] / np.linalg.norm(Y[..., 3:], axis=-1, keepdims=True); O = np.tile(np.eye(4), (F, X.shape[1], 1, 1)); O[..., :3, 3] = Y[..., :3]
         O[..., :3, :3] = Rot.from_quat(q[..., [1, 2, 3, 0]].reshape(-1, 4)).as_matrix().reshape(F, -1, 3, 3); return root, O
@@ -167,7 +167,7 @@ class Film:
         self.add("5_shove", M, C, c, 9, hub=hub, rod=rod, words=w, sounds=[(im / FPS, "thud", 1), (im / FPS + 0.08, "servo", 1), (im / FPS + 0.5, "servo", 0.6)], mood=[(0, im / FPS, "open"), (im / FPS, im / FPS + 1.1, "wide"), (im / FPS + 1.1, 99, "open" if fell else "happy")])
 
     # ---- 6
-    def flatlay(self, s=6.2):
+    def flatlay(self, s=5.6):
         r, R = self.rig, self.R; Mf, info = r.flat(1.35); F = int(s * FPS); t = np.arange(F) / FPS; M = np.empty((F, r.n, 4, 4)); sounds = []; tiles = [k for g in info for k in g[2]]; C1 = np.array([(Mf[k] @ np.r_[r.c[k], 1])[:3] for k in range(r.n)])
         w = np.array([0.35 if r.screw[k] else 1 for k in tiles]); at = 0.15 + 2.1 * np.r_[0, np.cumsum(w)[:-1]] / w.sum(); hide = np.zeros((F, r.n), bool)
         for a, k in zip(at, tiles):
@@ -198,5 +198,5 @@ def write(film: Film, out: Path, engine="eevee", samples=32, res=(1920, 1080), s
     """-> job.json for stage.py"""
     out = Path(out).resolve(); out.mkdir(parents=True, exist_ok=True); np.savez(out / "job.npz", **film.data); im = FC.write(out / "face")
     fs = [dict(item=int(k), c=c.tolist(), u=u.tolist(), v=v.tolist(), images=im) for k, c, u, v in film.faces]
-    job = dict(npz=str(out / "job.npz"), machine=str(film.rig.dir / "machine.json"), glb=str(film.rig.dir / "machine.glb"), R=film.R, res=list(res), engine=engine, samples=samples, style=style, blur=blur, exposure=exposure, faces=fs, shots=film.shots, out=str(out / "frames"), **kw)
+    job = dict(npz=str(out / "job.npz"), machine=str(film.rig.dir / "machine.json"), glb=str(film.rig.dir / "machine.glb"), R=film.R, res=list(res), engine=engine, samples=samples, fps=FPS, style=style, blur=blur, exposure=exposure, faces=fs, shots=film.shots, out=str(out / "frames"), **kw)
     (out / "job.json").write_text(json.dumps(job, indent=1, default=float)); return out / "job.json"
