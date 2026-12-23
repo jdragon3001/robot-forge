@@ -193,7 +193,7 @@ def _cli(*a, **k):
     return subprocess.run([tools.need("arduino-cli"), *a], env=env, capture_output=True, text=True, **k)
 
 
-def compile(sketch: Path, chip="esp32s3", jobs=3):
+def compile(sketch: Path, chip="esp32s3", jobs=3, fqbn=None, place=None):
     """Returns dict(bin=merged flash image, flash, flash_max, ram, ram_max)."""
     if not tools.find("arduino-cli"): sys.exit("arduino-cli is missing: brew install arduino-cli (Linux: arduino.cc/en/software)")
     have = _cli("lib", "list", "--format", "json").stdout
@@ -203,14 +203,14 @@ def compile(sketch: Path, chip="esp32s3", jobs=3):
             if r.returncode: sys.exit(r.stderr)
     out = sketch.parent / f"bin-{chip}"; shutil.rmtree(out, ignore_errors=True)
     # every machine is compiled at one fixed place, so Wi-Fi and the other libraries are built once per chip and not once per robot
-    work = STAGE / chip; stage = work / "robot"; stage.mkdir(parents=True, exist_ok=True); lock = open(work / "lock", "w"); fcntl.flock(lock, fcntl.LOCK_EX)
+    work = STAGE / (place or chip); stage = work / "robot"; stage.mkdir(parents=True, exist_ok=True); lock = open(work / "lock", "w"); fcntl.flock(lock, fcntl.LOCK_EX)
     new = {"robot.ino" if f.suffix == ".ino" else f.name: f.read_text() for f in sketch.iterdir() if f.is_file()}
     for f in stage.iterdir():
         if f.is_dir(): shutil.rmtree(f)              # arduino-cli leaves a second copy of the program in build/
         elif f.name not in new: f.unlink()
     for n, t in new.items():
         if not (stage / n).exists() or (stage / n).read_text() != t: (stage / n).write_text(t)
-    r = _cli("compile", "--fqbn", BOARDS[chip]["fqbn"], "--jobs", str(jobs), "--warnings", "default", "--build-path", str(work / "obj"), "--output-dir", str(out), str(stage))
+    r = _cli("compile", "--fqbn", fqbn or BOARDS[chip]["fqbn"], "--jobs", str(jobs), "--warnings", "default", "--build-path", str(work / "obj"), "--output-dir", str(out), str(stage))
     log = r.stdout + r.stderr; (sketch.parent / "compile.log").write_text(log)
     if r.returncode: raise RuntimeError("the firmware does not compile:\n" + "\n".join(l for l in log.splitlines() if "error" in l.lower())[:3000])
     fl, ram = re.search(r"uses (\d+) bytes.*?Maximum is (\d+)", log), re.search(r"variables use (\d+) bytes.*?Maximum is (\d+)", log)
@@ -236,14 +236,17 @@ def main():
     if o.machine == "bench":
         m = bench(); out = ROOT / ".tmp" / "firmware" / "bench"
     else: m = load(o.machine); out = ROOT / "machines" / m.name / "build" / "firmware"
-    chip = o.chip or chip_of(m); c = controller(m)
-    d, pins = generate(m, out, chip, c); print(d); [print(" note:", n) for n in pins["notes"]]
+    chip = o.chip or chip_of(m); c = controller(m); kw = {}; fqbn = BOARDS[chip]["fqbn"]
+    if "rig" in m.meta:                              # the photo turntable is no robot: it has a program of its own
+        from . import rig_firmware as rf
+        d = rf.generate(m, out); print(d); fqbn = rf.FQBN; kw = dict(fqbn=fqbn, place=chip + "-rig")
+    else: d, pins = generate(m, out, chip, c); print(d); [print(" note:", n) for n in pins["notes"]]
     if c is None and m.meta.get("walks", True): print(" note: no build/policy.json yet, so this build poses but does not walk")
     if o.no_compile: return
-    s = compile(d, chip); s.update(chip=chip, core=CORE, walks=c is not None); (out / "size.json").write_text(json.dumps({**s, "bin": os.path.relpath(s["bin"], out)}, indent=1))
+    s = compile(d, chip, **kw); s.update(chip=chip, core=CORE, walks=c is not None); (out / "size.json").write_text(json.dumps({**s, "bin": os.path.relpath(s["bin"], out)}, indent=1))
     print(f"{chip}: flash {s['flash'] / 1024:.0f} of {s['flash_max'] / 1024:.0f} KB ({100 * s['flash'] / s['flash_max']:.0f}%), RAM {s['ram'] / 1024:.0f} of {s['ram_max'] / 1024:.0f} KB, {s['warnings']} warnings in our code\n{s['bin']}")
     if o.upload:
-        r = _cli("upload", "-p", o.upload, "--fqbn", BOARDS[chip]["fqbn"], "--input-dir", str(Path(s["bin"]).parent), str(STAGE / chip / "robot")); print(r.stdout[-600:] + r.stderr[-600:]); sys.exit(r.returncode)
+        r = _cli("upload", "-p", o.upload, "--fqbn", fqbn, "--input-dir", str(Path(s["bin"]).parent), str(STAGE / kw.get("place", chip) / "robot")); print(r.stdout[-600:] + r.stderr[-600:]); sys.exit(r.returncode)
 
 
 if __name__ == "__main__": main()

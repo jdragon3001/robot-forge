@@ -29,6 +29,7 @@ def qemu_bin():
 
 class Link:
     """Line protocol to a firmware, whatever runs it."""
+    READY = " mode="                                      # what its answer to "status" looks like
     def __init__(self, cmd, boots=False):
         self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0); self.buf = b""; self.log = []
         os.set_blocking(self.p.stdout.fileno(), False); self.boots = boots
@@ -70,7 +71,7 @@ class Link:
             while self.line(1) is not None: pass
             self.send("status"); l = self.line(8)
             while l is not None:
-                if " mode=" in l: return
+                if self.READY in l: return
                 l = self.line(2)
         raise TimeoutError("the firmware does not answer 'status':\n" + "\n".join(self.log[-25:]))
 
@@ -82,13 +83,27 @@ class Link:
         if self.p.poll() is None: self.p.terminate(); self.p.wait(5)
 
 
-def qemu(merged_bin, chip, flash, extra=()):
+def qemu(merged_bin, chip, flash, extra=(), link=None):
     """flash: a scratch copy of the image; the emulated chip writes its saved trims into it."""
-    shutil.copy(merged_bin, flash); fuse = []
+    link = link or Link; shutil.copy(merged_bin, flash); fuse = []
     if chip == "esp32s3":      # say "ADC calibrated at the factory", as every sold chip does (eFuse block 2, bit 128); without it ESP-IDF calibrates at boot and waits for ever for an ADC the emulator does not have
         f = Path(flash).with_suffix(".efuse"); b = bytearray(1024); b[64] = 1; f.write_bytes(b)
         fuse = ["-drive", f"file={f},if=none,format=raw,id=efuse", "-global", "driver=nvram.esp32s3.efuse,property=drive,value=efuse"]
-    return Link([qemu_bin(), "-M", chip, "-display", "none", "-monitor", "none", "-serial", "stdio", "-drive", f"file={flash},if=mtd,format=raw", *fuse, *extra], boots=True)
+    return link([qemu_bin(), "-M", chip, "-display", "none", "-monitor", "none", "-serial", "stdio", "-drive", f"file={flash},if=mtd,format=raw", *fuse, *extra], boots=True)
+
+
+class RigLink:
+    """The photo turntable's compiled program in QEMU, for checks/c7_rig.py. trace: a file for the log of every register write."""
+    def __init__(self, sketch, trace=None):
+        d = Path(sketch).parent; b = next((d / "bin-esp32s3").glob("*.merged.bin")); extra = ["-trace", "memory_region_ops_write", "-D", str(trace)] if trace else []
+        class L(Link): READY = "|"
+        self.l = qemu(b, "esp32s3", d / "flash-rig.bin", extra, L)
+    def send(self, s): self.l.send(s)
+    def line(self):
+        l = self.l.line(120)
+        if l is None or "Guru Meditation" in l: raise RuntimeError("no answer from the chip:\n" + "\n".join(self.l.log[-25:]))
+        return l
+    def close(self): self.l.close()
 
 
 def pwm_registers(trace, n):
