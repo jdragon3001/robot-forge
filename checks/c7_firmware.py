@@ -4,7 +4,7 @@ simulation's controller (under 0.5 deg) and walks the MuJoCo robot; and a wrong 
     uv run python checks/c7_firmware.py [machine ...] [--native]
 
 Without names: every machine with a trained walk (or the bench walker if there is none), every lamp, and 'glow', a lamp with a light ring. --native uses a build of the same source for this computer, not the chip."""
-import json, subprocess, sys, time
+import fcntl, json, subprocess, sys, time
 sys.path.insert(0, "."); sys.stdout.reconfigure(line_buffering=True)
 from pathlib import Path
 import numpy as np
@@ -150,7 +150,8 @@ def main():
         names = [p.parent.parent.name for p in sorted((ROOT / "machines").glob("*/build/policy.json"))] or ["bench"]
         names += [p.parent.name for p in sorted((ROOT / "machines").glob("*/design.py")) if "families.lamp" in p.read_text()] + ["glow"]
     for name in names:
-        t = time.time(); m, c, out = subject(name); d, wiring = fw.generate(m, out, CHIP, c); size = None
+        t = time.time(); m, c, out = subject(name); out.mkdir(parents=True, exist_ok=True); lock = open(out / "flash-lock", "w"); fcntl.flock(lock, fcntl.LOCK_EX)      # one check per machine at a time: they share the flash images
+        d, wiring = fw.generate(m, out, CHIP, c); size = None
         def link(sketch, tag):
             if nat: return hil.native(sketch, out / f"native-{tag}")
             nonlocal size; size = fw.compile(sketch, CHIP); return hil.qemu(size["bin"], CHIP, out / f"flash-{tag}.bin")
