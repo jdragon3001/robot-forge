@@ -2,7 +2,7 @@
 from __future__ import annotations
 import json, sys
 from pathlib import Path
-import numpy as np
+import numpy as np, trimesh
 from .assembly import Machine, load, ROOT
 from .servo import ServoParams
 
@@ -28,6 +28,13 @@ def link_inertia(m: Machine, link):
     return M, C, I
 
 
+def few_corners(h, n=48):
+    """Hull of the corners that stick out furthest in n even directions: true outer points, never bigger than the part."""
+    k = np.arange(n) + .5; z = 1 - 2 * k / n; a = np.pi * (1 + 5 ** .5) * k; r = np.sqrt(1 - z * z)
+    D = np.vstack([np.c_[r * np.cos(a), r * np.sin(a), z], np.eye(3), -np.eye(3)])
+    return trimesh.Trimesh(h.vertices[np.unique((h.vertices @ D.T).argmax(0))]).convex_hull
+
+
 def build(m: Machine, servo=None, floor=True, timestep=0.002, extra_world="", extra_body=None):
     """Returns (xml, meta). Joint zero = design pose. Actuators are plain motors: the servo model makes the torque."""
     ja = " ".join(f'{k}="{v:.6g}"' for k, v in (servo or ServoParams()).mjcf_joint_attrs().items())
@@ -50,7 +57,7 @@ def build(m: Machine, servo=None, floor=True, timestep=0.002, extra_world="", ex
             mesh = m.mesh(i)
             if max(mesh.extents) < 8: continue
             h = mesh.convex_hull
-            if len(h.faces) > 60: h = h.simplify_quadric_decimation(face_count=60).convex_hull
+            if len(h.vertices) > 32: h = few_corners(h)
             assets.append(f'    <mesh name="h_{i.name}" vertex="{F((h.vertices * MM - o).round(6))}"/>')
             s += f'{ind}  <geom name="h_{i.name}" type="mesh" mesh="h_{i.name}" class="hull"/>\n'
         for n, ft in enumerate(m.feet):

@@ -94,7 +94,7 @@ def parts():
     for o in [o for o in S.objects if o.type == "MESH"]:
         name = re.sub(r"\.\d{3}$", "", o.name); k = by.get(name.rsplit("|", 1)[0])
         if k is None: print("unknown node", o.name); continue
-        o.data.transform(o.matrix_world); o.parent = None; o.matrix_world = Matrix(); o.rotation_mode = "QUATERNION"; obs[k].append(o)
+        o.data.transform(Matrix.Rotation(-math.pi / 2, 4, "X") @ o.matrix_world); o.parent = None; o.matrix_world = Matrix(); o.rotation_mode = "QUATERNION"; obs[k].append(o)
         mat = o.data.materials[0].name if o.data.materials else ""; g = re.match(r"(\w+):(#[0-9a-fA-F]{6})", mat); look, col = g.groups() if g else (ITEMS[k]["look"], ITEMS[k]["color"])
         ax = int(np.argmin(ITEMS[k]["size"])); o["look"] = look; o["col"] = col
         o.data.materials.clear(); o.data.materials.append(injected(k, look, col) if look == "plastic" and ITEMS[k]["kind"] != "printed" and not GUIDE else material(look, col, ax))
@@ -145,7 +145,9 @@ def studio():
     bpy.ops.mesh.primitive_plane_add(size=400 * R); fl = bpy.context.object; m = bpy.data.materials.new("floor"); n = Nodes(m)
     pos = n.new("ShaderNodeTexCoord").outputs["Object"]; sm = n.new("ShaderNodeTexNoise", ins={"Vector": pos, "Scale": 2.2 / R, "Detail": 4.0}).outputs["Fac"]
     n.put(n.b, "Roughness", n.math("ADD", 0.07, n.math("MULTIPLY", sm, 0.10))); principled(n.b, Specular_IOR_Level=0.55); n.b.inputs["Base Color"].default_value = (0.0025, 0.0025, 0.003, 1)
-    fl.data.materials.append(m); fl.name = "floor"
+    fl.data.materials.append(m); fl.name = "floor"; no = bpy.data.collections.new("no floor"); no.objects.link(fl)
+    for c in no.collection_objects: c.light_linking.link_state = "EXCLUDE"
+    for nm in L: bpy.data.objects[nm].light_linking.receiver_collection = no      # lamps do not mirror in the floor, the robot does
     if JOB["engine"] != "cycles":
         bpy.ops.object.lightprobe_add(type="PLANE", location=(0, 0, 0.0002)); p = bpy.context.object; p.scale = (30 * R,) * 3
     return hub, L, fl
@@ -217,8 +219,8 @@ def guide(obs, faces, floor, cam):
         if f"{k}.tool" in Z:
             for o in driver: o.location = Z[f"{k}.tool"][:3]; o.rotation_quaternion = Z[f"{k}.tool"][3:]
         cam.location = C[:3]; cam.rotation_quaternion = C[3:7]; cam.data.lens = C[7]; cam.data.dof.use_dof = False
-        S.render.engine = "BLENDER_EEVEE"; S.render.filepath = f"{JOB['out']}/{k}_rgb.png"; bpy.ops.render.render(write_still=True)
-        S.render.engine = "BLENDER_WORKBENCH"; d = S.display.shading; S.display.render_aa = "OFF"; d.show_cavity = d.show_shadows = d.show_object_outline = d.show_specular_highlight = False
+        S.render.engine = "BLENDER_EEVEE"; S.render.resolution_percentage = 100; S.render.filepath = f"{JOB['out']}/{k}_rgb.png"; bpy.ops.render.render(write_still=True)
+        S.render.engine = "BLENDER_WORKBENCH"; S.render.resolution_percentage = 200; d = S.display.shading; S.display.render_aa = "OFF"; d.show_cavity = d.show_shadows = d.show_object_outline = d.show_specular_highlight = False
         d.light = "FLAT"; d.color_type = "OBJECT"; S.render.filepath = f"{JOB['out']}/{k}_id.png"; bpy.ops.render.render(write_still=True)
         d.light = "MATCAP"; d.studio_light = "check_normal+y.exr"; d.color_type = "SINGLE"; d.single_color = (1, 1, 1); S.render.filepath = f"{JOB['out']}/{k}_nrm.png"; bpy.ops.render.render(write_still=True)
         print("STILL", k, flush=True)

@@ -1,0 +1,58 @@
+id: omni_wheel_58
+name: 58 mm double-row plastic omni wheel (14135 type)
+category: mech
+dims_mm:
+  d: 58.0
+  w: 26.0
+  bore: 12.0
+  roller_d: 13.0
+fit_critical:
+- d
+- w
+- bore
+mass_g: 60
+mass_basis: read
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 17.59
+pack:
+  qty: 1
+  price_usd: 17.59
+link: https://www.amazon.com/dp/B0BW8B8FNL
+link_checked:
+  date: '2026-12-23'
+  how: search_snippet
+alt_links:
+- https://www.robotshop.com/products/58mm-plastic-omni-wheel-compatible-servos-lego-mindstorms-nxt
+- https://www.robotshop.com/products/60mm-aluminum-omni-wheel
+sources:
+  d:
+  - url: https://www.robotshop.com/products/58mm-plastic-omni-wheel-compatible-servos-lego-mindstorms-nxt
+    kind: shop
+    value: 58.0
+    seen: '2026-12-23'
+  - url: https://www.fruugo.co.nz/58mm-plastic-omni-wheel-double-row-rotating-omni-directional-wheel-replacement-parts-14135/p-364084281-789752406
+    kind: shop
+    value: 58.0
+    seen: '2026-12-23'
+  w:
+  - url: https://www.fruugo.co.nz/58mm-plastic-omni-wheel-double-row-rotating-omni-directional-wheel-replacement-parts-14135/p-364084281-789752406
+    kind: shop
+    value: 26.0
+    seen: '2026-12-23'
+  bore:
+  - url: https://www.fruugo.co.nz/58mm-plastic-omni-wheel-double-row-rotating-omni-directional-wheel-replacement-parts-14135/p-364084281-789752406
+    kind: shop
+    value: 12.0
+    seen: '2026-12-23'
+  roller_d:
+  - url: https://www.robotshop.com/products/58mm-plastic-omni-wheel-compatible-servos-lego-mindstorms-nxt
+    kind: shop
+    value: 13.0
+    seen: '2026-12-23'
+assumed: []
+notes: 'Three needed, about $53: the dearest line of the ball balancer. Load 3 kg. Confirm which hub comes with it before drawing the 5 mm shaft joint.
+  Aluminium 60 mm (Nexus 14145, single row, 73 g) was $15.95 at RobotShop.'
+trust: one_source

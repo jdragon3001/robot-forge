@@ -24,7 +24,7 @@ def rot(axis, a, about=(0, 0, 0)):
 
 class Rig:
     def __init__(self, name):
-        self.name = name; self.dir = ROOT / "machines" / name / "build"
+        self.dir = Path(name).resolve() if "/" in str(name) else ROOT / "machines" / name / "build"; self.name = name.strip("/").split("/")[-1]      # a name, or a folder with machine.json and machine.glb
         self.d = json.loads((self.dir / "machine.json").read_text()); p = self.dir / "robot.json"
         self.robot = json.loads(p.read_text()) if p.exists() else {"joints": [j["name"] for j in self.d["joints"]]}
         p = self.dir / "bom.json"; self.bom = json.loads(p.read_text()) if p.exists() else None
@@ -42,7 +42,10 @@ class Rig:
             self.pts.append(np.asarray(v, float))
         self.lo = np.array([p.min(0) for p in self.pts]); self.hi = np.array([p.max(0) for p in self.pts]); self.c = (self.lo + self.hi) / 2
         self.screw = np.array([i["kind"] == "screw" for i in self.items]); self.step = np.array([i["step"] for i in self.items])
-        self.link = [i["link"] for i in self.items]
+        self.link = [i["link"] for i in self.items]; self.sub = [None] * self.n; self.join = self.step.copy(); self.subs = self.d.get("meta", {}).get("subassemblies", {})
+        for nm, sb in self.subs.items():                     # built on the bench first, joined to the robot as one piece at a later step
+            for x in sb["items"]:
+                if x in self.idx: self.sub[self.idx[x]] = nm; self.join[self.idx[x]] = max(sb["step"], self.step[self.idx[x]])
         self.origin = np.asarray(self.d.get("meta", {}).get("root_origin", (0, 0, 0)), float) * MM
         self.stand_q = {**self.d.get("stand", {})}
         P = self.world(self.pose(self.stand_q)); lo, hi = P.min(0), P.max(0)
@@ -86,17 +89,20 @@ class Rig:
         if hasattr(self, "_lay"): return self._lay
         R, off = self.R, np.zeros((self.n, 3)); body = [k for k in range(self.n) if not self.screw[k]]
         P = [self.pts[k] @ M0[k][:3, :3].T + M0[k][:3, 3] for k in range(self.n)]; C = np.array([(p.min(0) + p.max(0)) / 2 for p in P])
-        rootk = [k for k in body if self.link[k] == self.root] or body; mid = np.mean([C[k] for k in rootk], 0)
+        rootk = [k for k in body if self.link[k] == self.root] or body; first = min(rootk, key=lambda k: (self.join[k], k)); mid = C[first]; W = np.array([M0[k][:3, :3] @ self.way(k) for k in range(self.n)])
         out = {self.root: np.zeros(3)}
-        for l in self.links[1:]:                                       # each limb moves out along the ground
-            ks = [k for k in body if self.link[k] == l]; par = out[self.joint_of[l]["parent"]]
-            c = np.mean([C[k] for k in ks], 0) - mid if ks else np.zeros(3); c[2] *= 0.15
-            out[l] = par + (unit(c) * 0.30 * R if np.linalg.norm(c) > 0.05 * R else 0)
-        W = np.array([M0[k][:3, :3] @ self.way(k) for k in range(self.n)]); rank = collections.defaultdict(int)
-        for k in sorted(body, key=lambda k: (self.step[k], k)):
-            key = (self.link[k], tuple(np.round(W[k]).astype(int))); rank[key] += 1
-            off[k] = out[self.link[k]] + W[k] * R * (0.16 + 0.17 * rank[key])
-            if k == rootk[0] or np.allclose(W[k], 0): off[k] = out[self.link[k]]
+        for l in self.links[1:]:                                       # each limb moves out along the ground, piece after piece
+            ks = [k for k in body if self.link[k] == l]; par = out[self.joint_of[l]["parent"]]; c = (np.mean([C[k] for k in ks], 0) - mid if ks else np.zeros(3)) * [1, 1, 0.1]
+            out[l] = par + (unit(c) * 0.42 * R if np.linalg.norm(c) > 0.05 * R else 0)
+        base = np.array([out[self.link[k]] for k in range(self.n)]); rank = collections.Counter(); seen = {}
+        for k in sorted(rootk, key=lambda k: (self.join[k], k)):       # things on the body: stacked along their way in, and spread from the middle
+            nm = self.sub[k] or k; d = M0[k][:3, :3] @ unit(self.subs[self.sub[k]]["insert"][0]) if self.sub[k] else W[k]
+            if nm not in seen: key = tuple(np.round(d).astype(int)); rank[key] += k != first; seen[nm] = d * R * (0.20 + 0.09 * rank[key]) * (k != first)
+            base[k] = base[k] + seen[nm] + ((C[k] - mid) * [1.15, 1.15, 0] if not self.sub[k] else 0)
+        inner = collections.Counter()
+        for k in sorted(body, key=lambda k: (self.step[k], k)):        # inside a limb or a bench-built piece: one after the other
+            g = self.sub[k] or (self.link[k] if self.link[k] != self.root else None); off[k] = base[k]
+            if g: off[k] = off[k] + W[k] * R * 0.20 * (inner[g] > 0); inner[g] += 1
         g = gap * R
         for _ in range(rounds):                                        # push overlapping neighbours apart
             hit = False
@@ -105,26 +111,38 @@ class Rig:
                     i, j = body[a], body[b]; li, hi_, lj, hj = P[i].min(0) + off[i], P[i].max(0) + off[i], P[j].min(0) + off[j], P[j].max(0) + off[j]
                     o = np.minimum(hi_, hj) - np.maximum(li, lj) + g
                     if (o <= 0).any(): continue
-                    hit = True; mv, st = (j, i) if (self.step[j], j) > (self.step[i], i) else (i, j)
+                    hit = True; mv, st = (j, i) if (self.join[j], self.step[j], j) > (self.join[i], self.step[i], i) else (i, j)
+                    if mv == first: mv, st = st, mv
                     rel = C[mv] + off[mv] - C[st] - off[st]; d = W[mv]
                     if d @ rel < -0.2 * np.linalg.norm(rel) or not d.any(): ax = int(np.argmin(o)); d = np.eye(3)[ax] * (1 if rel[ax] >= 0 else -1)
-                    off[mv] += d * 0.05 * R
+                    ks = [mv] if self.sub[mv] is None or self.sub[mv] == self.sub[st] or self.link[mv] != self.root else [k for k in body if self.sub[k] == self.sub[mv]]
+                    off[ks] += d * 0.05 * R
             if not hit: break
         for k in np.flatnonzero(self.screw):
-            i = self.items[k]; j = self.idx.get((i.get("joins") or [None])[0]); base = off[j] if j is not None else out[self.link[k]]
-            off[k] = base + W[k] * R * (0.17 + 0.05 * ((k * 7) % 5) / 5)
+            i = self.items[k]; j = self.idx.get((i.get("joins") or [None])[0]); bs = off[j] if j is not None else out[self.link[k]]
+            off[k] = bs + W[k] * R * (0.17 + 0.05 * ((k * 7) % 5) / 5)
         self._lay = off; return off
 
     def order(self):
         """Taking apart: last step first, screws before the parts which they hold."""
-        return sorted(range(self.n), key=lambda k: (-self.step[k], not self.screw[k], -k))
+        return sorted(range(self.n), key=lambda k: (-self.join[k], self.sub[k] or "", -self.step[k], not self.screw[k], -k))
 
     # ---- flat lay
+    def rest(self, k):
+        """How a piece lies on a table: on its flattest big side, long way up the page."""
+        h = trimesh.convex.convex_hull(self.pts[k]); n = np.vstack([h.facets_normal[np.argsort(-h.facets_area)[:14]] if len(h.facets) else h.face_normals[:1], np.eye(3), -np.eye(3)]); area = np.r_[np.sort(h.facets_area)[::-1][:14] if len(h.facets) else [0], np.zeros(6)]
+        tall = np.array([np.ptp(self.pts[k] @ x) for x in n]); up = -n[int(np.argmin(tall - 0.15 * np.sqrt(area)))]; a = unit(np.cross(up, [0.31, 0.52, 0.79])); b = np.cross(up, a); q = np.c_[self.pts[k] @ a, self.pts[k] @ b]; best = None
+        for t in np.radians(np.arange(0, 180, 1.5)):
+            x, y = q[:, 0] * np.cos(t) + q[:, 1] * np.sin(t), q[:, 1] * np.cos(t) - q[:, 0] * np.sin(t); w, l = np.ptp(x), np.ptp(y); c = w * l + (1 if w > l else 0)
+            if best is None or c < best[0] - 1e-9: best = (c, t, (y.max() + y.min()) / 2 - y.mean())
+        t = best[1] + (np.pi if best[2] < 0 else 0); x = a * np.cos(t) + b * np.sin(t); return np.array([x, np.cross(up, x), up])
+
     def groups(self):
         """Same things together: [(label, kind, [item index])], big to small, screws last."""
         g = collections.OrderedDict()
         for k, i in enumerate(self.items):
-            key = ("s", i.get("size_code")) if i["kind"] == "screw" else ("b", i["part"] or i["name"]) if i["kind"] != "printed" else ("p", re.sub(r"(^|_)(fl|fr|rl|rr|bl|br|hl|hr|l|r|left|right|front|back|\d+|[lr]\d)(?=_|$)", "", i["name"]).strip("_") or i["name"], *np.round(np.sort(i["size"]) / 1.5))
+            bare = re.sub(r"(?i)(^|_)(fl|fr|rl|rr|bl|br|hl|hr|l|r|left|right|front|back|\d+|[lr]\d)(?=_|$)", "", i["name"]).strip("_") or i["name"]
+            key = ("s", i.get("size_code")) if i["kind"] == "screw" else ("b", i["part"] or bare) if i["kind"] != "printed" else ("p", bare, round(i["mass_g"], 1))
             g.setdefault(key, []).append(k)
         area = lambda ks: np.prod(np.sort(self.hi[ks[0]] - self.lo[ks[0]])[1:])
         return [(k[1], {"s": "screw", "b": "bought", "p": "printed"}[k[0]], v) for k, v in sorted(g.items(), key=lambda x: ("pbs".index(x[0][0]), -area(x[1])))]
@@ -135,11 +153,8 @@ class Rig:
         for label, kind, ks in self.groups():
             tiles = []
             for k in ks:
-                e = self.hi[k] - self.lo[k]; ax = np.argsort(e)            # thin side up, long side along y
-                up = np.eye(3)[ax[0]]; lng = np.eye(3)[ax[2]]
-                if kind == "screw": up = -np.asarray(self.items[k]["axis"], float); up = unit(up); lng = up; up = unit(np.cross(lng, [0.3, 0.5, 0.8]))
-                Rm = np.array([np.cross(lng, up), lng, up])
-                if np.linalg.det(Rm) < 0: Rm[0] *= -1
+                Rm = self.rest(k)
+                if kind == "screw": lng = -unit(self.items[k]["axis"]); up = unit(np.cross(lng, [0.3, 0.5, 0.8])); Rm = np.array([np.cross(lng, up), lng, up])
                 p = self.pts[k] @ Rm.T; lo, hi = p.min(0), p.max(0); tiles.append((k, Rm, lo, hi - lo))
             w, h = max(t[3][0] for t in tiles), max(t[3][1] for t in tiles); g = gap * (0.45 if kind == "screw" else 0.8); n = len(ks)
             cols = min(range(1, n + 1), key=lambda c: abs(np.log((c * (w + g)) / (np.ceil(n / c) * (h + g)) / 1.7)) + 0.6 * (c * int(np.ceil(n / c)) - n) / n)

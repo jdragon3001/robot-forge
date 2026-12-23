@@ -1,0 +1,30 @@
+"""Fit gauge: print this first (about 25 minutes). `uv run python -m machines.tuck.gauge` -> build/gauge.stl
+
+Three servo pockets (one, two, three dots = 0.10, 0.15, 0.25 mm gap per side in CAD), one horn slot, five M2 screw holes.
+Pick the pocket the servo enters by hand without wobble; set WalkerSpec.clear to its value below. Two dots is what Tuck uses."""
+from forge import partslib as P, rules as R
+from forge.assembly import ROOT
+from forge.families.solid import box, cyl, prism, rrect, put, frame, tm, bought
+
+GAPS = {1: (0.10, -0.05), 2: (0.15, 0.0), 3: (0.25, 0.10)}     # dots -> (gap per side, value for WalkerSpec.clear)
+PILOTS = (1.65, 1.75, 1.85, 1.95, 2.05)                      # rules.SCREWS["M2"]["pilot"] is the middle one
+
+
+def gauge(pid="mg90s"):
+    d = P.servo_dims(pid); cx = d["off"] - d["L"] / 2; h = 9.0; pitch = d["W"] + 7
+    g = prism(rrect(66, 3 * pitch + 6, 3), 0, h, .4, .6)
+    for k, (dots, (c, _)) in enumerate(GAPS.items()):
+        y = (k - 1) * pitch; L, W = d["L"] / 2 + c, d["W"] / 2 + c
+        g = g - box(-12 - L, -12 + L, y - W, y + W, -1, h + 1)
+        for sg in (-1, 1): g = g - cyl((-12 + sg * d["hole"] / 2, y, h - 7), (0, 0, 1), R.SCREWS["M2"]["pilot"] / 2, 9)
+        for j in range(dots): g = g - cyl((-30.8, y + (j - (dots - 1) / 2) * 3, h - .6), (0, 0, 1), .8, 2)
+    hd = P.horn_dims(pid); rec = bought(("rec1", pid, .15), lambda: P.horn_recess(.15, "single", pid))
+    g = g - put(rec, frame((11, -pitch, h + hd["hub_h"] - hd["hub_h"] - .0 - 0), (1, 0, 0), (0, 0, -1)))      # horn goes in upside down, flush
+    for r in (8.0, 13.5): g = g - cyl((11 + r, -pitch, -1), (0, 0, 1), R.SCREWS["M2"]["clearance"] / 2, h + 2)
+    for k, dia in enumerate(PILOTS): g = g - cyl((9 + 5 * k, pitch * .55, 1), (0, 0, 1), dia / 2, h)
+    return g - cyl((9 + 10, pitch * .55 + 5, h - .6), (0, 0, 1), .8, 2)                                        # dot marks the size Tuck uses
+
+
+if __name__ == "__main__":
+    out = ROOT / "machines/tuck/build"; out.mkdir(parents=True, exist_ok=True); m = tm(gauge()); m.export(out / "gauge.stl")
+    print(out / "gauge.stl", "watertight", m.is_watertight, "size", m.extents.round(1), f"{R.printed_mass_g(m):.1f} g")

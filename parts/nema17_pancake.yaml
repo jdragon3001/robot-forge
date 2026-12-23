@@ -1,0 +1,89 @@
+id: nema17_pancake
+name: NEMA 17 pancake stepper 17HS08-1004S, 20 mm
+category: motor
+dims_mm:
+  l: 42.3
+  w: 42.3
+  h: 20.0
+  hole_spacing: 31.0
+  pilot_d: 22.0
+  shaft_d: 5.0
+fit_critical:
+- l
+- w
+- h
+- hole_spacing
+mass_g: 140
+mass_basis: read
+electrical:
+  v_min: 8
+  v_max: 28
+  v_nom: 12
+  i_idle_a: 0
+  i_run_a: 1.0
+  i_stall_a: null
+servo: null
+holes: []
+pins: []
+price_usd: 7.99
+pack:
+  qty: 1
+  price_usd: 7.99
+link: https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-16ncm-22-6oz-in-1a-3-7v-42x42x20mm-4-wires.html
+link_checked:
+  date: '2026-12-23'
+  how: search_snippet
+alt_links:
+- https://www.amazon.com/dp/B0B93PNYCP
+sources:
+  l:
+  - url: https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-16ncm-22-6oz-in-1a-3-7v-42x42x20mm-4-wires.html
+    kind: maker
+    value: 42.0
+    seen: '2026-12-23'
+  - url: https://oyostepper.com/goods-31-Nema-17-Stepper-Motor-Bipolar-18-deg-13Ncm-184ozin-1A-35V-42x42x20mm-4-Wires.html
+    kind: shop
+    value: 42.0
+    seen: '2026-12-23'
+  - url: https://www.bondtech.se/downloads/TDS/Bondtech_13002A-classB-17HS0401L1-18B.pdf
+    kind: other_maker_drawing
+    value: 42.3
+    seen: '2026-12-23'
+  w:
+  - url: https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-16ncm-22-6oz-in-1a-3-7v-42x42x20mm-4-wires.html
+    kind: maker
+    value: 42.0
+    seen: '2026-12-23'
+  - url: https://oyostepper.com/goods-31-Nema-17-Stepper-Motor-Bipolar-18-deg-13Ncm-184ozin-1A-35V-42x42x20mm-4-Wires.html
+    kind: shop
+    value: 42.0
+    seen: '2026-12-23'
+  - url: https://www.bondtech.se/downloads/TDS/Bondtech_13002A-classB-17HS0401L1-18B.pdf
+    kind: other_maker_drawing
+    value: 42.3
+    seen: '2026-12-23'
+  h:
+  - url: https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-16ncm-22-6oz-in-1a-3-7v-42x42x20mm-4-wires.html
+    kind: maker
+    value: 20.0
+    seen: '2026-12-23'
+  - url: https://oyostepper.com/goods-31-Nema-17-Stepper-Motor-Bipolar-18-deg-13Ncm-184ozin-1A-35V-42x42x20mm-4-Wires.html
+    kind: shop
+    value: 20.0
+    seen: '2026-12-23'
+  hole_spacing:
+  - url: https://www.bondtech.se/downloads/TDS/Bondtech_13002A-classB-17HS0401L1-18B.pdf
+    kind: other_maker_drawing
+    value: 31.0
+    seen: '2026-12-23'
+  shaft_d:
+  - url: https://oyostepper.com/goods-31-Nema-17-Stepper-Motor-Bipolar-18-deg-13Ncm-184ozin-1A-35V-42x42x20mm-4-Wires.html
+    kind: shop
+    value: 5.0
+    seen: '2026-12-23'
+assumed:
+- pilot_d
+notes: 'Holding torque 0.16 N.m by the maker, 0.13 by another shop: design to 0.13. 1 A per phase is coil current, not supply current. Holes M3. The 22
+  mm pilot is the NEMA 17 custom, not read for this motor.'
+holding_nm: 0.13
+trust: one_source

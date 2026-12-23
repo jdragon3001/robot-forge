@@ -1,0 +1,143 @@
+{
+ "source": "github.com/dorianborian/sesame-robot fe4a1aa (Apache-2.0); sesame-ml for joint signs and hip limits. Read 2026-12-23.",
+ "pins": {
+  "board": "Lolin S2 Mini",
+  "servos": {
+   "R1": 1,
+   "R2": 2,
+   "L1": 4,
+   "L2": 6,
+   "R4": 8,
+   "R3": 10,
+   "L3": 13,
+   "L4": 14
+  },
+  "i2c": {
+   "SDA": 33,
+   "SCL": 35
+  },
+  "where": "sesame-firmware-main.ino:44,116"
+ },
+ "pulse": {
+  "asked_us": [
+   732,
+   2929
+  ],
+  "sent_us": [
+   732,
+   2500
+  ],
+  "period_hz": 50,
+  "where": "sesame-firmware-main.ino:829-831",
+  "note": "ESP32Servo caps max at 2500 us (MAX_PULSE_WIDTH, ESP32Servo.cpp:128, read from its master branch), so 0-180 maps to 1768 us. At the usual 2000 us per 180 degrees that is about 159 real degrees: motions are about 12 % smaller than the written angles, unless the servo has a wider range."
+ },
+ "stand_deg": {
+  "R1": 135,
+  "R2": 45,
+  "L1": 45,
+  "L2": 135,
+  "R4": 0,
+  "R3": 180,
+  "L3": 0,
+  "L4": 180
+ },
+ "rest_deg": 90,
+ "limits_deg": {
+  "R1": [
+   45,
+   180
+  ],
+  "R2": [
+   0,
+   135
+  ],
+  "L1": [
+   0,
+   135
+  ],
+  "L2": [
+   45,
+   180
+  ],
+  "feet": [
+   0,
+   180
+  ],
+  "where": "sesame-ml constants.py, which quotes Sesame Studio"
+ },
+ "used_by_firmware_poses_deg": {
+  "R1": [
+   90,
+   180
+  ],
+  "R2": [
+   0,
+   100
+  ],
+  "L1": [
+   0,
+   90
+  ],
+  "L2": [
+   90,
+   180
+  ],
+  "feet": [
+   0,
+   180
+  ],
+  "where": "counted over every setServoAngle in movement-sequences.h"
+ },
+ "timing": {
+  "frameDelay_ms": 100,
+  "motorCurrentDelay_ms": 20,
+  "where": "sesame-firmware-main.ino:123-125"
+ },
+ "cad": {
+  "pose": "stand",
+  "front": "-x of the STEP (display side)",
+  "hip_axes_mm": [
+   [
+    1.52,
+    27.78
+   ],
+   [
+    1.52,
+    -23.02
+   ],
+   [
+    49.92,
+    27.78
+   ],
+   [
+    49.92,
+    -23.02
+   ]
+  ],
+  "knee_axis_height_mm": 15.23,
+  "front_foot_fix_mm": 0.36,
+  "front_foot_note": "the front foot assemblies sit about 0.3 mm along the shaft and 0.2 mm up from the femur's horn seat, and lack a horn; both are taken from the mirrored rear pair",
+  "servo_in_cad": "SG90 solid, body 15.8 mm below the ears; a real MG90S has about 18.4"
+ },
+ "print": {
+  "material": "PLA",
+  "walls": 2,
+  "infill": "8-10 % honeycomb",
+  "where": "hardware/printing/README.md"
+ },
+ "assumed": [
+  "place and size of buck converter, protoboard and servo plug block (not in the STEP)",
+  "masses of switch 3 g, buck 3.5 g, protoboard 2.6 g, plugs 5 g, spare wire 9 g, screws",
+  "floor friction 0.8; bare PLA on a hard floor can be 0.3-0.4"
+ ],
+ "published_mass": "none found for the walking robot. sesame-ml uses 384 g and calls it an estimate. The author's flying version, with SG90s and a LiPo, is reported at 264 g (circuitdigest.com).",
+ "mass_independent": {
+  "how": "placeholder",
+  "items": {
+   "all": {
+    "g": 275,
+    "qty": 1
+   }
+  }
+ }
+}

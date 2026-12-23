@@ -1,6 +1,6 @@
 id: screw_m2x8
-name: M2x8 pan head self-tapping screw
-category: fastener
+name: M2x8 pan head self-tapping screw, Phillips
+category: screw
 dims_mm:
   d: 2.0
   length: 8
@@ -8,20 +8,58 @@ dims_mm:
   head_h: 1.6
 fit_critical:
 - d
-- length
 - head_d
-mass_g: null
+- head_h
+mass_g: 0.28
+mass_basis: calculated
 electrical: null
 servo: null
 holes: []
 pins: []
-price_usd: 0.03
-pack: null
+price_usd: 0.014
+pack:
+  qty: 60
+  price_usd: 8.25
 link: https://www.amazon.com/dp/B0FFLVGMD5
 link_checked:
-  date: '2026-12-23'
+  date: '2026-12-22'
   how: fetched
 alt_links: []
-sources: {}
-notes: FIRST DRAFT.
-trust: one_source
+sources:
+  d:
+  - url: https://www.amazon.com/dp/B0FFLVGMD5
+    kind: shop
+    value: 2.0
+    seen: '2026-12-23'
+  - url: https://www.aspenfasteners.com/m2-0-4-x-3mm-din-7985a-iso-7045-metric-machine-screws-pan-pozi-recess-type-z-steel-zinc-plated/
+    kind: shop
+    value: 2.0
+    seen: '2026-12-23'
+  length:
+  - url: https://www.amazon.com/dp/B0FFLVGMD5
+    kind: shop
+    value: 8
+    seen: '2026-12-23'
+  head_d:
+  - url: https://www.aspenfasteners.com/m2-0-4-x-3mm-din-7985a-iso-7045-metric-machine-screws-pan-pozi-recess-type-z-steel-zinc-plated/
+    kind: machine_screw
+    value: 4.0
+    seen: '2026-12-23'
+  - url: https://www.westfieldfasteners.co.uk/A2-TappingScrew-PoziPan-No.2.html
+    kind: tapping_no2
+    value: 4.2
+    seen: '2026-12-23'
+  head_h:
+  - url: https://www.aspenfasteners.com/m2-0-4-x-3mm-din-7985a-iso-7045-metric-machine-screws-pan-pozi-recess-type-z-steel-zinc-plated/
+    kind: machine_screw
+    value: 1.6
+    seen: '2026-12-23'
+  - url: https://www.westfieldfasteners.co.uk/A2-TappingScrew-PoziPan-No.2.html
+    kind: tapping_no2
+    value: 1.8
+    seen: '2026-12-23'
+assumed: []
+notes: 'From a 600-piece kit, 60 of each of 10 lengths: ONE $8.25 kit covers all three M2 lengths. Its seller gives no head size; the two sources are near
+  relatives of this screw. Coarse 0.8 mm thread, for plastic.'
+kit: m2_selftap_600
+trust: two_sources_agree

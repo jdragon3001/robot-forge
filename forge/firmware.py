@@ -1,0 +1,199 @@
+"""Machine -> firmware for its chip.  uv run python -m forge.firmware <machine> [--no-compile] [--chip esp32s3]
+
+Writes machines/<m>/build/firmware/<m>/ (sketch, config.h from the CAD, policy.h from the trained walk), compiles it with
+arduino-cli, and saves flash and RAM use in build/firmware/size.json. Hand-written sources: firmware/robot/."""
+from __future__ import annotations
+import argparse, json, math, os, re, shutil, subprocess, sys
+from pathlib import Path
+from .assembly import Machine, ROOT, load, part
+
+SRC = ROOT / "firmware" / "robot"
+CORE = "4.0.0"                                       # esp32 Arduino core the project is proven with
+LIBS = ["Adafruit SSD1306"]
+BOARDS = {  # chip -> board options, pins free for servos in order, i2c, battery pin (ADC1: ADC2 dies when Wi-Fi is on), banned pins
+    "esp32s3": dict(fqbn="esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=4M,PartitionScheme=default", servo=(4, 5, 6, 7, 8, 9, 10, 11, 12, 13), sda=2, scl=3, vbat=1,
+                    adc1=range(1, 11), bad={0: "boot button", 19: "USB", 20: "USB", 45: "sets the flash voltage at boot", 46: "boot mode", **{p: "flash" for p in range(26, 33)}}, last=48),
+    "esp32s2": dict(fqbn="esp32:esp32:lolin_s2_mini", servo=(1, 2, 4, 6, 8, 10, 13, 14), sda=33, scl=35, vbat=3, adc1=range(1, 11),   # no emulator exists for this one
+                    bad={0: "boot button", 19: "USB", 20: "USB", 45: "sets the flash voltage at boot", 46: "input only", **{p: "flash" for p in range(26, 33)}}, last=46),
+    "esp32": dict(fqbn="esp32:esp32:esp32:PartitionScheme=default", servo=(13, 14, 16, 17, 18, 19, 23, 25, 26, 27), sda=21, scl=22, vbat=34,
+                  adc1=range(32, 40), bad={0: "boot button", 1: "UART", 3: "UART", 12: "sets the flash voltage at boot", **{p: "flash" for p in range(6, 12)}, **{p: "input only" for p in range(34, 40)}}, last=39),
+}
+
+
+class PinError(ValueError): ...
+
+
+def chip_of(m: Machine):
+    """The chip on the board the design holds."""
+    if m.meta.get("chip"): return m.meta["chip"]
+    t = " ".join(str(x) for x in [*(i.part for i in m.items), *(p[0] for p in m.extra_parts), *(a for n in m.nets for a in n[:2])]).lower()
+    return "esp32s2" if re.search(r"s2[_-]?mini|esp32[_-]?s2", t) else "esp32s3"
+
+
+def pin_no(p):
+    m = re.search(r"(\d+)\s*$", str(p)); return int(m[1]) if m else None
+
+
+def assign_pins(m: Machine, chip):
+    """Pins from the design; a machine without any gets the board's defaults. Refuses pins that cannot work."""
+    b = BOARDS[chip]; notes = []
+    have = [pin_no(j.pin) for j in m.joints]
+    if all(p is None for p in have): have = list(b["servo"][:len(have)]); notes.append("servo pins: board defaults (the design names none)")
+    if None in have or len(have) != len(m.joints): raise PinError(f"joints without a pin: {[j.name for j, p in zip(m.joints, have) if p is None] or 'too many joints'}")
+    low = {str(k).lower(): pin_no(v) for k, v in m.pins.items()}
+    def find(*names):
+        for k, v in low.items():
+            if v is not None and any(n in re.split(r"[^a-z0-9]+", k) for n in names): return v
+    sda, scl, vb = find("sda"), find("scl"), find("vbat", "battery", "vsense", "batt")
+    if sda is None: sda = b["sda"]; notes.append("sda: board default")
+    if scl is None: scl = b["scl"]; notes.append("scl: board default")
+    if vb is None: notes.append("battery is not watched: the design has no 'vbat' pin")
+    used = {}
+    for name, p in [*((j.name, p) for j, p in zip(m.joints, have)), ("sda", sda), ("scl", scl), ("vbat", vb)]:
+        if p is None: continue
+        if p in used: raise PinError(f"GPIO{p} is used by both {used[p]} and {name}")
+        if p > b["last"] or (p in b["bad"] and not (name == "vbat" and b["bad"][p] == "input only")): raise PinError(f"{name} on GPIO{p}: {b['bad'].get(p, 'no such pin')}")
+        used[p] = name
+    if vb is not None and vb not in b["adc1"]: raise PinError(f"vbat on GPIO{vb}: only ADC1 pins work while Wi-Fi is on")
+    return dict(servo=have, sda=sda, scl=scl, vbat=-1 if vb is None else vb, notes=notes)
+
+
+def imu_matrix(axes="+x+y+z"):
+    """'-y+x+z' : body x is the chip's -y, body y the chip's +x, body z the chip's +z. Must be a rotation, not a mirror."""
+    t = re.findall(r"([+-])([xyz])", axes); R = [[(1 if s == "+" else -1) * (a == c) for c in "xyz"] for s, a in t]
+    det = sum(R[0][i] * (R[1][(i + 1) % 3] * R[2][(i + 2) % 3] - R[1][(i + 2) % 3] * R[2][(i + 1) % 3]) for i in range(3)) if len(R) == 3 else 0
+    if det != 1: raise ValueError(f"imu_axes {axes!r} is not a rotation")
+    return R
+
+
+def servo_range(m, j):
+    """(us at 0 deg, us at full travel, travel deg)."""
+    s = part(j.part).get("servo") or {}; us = m.meta.get("pulse_us") or s.get("pulse_us") or (500, 2500)
+    return float(us[0]), float(us[1]), float(s.get("travel_deg", 180))
+
+
+def pulse_to_q(m, j, us):
+    """What a real servo does with a pulse, by the CAD: the check's own reading, independent of the firmware."""
+    a, b, tr = servo_range(m, j); return math.radians(((us - a) / (b - a) * tr - j.centre_deg) * j.sign)
+
+
+def config_h(m: Machine, chip, walk=None):
+    """walk: dict(joints, v_ref, half_track) of the policy, or None."""
+    P = assign_pins(m, chip); f = lambda v: f"{float(v):.7g}" + ("" if any(c in f"{float(v):.7g}" for c in ".en") else ".") + "f"
+    names = [j.name for j in m.joints]; rows = []
+    for j, p in zip(m.joints, P["servo"]):
+        a, b, tr = servo_range(m, j)
+        for q in (j.lo, j.hi):
+            d = j.centre_deg + j.sign * math.degrees(q)
+            if not -.5 <= d <= tr + .5: raise ValueError(f"{j.name}: {math.degrees(q):.0f} deg needs servo angle {d:.0f}, outside 0..{tr:.0f}: change centre_deg")
+        rows.append(f'  {{"{j.name}", {p}, {f(j.sign)}, {f(j.centre_deg)}, {f(j.lo)}, {f(j.hi)}, {f(a)}, {f(b)}, {f(tr)}}},')
+    poses = {"stand": m.stand, "zero": {}, **m.poses}
+    for n, p in poses.items():
+        if set(p) - set(names): raise ValueError(f"pose {n}: unknown joints {set(p) - set(names)}")
+        for j in m.joints:
+            if not j.lo - 1e-3 <= p.get(j.name, 0) <= j.hi + 1e-3: raise ValueError(f"pose {n}: {j.name} is outside its limits")
+    pn = list(poses); sit = next((pn.index(k) for k in ("sit", "tuck", "crouch", "rest", "lie") if k in pn), 0)
+    low = float(m.supply.get("v_batt_low") or m.supply.get("cells", 2) * 3.3); esc = lambda s: re.sub(r"[^A-Za-z0-9 _-]", "", s)[:20] or "robot"
+    s = f"""// Generated by forge/firmware.py from machines/{m.name}. Do not edit: change the design and generate again.
+#pragma once
+#include <stdint.h>
+#define ROBOT_NAME "{esc(m.title.split(',')[0])}"
+#define NJ {len(names)}
+struct JointCfg {{ const char *name; int8_t pin; float sign, centre, lo, hi, us0, us1, travel; }};   // centre: servo degrees at the design pose
+static const JointCfg JOINT[NJ] = {{
+{chr(10).join(rows)}
+}};
+#define PIN_SDA {P['sda']}
+#define PIN_SCL {P['scl']}
+#define PIN_VBAT {P['vbat']}
+#define OLED_ADDR {m.meta.get('oled_addr', '0x3C')}
+#define OLED_ROT {int(m.meta.get('oled_rot', 0))}
+static const float VBAT_DIV = {f(m.meta.get('vbat_div', 3.0))}, VBAT_LOW = {f(low)}, VBAT_BACK = 0.5f, TRIM_MAX = 20.f;
+static const float IMU_R[3][3] = {{{', '.join('{' + ', '.join(f(v) for v in r) + '}' for r in imu_matrix(m.meta.get('imu_axes', '+x+y+z')))}}};   // body axes from chip axes
+#define N_POSES {len(pn)}
+#define POSE_STAND 0
+#define POSE_SIT {sit}
+static const char *const POSE_NAME[N_POSES] = {{{', '.join(f'"{re.sub("[^A-Za-z0-9_]", "_", n)}"' for n in pn)}}};
+static const float POSE[N_POSES][NJ] = {{
+{chr(10).join('  {' + ', '.join(f(p.get(n, 0)) for n in names) + '},' for p in poses.values())}
+}};
+"""
+    if walk:
+        if set(walk["joints"]) - set(names): raise ValueError(f"the walk was trained for other joints: {walk['joints']}")
+        s += f"""#define HAS_WALK 1
+#include "policy.h"
+static const int WALK_MAP[WALK_J] = {{{', '.join(str(names.index(n)) for n in walk['joints'])}}};
+static const float VX_MAX = {f(walk['v_ref'])}, WZ_MAX = {f(min(1.0, walk['v_ref'] / walk['half_track']))};
+"""
+    else: s += "#define HAS_WALK 0\nstatic const float VX_MAX = 0, WZ_MAX = 0;\n"
+    return s, P
+
+
+def generate(m: Machine, out: Path, chip="esp32s3", ctrl=None):
+    """Write the sketch folder out/<name>/. ctrl: forge.train.Controller, or None for a machine that only poses."""
+    d = Path(out) / m.name; d.mkdir(parents=True, exist_ok=True); walk = None
+    if ctrl is not None:
+        from . import train
+        mj, base = train._walk_model(ctrl.xml, ctrl.meta)
+        walk = dict(joints=ctrl.meta["joints"], v_ref=ctrl.v_ref, half_track=train._find_legs(mj, ctrl.meta, base)["half_track"])
+    cfg, pins = config_h(m, chip, walk); keep = {f"{m.name}.ino", "config.h"}
+    def put(name, text):                             # unchanged files keep their date, so the compiler skips them
+        keep.add(name); p = d / name
+        if not p.exists() or p.read_text() != text: p.write_text(text)
+    for f in SRC.iterdir(): put(f"{m.name}.ino" if f.name == "robot.ino" else f.name, f.read_text())
+    put("config.h", cfg)
+    if walk: t = Path(out) / "policy.tmp"; train.export_c(ctrl, t); put("policy.h", t.read_text()); t.unlink()
+    for f in d.iterdir():
+        if f.name not in keep: f.unlink()
+    return d, pins
+
+
+def _cli(*a, **k):
+    env = dict(os.environ, ARDUINO_DIRECTORIES_USER=str(ROOT / "firmware" / ".arduino"))
+    return subprocess.run(["arduino-cli", *a], env=env, capture_output=True, text=True, **k)
+
+
+def compile(sketch: Path, chip="esp32s3", jobs=4):
+    """Returns dict(bin=merged flash image, flash, flash_max, ram, ram_max)."""
+    if not shutil.which("arduino-cli"): sys.exit("arduino-cli is missing: brew install arduino-cli")
+    have = _cli("lib", "list", "--format", "json").stdout
+    for l in LIBS:
+        if f'"{l}"' not in have:
+            r = _cli("lib", "install", l)
+            if r.returncode: sys.exit(r.stderr)
+    out = sketch.parent / f"bin-{chip}"
+    r = _cli("compile", "--fqbn", BOARDS[chip]["fqbn"], "--jobs", str(jobs), "--warnings", "default", "--build-path", str(sketch.parent / f"obj-{chip}"), "--output-dir", str(out), str(sketch))
+    log = r.stdout + r.stderr; (sketch.parent / "compile.log").write_text(log)
+    if r.returncode: raise RuntimeError("the firmware does not compile:\n" + "\n".join(l for l in log.splitlines() if "error" in l.lower())[:3000])
+    fl, ram = re.search(r"uses (\d+) bytes.*?Maximum is (\d+)", log), re.search(r"variables use (\d+) bytes.*?Maximum is (\d+)", log)
+    return dict(bin=str(next(out.glob("*.merged.bin"))), flash=int(fl[1]), flash_max=int(fl[2]), ram=int(ram[1]), ram_max=int(ram[2]),
+                warnings=sum(str(sketch) in l and "warning:" in l for l in log.splitlines()))
+
+
+def bench():
+    """firmware/bench.py, by path: forge/train.py puts forge/ on sys.path, where `import firmware` would find this file."""
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("bench_machine", ROOT / "firmware" / "bench.py"); mod = importlib.util.module_from_spec(sp); sp.loader.exec_module(mod); return mod.build()
+
+
+def controller(m: Machine):
+    p = ROOT / "machines" / m.name / "build" / "policy.json"
+    if not p.exists(): return None
+    from . import train
+    return train.Controller.load(p)
+
+
+def main():
+    a = argparse.ArgumentParser(); a.add_argument("machine"); a.add_argument("--chip", default=None, choices=BOARDS); a.add_argument("--no-compile", action="store_true"); o = a.parse_args()
+    if o.machine == "bench":
+        m = bench(); out = ROOT / ".tmp" / "firmware" / "bench"
+    else: m = load(o.machine); out = ROOT / "machines" / m.name / "build" / "firmware"
+    chip = o.chip or chip_of(m); c = controller(m)
+    d, pins = generate(m, out, chip, c); print(d); [print(" note:", n) for n in pins["notes"]]
+    if c is None: print(" note: no build/policy.json yet, so this build poses but does not walk")
+    if o.no_compile: return
+    s = compile(d, chip); s.update(chip=chip, core=CORE, walks=c is not None); (out / "size.json").write_text(json.dumps(s, indent=1))
+    print(f"{chip}: flash {s['flash'] / 1024:.0f} of {s['flash_max'] / 1024:.0f} KB ({100 * s['flash'] / s['flash_max']:.0f}%), RAM {s['ram'] / 1024:.0f} of {s['ram_max'] / 1024:.0f} KB, {s['warnings']} warnings in our code\n{s['bin']}")
+
+
+if __name__ == "__main__": main()

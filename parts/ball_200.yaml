@@ -1,0 +1,25 @@
+id: ball_200
+name: 200 mm ball, stiff and grippy
+category: misc
+dims_mm:
+  d: 200.0
+fit_critical: []
+mass_g: null
+mass_basis: null
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: null
+pack: null
+link: null
+link_checked: null
+alt_links: []
+sources: {}
+assumed:
+- d
+notes: 'NOT SOURCED. Found: solid 200 mm crystal balls ($120, too heavy), acrylic lamp globes (a 100 mm hole in them), a 2-pack of 7.87 in clear fillable
+  balls at Walmart ($26.99, a seam, page blocked to us). A known ballbot used a 20 cm, 3.6 kg bowling ball sprayed with rubber (IEEE Spectrum, 2010). Suggested:
+  print or buy two halves, sand the seam, rubber spray. Design for 190-220 mm.'
+no_buy_reason: no shop page for a true 200 mm rolling ball could be opened
+trust: one_source

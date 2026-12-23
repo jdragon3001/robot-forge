@@ -1,0 +1,61 @@
+id: uln2003
+name: ULN2003 driver board for the 28BYJ-48
+category: driver
+dims_mm:
+  l: 35.0
+  w: 32.0
+  h: 10.0
+fit_critical:
+- l
+- w
+mass_g: 8
+mass_basis: estimate
+electrical:
+  v_min: 5
+  v_max: 12
+  v_nom: 5
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+servo: null
+holes: []
+pins: []
+price_usd: 0.0
+pack: null
+link: https://www.amazon.com/dp/B0BXKL5T9Q
+link_checked:
+  date: '2026-12-23'
+  how: search_snippet
+alt_links: []
+sources:
+  l:
+  - url: https://RobotShop.com/products/5v-dc-stepper-motor-uln2003-driver-board
+    kind: shop
+    value: 35.0
+    seen: '2026-12-23'
+  - url: https://robocraze.com/products/uln2003-stepper-motor-driver-module
+    kind: shop
+    value: 35.0
+    seen: '2026-12-23'
+  w:
+  - url: https://RobotShop.com/products/5v-dc-stepper-motor-uln2003-driver-board
+    kind: shop
+    value: 32.0
+    seen: '2026-12-23'
+  - url: https://robocraze.com/products/uln2003-stepper-motor-driver-module
+    kind: shop
+    value: 32.0
+    seen: '2026-12-23'
+  - url: https://www.elegoo.com/products/elegoo-5-sets-28byj-48-uln2003-5v-stepper-motor-uln2003-driver-board-compatible-with-arduino
+    kind: shop
+    value: 30.0
+    seen: '2026-12-23'
+  h:
+  - url: https://RobotShop.com/products/5v-dc-stepper-motor-uln2003-driver-board
+    kind: shop
+    value: 10.0
+    seen: '2026-12-23'
+assumed: []
+notes: 'Comes with the motor, one each. Its current is the motor''s. Hole spacing has no source: use edge clips with 1.5 mm of play.'
+included_with: stepper_28byj48
+trust: conflict

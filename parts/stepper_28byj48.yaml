@@ -1,0 +1,88 @@
+id: stepper_28byj48
+name: 28BYJ-48 5 V geared stepper (with ULN2003 board)
+category: motor
+dims_mm:
+  d: 28.0
+  h: 19.0
+  hole_spacing: 35.0
+  shaft_d: 5.0
+  shaft_l: 8.0
+  shaft_offset: 8.0
+fit_critical:
+- d
+- h
+- hole_spacing
+- shaft_d
+mass_g: 35
+mass_basis: read
+electrical:
+  v_min: 4.5
+  v_max: 5.5
+  v_nom: 5.0
+  i_idle_a: 0
+  i_run_a: 0.2
+  i_stall_a: 0.2
+servo: null
+holes: []
+pins: []
+price_usd: 4.0
+pack:
+  qty: 2
+  price_usd: 7.99
+link: https://www.amazon.com/dp/B0BXKL5T9Q
+link_checked:
+  date: '2026-12-23'
+  how: search_snippet
+alt_links:
+- https://www.amazon.com/dp/B01CP18J4A
+sources:
+  d:
+  - url: https://botland.com.pl/en/stepper-motors/12807-stepper-motor-28byj-48-5v-01a-003nm-with-uln2003-controller.html
+    kind: shop
+    value: 28.0
+    seen: '2026-12-23'
+  - url: https://spark-e-shop.com/?p=28852
+    kind: shop
+    value: 28.0
+    seen: '2026-12-23'
+  h:
+  - url: https://botland.com.pl/en/stepper-motors/12807-stepper-motor-28byj-48-5v-01a-003nm-with-uln2003-controller.html
+    kind: shop
+    value: 19.0
+    seen: '2026-12-23'
+  - url: https://spark-e-shop.com/?p=28852
+    kind: shop
+    value: 19.0
+    seen: '2026-12-23'
+  hole_spacing:
+  - url: https://botland.com.pl/en/stepper-motors/12807-stepper-motor-28byj-48-5v-01a-003nm-with-uln2003-controller.html
+    kind: shop
+    value: 35.0
+    seen: '2026-12-23'
+  - url: https://spark-e-shop.com/?p=28852
+    kind: shop
+    value: 35.0
+    seen: '2026-12-23'
+  - url: https://reach.dog/shop/vorpal-robotics-store/products/small-stepper-motor-28byj-48-with-driver-module-uln2003
+    kind: shop
+    value: 32.0
+    seen: '2026-12-23'
+  shaft_d:
+  - url: https://botland.com.pl/en/stepper-motors/12807-stepper-motor-28byj-48-5v-01a-003nm-with-uln2003-controller.html
+    kind: shop
+    value: 5.0
+    seen: '2026-12-23'
+  - url: https://reach.dog/shop/vorpal-robotics-store/products/small-stepper-motor-28byj-48-with-driver-module-uln2003
+    kind: shop
+    value: 5.0
+    seen: '2026-12-23'
+  shaft_l:
+  - url: https://reach.dog/shop/vorpal-robotics-store/products/small-stepper-motor-28byj-48-with-driver-module-uln2003
+    kind: shop
+    value: 8.0
+    seen: '2026-12-23'
+assumed:
+- shaft_offset
+notes: '100 mA a coil, two coils on: 0.2 A. 0.03 N.m by one shop. One seller says 32 mm between holes; slot them. The 8 mm shaft offset has no source: slot
+  or gauge it. Gear play is large: always approach from one side.'
+trust: conflict

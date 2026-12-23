@@ -24,6 +24,7 @@ KGCM = 0.0980665      # N m per kgf cm
 DEG = pi / 180.0
 T_REF = 25.0          # C, where R is stated
 ALPHA_CU = 0.0039     # copper resistance rise per K
+CONTACT = 1e-4        # rad, teeth this close count as touching; without it contact chatters and the horn ratchets
 
 
 @dataclass(frozen=True)
@@ -138,7 +139,8 @@ class ServoBank:
             setattr(self, f, col(lambda p: getattr(p, f)))
         self.idle = col(lambda p: p.idle_current)
         self.idle_sum = float(self.idle.sum())
-        self.half_play = np.maximum(col(lambda p: p.backlash) / 2, 1e-6)
+        self.half_play = np.maximum(col(lambda p: p.backlash) / 2, 3 * CONTACT)
+        self.touch_at = self.half_play - CONTACT
         self.v_start = self.R0 * self.friction / self.k  # volts to overcome friction
         self.frame_steps = max(1, round(1 / (ps[0].frame_hz * dt)))
         if any(p.frame_hz != ps[0].frame_hz for p in ps):
@@ -205,7 +207,7 @@ class ServoBank:
         h = self.half_play
         play = self.play + (free / self.k - qd) * self.dt
         self.play = play = np.minimum(np.maximum(play, -h), h)
-        side = np.trunc(play / h)                # +1 / -1 touching, 0 in the gap
+        side = np.trunc(play / self.touch_at)    # +1 / -1 touching, 0 in the gap
 
         # 6. A flank only pushes. It can push with anything from lo to hi: motor torque
         #    minus friction when lifting, plus friction when being driven back.

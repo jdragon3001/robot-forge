@@ -18,12 +18,13 @@ dims_mm:
   total_h: 32.5
   horn_hub_d: 7.0
   horn_hub_h: 4.6
-  horn_arm_t: 1.5
+  horn_arm_t: 1.6
   horn_arm_w_root: 5.8
   horn_arm_w_tip: 4.0
   horn_arm_r_single: 17.0
   horn_arm_r_double: 16.0
   horn_engage: 2.8
+  horn_hub_rise: 1.0
 fit_critical:
 - body_l
 - body_w
@@ -31,15 +32,18 @@ fit_critical:
 - ear_l
 - hole_spacing
 - shaft_from_end
+- horn_hub_d
+- horn_arm_t
 - horn_arm_r_double
 mass_g: 13.4
+mass_basis: read
 electrical:
   v_min: 4.8
   v_max: 6.0
   v_nom: 5.0
   i_idle_a: 0.01
   i_run_a: 0.25
-  i_stall_a: 0.7
+  i_stall_a: 0.77
 servo:
   stall_nm:
     '4.8': 0.177
@@ -48,7 +52,7 @@ servo:
     '4.8': 0.1
     '6.0': 0.08
   travel_deg: 180
-  spline: 20T or 21T, varies
+  spline: 20T or 21T, varies by maker
 holes: []
 pins: []
 price_usd: 2.9
@@ -59,25 +63,251 @@ link: https://www.amazon.com/dp/B0BWJ26PX2
 link_checked:
   date: '2026-12-23'
   how: search_snippet
-alt_links: []
+alt_links:
+- https://www.amazon.com/dp/B0F6V73TV8
+- https://www.amazon.com/dp/B09V5BR7J5
 sources:
   body_l:
   - url: https://towerpro.com.tw/product/mg90s-3/
     kind: maker
-    value: '22.8'
+    value: 22.8
     seen: '2026-12-23'
   - url: https://github.com/kartchnb/openscad-servo-library/blob/main/servos/mg90s_clone.scad
     kind: caliper
-    value: '22.92'
+    value: 22.92
+    seen: '2026-12-23'
+  - url: https://github.com/christophevg/3d-servo-model/blob/main/model.scad
+    kind: caliper
+    value: 23.9
+    seen: '2026-12-23'
+  body_w:
+  - url: https://towerpro.com.tw/product/mg90s-3/
+    kind: maker
+    value: 12.4
+    seen: '2026-12-23'
+  - url: https://github.com/kartchnb/openscad-servo-library/blob/main/servos/mg90s_clone.scad
+    kind: caliper
+    value: 12.38
+    seen: '2026-12-23'
+  - url: https://github.com/League-Robotics/cad-cam-models/blob/main/gripper/lib/servo_frame.scad
+    kind: caliper
+    value: 12.35
+    seen: '2026-12-23'
+  - url: https://github.com/christophevg/3d-servo-model/blob/main/model.scad
+    kind: caliper
+    value: 12.7
     seen: '2026-12-23'
   below_ears:
   - url: https://towerpro.com.tw/product/mg90s-3/
     kind: maker
-    value: '18.5'
+    value: 18.5
     seen: '2026-12-23'
   - url: https://github.com/kartchnb/openscad-servo-library/blob/main/servos/mg90s_clone.scad
     kind: caliper
-    value: '18.31'
+    value: 18.31
     seen: '2026-12-23'
-notes: FIRST DRAFT, keys are final. Horn sizes provisional.
+  - url: https://github.com/christophevg/3d-servo-model/blob/main/model.scad
+    kind: caliper
+    value: 18.3
+    seen: '2026-12-23'
+  - url: https://github.com/League-Robotics/cad-cam-models/blob/main/gripper/lib/servo_frame.scad
+    kind: caliper
+    value: 18.0
+    seen: '2026-12-23'
+  - url: https://github.com/fanff/coco/blob/main/3dmodels/mg90s.scad
+    kind: cad_model
+    value: 16.0
+    seen: '2026-12-23'
+  - url: https://github.com/MarcoZorn/parallax-arm/blob/main/cad/params.scad
+    kind: cad_model
+    value: 15.9
+    seen: '2026-12-23'
+  ear_t:
+  - url: https://github.com/kartchnb/openscad-servo-library/blob/main/servos/mg90s_clone.scad
+    kind: caliper
+    value: 2.53
+    seen: '2026-12-23'
+  - url: https://github.com/abhipraja2019-droid/chotu-v2/blob/main/chotu.scad
+    kind: cad_model
+    value: 2.5
+    seen: '2026-12-23'
+  - url: https://github.com/christophevg/3d-servo-model/blob/main/model.scad
+    kind: caliper
+    value: 2.8
+    seen: '2026-12-23'
+  ear_l:
+  - url: https://towerpro.com.tw/product/mg90s-3/
+    kind: maker
+    value: 32.1
+    seen: '2026-12-23'
+  - url: https://github.com/kartchnb/openscad-servo-library/blob/main/servos/mg90s_clone.scad
+    kind: caliper
+    value: 32.38
+    seen: '2026-12-23'
+  - url: https://github.com/christophevg/3d-servo-model/blob/main/model.scad
+    kind: caliper
+    value: 32.6
+    seen: '2026-12-23'
+  total_h:
+  - url: https://towerpro.com.tw/product/mg90s-3/
+    kind: maker
+    value: 32.5
+    seen: '2026-12-23'
+  - url: https://github.com/kartchnb/openscad-servo-library/blob/main/servos/mg90s_clone.scad
+    kind: caliper
+    value: 32.46
+    seen: '2026-12-23'
+  - url: https://github.com/christophevg/3d-servo-model/blob/main/model.scad
+    kind: caliper
+    value: 32.7
+    seen: '2026-12-23'
+  turret_h:
+  - url: https://github.com/christophevg/3d-servo-model/blob/main/model.scad
+    kind: caliper
+    value: 5.96
+    seen: '2026-12-23'
+  hole_spacing:
+  - url: https://github.com/League-Robotics/cad-cam-models/blob/main/gripper/lib/servo_frame.scad
+    kind: caliper
+    value: 27.75
+    seen: '2026-12-23'
+  - url: https://github.com/abhipraja2019-droid/chotu-v2/blob/main/chotu.scad
+    kind: cad_model
+    value: 27.8
+    seen: '2026-12-23'
+  - url: https://github.com/fanff/coco/blob/main/3dmodels/mg90s.scad
+    kind: cad_model
+    value: 27.8
+    seen: '2026-12-23'
+  - url: https://github.com/kartchnb/openscad-servo-library/blob/main/servos/mg90s_clone.scad
+    kind: caliper
+    value: 28.32
+    seen: '2026-12-23'
+  hole_d:
+  - url: https://github.com/kartchnb/openscad-servo-library/blob/main/servos/mg90s_clone.scad
+    kind: caliper
+    value: 2.2
+    seen: '2026-12-23'
+  - url: https://github.com/League-Robotics/cad-cam-models/blob/main/gripper/lib/servo_frame.scad
+    kind: caliper
+    value: 2.25
+    seen: '2026-12-23'
+  shaft_from_end:
+  - url: https://github.com/kartchnb/openscad-servo-library/blob/main/servos/mg90s_clone.scad
+    kind: caliper
+    value: 6.19
+    seen: '2026-12-23'
+  - url: https://github.com/abhipraja2019-droid/chotu-v2/blob/main/chotu.scad
+    kind: cad_model
+    value: 6.1
+    seen: '2026-12-23'
+  - url: https://github.com/fanff/coco/blob/main/3dmodels/mg90s.scad
+    kind: cad_model
+    value: 6.0
+    seen: '2026-12-23'
+  spline_d:
+  - url: https://github.com/kartchnb/openscad-servo-library/blob/main/servos/mg90s_clone.scad
+    kind: caliper
+    value: 4.7
+    seen: '2026-12-23'
+  - url: https://github.com/christophevg/3d-servo-model/blob/main/model.scad
+    kind: caliper
+    value: 4.8
+    seen: '2026-12-23'
+  spline_h:
+  - url: https://github.com/kartchnb/openscad-servo-library/blob/main/servos/mg90s_clone.scad
+    kind: caliper
+    value: 4.0
+    seen: '2026-12-23'
+  - url: https://github.com/fanff/coco/blob/main/3dmodels/mg90s.scad
+    kind: cad_model
+    value: 3.2
+    seen: '2026-12-23'
+  horn_hub_d:
+  - url: https://github.com/hyt658/iot-tank-battle/blob/main/tank_body.scad
+    kind: caliper
+    value: 6.7
+    seen: '2026-12-23'
+  - url: https://github.com/MarcoZorn/parallax-arm/blob/main/cad/params.scad
+    kind: cad_model
+    value: 7.2
+    seen: '2026-12-23'
+  - url: https://github.com/bsalsa2/varn/blob/main/hardware/pantilt.scad
+    kind: cad_model
+    value: 7.4
+    seen: '2026-12-23'
+  horn_hub_h:
+  - url: https://github.com/hyt658/iot-tank-battle/blob/main/tank_body.scad
+    kind: caliper
+    value: 4.6
+    seen: '2026-12-23'
+  horn_hub_rise:
+  - url: https://github.com/hyt658/iot-tank-battle/blob/main/tank_body.scad
+    kind: caliper
+    value: 1.0
+    seen: '2026-12-23'
+  horn_arm_t:
+  - url: https://github.com/hyt658/iot-tank-battle/blob/main/tank_body.scad
+    kind: caliper
+    value: 2.0
+    seen: '2026-12-23'
+  - url: https://github.com/bsalsa2/varn/blob/main/hardware/pantilt.scad
+    kind: cad_model
+    value: 1.6
+    seen: '2026-12-23'
+  - url: https://github.com/MarcoZorn/parallax-arm/blob/main/cad/params.scad
+    kind: cad_model
+    value: 1.5
+    seen: '2026-12-23'
+  horn_arm_w_root:
+  - url: https://github.com/hyt658/iot-tank-battle/blob/main/tank_body.scad
+    kind: caliper
+    value: 4.8
+    seen: '2026-12-23'
+  horn_arm_w_tip:
+  - url: https://github.com/hyt658/iot-tank-battle/blob/main/tank_body.scad
+    kind: caliper
+    value: 3.8
+    seen: '2026-12-23'
+  - url: https://github.com/MarcoZorn/parallax-arm/blob/main/cad/params.scad
+    kind: cad_model
+    value: 4.0
+    seen: '2026-12-23'
+  - url: https://github.com/bsalsa2/varn/blob/main/hardware/pantilt.scad
+    kind: cad_model
+    value: 4.2
+    seen: '2026-12-23'
+  horn_arm_r_double:
+  - url: https://github.com/hyt658/iot-tank-battle/blob/main/tank_body.scad
+    kind: caliper
+    value: 15.6
+    seen: '2026-12-23'
+  - url: https://github.com/bsalsa2/varn/blob/main/hardware/pantilt.scad
+    kind: cad_model
+    value: 16.0
+    seen: '2026-12-23'
+  - url: https://github.com/MarcoZorn/parallax-arm/blob/main/cad/params.scad
+    kind: cad_model
+    value: 16.75
+    seen: '2026-12-23'
+  i_stall_a:
+  - url: https://www.tinytronics.nl/product_files/000263_Data_Sheet_of_MG90S_Analog_Servo_Motor.pdf
+    kind: datasheet
+    value: 0.75 at 4.8 V, 0.86 at 6.0 V, each +-10%
+    seen: '2026-12-23'
+  - url: https://protosupplies.com/product/servo-motor-micro-mg90s/
+    kind: shop_measured
+    value: 0.70 at 5 V
+    seen: '2026-12-23'
+assumed:
+- case_above_ears
+- turret_d
+- horn_arm_r_single
+- horn_engage
+notes: 'TWO VARIANTS are sold under this name: ears 18.0-18.5 mm above the case bottom (Tower Pro and three calipered sets) or 15.9-16.3 mm (SG90-style).
+  Leave the pocket open below, never rest the case bottom. Slot the ear holes: 27.75 to 28.32 measured. HORNS differ per batch (hub 6.7-7.4, arm 1.5-2.0,
+  tip radius 15.6-16.75): use a gauge print or a recess clamped by the centre screw plus two small screws. One calipered horn has its hub standing 1.0 mm
+  above the arms (horn_hub_rise); horn_dims draws arms flush with the top. horn_arm_r_single is unsourced; others assume 15.5-16. Bag: usually 3 horns,
+  1 centre screw, 2 ear screws. Centre screw thread unproven, M2.5 most cited, M2 also: use the one in the bag. Stall 0.77 A at 5 V is interpolated from
+  the data sheet; add 10% for a bad unit.'
 trust: conflict

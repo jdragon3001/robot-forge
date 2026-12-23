@@ -1,0 +1,152 @@
+"""Pictures for the printed guide: one per assembly step, the exploded view, the labelled parts sheet.
+uv run python -m film.stills <machine> [--steps 1,2]   -> machines/<m>/build/guide/{step_<n>,exploded,flatlay}.png"""
+from __future__ import annotations
+import argparse, collections, re, sys
+from pathlib import Path
+import numpy as np
+import yaml
+from PIL import Image, ImageDraw, ImageFont
+from scipy.ndimage import binary_dilation
+from . import shots, words
+from .make import blender
+from .rig import MM, ROOT, Rot, basis, cam_path, fit, project, rot, trans, unit
+
+INK = (28, 30, 34)
+SIZE = (1600, 1200)
+font = lambda s, b=True: ImageFont.truetype(str(words.FONT / ("Geist-Bold.ttf" if b else "Geist-Regular.ttf")), s)
+pretty = lambda s: re.sub(r"\s+", " ", s.replace("_", " ")).strip()
+
+
+def name_of(rig, k):
+    i = rig.items[k]
+    if i["kind"] == "screw": return f"{i['size_code']} screw"
+    if i.get("part") and (p := ROOT / "parts" / f"{i['part']}.yaml").exists():
+        n = yaml.safe_load(p.read_text()).get("name") or i["part"]; n = re.split(r"[,(;]", n)[0].strip(); return n if len(n) < 34 else pretty(i["part"])
+    return pretty(i["name"])
+
+
+class Sheet:
+    def __init__(self, name):
+        self.film = shots.Film(name); self.rig = self.film.rig; self.jobs, self.data, self.draw = [], {}, {}
+        a = words.accent(self.rig.d); self.acc = tuple(int(c * 0.82) for c in a)
+
+    def still(self, name, M, state, cam, res=SIZE, tool=None, draw=None):
+        C = cam_path([(0, cam)], 1); self.data |= {f"{name}.items": shots.pack(M[None]), f"{name}.cam": C, f"{name}.state": np.asarray(state)}
+        if tool is not None: self.data[f"{name}.tool"] = tool
+        self.jobs.append(dict(name=name, F=1, res=list(res))); self.draw[name] = (C[0], res, draw)
+
+    # ---- one assembly step
+    def step(self, s):
+        r = self.rig; n = s["n"]; M0 = r.pose(s.get("q") or {}); joining = {nm for nm, sb in r.subs.items() if sb["step"] == n}; bench = {r.sub[k] for k in range(r.n) if r.step[k] == n and r.sub[k]}
+        new = [k for k in range(r.n) if r.step[k] == n]; moved = [k for k in range(r.n) if r.sub[k] in joining and r.step[k] < n]; built = [k for k in range(r.n) if r.step[k] <= n and (r.join[k] <= n or r.sub[k] in bench)]      # the rest still lies on the bench
+        if not new and not moved: return
+        state = np.array([0 if k not in built else 2 if k in new or k in moved else 1 for k in range(r.n)]); off = np.zeros((r.n, 3)); paths = {}
+        for k in sorted(new, key=lambda k: bool(r.screw[k])):
+            i = r.items[k]; Rm = M0[k][:3, :3]; pts = [Rm @ (np.asarray(p, float) * MM) for p in i["insert"]][::-1]; pts = np.array([np.zeros(3), *[p for p in pts if np.linalg.norm(p) > 1e-6]]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+            if L[-1] == 0: continue
+            d = unit(pts[1]); ext = np.ptp(r.pts[k] @ Rm.T @ d); base = np.zeros(3)
+            if r.screw[k]: j = r.idx.get((i.get("joins") or [None])[0]); base = off[j] if j in new else base; want = ext * 1.5 + 0.007
+            else: want = min(max(ext * 0.7 + 0.010, 0.016), 0.75 * r.R) if r.step[k] > min(r.step) else 0.0
+            want = min(want, L[-1]); q = [np.array([np.interp(x, L, pts[:, a]) for a in range(3)]) for x in np.linspace(0, want, 24)]; off[k] = q[-1] + base; paths[k] = (np.array(q), base)
+        self.block = {}
+        for nm in joining:                     # a finished piece goes on as one block
+            ks = [k for k in moved if r.sub[k] == nm]
+            if not ks: continue
+            v = M0[ks[0]][:3, :3] @ (np.asarray(r.subs[nm]["insert"][0], float) * MM); d = unit(v); q = r.world(M0, ks) @ d; v = d * min(np.linalg.norm(v), max(0.5 * np.ptp(q), 0.02)); c = r.world(M0, ks); c = (c.min(0) + c.max(0)) / 2; self.block[nm] = (c, v, np.ptp(q))
+            for k in ks: off[k] = v
+        M = np.array([trans(off[k]) @ M0[k] for k in range(r.n)]); v = np.asarray(s.get("view") or (1, -1, 0.7), float); az, el = np.degrees(np.arctan2(v[1], v[0])), np.degrees(np.arctan2(v[2], np.hypot(v[0], v[1]))); el = float(np.clip(el, -75, 80))
+        P = np.vstack([r.world(M, new + moved), r.world(M0, new + moved)]); box = (-0.86, 0.86, -0.84, 0.84); cam = fit(P, az, el, 110, box, SIZE); whole = fit(np.vstack([r.world(M0, built), P]), az, el, 110, box, SIZE)
+        if cam["dist"] < 0.62 * whole["dist"]: f = 0.62 * whole["dist"]; w = 0.45; cam = {**cam, "dist": f, "target": np.asarray(cam["target"]) * (1 - w) + np.asarray(whole["target"]) * w}
+        tool = tl = None; back = basis(az, el)[2]; sc = [k for k in new if r.screw[k]]
+        if sc:
+            tl = max(sc, key=lambda k: (M0[k][:3, 3] + r.c[k]) @ back - 0.3 * abs(unit(M0[k][:3, :3] @ -np.asarray(r.items[k]["axis"], float)) @ back) * r.R); i = r.items[tl]; out = unit(M0[tl][:3, :3] @ -np.asarray(i["axis"], float))
+            top = (M[tl] @ np.r_[np.asarray(i["head"], float) * MM, 1])[:3]; top = top + out * max(((r.pts[tl] @ M[tl][:3, :3].T + M[tl][:3, 3] - top) @ out).max() - 0.0004, 0); q, _ = Rot.align_vectors([out], [[0, 0, 1]]); q = q.as_quat(); tool = np.r_[top, q[3], q[:3]]
+        name = f"step_{n}"; self.still(name, M, state, cam, tool=tool, draw=lambda d, pj, block=self.block: self.marks(d, pj, new, M0, M, paths, tl, block))
+        pb = r.world(M0, built); self.still(f"{name}_done", M0, np.where(state > 0, 2, 0), fit(pb, az, el, 110, (-0.88, 0.88, -0.88, 0.88), (560, 420)), res=(560, 420))
+
+    def marks(self, d, pj, new, M0, M, paths, tl, block):
+        r = self.rig; cnt = collections.Counter(name_of(r, k) for k in new); said = set(); boxes = []
+        for k in new:
+            if k not in paths: continue
+            q, base = paths[k]; c = (M0[k] @ np.r_[r.c[k], 1])[:3]; p = pj(c + base + q)
+            if r.screw[k]:                       # dashed line from the tip to the hole
+                ax = M0[k][:3, :3] @ unit(r.items[k]["axis"]); tip = (r.pts[k] @ M0[k][:3, :3].T + M0[k][:3, 3]) @ ax; end = c + ax * (tip.max() - c @ ax); a, b = pj(end + base + q[-1])[0], pj(end + base)[0]; dash(d, a, b, self.acc)
+            elif np.linalg.norm(q[-1]) > 1e-6:
+                e = unit(q[-1]); h = np.ptp(r.pts[k] @ M0[k][:3, :3].T @ e) / 2; arrow(d, pj(np.array([c + base + q[-1] - e * h * 0.35]))[0], pj(np.array([c + base + q[0] + e * min(h * 0.1, 0.003)]))[0], self.acc)
+        side = lambda s: re.sub(r"(?i)[ _]([lr]\d|fl|fr|rl|rr|left|right|\d+)$", "", s); many = collections.Counter(side(b) for b in block)
+        for nm, (c, v, h) in block.items():
+            e = unit(v); arrow(d, pj(np.array([c + v - e * h * 0.1]))[0], pj(np.array([c - e * h * 0.1]))[0], self.acc); t = side(nm)
+            if t not in said: said.add(t); q = pj(r.world(M, [k for k in range(r.n) if r.sub[k] == nm])); tag(d, (q[:, 0].max(), q[:, 1].mean()), (f"{many[t]} x " if many[t] > 1 else "") + t, boxes)
+        for k in ([tl] if tl is not None else []) + [k for k in new if not r.screw[k]]:
+            nm = name_of(r, k)
+            if nm in said or len(said) > 4: continue
+            said.add(nm); q = pj(r.world(M, [k])); lo, hi = q.min(0), q.max(0); text = (f"{cnt[nm]} x " if cnt[nm] > 1 else "") + nm; tag(d, (hi[0], (lo[1] + hi[1]) / 2), text, boxes)
+
+    # ---- everything
+    def exploded(self):
+        f = self.film; r = self.rig; off = r.layout(f.M0); M = np.array([trans(off[k]) @ f.M0[k] for k in range(r.n)]); self.still("exploded", M, np.full(r.n, 2), fit(r.world(M), 40, 20, 80, (-0.93, 0.93, -0.93, 0.93), (2400, 1600)), res=(2400, 1600))
+
+    def flatlay(self):
+        r = self.rig; M, info = r.flat(1.42, gap=0.085 * r.R); P = r.world(M)
+
+        def draw(d, pj):
+            boxes = []
+            for label, kind, ks, lo, hi in info:
+                p = pj(np.array([[(lo[0] + hi[0]) / 2, lo[1], 0]]))[0]; n = len(ks); nm = name_of(r, ks[0]) if kind != "printed" else pretty(label); t = (f"{n} x " if n > 1 else "") + nm; f = font(30); w = d.textlength(t, font=f); x, y = float(np.clip(p[0] - w / 2, 12, 2388 - w)), p[1] + 14
+                while any(x < b[2] + 14 and x + w > b[0] - 14 and y < b[3] and y + 36 > b[1] for b in boxes) and y < 1555: y += 36
+                boxes.append((x, y, x + w, y + 36)); d.text((x, y), t, font=f, fill=INK)
+        self.still("flatlay", M, np.full(r.n, 2), fit(P, -90, 89.5, 120, (-0.95, 0.95, -0.90, 0.95), (2400, 1600)), res=(2400, 1600), draw=draw)
+
+    def render(self, out):
+        self.film.data, self.film.shots = self.data, self.jobs; job = shots.write(self.film, out, "eevee", 24, SIZE, style="guide", blur=False); fr = job.parent / "frames"; dest = self.rig.dir / "guide"; dest.mkdir(exist_ok=True)
+        blender(job, 6); done = {}
+        for j in self.jobs:
+            C, res, draw = self.draw[j["name"]]; im = compose(fr, j["name"])
+            if draw: draw(ImageDraw.Draw(im), lambda P, C=C, res=res: project(P, C, res))
+            done[j["name"]] = im
+        for n, im in done.items():
+            if n.endswith("_done"): continue
+            if (s := done.get(n + "_done")):     # how it looks when the step is finished
+                im.paste(s.resize((400, 300), Image.LANCZOS), (24, SIZE[1] - 324)); ImageDraw.Draw(im).rounded_rectangle((24, SIZE[1] - 324, 424, SIZE[1] - 24), 12, outline=(190, 193, 200), width=3)
+            im.save(dest / f"{n}.png"); print(dest / f"{n}.png")
+
+
+def compose(folder, name):
+    """White paper, soft shading, ink lines where one part ends or a surface turns."""
+    a = np.asarray(Image.open(folder / f"{name}_rgb.png").convert("RGBA")).astype(np.float32) / 255; rgb = a[..., :3] * a[..., 3:] + (1 - a[..., 3:]); ids, nr = (np.asarray(Image.open(folder / f"{name}_{x}.png").convert("RGBA")).astype(np.int16) for x in ("id", "nrm"))
+
+    def edge(x, th): e = np.zeros(x.shape[:2], bool); dx = np.abs(np.diff(x, axis=1)).max(-1) > th; dy = np.abs(np.diff(x, axis=0)).max(-1) > th; e[:, 1:] |= dx; e[1:] |= dy; return e
+    out, crease = binary_dilation(edge(ids, 3), iterations=1), edge(nr[..., :3], 46); down = lambda e: e[: rgb.shape[0] * 2, : rgb.shape[1] * 2].reshape(rgb.shape[0], 2, rgb.shape[1], 2).mean((1, 3)).astype(np.float32)[..., None]
+    rgb = rgb * (1 - 0.45 * down(crease)); rgb = rgb * (1 - 0.85 * down(out)) + 0.85 * down(out) * 0.10; return Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8))
+
+
+def dash(d, a, b, col):
+    n = np.linalg.norm(b - a)
+    if n < 6: return
+    u = (b - a) / n
+    for x in np.arange(0, n, 16): p, q = a + u * x, a + u * min(x + 9, n); d.line((*p, *q), fill=(255, 255, 255), width=8); d.line((*p, *q), fill=col, width=4)
+
+
+def arrow(d, a, b, col, w=9):
+    n = np.linalg.norm(b - a)
+    if n < 24: return
+    u = (b - a) / n; v = np.array([-u[1], u[0]]); h = min(38, n * 0.55); neck = b - u * h
+    for g, c in ((5, (255, 255, 255)), (0, col)): d.line((*a, *(neck + u * 3)), fill=c, width=w + 2 * g); d.polygon([tuple(b + u * g * 1.8), tuple(neck + v * (h * 0.52 + g * 1.5) - u * g), tuple(neck - v * (h * 0.52 + g * 1.5) - u * g)], fill=c)
+
+
+def tag(d, at, text, boxes):
+    """Name beside the part, never over another name or the border."""
+    f = font(32); w = d.textlength(text, font=f); x = min(at[0] + 46, SIZE[0] - w - 36); y = float(np.clip(at[1] - 22, 20, SIZE[1] - 64))
+    while any(x < b[2] + 8 and x + w > b[0] - 8 and y < b[3] + 8 and y + 44 > b[1] - 8 for b in boxes): y += 12
+    boxes.append((x - 12, y - 4, x + w + 12, y + 44)); d.line((at[0] + 4, at[1], x - 12, y + 20), fill=INK, width=3); d.rounded_rectangle(boxes[-1], 8, fill=(255, 255, 255), outline=INK, width=3); d.text((x, y), text, font=f, fill=INK)
+
+
+def main():
+    a = argparse.ArgumentParser(); a.add_argument("machine"); a.add_argument("--steps"); a = a.parse_args(); s = Sheet(a.machine); only = {int(x) for x in a.steps.split(",")} if a.steps else None
+    for st in s.rig.d["steps"]:
+        if only is None or st["n"] in only: s.step(st)
+    if only is None: s.exploded(); s.flatlay()
+    s.render(ROOT / ".tmp/film" / f"{a.machine}_stills")
+
+
+if __name__ == "__main__": main()

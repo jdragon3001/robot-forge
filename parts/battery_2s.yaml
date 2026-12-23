@@ -2,14 +2,19 @@ id: battery_2s
 name: TATTU 450 mAh 2S 75C LiPo, XT30, long pack
 category: battery
 dims_mm:
-  l: 61
-  w: 16
-  h: 15
+  l: 61.0
+  w: 16.0
+  h: 15.0
+  bay_l: 66.0
+  bay_w: 18.0
+  bay_h: 17.0
+  lead_l: 45.0
 fit_critical:
 - l
 - w
 - h
 mass_g: 37
+mass_basis: read
 electrical:
   v_min: 6.4
   v_max: 8.4
@@ -17,23 +22,75 @@ electrical:
   i_idle_a: null
   i_run_a: null
   i_stall_a: null
+  i_max_a: 11.0
+  i_label_a: 33.75
+  capacity_ah: 0.45
 servo: null
 holes: []
 pins: []
-price_usd: 10.0
+price_usd: 7.22
 pack:
-  qty: 4
-  price_usd: 39.99
-link: https://www.amazon.com/dp/B07K18DJG5
+  qty: 1
+  price_usd: 7.22
+link: https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-xt30-plug-long-size-for-h-frame.html
 link_checked:
   date: '2026-12-23'
-  how: search_snippet
-alt_links: []
+  how: fetched
+alt_links:
+- https://www.amazon.com/dp/B07K18DJG5
 sources:
   l:
-  - url: https://www.amazon.com/dp/B07K18DJG5
-    kind: shop
-    value: 61x16x15
+  - url: https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-xt30-plug-long-size-for-h-frame.html
+    kind: maker
+    value: 61.0
     seen: '2026-12-23'
-notes: FIRST DRAFT.
-trust: one_source
+  - url: https://www.adorama.com/ta452s1lxt30.html
+    kind: shop
+    value: 61.0
+    seen: '2026-12-23'
+  - url: https://www.amazon.com/dp/B0D3F6BRB9
+    kind: rival_pack
+    value: 62.32
+    seen: '2026-12-23'
+  w:
+  - url: https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-xt30-plug-long-size-for-h-frame.html
+    kind: maker
+    value: 16.0
+    seen: '2026-12-23'
+  - url: https://www.adorama.com/ta452s1lxt30.html
+    kind: shop
+    value: 16.0
+    seen: '2026-12-23'
+  h:
+  - url: https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-xt30-plug-long-size-for-h-frame.html
+    kind: maker
+    value: 15.0
+    seen: '2026-12-23'
+  - url: https://www.getfpv.com/tattu-450mah-2s-75c-long-size-xt30.html
+    kind: shop
+    value: 13.0
+    seen: '2026-12-23'
+  bay_l:
+  - url: https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-xt30-plug-long-size-for-h-frame.html
+    kind: maker_tolerance
+    value: 66.0
+    seen: '2026-12-23'
+  bay_w:
+  - url: https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-xt30-plug-long-size-for-h-frame.html
+    kind: maker_tolerance
+    value: 18.0
+    seen: '2026-12-23'
+  bay_h:
+  - url: https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-xt30-plug-long-size-for-h-frame.html
+    kind: maker_tolerance
+    value: 17.0
+    seen: '2026-12-23'
+  lead_l:
+  - url: https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-xt30-plug-long-size-for-h-frame.html
+    kind: maker
+    value: 45.0
+    seen: '2026-12-23'
+assumed: []
+notes: 'i_max_a 11 A is OUR derating (a third of the 75C label, about 25C); the label is marketing. Maker tolerance is +-5 mm long and +-2 mm wide and high:
+  build the bay_* size and strap it. Mass: 37 g by the maker, 28-29 g by three shops. Plugs: XT30 and JST-XHR 3-pin. Stop at 3.2 V a cell under load.'
+trust: conflict

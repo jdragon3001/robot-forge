@@ -1,0 +1,29 @@
+id: bt_shutter
+name: Bluetooth phone camera shutter button
+category: misc
+dims_mm:
+  l: null
+  w: null
+  h: null
+fit_critical: []
+mass_g: 10
+mass_basis: estimate
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 4.99
+pack:
+  qty: 1
+  price_usd: 4.99
+link: https://www.amazon.com/dp/B084VTFS4X
+link_checked:
+  date: '2026-12-23'
+  how: search_snippet
+alt_links:
+- https://www.amazon.com/dp/B00PJSIIES
+sources: {}
+assumed: []
+notes: 'No size found for this model; a similar one (Joby Impulse) is 26x32x10 mm. Better: let the ESP32 be the shutter over Bluetooth LE (a volume key),
+  which costs nothing.'
+trust: one_source

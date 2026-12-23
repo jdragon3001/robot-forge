@@ -66,12 +66,12 @@ def horn_dims(pid="mg90s"):
     g = lambda n, d: D(pid, n, d)
     return dict(hub_d=g("horn_hub_d", 7.0), hub_h=g("horn_hub_h", 3.8), arm_t=g("horn_arm_t", 1.5), arm_w0=g("horn_arm_w_root", 5.8),
                 arm_w1=g("horn_arm_w_tip", 4.0), r1=g("horn_arm_r_single", 17.0), r2=g("horn_arm_r_double", 16.0),
-                bore=g("spline_d", 4.8), engage=g("horn_engage", 2.8))
+                bore=g("spline_d", 4.8), engage=g("horn_engage", 2.8), rise=g("horn_hub_rise", 0.0))
 
 
 def horn(kind="double", pid="mg90s"):
-    """Plastic horn. Origin on the shaft axis at the horn's underside (hub end that faces the servo); arms at the top."""
-    h = horn_dims(pid); z = h["hub_h"] - h["arm_t"]
+    """Plastic horn. Origin on the shaft axis at the horn's underside (hub end that faces the servo); the hub stands `rise` above the arms."""
+    h = horn_dims(pid); z = h["hub_h"] - h["rise"] - h["arm_t"]
     s = Cylinder(h["hub_d"] / 2, h["hub_h"], align=LO)
     r = h["r1"] if kind == "single" else h["r2"]
     for sg in ([1] if kind == "single" else [1, -1]):
@@ -93,7 +93,7 @@ def horn_recess(clear, kind="double", pid="mg90s", depth=None):
     s = Pos(0, 0, -20) * Cylinder(h["hub_d"] / 2 + clear, 20 + h["hub_h"], align=LO)
     r = h["r1"] if kind == "single" else h["r2"]
     for sg in ([1] if kind == "single" else [1, -1]):
-        s += Pos(0, 0, h["hub_h"] - h["arm_t"] - depth) * extrude(_taper(h["arm_w0"], h["arm_w1"], r, sg, clear), h["arm_t"] + depth)
+        s += Pos(0, 0, h["hub_h"] - h["rise"] - h["arm_t"] - depth) * extrude(_taper(h["arm_w0"], h["arm_w1"], r, sg, clear), h["arm_t"] + depth)
     return s
 
 

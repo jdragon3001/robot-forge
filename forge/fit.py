@@ -14,6 +14,8 @@ EPS_VOL = 0.6     # mm3: below this an overlap is tessellation noise, not contac
 class Fit:
     def __init__(self, m: Machine, inflate=None):
         self.m = m
+        # parts built up on the bench: meta['subassemblies'] = {name: {items, step it joins the machine, insert}}
+        self.sub = {n: (k, s["step"]) for k, s in m.meta.get("subassemblies", {}).items() for n in s["items"]}
         self.solid, self.box = {}, {}
         for i in m.items:
             mesh = m.mesh(i)
@@ -25,6 +27,11 @@ class Fit:
                 s = s.minkowski_sum(mf.Manifold.sphere(r, 8))
             self.solid[i.name] = s
             b = s.bounding_box(); self.box[i.name] = (np.array(b[:3]), np.array(b[3:]))
+
+    def met(self, a, b, step):
+        """Are two items in the same assembly before `step`? A leg on the bench cannot block a screw in the body."""
+        (sa, na), (sb, nb) = self.sub.get(a.name, (None, -1)), self.sub.get(b.name, (None, -1))
+        return sa == sb or (na < step and nb < step)
 
     # ---- primitives
     @staticmethod
@@ -97,6 +104,7 @@ class Fit:
         out = []
         for s in self.m.screws:
             present = [i for i in self.m.items if i.step <= s.step and i is not s and not i.flex
+                       and self.met(i, s, s.step + 1)
                        and not (isinstance(i, Screw) and i.step == s.step and tuple(i.axis) != tuple(s.axis))]
             tool = self.driver(s); b = tool.bounding_box(); tb = (np.array(b[:3]), np.array(b[3:]))
             linked = sorted({i.link for i in present if i.link != s.link})
@@ -146,10 +154,16 @@ class Fit:
         out = []
         for i in self.m.items:
             if i.flex: continue
-            before = [o for o in self.m.items if o.step < i.step and not o.flex]
+            before = [o for o in self.m.items if o.step < i.step and not o.flex and self.met(o, i, i.step)]
             q = next((s.q for s in self.m.steps if s.n == i.step), {})
             hits = self.slide(i.name, i.insert, before, q=q)
             if hits: out.append(dict(item=i.name, step=i.step, hits=hits))
+        for k, s in self.m.meta.get("subassemblies", {}).items():     # then each finished subassembly, as one block
+            n = s["step"]; q = next((x.q for x in self.m.steps if x.n == n), {})
+            there = [o for o in self.m.items if o.step < n and not o.flex and o.name not in s["items"] and self.sub.get(o.name, (0, -1))[1] < n]
+            hits = {}
+            for i in s["items"]: hits.update({f"{i} / {o}": v for o, v in self.slide(i, s["insert"], there, q=q).items()})
+            if hits: out.append(dict(item=k, step=n, hits=hits))
         return out
 
     def removable(self):

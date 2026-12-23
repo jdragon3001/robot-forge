@@ -97,13 +97,13 @@ check("supply sag", many.v < one.v - 0.5 and b[0] < 0.85 * a[0]
 #    can hold. Two rig effects are kept out, as neither is gear play: a sudden push arrives at the far tooth with
 #    speed and drives the gears on, and MuJoCo's default friction is soft and creeps under a steady load.
 #    So the load is ramped and this rig's friction is stiff; the creep of the default is measured by itself below.
-def free_play(deg, stiff=True, load=0.008):
+def free_play(deg, stiff=True, load=0.005):
     rig, x = Rig(replace(MG90S, backlash=deg * DEG)), []
     if stiff:
         rig.m.dof_solref[:], rig.m.dof_solimp[:] = (0.004, 1), (0.99, 0.999, 0.001, 0.5, 2)
     last = 0.0
     for end in (load, -load, load, -load):
-        for f in np.linspace(last, end, 100):
+        for f in np.linspace(last, end, 200):
             rig.run(0.0, 0.01, f, x, v_bus=0.0)
         rig.run(0.0, 0.2, end, x, v_bus=0.0)
         last = end

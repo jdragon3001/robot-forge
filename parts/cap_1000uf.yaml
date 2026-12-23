@@ -1,0 +1,44 @@
+id: cap_1000uf
+name: 1000 uF 16 V 105C electrolytic, radial (Panasonic EEU-EB1C102)
+category: power
+dims_mm:
+  d: 10.0
+  h: 20.0
+  lead_pitch: 5.0
+fit_critical: []
+mass_g: 2.5
+mass_basis: estimate
+electrical:
+  v_min: 0
+  v_max: 16
+  v_nom: 5
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+servo: null
+holes: []
+pins: []
+price_usd: 1.04
+pack:
+  qty: 1
+  price_usd: 1.04
+link: https://www.digikey.com/en/products/detail/panasonic-electronic-components/EEU-EB1C102/700015
+link_checked:
+  date: '2026-12-23'
+  how: search_snippet
+alt_links: []
+sources:
+  lead_pitch:
+  - url: https://www.digikey.com/en/products/detail/rubycon/16YXJ1000MT810X16/3134501
+    kind: other_maker
+    value: 5.0
+    seen: '2026-12-23'
+  d:
+  - url: https://www.digikey.com/en/products/detail/rubycon/16YXJ1000MT810X16/3134501
+    kind: other_maker
+    value: 10.0
+    seen: '2026-12-23'
+assumed:
+- h
+notes: 'One per converter output, close to the servo plugs, stripe to ground. Height is an allowance: 1000 uF 16 V cans are 10x16 to 10x20 mm.'
+trust: one_source

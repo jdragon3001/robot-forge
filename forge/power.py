@@ -1,8 +1,8 @@
 """C6: is the supply big enough with every motor stalled, and do the motors stay cool? -> build/power.json
 
 Worst case is all servos stalled at once plus the boards. The supply (converter and battery) must give 1.25 times that,
-unless the firmware provably limits it: `supply['stall_limit']` = the most servos the firmware lets push hard together
-is reported but never used to pass."""
+in every rail and in total. Separate converters: supply['rails'] = [{'name','buck','loads': {part id: qty}}, ...]; every
+load must sit on exactly one rail. Without rails, one converter (or `buck_qty` pooled ones) feeds everything."""
 from __future__ import annotations
 import collections, json, sys
 from .assembly import load, part, ROOT
@@ -14,7 +14,7 @@ def power(m):
     s = m.supply; v = s.get("v_bus", 5.0); rows = []; tot = {"idle": 0.0, "run": 0.0, "stall": 0.0}
     n = collections.Counter(i.part for i in m.items if i.part)
     for pid, q, _ in m.extra_parts: n[pid] += q
-    src = {s.get("buck"), s.get("battery")}
+    rails = s.get("rails"); src = {s.get("buck"), s.get("battery")} | {x["buck"] for x in rails or []}
     for pid, q in n.items():
         e = part(pid).get("electrical") or {}
         if pid in src or not any(e.get(k) for k in ("i_run_a", "i_stall_a", "i_idle_a")): continue
@@ -24,11 +24,20 @@ def power(m):
     eff = s.get("efficiency", 0.88); vb = s.get("v_batt_low", 6.6)
     buck = (part(s["buck"])["electrical"].get("i_max_a") if s.get("buck") else None) or s.get("i_max")
     if s.get("buck_qty"): buck *= s["buck_qty"]
+    need = tot["stall"] * MARGIN; split = []; ok_c = bool(buck and buck >= need)
+    if rails:
+        st = {r["id"]: r["stall"] for r in rows}; put = collections.Counter()
+        for x in rails:
+            put.update(x["loads"]); w = sum(st.get(k, 0) * q for k, q in x["loads"].items()); mx = part(x["buck"])["electrical"]["i_max_a"]
+            split.append(dict(name=x["name"], buck=x["buck"], worst_a=round(w, 2), needed_a=round(w * MARGIN, 2), max_a=mx, ok=mx >= w * MARGIN))
+        wrong = {k: (put[k], n[k]) for k in set(st) | set(put) if put[k] != n[k]}     # forgotten or invented loads fail
+        ok_c = not wrong and all(x["ok"] for x in split); buck = sum(x["max_a"] for x in split)
+        if wrong: split.append(dict(name="loads not matching the parts list (on rails, in machine)", wrong=wrong, ok=False))
     batt = (part(s["battery"])["electrical"].get("i_max_a") if s.get("battery") else None) or s.get("i_batt_max")
-    need = tot["stall"] * MARGIN; need_b = need * v / (vb * eff)
+    need_b = need * v / (vb * eff)
     r = dict(v_bus=v, rows=rows, totals={k: round(x, 2) for k, x in tot.items()}, worst_case_a=round(tot["stall"], 2), needed_a=round(need, 2),
              converter_a=buck, battery_needed_a=round(need_b, 2), battery_a=batt,
-             ok_converter=bool(buck and buck >= need), ok_battery=bool(batt and batt >= need_b))
+             rails=split, ok_converter=ok_c, ok_battery=bool(batt and batt >= need_b))
     wh = s.get("battery_wh")
     if wh: r["runtime_min"] = round(60 * wh * eff * .8 / (v * tot["run"]))
     w = ROOT / "machines" / m.name / "build/walk.json"

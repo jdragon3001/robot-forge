@@ -1,0 +1,33 @@
+id: phone_generic
+name: The owner's own phone (design envelope)
+category: misc
+dims_mm:
+  l_min: 138.0
+  l_max: 168.0
+  w_min: 64.0
+  w_max: 82.0
+  t_min: 7.0
+  t_max: 14.0
+fit_critical: []
+mass_g: 240
+mass_basis: estimate
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: null
+pack: null
+link: null
+link_checked: null
+alt_links: []
+sources: {}
+assumed:
+- l_min
+- l_max
+- w_min
+- w_max
+- t_min
+- t_max
+notes: An envelope to design an adjustable clamp for, case included. Assumed, not read. Take 280 g for the worst load.
+no_buy_reason: the user owns it
+trust: one_source

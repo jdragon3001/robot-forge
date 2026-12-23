@@ -1,0 +1,53 @@
+id: nut_m3
+name: M3 hex nut, DIN 934
+category: insert
+dims_mm:
+  d: 3.0
+  af: 5.5
+  h: 2.4
+fit_critical:
+- af
+- h
+mass_g: 0.36
+mass_basis: calculated
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 0.031
+pack:
+  qty: 140
+  price_usd: 12.99
+link: https://www.amazon.com/dp/B0D9S6HKJ7
+link_checked:
+  date: '2026-12-22'
+  how: fetched
+alt_links: []
+sources:
+  d:
+  - url: https://www.amazon.com/dp/B0D9S6HKJ7
+    kind: shop
+    value: 3.0
+    seen: '2026-12-23'
+  af:
+  - url: https://accu-components.com/us/hexagon-nuts/456431-HPN-M3-C8-Z
+    kind: shop
+    value: 5.5
+    seen: '2026-12-23'
+  - url: https://www.mcmaster.com/products/class-10-steel-hex-nuts
+    kind: shop
+    value: 5.5
+    seen: '2026-12-23'
+  h:
+  - url: https://accu-components.com/us/hexagon-nuts/456431-HPN-M3-C8-Z
+    kind: shop
+    value: 2.4
+    seen: '2026-12-23'
+  - url: https://www.mcmaster.com/products/class-10-steel-hex-nuts
+    kind: shop
+    value: 2.4
+    seen: '2026-12-23'
+assumed: []
+notes: In the same kit as the M3 screws; the seller does not state the nut count, 140 is a third of 420.
+kit: m3_420
+trust: two_sources_agree

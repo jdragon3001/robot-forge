@@ -1,0 +1,56 @@
+id: insert_m3
+name: ruthex M3x5.7 heat-set insert (RX-M3x5.7)
+category: insert
+dims_mm:
+  d: 4.6
+  hole_d: 4.0
+  l: 5.7
+  wall_min: 1.6
+fit_critical:
+- hole_d
+- l
+mass_g: 0.35
+mass_basis: calculated
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 0.1
+pack:
+  qty: 100
+  price_usd: 9.99
+link: https://www.amazon.com/dp/B08BCRZZS3
+link_checked:
+  date: '2026-12-22'
+  how: fetched
+alt_links:
+- https://www.3djake.com/ruthex/threaded-insert-m3-100-pieces
+sources:
+  d:
+  - url: https://www.3djake.com/ruthex/threaded-insert-m3-100-pieces
+    kind: shop
+    value: 4.6
+    seen: '2026-12-23'
+  hole_d:
+  - url: https://www.3djake.com/ruthex/threaded-insert-m3-100-pieces
+    kind: shop
+    value: 4.0
+    seen: '2026-12-23'
+  l:
+  - url: https://www.3djake.com/ruthex/threaded-insert-m3-100-pieces
+    kind: shop
+    value: 5.7
+    seen: '2026-12-23'
+  - url: https://www.amazon.com/dp/B08BCRZZS3
+    kind: shop
+    value: 5.7
+    seen: '2026-12-23'
+  wall_min:
+  - url: https://www.3djake.com/ruthex/threaded-insert-m3-100-pieces
+    kind: shop
+    value: 1.6
+    seen: '2026-12-23'
+assumed: []
+notes: 'The shop table names the columns only D1 4.6, D2 3.9, D3 4.0: reading D3 as the hole is our inference. rules.py uses 4.2 mm in CAD for this size;
+  a printed test hole decides.'
+trust: one_source

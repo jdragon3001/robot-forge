@@ -1,0 +1,77 @@
+id: imu_mpu6050
+name: GY-521 MPU-6050 6-axis IMU
+category: sensor
+dims_mm:
+  l: 21.0
+  w: 16.0
+  t: 1.6
+  hole_d: 3.2
+  pin_pitch: 2.54
+fit_critical:
+- l
+- w
+mass_g: 2.1
+mass_basis: estimate
+electrical:
+  v_min: 3.0
+  v_max: 5.0
+  v_nom: 3.3
+  i_idle_a: 0.004
+  i_run_a: 0.004
+  i_stall_a: null
+servo: null
+holes: []
+pins:
+- VCC
+- GND
+- SCL
+- SDA
+- XDA
+- XCL
+- AD0
+- INT
+price_usd: 2.7
+pack:
+  qty: 3
+  price_usd: 8.09
+link: https://www.amazon.com/dp/B0B3D6D1KD
+link_checked:
+  date: '2026-12-22'
+  how: fetched
+alt_links:
+- https://www.amazon.com/dp/B00LP25V1A
+- https://www.amazon.com/dp/B0DX6YBZ48
+sources:
+  l:
+  - url: https://zaitronics.com.au/products/gy521-mpu6050-3-axis-gyroscope-3-axis-accelerometer-sensor-soldered
+    kind: shop
+    value: 21.0
+    seen: '2026-12-23'
+  - url: https://openelab.io/products/wheeltec-gy-521-mpu-6050
+    kind: shop
+    value: 20.5
+    seen: '2026-12-23'
+  w:
+  - url: https://zaitronics.com.au/products/gy521-mpu6050-3-axis-gyroscope-3-axis-accelerometer-sensor-soldered
+    kind: shop
+    value: 16.0
+    seen: '2026-12-23'
+  - url: https://openelab.io/products/wheeltec-gy-521-mpu-6050
+    kind: shop
+    value: 15.5
+    seen: '2026-12-23'
+  hole_d:
+  - url: https://openelab.io/products/wheeltec-gy-521-mpu-6050
+    kind: shop
+    value: 3.2
+    seen: '2026-12-23'
+  pin_pitch:
+  - url: https://zaitronics.com.au/products/gy521-mpu6050-3-axis-gyroscope-3-axis-accelerometer-sensor-soldered
+    kind: shop
+    value: 2.54
+    seen: '2026-12-23'
+assumed:
+- t
+notes: 'Boards run 20.5-21 x 15.5-16 mm. No source for the hole spacing: tray with 1 mm of play and foam tape, not posts. Chips sold now are often clones;
+  read WHO_AM_I at boot. Better chip, same money: BMI160 board (13x18 mm by its shop), 3 for $7.99.'
+trust: conflict

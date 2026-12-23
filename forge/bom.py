@@ -12,14 +12,18 @@ def bom(m: Machine):
     for i in m.items:
         if i.part and i.note and i.note not in why[i.part]: why[i.part].append(i.note)
     for pid, qty, reason in m.extra_parts: n[pid] += qty; why[pid].append(reason)
-    rows = []
+    rows = []; kits = collections.defaultdict(int); paid = set()     # parts from one kit box: boxes = the most any size needs
+    for pid, q in n.items():
+        p = part(pid)
+        if p.get("kit"): kits[p["kit"]] = max(kits[p["kit"]], math.ceil(q / ((p.get("pack") or {}).get("qty") or 1)))
     for pid, qty in n.items():
         p = part(pid); pack = p.get("pack") or {}; pq = pack.get("qty") or 1
         each = p.get("price_usd"); pp = pack.get("price_usd")
         if each is None and pp is not None: each = pp / pq
         if pp is None and each is not None: pp = each * pq
-        packs = math.ceil(qty / pq)
-        rows.append(dict(id=pid, name=p["name"], category=p.get("category"), qty=qty, each=each,
+        packs = math.ceil(qty / pq); kit = p.get("kit")
+        if kit: packs = 0 if kit in paid else kits[kit]; paid.add(kit)
+        rows.append(dict(id=pid, name=p["name"], category=p.get("category"), qty=qty, each=each, kit=kit,
                          share=None if each is None else round(each * qty, 2), pack_qty=pq, packs=packs,
                          checkout=None if pp is None else round(pp * packs, 2), link=p.get("link"),
                          checked=(p.get("link_checked") or {}).get("date") if isinstance(p.get("link_checked"), dict) else p.get("link_checked"),

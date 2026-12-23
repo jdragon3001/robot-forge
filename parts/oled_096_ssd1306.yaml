@@ -1,5 +1,5 @@
 id: oled_096_ssd1306
-name: 0.96 in 128x64 OLED, SSD1306, I2C 4-pin
+name: 0.96 in 128x64 OLED, SSD1306, I2C, 4 pins
 category: display
 dims_mm:
   l: 27.3
@@ -18,7 +18,8 @@ fit_critical:
 - w
 - hole_spacing_x
 - hole_spacing_y
-mass_g: 5
+mass_g: 4.5
+mass_basis: estimate
 electrical:
   v_min: 3.3
   v_max: 5
@@ -28,21 +29,74 @@ electrical:
   i_stall_a: null
 servo: null
 holes: []
-pins: []
+pins:
+- GND
+- VCC
+- SCL
+- SDA
 price_usd: 3.0
 pack:
   qty: 5
   price_usd: 14.99
 link: https://www.amazon.com/dp/B09T6SJBV5
 link_checked:
-  date: '2026-12-23'
+  date: '2026-12-22'
   how: fetched
-alt_links: []
+alt_links:
+- https://www.amazon.com/dp/B09C5K91H7
 sources:
   l:
   - url: http://www.lcdwiki.com/0.96inch_OLED_Module_MC096GX
     kind: maker
-    value: 27.3x27.8
+    value: 27.3
     seen: '2026-12-23'
-notes: 'FIRST DRAFT: hole pattern varies by maker, use a clip frame with adjustable room, not posts.'
+  - url: https://www.amazon.com/dp/B09C5K91H7
+    kind: shop
+    value: 27.7
+    seen: '2026-12-23'
+  w:
+  - url: http://www.lcdwiki.com/0.96inch_OLED_Module_MC096GX
+    kind: maker
+    value: 27.8
+    seen: '2026-12-23'
+  - url: https://www.amazon.com/dp/B09C5K91H7
+    kind: shop
+    value: 27.2
+    seen: '2026-12-23'
+  active_l:
+  - url: http://www.lcdwiki.com/0.96inch_OLED_Module_MC096GX
+    kind: maker
+    value: 21.744
+    seen: '2026-12-23'
+  - url: https://wiki.dfrobot.com/DFR0650
+    kind: maker
+    value: 21.744
+    seen: '2026-12-23'
+  active_w:
+  - url: http://www.lcdwiki.com/0.96inch_OLED_Module_MC096GX
+    kind: maker
+    value: 10.864
+    seen: '2026-12-23'
+  - url: https://wiki.dfrobot.com/DFR0650
+    kind: maker
+    value: 10.864
+    seen: '2026-12-23'
+  hole_spacing_x:
+  - url: https://www.adafruit.com/product/326
+    kind: other_maker
+    value: 24.0
+    seen: '2026-12-23'
+  hole_spacing_y:
+  - url: https://www.adafruit.com/product/326
+    kind: other_maker
+    value: 24.0
+    seen: '2026-12-23'
+assumed:
+- t
+- h_total
+- glass_l
+- glass_w
+- hole_d
+notes: 'Same chip, many boards: 26x26, 27.3x27.8, 30x30 mm. The hole pattern has NO source for this board (the listed one is Adafruit 326). Hold the glass
+  edges with a clip frame, 1.5 mm of play, no posts. Check pin order (GND VCC or VCC GND) before power.'
 trust: conflict

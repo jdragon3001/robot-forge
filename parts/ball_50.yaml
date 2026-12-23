@@ -1,0 +1,32 @@
+id: ball_50
+name: 50 mm chrome steel bearing ball, G16
+category: misc
+dims_mm:
+  d: 50.0
+fit_critical:
+- d
+mass_g: 512
+mass_basis: calculated
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 12.49
+pack:
+  qty: 1
+  price_usd: 12.49
+link: https://www.amazon.com/dp/B0CWNM5SFP
+link_checked:
+  date: '2026-12-23'
+  how: search_snippet
+alt_links:
+- https://www.amazon.com/dp/B0G2QHB3SJ
+sources:
+  d:
+  - url: https://www.amazon.com/dp/B0CWNM5SFP
+    kind: shop
+    value: 50.0
+    seen: '2026-12-23'
+assumed: []
+notes: 'Calculated from 7.83 g/cm3; a shop lists a stainless one at 508 g. Half a kilo: it dents prints and toes.'
+trust: one_source

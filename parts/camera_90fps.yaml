@@ -1,0 +1,47 @@
+id: camera_90fps
+name: Waveshare OV9281 1 MP mono global-shutter USB camera (A), 120 fps
+category: sensor
+dims_mm:
+  l: 25.0
+  w: 25.0
+fit_critical:
+- l
+- w
+mass_g: 27
+mass_basis: read
+electrical:
+  v_min: 5
+  v_max: 5
+  v_nom: 5
+  i_idle_a: null
+  i_run_a: 0.25
+  i_stall_a: null
+servo: null
+holes: []
+pins: []
+price_usd: 26.99
+pack:
+  qty: 1
+  price_usd: 26.99
+link: https://www.waveshare.com/product/ai/ov9281-1mp-usb-camera-a.htm
+link_checked:
+  date: '2026-12-23'
+  how: fetched
+alt_links:
+- https://www.amazon.com/dp/B0FH9W2T9W
+- https://www.amazon.com/dp/B096M5DKY6
+sources:
+  l:
+  - url: https://www.waveshare.com/product/ai/ov9281-1mp-usb-camera-a.htm
+    kind: maker
+    value: 25.0
+    seen: '2026-12-23'
+  w:
+  - url: https://www.waveshare.com/product/ai/ov9281-1mp-usb-camera-a.htm
+    kind: maker
+    value: 25.0
+    seen: '2026-12-23'
+assumed: []
+notes: '120 fps at 640x480 to 1280x720, global shutter, 120 degree lens. No hole pattern on the page: clamp the edges. Current is an allowance; 27 g may
+  include packing. Arducam B0332 (38x38 mm, 34 and 28 mm holes, 100 fps, 70 degrees) is $49.99.'
+trust: one_source

@@ -1,0 +1,89 @@
+id: nema17
+name: NEMA 17 stepper 17HS15-1504S-X1, 39 mm, 1.5 A
+category: motor
+dims_mm:
+  l: 42.3
+  w: 42.3
+  h: 39.0
+  hole_spacing: 31.0
+  pilot_d: 22.0
+  shaft_d: 5.0
+fit_critical:
+- l
+- w
+- h
+- hole_spacing
+mass_g: 280
+mass_basis: read
+electrical:
+  v_min: 8
+  v_max: 28
+  v_nom: 12
+  i_idle_a: 0
+  i_run_a: 1.5
+  i_stall_a: null
+servo: null
+holes: []
+pins: []
+price_usd: 9.13
+pack:
+  qty: 1
+  price_usd: 9.13
+link: https://www.omc-stepperonline.com/17hs15-1504s-x1.html
+link_checked:
+  date: '2026-12-23'
+  how: search_snippet
+alt_links:
+- https://www.amazon.com/dp/B0B38GHRH8
+sources:
+  l:
+  - url: https://www.omc-stepperonline.com/17hs15-1504s-x1.html
+    kind: maker
+    value: 42.0
+    seen: '2026-12-23'
+  - url: https://oyostepper.com/goods-493-Nema-17-Stepper-Motor-Bipolar-15A-18deg-45Ncm-12V-for-DIY-CNC-3D-PrinterExtrumer.html
+    kind: shop
+    value: 42.0
+    seen: '2026-12-23'
+  - url: https://www.bondtech.se/downloads/TDS/Bondtech_13002A-classB-17HS0401L1-18B.pdf
+    kind: other_maker_drawing
+    value: 42.3
+    seen: '2026-12-23'
+  w:
+  - url: https://www.omc-stepperonline.com/17hs15-1504s-x1.html
+    kind: maker
+    value: 42.0
+    seen: '2026-12-23'
+  - url: https://oyostepper.com/goods-493-Nema-17-Stepper-Motor-Bipolar-15A-18deg-45Ncm-12V-for-DIY-CNC-3D-PrinterExtrumer.html
+    kind: shop
+    value: 42.0
+    seen: '2026-12-23'
+  - url: https://www.bondtech.se/downloads/TDS/Bondtech_13002A-classB-17HS0401L1-18B.pdf
+    kind: other_maker_drawing
+    value: 42.3
+    seen: '2026-12-23'
+  h:
+  - url: https://www.omc-stepperonline.com/17hs15-1504s-x1.html
+    kind: maker
+    value: 39.0
+    seen: '2026-12-23'
+  - url: https://oyostepper.com/goods-493-Nema-17-Stepper-Motor-Bipolar-15A-18deg-45Ncm-12V-for-DIY-CNC-3D-PrinterExtrumer.html
+    kind: shop
+    value: 39.0
+    seen: '2026-12-23'
+  hole_spacing:
+  - url: https://www.bondtech.se/downloads/TDS/Bondtech_13002A-classB-17HS0401L1-18B.pdf
+    kind: other_maker_drawing
+    value: 31.0
+    seen: '2026-12-23'
+  shaft_d:
+  - url: https://oyostepper.com/goods-493-Nema-17-Stepper-Motor-Bipolar-15A-18deg-45Ncm-12V-for-DIY-CNC-3D-PrinterExtrumer.html
+    kind: shop
+    value: 5.0
+    seen: '2026-12-23'
+assumed:
+- pilot_d
+notes: Holding torque 0.45 N.m, 2.3 ohm. The older 17HS15-1504S (0.42) is discontinued. 1.5 A per phase is coil current. The 22 mm pilot is the NEMA 17
+  custom, not read for this motor.
+holding_nm: 0.45
+trust: one_source
