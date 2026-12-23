@@ -30,7 +30,7 @@ import mujoco
 import numpy as np
 from mujoco import rollout as mjroll
 
-WORKERS = int(os.environ.get("FORGE_WORKERS", 4))   # this Mac is shared; the M2 Max has 8 fast cores
+WORKERS = int(os.environ.get("FORGE_WORKERS", max(2, min(8, (os.cpu_count() or 6) // 3))))   # shared computers: a third of the threads (4 on the M2 Max, 7 on the laptop)
 CTRL_DT = 0.02          # 50 Hz, one hobby-servo PWM frame
 RESIDUAL = 0.30         # rad, the most the network may add to the gait
 YAW_HOLD = 2.0          # 1/s, heading error -> requested turn rate, from the integrated gyro
@@ -211,7 +211,7 @@ def _walk_model(path, meta):
         if b.name and b.name != "world" and b.name not in foot_bodies:
             b.add_site(name=b.name + "_t", size=[.5] * 3)
             spec.add_sensor(name=b.name + "_touch", type=S.mjSENS_TOUCH, objtype=O.mjOBJ_SITE, objname=b.name + "_t")
-    if meta.get("timestep"): spec.option.timestep = meta["timestep"]
+    if meta.get("timestep"): spec.option.timestep = meta["timestep"]; spec.option.tolerance = 1e-5      # learning only: a third faster, same walk to 0.1 mm
     if meta.get("step"):                                                          # a board lying across the way, 0.3 to 0.7 m ahead: one step up, one step down
         fl = next(g for g in spec.worldbody.geoms if g.type == mujoco.mjtGeom.mjGEOM_PLANE)
         spec.worldbody.add_geom(name="board", type=mujoco.mjtGeom.mjGEOM_BOX, size=[.2, 3, meta["step"] / 2], pos=[.5, 0, meta["step"] / 2], contype=fl.contype, conaffinity=fl.conaffinity,
@@ -277,7 +277,7 @@ class WalkEnvBatch:
         self.s_touch = np.array([adr(f + "_touch") for f in meta["feet"]]); self.s_vel = np.array([adr(f + "_vel") for f in meta["feet"]])[:, None] + np.arange(2)
         self.s_pos = np.array([adr(f + "_pos") + 2 for f in meta["feet"]]); self.foot_r = np.array([m.geom(f).size[0] for f in meta["feet"]])
         self.com = m.body_ipos[m.body(self.base).id].copy(); self.h0 = meta["stand_height"] + float(self.com[2])      # height of the body's centre of mass: a CAD origin may lie on the floor
-        self.clear = meta.get("clearance") or float(np.clip(.12 * self.h0, .005, .012))        # m, how high a foot must get to count as a step
+        self.clear = meta.get("clearance") or float(np.clip(.2 * self.h0, .006, .015))        # m, how high a foot must get to count as a step
         self.s_body = np.array([m.sensor_adr[i] for i in range(m.nsensor) if m.sensor(i).name.endswith("_touch") and m.sensor(i).name[:-6] not in meta["feet"]])
         self.mass = float(m.body_mass.sum())
         self.servo = (servo or default_servo)(n, meta, np.random.default_rng(seed + 991), m.opt.timestep, randomize)
@@ -571,17 +571,18 @@ def _tune_chunk(xml, meta, G, gait_type, vt, reps, seconds, seed, servo):
     return np.concatenate([pos.T, yaw[None], alive[None], acc, np.minimum(high / e.clear, 1).mean(1)[None]])
 
 
-def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., target_speed=None, seed=0, servo=None, log=lambda x: print(x, flush=True), stop_at=None, min_gens=16, state=None, deadline=None):
+def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., target_speed=None, seed=0, servo=None, log=lambda x: print(x, flush=True), stop_at=None, min_gens=16, state=None, deadline=None, start=None):
     """CMA-ES over the 12 gait numbers, each gait tried on `reps` randomised robots at once. Returns (Controller, info).
     state: a dict that is kept up to date after every generation and continued from when it holds something.
-    deadline: time.time() at which to stop and return None, with the work so far in state."""
+    deadline: time.time() at which to stop and return None, with the work so far in state.
+    start: a gait to begin from, searched more narrowly than from nothing."""
     vt = target_speed or meta.get("target_speed", .15); d = len(GP); rng = np.random.default_rng(seed)
     lo = np.array([G_LO_BY.get(gait_type, {}).get(k, v) for k, v in zip(GP, G_LO)]); hi = G_HI
     xml = str(xml)
     mu = pop // 2; w = np.log(mu + .5) - np.log(np.arange(1, mu + 1)); w /= w.sum(); me = 1 / (w ** 2).sum()
     cs = (me + 2) / (d + me + 5); ds = 1 + 2 * max(0, math.sqrt((me - 1) / (d + 1)) - 1) + cs; cc = (4 + me / d) / (d + 4 + 2 * me / d)
     c1 = 2 / ((d + 1.3) ** 2 + me); cm = min(1 - c1, 2 * (me - 2 + 1 / me) / ((d + 2) ** 2 + me)); chi = math.sqrt(d) * (1 - 1 / (4 * d) + 1 / (21 * d * d))
-    x, sig, C, pc, ps = (np.clip(G_0, lo, hi) - lo) / (hi - lo), .22, np.eye(d), np.zeros(d), np.zeros(d)
+    x, sig, C, pc, ps = (np.clip(G_0 if start is None else start, lo, hi) - lo) / (hi - lo), .22 if start is None else .1, np.eye(d), np.zeros(d), np.zeros(d)
     t0 = time.time(); steps = 0; hist = []; first = None
     if state: x, sig, C, pc, ps, steps, hist, first, spent, rng = (state[k] for k in STATE); t0 -= spent
     for g in range(len(hist), gens):
@@ -591,7 +592,7 @@ def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., 
         r = np.concatenate([f.result() for f in fs], 1); pos, yaw, alive, acc = r[:2].T, r[2], r[3] > 0, r[4:]
         steps += int(seconds / CTRL_DT) * pop * reps; v = pos[:, 0] / seconds
         s = (np.minimum(v / vt, 1.15) - 1. * ~alive - .5 * np.minimum(np.abs(pos[:, 1]) / (vt * seconds), 1) - .3 * np.minimum(np.abs(yaw), 1.5)
-             - .25 * np.minimum(acc[1] / vt, 2) - .8 * acc[0] - 1. * np.maximum(acc[0] - .4, 0) - .3 * acc[2] - .01 * acc[3] - .6 * (1 - acc[4]))      # the last: feet that shuffle on a perfect floor trip on a real one
+             - .25 * np.minimum(acc[1] / vt, 2) - .8 * acc[0] - 1. * np.maximum(acc[0] - .4, 0) - .3 * acc[2] - .03 * acc[3] - .6 * (1 - acc[4]))      # the last: feet that shuffle on a perfect floor trip on a real one
         s = s.reshape(pop, reps); fit = .5 * s.mean(1) + .5 * np.sort(s, 1)[:, :max(1, reps // 3)].mean(1) - .5 * ((X - Xc) ** 2).sum(1)   # half the score is the worst third
         o = np.argsort(-fit); y = w @ Y[o[:mu]]; x = x + sig * y; ps = (1 - cs) * ps + math.sqrt(cs * (2 - cs) * me) * (B / D @ B.T @ y)
         hs = np.linalg.norm(ps) / math.sqrt(1 - (1 - cs) ** (2 * (g + 1))) < (1.4 + 2 / (d + 1)) * chi
@@ -776,12 +777,15 @@ def teach(name, minutes=3., ppo=False, n=100, gaits=("trot", "walk"), keep=None,
     def pause():
         S["spent"] += time.time() - t0; sf.write_bytes(pickle.dumps(S)); print("paused; run the same command again to carry on", flush=True)
     print(f"{name}: {len(meta['joints'])} servos, aiming for {meta['target_speed']} m/s", flush=True)
-    if keep: best = Controller.load(keep, xml, meta); score = evaluate(best, 48, seed=777)
-    else:
-        share = minutes * 60 * (.45 if ppo else .85) / len(gaits); best = score = None
+    best = score = old = None
+    if keep:                                                                   # the old one stays unless a new one beats it on this robot
+        best = old = Controller.load(keep, xml, meta); score = evaluate(best, 48, seed=777); gaits = (old.gait_type,)
+        print(f"kept {old.gait_type}: {score['success']:.0%} of 48 trials, {score['speed_mps']} m/s, drift {score['drift_m']} m", flush=True)
+    if minutes:
+        share = minutes * 60 * (.45 if ppo else .85) / len(gaits)
         for g in gaits:
             if g not in S["done"]:
-                got = tune_gait(xml, fast, g, gens=60, pop=20, reps=6, seconds=4., stop_at=share, state=S["tune"].setdefault(g, {}), deadline=end)
+                got = tune_gait(xml, fast, g, gens=60, pop=20, reps=6, seconds=4., stop_at=share, state=S["tune"].setdefault(g, {}), deadline=end, start=old.gait if old else None)
                 if got is None: return pause()
                 got[0].meta = meta                                             # learn in 4 ms steps, half the cost; judge in the model's own 2 ms
                 S["done"][g] = (*got, evaluate(got[0], 48, seed=777))
@@ -811,7 +815,7 @@ def teach(name, minutes=3., ppo=False, n=100, gaits=("trot", "walk"), keep=None,
 def main():
     if len(sys.argv) > 1 and sys.argv[1] not in ("tune", "ppo", "eval", "servo-parity", "-h", "--help"):
         a = argparse.ArgumentParser(); a.add_argument("machine"); a.add_argument("--minutes", type=float, default=3.); a.add_argument("--ppo", action="store_true"); a.add_argument("-n", type=int, default=100)
-        a.add_argument("--gaits", default="trot,walk"); a.add_argument("--keep", help="start from this policy.json instead of tuning"); a.add_argument("--slice", type=float, help="minutes per run; exits with 75 when there is more to do, run it again to carry on"); o = a.parse_args()
+        a.add_argument("--gaits", default="trot,walk"); a.add_argument("--keep", help="start from this policy.json; with --minutes 0 only judge it on the robot as it is now"); a.add_argument("--slice", type=float, help="minutes per run; exits with 75 when there is more to do, run it again to carry on"); o = a.parse_args()
         return 0 if teach(o.machine, o.minutes, o.ppo, o.n, o.gaits.split(","), o.keep, o.slice) else 75
     a = argparse.ArgumentParser(); a.add_argument("cmd", choices=["tune", "ppo", "eval", "servo-parity"]); a.add_argument("xml", nargs="?"); a.add_argument("meta", nargs="?")
     a.add_argument("--out", default="out/walk"); a.add_argument("--gaits", default="trot,walk,crawl"); a.add_argument("--gait"); a.add_argument("--policy")
