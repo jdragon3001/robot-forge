@@ -7,7 +7,7 @@ export function h(sel, a, ...kids) {
 }
 const LEG = {fl: 'front left', fr: 'front right', rl: 'rear left', rr: 'rear right'};
 /** Plain words for names that only the design uses; the same list stands in forge/guide.py. */
-const PLAIN = {cove: 'dark wall', horn_pan: 'turning horn', horn_lift: 'lift horn', oled: 'display', oled_glass: 'display glass', buck_legs: 'leg converter', buck_head: 'head converter', esp32: 'controller', imu: 'motion sensor', jack: 'power socket', shot: 'steel shot'};
+const PLAIN = {cove: 'dark wall', horn_pan: 'turning horn', horn_lift: 'lift horn', oled: 'display', oled_glass: 'display glass', buck_legs: 'leg converter', buck_head: 'head converter', esp32: 'controller', imu: 'motion sensor', jack: 'power socket', shot: 'steel shot', buck: '5 V converter', driver: 'motor driver'};
 /** 'upper_rl' -> 'Rear left upper leg', 'horn_fl_hip' -> 'Front left hip horn', 'scr_deck_2' -> 'Deck screw 2' */
 export const pretty = n => {
   if (PLAIN[n]) return PLAIN[n].replace(/^./, c => c.toUpperCase());

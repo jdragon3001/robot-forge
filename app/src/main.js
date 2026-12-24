@@ -127,6 +127,6 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 
 (async () => {
   await Promise.all([app.refresh(), document.fonts.load('700 40px "Archivo Variable"')]); const {info, want, room} = read();
-  await app.open(info?.name || app.list.find(x => x.name === 'tuck' && x.items)?.name || app.list.find(x => x.name === 'sesame' && x.items)?.name, {room}); if (want && !info) app.note(`There is no machine called ${want.slice(0, 40)}.`, null, 6000); app.engine(); if (!localStorage.forgeKnows && app.roomName === 'look') setTimeout(() => localStorage.forgeKnows || app.note('Drag to turn it, scroll to come closer, click a part to see what it is.', null, 12000), 1800);
+  await app.open(info?.name || app.list.find(x => x.name === 'tuck' && x.items)?.name || app.list.find(x => x.name === 'sesame' && x.items)?.name, {room}); if (want && !info) app.note(`There is no machine called ${want.slice(0, 40)}.`, null, 6000); app.engine(); if (!localStorage.forgeKnows && app.roomName === 'look') setTimeout(() => localStorage.forgeKnows || app.roomName !== 'look' || app.note('Drag to turn it, scroll to come closer, click a part to see what it is.', null, 12000), 1800);
   const s = await fetch('/api/state').then(r => r.json()).catch(() => ({})); if (s.running) app.note('An idea is still being forged.', ['See it', () => app.go('idea')], 7000);
 })();

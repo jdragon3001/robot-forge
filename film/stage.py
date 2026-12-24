@@ -228,6 +228,8 @@ def guide(obs, faces, floor, cam):
     """Each still twice: soft shaded picture, and flat colour codes from which the outlines are drawn."""
     grey = bpy.data.materials.new("grey"); grey.use_nodes = True; b = grey.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (0.70, 0.71, 0.73, 1); principled(b, Roughness=0.9, Specular_IOR_Level=0.1)
     colour = {o: o.data.materials[0] for os_ in obs for o in os_}
+    def pale(o): c = [x for x in colour[o].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value][:3]; return min(c) > .55 and max(c) - min(c) < .1
+    mark = grey.copy(); mark.name = "mark"; mark.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.86, 0.17, 0.05, 1); white = {o for os_ in obs if all(map(pale, os_)) for o in os_}      # a white new part on a grey robot would not be seen
     driver = tool()
     for s in JOB["shots"]:
         if all(good(f"{JOB['out']}/{s['name']}_{x}.png") for x in ("rgb", "id", "nrm")): continue
@@ -236,7 +238,7 @@ def guide(obs, faces, floor, cam):
         for i, os_ in enumerate(obs):
             for o in os_:
                 n += 1; o.hide_render = bool(st[i] == 0); o.location = X[i, :3]; o.rotation_quaternion = X[i, 3:]
-                if o.data.materials[0] != (m := grey if st[i] == 1 else colour[o]): o.data.materials[0] = m
+                if o.data.materials[0] != (m := grey if st[i] == 1 else mark if o in white and k[5:].isdigit() else colour[o]): o.data.materials[0] = m
                 h = (n * 0.61803) % 1; o.color = (0.15 + 0.85 * h, 0.15 + 0.85 * ((n * 0.7548) % 1), 0.15 + 0.85 * ((n * 0.5698) % 1), 1)
         for o, i, md in faces: o.hide_render = bool(st[i] != 2 or md != 0); o.location = X[i, :3]; o.rotation_quaternion = X[i, 3:]
         for o in driver: o.hide_render = f"{k}.tool" not in Z; o.color = (0.5, 0.1, 0.1, 1)

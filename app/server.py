@@ -127,7 +127,9 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/state": return self.send(200, dict(running=bool(JOB and not JOB.over), idea=JOB.idea if JOB else None))
         if path.startswith("/m/"):
             _, _, name, *rest = path.split("/"); b = build_of(name)
-            return self.file(b, "/".join(rest)) if b and rest else self.send(404, dict(error="no such machine"))
+            if b and rest: return self.file(b, "/".join(rest))
+            if rest and rest[-1].endswith(".html"): return self.send(404, b"<!doctype html><meta charset=utf-8><title>Not found</title><body style='font:18px system-ui;margin:15vh auto;max-width:30em'><h1>There is no robot with this name</h1><p><a href='/'>Open the forge</a> and pick one from the list.", "text/html; charset=utf-8")
+            return self.send(404, dict(error="no such machine"))
         if not DIST.is_dir(): return self.send(503, b"The app is not built yet: cd app && npm install && npm run build", "text/plain")
         self.file(DIST, path.lstrip("/") or "index.html", **({"Cache_Control": "max-age=31536000, immutable"} if path.startswith("/assets/") else {}))
     do_HEAD = do_GET

@@ -353,7 +353,7 @@ def describe(s, z, b, A):
     for i in m.items:
         if i.name in far: i.explode = far[i.name]
         elif isinstance(i, Screw) and i.joins and i.joins[0] in far: i.explode = tuple(float(a - 18 * b) for a, b in zip(far[i.joins[0]], i.axis))
-    lb, bb = m.mesh("lid").bounds, m.mesh("body").bounds; m.meta["open"] = {"4": dict(sub="electronics", at=[float(lb[1][0]) + 12, 0.0, float(bb[1][2]) / 2], axis=[0, 1, 0])}      # wiring: the lid lies open beside the body, boards up
+    m.meta |= dict(chart_at=4, also={"4": ["power cable (cut USB cable) and a zip tie", "capacitor, 1000 uF", "three header pins and 25 cm of wire for each", "heat shrink and foam tape"]}, front="The arm's post stands at the flat side of the base; the power cable leaves at the back."); lb, bb = m.mesh("lid").bounds, m.mesh("body").bounds; m.meta["open"] = {"4": dict(sub="electronics", at=[float(lb[1][0]) + 12, 0.0, float(bb[1][2]) / 2], axis=[0, 1, 0])}      # wiring: the lid lies open beside the body, boards up
     v = lambda a, *p: [(a, tuple(map(float, q))) for q in p]
     m.wires = [Wire("servo lead", v("base", (z.sx - 18, z.yi - 4, z.sz), (4, z.yi - 4.5, 38), (-40, -40, 14), (-84, 18, 9)), 250.0), Wire("motor lead", v("base", (-25, 0, 26), (-34, 40, 16), (-20, 72, 12)), 200.0)]
     m.nets = [("charger.5V", "switch.IN", "red 22AWG"), ("switch.OUT", "board.5V", "red 22AWG"), ("switch.OUT", "servo_lift.+", "red 22AWG"), ("switch.OUT", "driver.+", "red 22AWG"), ("charger.GND", "board.GND", "black 22AWG"), ("charger.GND", "servo_lift.-", "black 22AWG"), ("charger.GND", "driver.-", "black 22AWG"),

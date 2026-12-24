@@ -15,16 +15,17 @@ INK = (28, 30, 34)
 SIDE, ABOVE, BELOW = ("from the side", (0, -1, 0.12)), ("from above", (0.02, 0, 1)), ("from below", (0.02, 0, -1))
 MORE = {("tuck", 6): [ABOVE], ("tuck", 12): [ABOVE], ("tuck", 18): [ABOVE], ("mochi", 3): [BELOW], ("mochi", 8): [SIDE], ("mochi", 11): [ABOVE]}      # second looks that a first-time builder asked for; the last step always gets side and above
 ALONE = {("mochi", 11): "lid"}      # built on the table on this piece, away from the robot: the rest is not drawn, and this piece lies still
+FRONT = {("sesame", 4), ("sesame", 6), ("sesame", 8)}      # later steps depend on front, rear, left and right
 BENCH = {("tuck", 2): ["servo_hub"], ("mochi", 2): ["esp32", "jack"]}      # steps done on the table before the piece goes in: show the piece itself, both faces
 SIZE = (1600, 1200)
 font = lambda s, b=True: ImageFont.truetype(str(words.FONT / ("Geist-Bold.ttf" if b else "Geist-Regular.ttf")), s)
-from forge.guide import pretty      # "rear left upper leg", the same names as in the guide and the app
+from forge.guide import PLAIN, pretty      # "rear left upper leg", the same names as in the guide and the app
 
 
 def name_of(rig, k):
     i = rig.items[k]
     if i["kind"] == "screw": return f"{i['size_code']} screw"
-    if i.get("part") == "dc_jack_screw": return "power socket"
+    if i["name"] in PLAIN: return PLAIN[i["name"]]
     if i.get("part") and (p := ROOT / "parts" / f"{i['part']}.yaml").exists():
         n = yaml.safe_load(p.read_text()).get("name") or i["part"]; n = re.split(r"[,(;]", n)[0].strip(); return n if len(n) < 34 else pretty(i["part"])
     return pretty(i["name"])
@@ -74,6 +75,8 @@ class Sheet:
         new = [k for k in range(r.n) if r.step[k] == n]; moved = [k for k in range(r.n) if r.sub[k] in joining and r.step[k] < n]; built = [k for k in range(r.n) if r.step[k] <= n and (r.join[k] <= n or r.sub[k] in bench)]      # the rest still lies on the bench
         if not new and not moved: return self.bench(s, BENCH[like(r), n]) if (like(r), n) in BENCH else print(f"step {n} ({s['title']}): nothing to show, no picture")
         base_ = r.idx.get(ALONE.get((like(r), n))); built = new if base_ is not None else built
+        over = np.asarray(s.get("view") or (1, -1, .7), float)[2] < -0.2; turn = np.diag([1.0, -1.0, -1.0, 1.0])      # a step seen from below is done with the piece turned over, as in the app
+        if over: M0 = np.array([turn @ x for x in M0])
         state = np.array([0 if k not in built else 2 if k in new or k in moved else 1 for k in range(r.n)]); off = np.zeros((r.n, 3)); paths = {}
         for k in sorted(new, key=lambda k: bool(r.screw[k])):
             i = r.items[k]; Rm = M0[k][:3, :3]; pts = [Rm @ (np.asarray(p, float) * MM) for p in i["insert"]][::-1]; pts = np.array([np.zeros(3), *[p for p in pts if np.linalg.norm(p) > 1e-6]]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
@@ -88,7 +91,7 @@ class Sheet:
             if not ks: continue
             v = M0[ks[0]][:3, :3] @ (np.asarray(r.subs[nm]["insert"][0], float) * MM); d = unit(v); q = r.world(M0, ks) @ d; v = d * min(np.linalg.norm(v), max(0.5 * np.ptp(q), 0.02)); c = r.world(M0, ks); c = (c.min(0) + c.max(0)) / 2; self.block[nm] = (c, v, np.ptp(q))
             for k in ks: off[k] = v
-        M = np.array([trans(off[k]) @ M0[k] for k in range(r.n)]); v = np.asarray(s.get("view") or (1, -1, 0.7), float); az, el = np.degrees(np.arctan2(v[1], v[0])), np.degrees(np.arctan2(v[2], np.hypot(v[0], v[1]))); el = float(np.clip(el, -75, 80))
+        M = np.array([trans(off[k]) @ M0[k] for k in range(r.n)]); v = np.asarray(s.get("view") or (1, -1, 0.7), float) * ((1, -1, -1) if over else (1, 1, 1)); az, el = np.degrees(np.arctan2(v[1], v[0])), np.degrees(np.arctan2(v[2], np.hypot(v[0], v[1]))); el = float(np.clip(el, -75, 80))
         P = np.vstack([r.world(M, new + moved), r.world(M0, new + moved)]); box = (-0.86, 0.86, -0.84, 0.84); cam = fit(P, az, el, 110, box, SIZE); whole = fit(np.vstack([r.world(M0, built), P]), az, el, 110, box, SIZE)
         if cam["dist"] < 0.62 * whole["dist"]: 
             for w in (0.45, 0.3, 0.15, 0.0):   # step back and look a little towards the whole, as long as the new parts stay in the picture
@@ -99,9 +102,14 @@ class Sheet:
         if sc:
             tl = max(sc, key=lambda k: (M0[k][:3, 3] + r.c[k]) @ back - 0.3 * abs(unit(M0[k][:3, :3] @ -np.asarray(r.items[k]["axis"], float)) @ back) * r.R); i = r.items[tl]; out = unit(M0[tl][:3, :3] @ -np.asarray(i["axis"], float))
             top = (M[tl] @ np.r_[np.asarray(i["head"], float) * MM, 1])[:3]; top = top + out * max(((r.pts[tl] @ M[tl][:3, :3].T + M[tl][:3, 3] - top) @ out).max() - 0.0004, 0); q, _ = Rot.align_vectors([out], [[0, 0, 1]]); q = q.as_quat(); tool = np.r_[top, q[3], q[:3]]
-        name = f"step_{n}"; self.still(name, M, state, cam, tool=tool, draw=lambda d, pj, block=self.block: self.marks(d, pj, new, M0, M, paths, tl, block))
+        name = f"step_{n}"; self.still(name, M, state, cam, tool=tool, draw=lambda d, pj, block=self.block: (self.marks(d, pj, new, M0, M, paths, tl, block), self.front(d, pj, M0, built, over) if (like(r), n) in FRONT else None))
         st = np.where(state > 0, 2, 0); self.small(name, "finished", M0, st, built, az, el); looks = MORE.get((like(r), n), []) + ([SIDE, ABOVE] if n == max(x["n"] for x in r.d["steps"]) else [])
-        for label, v in looks: v = np.asarray(v, float); self.small(name, label, M0, st, built, np.degrees(np.arctan2(v[1], v[0])), float(np.clip(np.degrees(np.arctan2(v[2], np.hypot(v[0], v[1]))), -89, 89)))
+        for label, v in looks: v = np.asarray(v, float) * ((1, -1, -1) if over else (1, 1, 1)); self.small(name, label, M0, st, built, np.degrees(np.arctan2(v[1], v[0])), float(np.clip(np.degrees(np.arctan2(v[2], np.hypot(v[0], v[1]))), -89, 89)))
+
+    def front(self, d, pj, M0, built, over):
+        """An arrow on the table that says which way is front."""
+        P = self.rig.world(M0, built); c = P.mean(0); a, b = pj(np.array([c, c + (0.3 * np.ptp(P[:, 0]), 0, 0)])); u = (b - a) / np.hypot(*(b - a)); at = np.array([SIZE[0] - 250, SIZE[1] - 170])      # always in the corner, where no camera cuts it off
+        arrow(d, at - u * 75, at + u * 75, INK); d.text(tuple(at + (95, 20)), "front", font=font(38), fill=INK, stroke_width=6, stroke_fill=(255, 255, 255))
 
     def marks(self, d, pj, new, M0, M, paths, tl, block):
         r = self.rig; cnt = collections.Counter(name_of(r, k) for k in new); said = set(); boxes = []
@@ -164,11 +172,11 @@ class Sheet:
         return page
 
 
-def save(im, path, wide=1000, limit=100_000):
-    """Small enough to keep in the repository: 256 colours or fewer, under 100 KB."""
+def save(im, path, wide=1000, limit=170_000):
+    """Small enough to keep in the repository: 256 colours or fewer, under 170 KB. Fewer than 128 turn a green shell blue."""
     wide = 1200 if im.width > 2000 else wide
-    for w, n in ((wide, 256), (wide, 128), (wide, 64), (wide * 0.85, 64), (wide * 0.7, 64), (wide * 0.6, 48)):
-        im.resize((round(w), round(im.height * w / im.width)), Image.LANCZOS).quantize(n, dither=Image.Dither.NONE).save(path, optimize=True)
+    for w, n in ((wide, 256), (wide, 160), (wide, 128), (wide * 0.85, 128), (wide * 0.75, 128)):
+        im.resize((round(w), round(im.height * w / im.width)), Image.LANCZOS).quantize(n, kmeans=2, dither=Image.Dither.NONE).save(path, optimize=True)
         if path.stat().st_size < limit: break
     print(f"{path}  {path.stat().st_size / 1000:.0f} KB", flush=True)
 
@@ -201,7 +209,8 @@ def tag(d, at, text, boxes):
     """Name beside the part, never over another name or the border."""
     f = font(38); w = d.textlength(text, font=f); x = min(at[0] + 46, SIZE[0] - w - 36); y = float(np.clip(at[1] - 22, 20, SIZE[1] - 70))
     while any(x < b[2] + 8 and x + w > b[0] - 8 and y < b[3] + 8 and y + 50 > b[1] - 8 for b in boxes): y += 12
-    boxes.append((x - 12, y - 4, x + w + 12, y + 50)); d.line((at[0] + 4, at[1], x - 12, y + 20), fill=INK, width=3); d.rounded_rectangle(boxes[-1], 8, fill=(255, 255, 255), outline=INK, width=3); d.text((x, y), text, font=f, fill=INK)
+    boxes.append((x - 12, y - 4, x + w + 12, y + 50, text)); d.line((at[0] + 4, at[1], x - 12, y + 20), fill=INK, width=3)
+    for a, b, c, e, t in boxes: d.rounded_rectangle((a, b, c, e), 8, fill=(255, 255, 255), outline=INK, width=3); d.text((a + 12, b + 4), t, font=f, fill=INK)      # all names again, so that no line crosses one
 
 
 def main():
