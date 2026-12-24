@@ -145,7 +145,7 @@ def page(m: Machine, bom, out: Path):
     pr = collections.Counter((i.name, i.color, i.material) for i in m.printed)
     h.append("<h2>What to print</h2>" + f"<p>The files are in machines/{E(m.name)}/build/print: one .stl for each part, and .3mf plates that open in OrcaSlicer or Bambu Studio. The gauge is machines/{E(m.name)}/build/gauge.stl.</p>" + img("flatlay.png", "hero") + "<table><tr><th>Part</th><th>File</th><th>Material</th><th>Weight</th></tr>" + ("" if gauge_g is None else f'<tr><td>fit gauge (print first)</td><td>gauge.stl</td><td>any</td><td class="num">{gauge_g:.1f} g</td></tr>') + "".join(f'<tr><td>{E(pretty(n))}</td><td>{E(n)}.stl</td><td><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:{c}"></span> {mat}</td><td class="num">{m.mass(n):.1f} g</td></tr>' for (n, c, mat), _ in pr.items()) + "</table>")
     if mt.get("firmware", True) and any((i.part or "").startswith("esp32") for i in m.items):
-        h.append('<h2 id="load-the-firmware">Load the firmware</h2>' + "".join(f"<p>{E(p)}</p>" for p in FIRMWARE.format(name=m.name, screen=", or read them on its screen in the first 20 seconds" if any("oled" in (i.part or "") for i in m.items) else "").split("\n")))
+        h.append('<h2 id="load-the-firmware">Load the firmware</h2>' + "".join(f"<p>{E(p)}</p>" for p in FIRMWARE.format(name=m.name, screen=", or later, once the display is connected, read them there in the first 20 seconds after switching on" if any("oled" in (i.part or "") for i in m.items) else "").split("\n")))
     h.append('<h2 class="page">Put it together</h2>')
     for s, parts, scr in step_rows(m):
         li = "".join(f"<li>{q} x {E(n)}</li>" if q > 1 else f"<li>{E(n)}</li>" for n, q in parts)

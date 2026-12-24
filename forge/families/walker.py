@@ -783,7 +783,7 @@ def hub_svg():
         o.extend(f'<circle cx="{cx(c):.1f}" cy="{cy(r):.1f}" r="4.6" fill="#fff" stroke="#14523a" stroke-width="1.3"/>' for c in (1, 10) for r in (1, 24))
         return cx, cy
     txt = lambda x, y, t, a="start", c="#191b1f", w=400: o.append(f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{a}" fill="{c}" font-weight="{w}">{t}</text>')
-    cx, cy = side(X0, False); txt(X0, 18, "From above", w=700); txt(X0, 34, "pins and capacitors on this side")
+    cx, cy = side(X0, False); txt(X0, 18, "Step 2, from above", w=700); txt(X0, 34, "pins and capacitors on this side")
     o.append(f'<line x1="{X0 + 3}" y1="{Y0 + 4}" x2="{X0 + 3}" y2="{Y0 + H - 4}" stroke="{pur}" stroke-width="3"/><text transform="translate({X0 - 8} {Y0 + H / 2}) rotate(-90)" text-anchor="middle" font-weight="700" fill="{pur}">SIGNAL edge</text>')
     for r, n in zip(rung, names):
         o.append(f'<rect x="{cx(6) - 5.5:.1f}" y="{cy(r) - 5:.1f}" width="{2 * u + 11}" height="10" rx="2" fill="#23262d"/>'); o.extend(f'<circle cx="{cx(c):.1f}" cy="{cy(r):.1f}" r="2.6" fill="#d9b45a"/>' for c in (6, 7, 8)); txt(X0 + W + 8, cy(r) + 4, n)
