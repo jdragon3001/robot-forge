@@ -124,9 +124,12 @@ class Sheet:
         for nm, (c, v, h) in block.items():
             e = unit(v); arrow(d, pj(np.array([c + v - e * h * 0.1]))[0], pj(np.array([c - e * h * 0.1]))[0], self.acc); t = side(nm)
             if t not in said: said.add(t); q = pj(r.world(M, [k for k in range(r.n) if r.sub[k] == nm])); tag(d, (q[:, 0].max(), q[:, 1].mean()), (f"{many[t]} x " if many[t] > 1 else "") + t, boxes)
-        for k in ([tl] if tl is not None else []) + [k for k in new if not r.screw[k]]:
+        place = lambda k: pj(r.world(M, [k])).mean(0); kinds = {}; seen = lambda k: 60 < place(k)[0] < SIZE[0] - 60 and 60 < place(k)[1] < SIZE[1] - 60
+        for k in new:      # a second kind of screw gets a name too, far from the first one's
+            if r.screw[k] and tl is not None and name_of(r, k) != name_of(r, tl) and seen(k): kinds[name_of(r, k)] = max(kinds.get(name_of(r, k), k), k, key=lambda i: np.hypot(*(place(i) - place(tl))))
+        for k in ([tl] if tl is not None else []) + [*kinds.values()] + [k for k in new if not r.screw[k]]:
             nm = name_of(r, k)
-            if nm in said or len(said) > 4: continue
+            if nm in said or (len(said) > 4 and not r.screw[k]): continue
             said.add(nm); q = pj(r.world(M, [k])); lo, hi = q.min(0), q.max(0); text = (f"{cnt[nm]} x " if cnt[nm] > 1 else "") + nm; tag(d, (hi[0], (lo[1] + hi[1]) / 2), text, boxes)
 
     # ---- everything
