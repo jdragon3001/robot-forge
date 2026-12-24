@@ -47,7 +47,7 @@ def layout(s: LampSpec):
     light = s.face == "light"
     ws = WalkerSpec(head_w=max(s.head_w, 56.0) if light else min(s.head_w, 56.0), head_h=max(s.head_h, 48.0) if light else min(s.head_h, 52.0), ears=s.ears, mouth=s.mouth, skin="robot", face=s.eyes, neck=True,
                     color_skin=s.color_head, color_tray=s.color_column, color_accent=s.color_accent, servo=s.servo, board=s.board)
-    z = W.layout(ws); d = P.servo_dims(s.servo)
+    z = W.layout(ws); z.web = 0; d = P.servo_dims(s.servo)
     z.R0 = s.base_d / 2; z.l0, z.l1 = 1.8, 4.2                                   # lid
     z.pan = z.l1 + 2.2 + d["below"]; z.top0 = z.pan + z.pl0 - 1.5                  # pan servo's ear plane; top of the base
     z.p0, z.p1 = z.pan + z.pl0, z.pan + z.pl1                                       # turning plate
