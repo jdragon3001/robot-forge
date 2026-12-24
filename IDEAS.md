@@ -1,9 +1,4 @@
 # Ideas (best first within each group; pick from here after `finished-1`)
-## Do first on Tuck, before printing (mechanical review, 23 Dec)
-A. Display bar: hollow its middle by 1.5 mm so it touches only the board's edges. It is 2.4 mm thick, so thicken the middle outwards or only 0.9 mm is left (walker.py `face_bar`; the lamp has its own bar in lamp.py). One refit, about 10 min of computing, then slice again
-B. Hip against the tray corner: 0.28 mm gap at the end of travel. The gait reaches -46 degrees, so do not limit the hip: take 0.4 mm off the tray corner radius (`z.R`) and measure the tray wall beside the hip servos. Same refit as A
-C. Each leg hangs on two M2 screws in the nylon horn arm: about 21 MPa, 42 at double load. Give the hip and knee a second support on the far side, or a metal horn
-
 ## The robot
 1. Tuck gets up by itself after falling on its back (neck and knees as levers), proven in 100 random falls
 2. Shy mode: pulls head and legs in when shoved, peeks out after a few seconds

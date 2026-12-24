@@ -27,3 +27,9 @@ film/live.mjs steps the app by a fixed time and keeps every picture. Blender too
 ## Lamps are judged on holding load
 forge.power now works out what share of a motor's strength holding the head takes (Mochi 9%, Orbit's arm 33%); before, a machine that does not walk could never pass.
 - **11:30, 23 Dec: the chip emulator may take 60 s to answer one line, was 10.** On this overloaded Mac one answer took longer. This is only patience: the numbers it must reach did not change.
+## 24 Dec: Tuck made stronger before anyone prints it (finished-2, Pip too)
+- **Legs.** Each leg hung on two M2 screws in the servo's nylon arm: 21 MPa in the arm with two feet on the floor, 42 at double load. Now the middle screw (M2.5 x 6, from the parts list) goes through 1.8 mm of the leg and the horn into the servo's metal shaft. By hand: 23 N in that screw, 7 MPa in the steel, 2 MPa in the plastic under its head; twice that at double load. The thin screws only keep the leg from turning. A metal horn was not taken: another part and price, and another tooth pattern per seller. A second bearing on the far side was not taken: it would need the space the lower leg swings through.
+- **Hip.** The gait swings the hip to -46 degrees. There the upper leg touched the side pod of the tray, not its corner as the review said. The pods are 1 mm narrower on each side: 0.9 mm clear at that angle.
+- **Display bar.** Already done on 23 Dec: it presses on the board's edges only.
+- checks/c2_tuck.py measures the first two; the old Tuck fails both.
+- Open: the shaft's thread. Most sellers' MG90S have M2.5; the guide's first step has you try one screw by hand.
