@@ -59,9 +59,9 @@ export class Sim {
 
   control() {
     const {d, bank} = this, ease = (a, b, k) => Math.abs(b - a) < k ? b : a + Math.sign(b - a) * k; this.cmd.v = ease(this.cmd.v, this.want.v, .06); this.cmd.w = ease(this.cmd.w, this.want.w, .12);
-    const moving = this.cmd.v || this.cmd.w; if (moving) { this.poseT = null; this.poseName = null; } let t = this.stand, up = 1;
+    const moving = this.cmd.v || this.cmd.w; if (this.want.v || this.want.w) { this.poseT = null; this.poseName = null; } let t = this.stand, up = 1;
     if (this.free) { const q = this.quat(this.root).invert(), g = new THREE.Vector3(...(this.g || [0, 0, -9.81])).normalize().applyQuaternion(q), w = d.qvel; up = new THREE.Vector3(0, 0, 1).applyQuaternion(this.quat(this.root)).z; this.fell = up < .5 ? this.fell + .02 : 0; if (this.walker) t = this.walker.tick(this.fell > .1 ? {v: 0, w: 0} : this.cmd, [g.x, g.y, g.z], [w[this.rv + 3], w[this.rv + 4], w[this.rv + 5]]); }
-    if (this.poseT) t = this.poseT; const rate = this.poseT || (this.walker?.kind !== 'keys' && !moving) ? .07 : 9; this.targets = t.map((x, i) => ease(this.targets[i], clamp(x, ...this.lim[i]), rate));
+    const posing = this.poseT && !moving; if (posing) t = this.poseT; const rate = posing || (this.walker?.kind !== 'keys' && !moving) ? .07 : 9; this.targets = t.map((x, i) => ease(this.targets[i], clamp(x, ...this.lim[i]), rate));
     let load = 0, amp = 0, hot = 0, mean = 0; const n = bank.n; for (let i = 0; i < n; i++) { const l = this.peak?.[i] ?? 0; load = Math.max(load, l); mean += l / n; amp += bank.current(i); hot = Math.max(hot, bank.temperature[i]); } const loads = this.loads = this.peak || Array(n).fill(0); this.peak = Array(n).fill(0);
     this.hist.push({t: this.t, loads, load, mean, amp, hot, v: bank.v}); if (this.hist.length > 600) this.hist.shift();
   }

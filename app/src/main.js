@@ -102,6 +102,7 @@ setInterval(async () => {                                    // a machine being 
 }, 8000);
 
 // ---- keys
+addEventListener('click', e => { const b = e.detail && e.target.closest?.('button'); if (b && b === document.activeElement) b.blur(); });      // after a mouse click Space belongs to the room again, not to the button
 addEventListener('keydown', e => {
   if (e.target.matches?.('textarea,input:not([type=range])') || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape') { if (!list.hidden) { menu(false); nameB.focus(); return; } rig.onUser(); }
   if (app.room?.key?.(e, true)) { e.preventDefault(); return; } const k = e.key.toLowerCase(), A = Object.keys(ANGLES)[+k - 1];

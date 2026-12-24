@@ -198,7 +198,7 @@ def build(s: LampSpec | None = None) -> Machine:
     held |= {f"pad_{k}": "its own adhesive, in a recess" for k in range(6)}
     bench = [i.name for i in b.items if i.step in (6, 7)]
     m.meta = dict(eyes=s.eyes, held_by=held, subassemblies=dict(head=dict(items=bench, step=10, insert=[(0, 45, 0)]), lid=dict(items=["lid", "esp32", "jack"], step=12, insert=[(0, 0, -60)])), wire_mass_g=15.0, fixed_base=True, walks=False, accent=s.color_accent, face=s.eyes, skin="lamp",
-                  tools=["A 1.5 or 1.6 mm drill bit, turned by hand, to open two holes in each servo horn.", "Do not drill the small screw holes of the printed parts: the screws cut their own thread and would not hold in a wider hole.", "Soldering iron and solder, wire cutters and strippers, a small flat screwdriver for the power socket.", "Double-sided foam tape, about 1 mm thick.", "A multimeter, to check 5 V and the polarity before the first servo is plugged in."],
+                  tools=["A 1.5 or 1.6 mm drill bit, turned by hand, to open two holes in each servo horn.", "Do not drill the small screw holes of the printed parts: the screws cut their own thread and would not hold in a wider hole.", "Soldering iron and solder, wire cutters and strippers, a small flat screwdriver for the power socket.", "Double-sided foam tape, 1 to 1.6 mm thick; the roll in the parts table will do.", "A multimeter, to check 5 V and the polarity before the first servo is plugged in."],
                   warnings=["Use a 5 V supply only. A 9 V or 12 V one fits the same socket and destroys the servos, the light and the controller.", "Do not turn the column by hand while it is on."], after=AFTER)
     tip = tipping(m, z)
     m.meta["tip_push_n"] = tip

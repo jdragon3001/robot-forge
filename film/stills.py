@@ -13,7 +13,7 @@ from .rig import MM, ROOT, Rot, basis, cam_path, fit, project, rot, trans, unit
 
 INK = (28, 30, 34)
 SIDE, ABOVE, BELOW = ("from the side", (0, -1, 0.12)), ("from above", (0.02, 0, 1)), ("from below", (0.02, 0, -1))
-MORE = {("tuck", 6): [ABOVE], ("tuck", 12): [ABOVE], ("pip", 6): [ABOVE], ("pip", 12): [ABOVE], ("mochi", 3): [BELOW], ("mochi", 8): [SIDE], ("mochi", 11): [ABOVE]}      # second looks that a first-time builder asked for; the last step always gets side and above
+MORE = {("tuck", 6): [ABOVE], ("tuck", 12): [ABOVE], ("tuck", 18): [ABOVE], ("pip", 6): [ABOVE], ("pip", 12): [ABOVE], ("pip", 18): [ABOVE], ("mochi", 3): [BELOW], ("mochi", 8): [SIDE], ("mochi", 11): [ABOVE]}      # second looks that a first-time builder asked for; the last step always gets side and above
 ALONE = {("mochi", 11): "lid"}      # built on the table on this piece, away from the robot: the rest is not drawn, and this piece lies still
 BENCH = {("tuck", 2): ["servo_hub"], ("pip", 2): ["servo_hub"], ("mochi", 2): ["esp32", "jack"]}      # steps done on the table before the piece goes in: show the piece itself, both faces
 SIZE = (1600, 1200)
@@ -24,6 +24,7 @@ from forge.guide import pretty      # "rear left upper leg", the same names as i
 def name_of(rig, k):
     i = rig.items[k]
     if i["kind"] == "screw": return f"{i['size_code']} screw"
+    if i.get("part") == "dc_jack_screw": return "power socket"
     if i.get("part") and (p := ROOT / "parts" / f"{i['part']}.yaml").exists():
         n = yaml.safe_load(p.read_text()).get("name") or i["part"]; n = re.split(r"[,(;]", n)[0].strip(); return n if len(n) < 34 else pretty(i["part"])
     return pretty(i["name"])
@@ -54,9 +55,17 @@ class Sheet:
         self.still(name, M, state, fit(r.world(M, ks), -60, 48, 110, (-0.62, 0.55, -0.62, 0.62), SIZE), draw=names_)
         self.small(name, "one face", M, state, ks, -90, 89); self.small(name, "other face", M, state, ks, -90, -89)
 
+    def lay_open(self, M0, n):
+        """A lid that would hide the work lies turned over beside it (meta.open, as in the app)."""
+        o = ((self.rig.d.get("meta") or {}).get("open") or {}).get(str(n))
+        if not o: return
+        at = np.array(o["at"], float) * MM; T = np.eye(4); T[:3, :3] = Rot.from_rotvec(np.pi * np.asarray(o["axis"], float)).as_matrix(); T[:3, 3] = at - T[:3, :3] @ at
+        for k in range(self.rig.n):
+            if self.rig.sub[k] == o["sub"]: M0[k] = T @ M0[k]
+
     # ---- one assembly step
     def step(self, s):
-        r = self.rig; n = s["n"]; M0 = r.pose(s.get("q") or {}); joining = {nm for nm, sb in r.subs.items() if sb["step"] == n}; bench = {r.sub[k] for k in range(r.n) if r.step[k] == n and r.sub[k]}
+        r = self.rig; n = s["n"];M0 = r.pose(s.get("q") or {}); self.lay_open(M0, n); joining = {nm for nm, sb in r.subs.items() if sb["step"] == n}; bench = {r.sub[k] for k in range(r.n) if r.step[k] == n and r.sub[k]}
         new = [k for k in range(r.n) if r.step[k] == n]; moved = [k for k in range(r.n) if r.sub[k] in joining and r.step[k] < n]; built = [k for k in range(r.n) if r.step[k] <= n and (r.join[k] <= n or r.sub[k] in bench)]      # the rest still lies on the bench
         if not new and not moved: return self.bench(s, BENCH[r.name, n]) if (r.name, n) in BENCH else print(f"step {n} ({s['title']}): nothing to show, no picture")
         base_ = r.idx.get(ALONE.get((r.name, n))); built = new if base_ is not None else built
@@ -140,6 +149,9 @@ class Sheet:
                 im = page
             if n == "flatlay": im = self.listed(im)
             save(im, dest / f"{n}.png")
+        if self.whole:                          # a step that lost its picture must not keep an old one from another numbering
+            for f in dest.glob("step_*.png"):
+                if f.stem not in done: f.unlink()
 
     def listed(self, im):
         cols = 3; rows = -(-len(self.legend) // cols); page = Image.new("RGB", (im.width, im.height + rows * 58 + 50), (255, 255, 255)); page.paste(im, (0, 0)); d = ImageDraw.Draw(page)
@@ -191,7 +203,8 @@ def main():
     a = argparse.ArgumentParser(); a.add_argument("machine"); a.add_argument("--steps"); a.add_argument("--kind", choices=["quick", "cpu"], help="lane of the shared queue"); a = a.parse_args(); s = Sheet(a.machine); only = {int(x) for x in a.steps.split(",")} if a.steps else None
     for st in s.rig.d["steps"]:
         if only is None or st["n"] in only: s.step(st)
-    if only is None: s.exploded(); s.flatlay()
+    s.whole = only is None
+    if s.whole: s.exploded(); s.flatlay()
     s.render(ROOT / ".tmp/film" / f"{a.machine}_stills", a.kind)
 
 

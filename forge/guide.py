@@ -22,8 +22,12 @@ ul{padding-left:18px;margin:8px 0}table{border-collapse:collapse;width:100%;font
 LEG = {"fl": "front left", "fr": "front right", "rl": "rear left", "rr": "rear right"}
 
 
+PLAIN = {"cove": "dark wall", "horn_pan": "turning horn", "horn_lift": "lift horn", "oled": "display", "oled_glass": "display glass", "buck_legs": "leg converter", "buck_head": "head converter", "esp32": "controller", "imu": "motion sensor", "jack": "power socket", "shot": "steel shot"}      # plain words for names that only the design uses
+
+
 def pretty(n):
     """'upper_rl' -> 'rear left upper leg', 'horn_fl_hip' -> 'front left hip horn'. The app names parts the same way (app/src/ui.js)."""
+    if n in PLAIN: return PLAIN[n]
     w = n.replace("scr_", "").replace("_", " ").split(); i = next((k for k, x in enumerate(w) if x in LEG), None)
     if i is None: return " ".join(w)
     kind, rest = w[:i], w[i + 1:]; num = [rest.pop()] if rest and rest[-1].isdigit() else []; out = [LEG[w[i]], *rest, *(["foot pad"] if kind == ["pad"] else kind)]
@@ -42,6 +46,11 @@ def paras(text):
     return "".join(f"<p>{E(p)}</p>" for p in out)
 
 
+def tool_name(t):
+    """'2.5' -> '2.5 mm hex key', 'PH1' -> 'Phillips PH1'"""
+    return f"{t} mm hex key" if re.fullmatch(r"[\d.]+", str(t)) else f"Phillips {t}" if str(t).startswith("PH") else str(t)
+
+
 def step_rows(m: Machine):
     """[(step, parts [(label, qty)], screws [(size, style, tool, qty, what it holds)])]"""
     out = []
@@ -51,7 +60,7 @@ def step_rows(m: Machine):
         for i in m.items:
             if i.step != s.n: continue
             if isinstance(i, Screw): scr[i.size, i.style, tool_of(i), pretty(i.joins[0]) + " to " + pretty(i.joins[-1]) + ("" if i.part else " (this screw is in the servo's bag)")] += 1
-            else: parts[pretty(i.name) + (f" ({part(i.part)['name']})" if i.part else " (printed)" if i.kind == "printed" else f" ({i.note or 'bought'})")] += 1
+            else: parts[re.sub(r" \d+$", "", pretty(i.name)) + (f" ({part(i.part)['name']})" if i.part else " (printed)" if i.kind == "printed" else f" ({i.note or 'bought'})")] += 1
         out.append((s, sorted(parts.items()), [(*k, v) for k, v in sorted(scr.items())]))
     return out
 
@@ -62,6 +71,11 @@ def check(m: Machine):
     bad += [f"step {s.n} has no words" for s in m.steps if not s.text.strip()]
     bad += [f"steps out of order at {b}" for a, b in zip([s.n for s in m.steps], [s.n for s in m.steps][1:]) if b <= a]
     return bad
+
+
+def end(x):
+    """'buck_legs.IN+' -> 'leg converter IN+', the names of the drawing"""
+    d, _, p = x.partition("."); return f"{pretty(d)} {p}"
 
 
 def wiring_svg(m: Machine):
@@ -81,20 +95,25 @@ def wiring_svg(m: Machine):
                 pos[d, p] = (x + (190 if right else 0), yy - 4); sv.append(f'<text x="{x + (182 if right else 8)}" y="{yy}" text-anchor="{"end" if right else "start"}">{E(p)}</text>')
             y += h + 14
         return y
-    ha = col(L, 10); hb = col(Rr, W - 200); H = max(ha, hb, 60 + rh * len(dev[hub])); hx = W / 2 - 80; hy = 20
-    sv.append(f'<rect x="{hx}" y="{hy}" width="160" height="{34 + rh * len(dev[hub])}" rx="5" fill="#191b1f"/><text x="{hx+80}" y="{hy+18}" text-anchor="middle" fill="#fff" font-weight="700">{E(pretty(hub))}</text>')
-    side = {}
-    for a, b, _ in m.nets:
-        for x, o in ((a, b), (b, a)):
-            if x.startswith(hub + "."): side[x.partition(".")[2]] = o.partition(".")[0] in L
+    lines = [((da, pa), (db, pb), w) for a, b, w in m.nets for da, _, pa in [a.partition(".")] for db, _, pb in [b.partition(".")]]
+    over = [k for k, (p, q, _) in enumerate(lines) if hub not in (p[0], q[0]) and (p[0] in L) != (q[0] in L)]      # they pass above the middle box, never behind it
+    ha = col(L, 10); hb = col(Rr, W - 200); hx = W / 2 - 80; hy = 20 + 9 * len(over); hh = 34 + rh * len(dev[hub]); H = max(ha, hb, hy + hh + 20)
+    sv.append(f'<rect x="{hx}" y="{hy}" width="160" height="{hh}" rx="5" fill="#191b1f"/><text x="{hx+80}" y="{hy+18}" text-anchor="middle" fill="#fff" font-weight="700">{E(pretty(hub))}</text>')
+    sides = collections.defaultdict(set)
+    for p, q, _ in lines:
+        for x, o in ((p, q), (q, p)):
+            if x[0] == hub: sides[x[1]].add(o[0] in L)
     for k, p in enumerate(dev[hub]):
-        yy = hy + 38 + k * rh; l = side.get(p, True); pos[hub, p] = (hx if l else hx + 160, yy - 4)
-        sv.append(f'<text x="{hx + (8 if l else 152)}" y="{yy}" text-anchor="{"start" if l else "end"}" fill="#fff">{E(p)}</text>')
+        yy = hy + 38 + k * rh
+        for l in sides[p]: sv.append(f'<text x="{hx + (8 if l else 152)}" y="{yy}" text-anchor="{"start" if l else "end"}" fill="#fff">{E(p)}</text>'); pos[hub, p, l] = (hx if l else hx + 160, yy - 4)
     named = dict(red="#d8322a", black="#22242a", yellow="#d9a400", orange="#e8731f", blue="#2766d8", green="#22924a", white="#9aa0ab", brown="#7a4a25", purple="#7b46c2", grey="#888e99")
     ln = []
-    for a, b, w in m.nets:
-        (x1, y1), (x2, y2) = pos[tuple(a.partition(".")[::2])], pos[tuple(b.partition(".")[::2])]; c = named.get(re.split(r"\W", w.lower())[0], "#555")
-        if x1 == x2: d = f"M{x1},{y1} C{x1 + (40 if x1 < W/2 else -40)},{y1} {x2 + (40 if x2 < W/2 else -40)},{y2} {x2},{y2}"
+    for k, (p, q, w) in enumerate(lines):
+        (x1, y1), (x2, y2) = pos[(*p, q[0] in L) if p[0] == hub else p], pos[(*q, p[0] in L) if q[0] == hub else q]; c = named.get(re.split(r"\W", w.lower())[0], "#555")
+        if k in over:
+            if x1 > x2: x1, y1, x2, y2 = x2, y2, x1, y1
+            y = 8 + 9 * over.index(k); e, f = hx - 12, hx + 172; d = f"M{x1},{y1} C{(x1 + e) / 2},{y1} {(x1 + e) / 2},{y} {e},{y} L{f},{y} C{(x2 + f) / 2},{y} {(x2 + f) / 2},{y2} {x2},{y2}"
+        elif x1 == x2: d = f"M{x1},{y1} C{x1 + (40 if x1 < W/2 else -40)},{y1} {x2 + (40 if x2 < W/2 else -40)},{y2} {x2},{y2}"
         else: mx = (x1 + x2) / 2; d = f"M{x1},{y1} C{mx},{y1} {mx},{y2} {x2},{y2}"
         ln.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="1.8"/>')
     return f'<svg viewBox="0 0 {W} {H + 10}" style="width:100%" font-size="11.5" font-family="inherit">{"".join(ln)}{"".join(sv)}</svg>'
@@ -113,10 +132,10 @@ def page(m: Machine, bom, out: Path):
     gauge_g = gauge(m); acc = m.meta.get("accent") or next((i.color for i in m.printed), "#e8731f")
     img = lambda n, c="": f'<img class="{c}" src="{n}" alt="">' if (out / n).exists() else (out / n).with_suffix(".svg").read_text() if (out / n).with_suffix(".svg").exists() else ""
     h = [f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Build {E(m.title)}</title><style>:root{{--a:{acc}}}{CSS}</style><h1>Build {E(m.title)}</h1><p class="sub">{E(m.blurb)}</p>', img("exploded.png", "hero")]
-    tools = sorted({tool_of(s) for s in m.screws}); mt = m.meta; d = ROOT / "machines" / m.name / "design.py"
+    tools = sorted({tool_name(tool_of(s)) for s in m.screws}, reverse=True); mt = m.meta; d = ROOT / "machines" / m.name / "design.py"
     own_family = d.exists() and "forge.families" in (src := d.read_text()) and "SPEC =" in src      # its sizes can be changed in one line
     h.append('<h2 id="before-you-start">Before you start</h2><ul>' + ("" if gauge_g is None else "<li>Print the fit gauge first and test it with your own servo and screws. The best pocket has one, two or three dots. Two: print everything as it is. " + (f"One or three: open machines/{m.name}/spec.json, put the line \"clear\": -0.05, (one dot) or \"clear\": 0.10, (three dots) under its first bracket, or change that line if it is there, and run uv run python -m forge.make --again {m.name} to get new print files." if (ROOT / "machines" / m.name / "spec.json").exists() else f"One or three: open machines/{m.name}/design.py, write clear=-0.05 for one dot or clear=0.10 for three inside the brackets of the line that starts with SPEC, and run uv run python -m forge.plates {m.name} to get new print files." if own_family else "One or three: these parts come from a published design with a fixed size, so change your slicer's XY hole compensation by 0.05 mm at a time and print the gauge again until two dots fits best.") + "</li>")
-             + "<li>Front is where the face looks. Left and right are the robot's own, as if you sat on its back.</li>" + f"<li>Screwdrivers: {', '.join(tools) or 'none'}.</li>" + ("" if not m.nets else "<li>Where the wiring chart says red, the white wire from the list will do: white or red is always plus, black is always minus. Mark both ends of every plus wire with tape before you solder it. Thin wires may have any colour: label both ends.</li>" + ("<li>A fire-safe LiPo bag, which is not in the parts table or its total. Charge the battery first: in the bag, on a hard surface, with you in the room. Its small white 3-pin plug goes into the 2S socket of the charger; the thick plug stays free. The charger\'s leaflet says which light means full.</li>" if any(i.part == "battery_2s" for i in m.items) else "") + ("" if any("stripper" in x for x in m.meta.get("tools", [])) else "<li>Wire strippers and cutters.</li>")) + "".join(f"<li>{E(x)}</li>" for x in mt.get("tools", [])) + "</ul>")
+             + "<li>Front is where the face looks. Left and right are the robot's own, as if you sat on its back.</li>" + f"<li>For the screws: {', '.join(tools) or 'none'}.</li>" + ("" if not m.nets else "<li>Where the wiring chart says red or orange 22AWG, the thick white wire from the list will do: white, red or orange is plus, black is always minus. Mark both ends of every plus wire with tape before you solder it. Thin wires may have any colour: label both ends.</li>" + ("<li>A fire-safe LiPo bag, which is not in the parts table or its total. Charge the battery first: in the bag, on a hard surface, with you in the room. Its small white 3-pin plug goes into the 2S socket of the charger; the thick plug stays free. The charger\'s leaflet says which light means full.</li>" if any(i.part == "battery_2s" for i in m.items) else "") + ("" if any("stripper" in x for x in m.meta.get("tools", [])) else "<li>Wire strippers and cutters.</li>")) + "".join(f"<li>{E(x)}</li>" for x in mt.get("tools", [])) + "</ul>")
     for w in mt.get("warnings", []): h.append(f'<div class="warn">{E(w)}</div>')
     h.append("<h2>What to buy</h2><table><tr><th>Qty</th><th>Part</th><th>Used for</th><th>This robot</th><th>At checkout</th></tr>")
     for r in bom["rows"]:
@@ -130,11 +149,11 @@ def page(m: Machine, bom, out: Path):
     h.append('<h2 class="page">Put it together</h2>')
     for s, parts, scr in step_rows(m):
         li = "".join(f"<li>{q} x {E(n)}</li>" if q > 1 else f"<li>{E(n)}</li>" for n, q in parts)
-        sc = "".join(f'<li><span class="scr" style="width:{4 * float(z.split("x")[1]):.0f}px"></span>{q} x {z} {"Phillips" if st == "pan" else "hex"} ({t}): {E(w)}</li>' for z, st, t, w, q in scr)
+        sc = "".join(f'<li><span class="scr" style="width:{4 * float(z.split("x")[1]):.0f}px"></span>{q} x {z} ({tool_name(t)}): {E(w)}</li>' for z, st, t, w, q in scr)
         pose = "" if not s.q else "<p><b>Turn first:</b> " + ", ".join(f"{E(pretty(k))} {v * 57.2958:+.0f} deg" for k, v in s.q.items()) + "</p>"
         h.append(f'<div class="step"><div><div class="n">{s.n}</div><h3>{E(s.title)}</h3>{paras(s.text)}{pose}<ul>{li}{sc}</ul></div><div>{mt.get("drawings", {}).get(str(s.n)) or img(f"step_{s.n}.png")}</div></div>')
     if m.nets:
-        h.append('<h2 id="wiring-chart">Wiring chart</h2>' + wiring_svg(m) + "<table><tr><th>From</th><th>To</th><th>Wire</th></tr>" + "".join(f"<tr><td>{E(a)}</td><td>{E(b)}</td><td>{E(w)}</td></tr>" for a, b, w in m.nets) + "</table>")
+        h.append('<h2 id="wiring-chart">Wiring chart</h2>' + wiring_svg(m) + "<table><tr><th>From</th><th>To</th><th>Wire</th></tr>" + "".join(f"<tr><td>{E(end(a))}</td><td>{E(end(b))}</td><td>{E(w)}</td></tr>" for a, b, w in m.nets) + "</table>")
     for t, body in mt.get("after", []): h.append(f'<h2 id="{anchor(t)}">{E(t)}</h2>' + "".join(f"<p>{E(p)}</p>" for p in body.split("\n") if p))
     return "".join(h)
 

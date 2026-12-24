@@ -105,6 +105,8 @@ body[data-room=parts] #facts span,body[data-room=build] #facts span,body[data-ro
 @media(max-height:560px){#facts,.gone{display:none}header{padding-top:12px}#name{font-size:26px}.meters canvas{display:none}.brief{display:block}.steps .n{font-size:30px;margin-bottom:4px}.steps p{font-size:15px;margin-top:6px}.bottom{bottom:44px}.idea textarea{height:60px}.idea h2{font-size:24px;margin-bottom:8px}.idea .row{margin-top:8px}
  .side,.ledger,.steps{left:auto;right:var(--pad);width:min(52vw,520px);top:48px;bottom:52px;background:#0b0a0cf2;border-radius:12px;padding:12px}.meters{width:min(40vw,320px);bottom:auto;margin:0;gap:0}.steps{bottom:104px}.scrub ol{margin-top:4px}.ledger .total b{font-size:30px}}
 @media(max-height:560px) and (max-width:560px){.side,.ledger,.steps{left:var(--pad);width:auto;top:88px}.meters{top:88px}.tools .row:nth-child(2){display:none}.idea{bottom:44px}.idea .try,.idea .go .soft{display:none}}
+@media(max-width:900px){body[data-room=build] #facts{display:none}}
+@media(max-height:560px){.card{justify-content:flex-start;overflow:auto;bottom:96px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .care{border-left:3px solid var(--a);padding:2px 0 2px 16px;margin:0 0 22px}.care p{margin:4px 0 0;color:var(--soft)}h3{font-size:16px;font-weight:650;margin:26px 0 8px}ul.plain{list-style:none;padding:0;margin:0 0 26px}ul.plain li{display:block;padding:7px 0;border-top:1px solid #ffffff17;color:var(--soft)}.ledger .care{margin-top:34px}.steps h3{margin-top:0}
