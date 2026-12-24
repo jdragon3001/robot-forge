@@ -61,6 +61,8 @@ def main(names):
             if isinstance(i, Screw): want[i.step][i.size.lower()] += 1
         got = {s["n"]: collections.Counter({x["size"].lower().replace(" ", ""): x["qty"] for x in s["screws"] if x["qty"]}) for s in good["steps"]}
         ok = lambda c, t: print(("ok   " if c else "FAIL ") + f"{n}: {t}", flush=True) or (not c)
+        app = json.loads((ROOT / f"machines/{n}/build/machine.json").read_text())["steps"]; stale = [x.n for x, y in zip(m.steps, app) if (x.n, x.title, x.text) != (y["n"], y["title"], y["text"])]
+        bad += ok(not stale and len(app) == len(m.steps), f"the app shows the same words as the guide {stale or ''}")
         bad += ok(not gb, f"the design's own guide test {gb or ''}")
         bad += ok([s["n"] for s in good["steps"]] == [s.n for s in m.steps], f"all {len(m.steps)} steps read, in order")
         diff = {k: (dict(want[k]), dict(got.get(k, {}))) for k in {*want, *got} if want[k] != got.get(k, collections.Counter())}

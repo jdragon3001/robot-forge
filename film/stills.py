@@ -13,9 +13,9 @@ from .rig import MM, ROOT, Rot, basis, cam_path, fit, project, rot, trans, unit
 
 INK = (28, 30, 34)
 SIDE, ABOVE, BELOW = ("from the side", (0, -1, 0.12)), ("from above", (0.02, 0, 1)), ("from below", (0.02, 0, -1))
-MORE = {("tuck", 6): [ABOVE], ("tuck", 12): [ABOVE], ("tuck", 18): [ABOVE], ("pip", 6): [ABOVE], ("pip", 12): [ABOVE], ("pip", 18): [ABOVE], ("mochi", 3): [BELOW], ("mochi", 8): [SIDE], ("mochi", 11): [ABOVE]}      # second looks that a first-time builder asked for; the last step always gets side and above
+MORE = {("tuck", 6): [ABOVE], ("tuck", 12): [ABOVE], ("tuck", 18): [ABOVE], ("mochi", 3): [BELOW], ("mochi", 8): [SIDE], ("mochi", 11): [ABOVE]}      # second looks that a first-time builder asked for; the last step always gets side and above
 ALONE = {("mochi", 11): "lid"}      # built on the table on this piece, away from the robot: the rest is not drawn, and this piece lies still
-BENCH = {("tuck", 2): ["servo_hub"], ("pip", 2): ["servo_hub"], ("mochi", 2): ["esp32", "jack"]}      # steps done on the table before the piece goes in: show the piece itself, both faces
+BENCH = {("tuck", 2): ["servo_hub"], ("mochi", 2): ["esp32", "jack"]}      # steps done on the table before the piece goes in: show the piece itself, both faces
 SIZE = (1600, 1200)
 font = lambda s, b=True: ImageFont.truetype(str(words.FONT / ("Geist-Bold.ttf" if b else "Geist-Regular.ttf")), s)
 from forge.guide import pretty      # "rear left upper leg", the same names as in the guide and the app
@@ -28,6 +28,11 @@ def name_of(rig, k):
     if i.get("part") and (p := ROOT / "parts" / f"{i['part']}.yaml").exists():
         n = yaml.safe_load(p.read_text()).get("name") or i["part"]; n = re.split(r"[,(;]", n)[0].strip(); return n if len(n) < 34 else pretty(i["part"])
     return pretty(i["name"])
+
+
+def like(rig):
+    """Robots of one family share their steps, so they share the extra looks: any walker is like tuck, any shelf pet like mochi."""
+    return rig.name if rig.name in ("sesame", "rig") else "tuck" if "servo_hub" in rig.idx else "mochi" if (rig.d.get("meta") or {}).get("skin") == "lamp" else rig.name
 
 
 class Sheet:
@@ -67,8 +72,8 @@ class Sheet:
     def step(self, s):
         r = self.rig; n = s["n"];M0 = r.pose(s.get("q") or {}); self.lay_open(M0, n); joining = {nm for nm, sb in r.subs.items() if sb["step"] == n}; bench = {r.sub[k] for k in range(r.n) if r.step[k] == n and r.sub[k]}
         new = [k for k in range(r.n) if r.step[k] == n]; moved = [k for k in range(r.n) if r.sub[k] in joining and r.step[k] < n]; built = [k for k in range(r.n) if r.step[k] <= n and (r.join[k] <= n or r.sub[k] in bench)]      # the rest still lies on the bench
-        if not new and not moved: return self.bench(s, BENCH[r.name, n]) if (r.name, n) in BENCH else print(f"step {n} ({s['title']}): nothing to show, no picture")
-        base_ = r.idx.get(ALONE.get((r.name, n))); built = new if base_ is not None else built
+        if not new and not moved: return self.bench(s, BENCH[like(r), n]) if (like(r), n) in BENCH else print(f"step {n} ({s['title']}): nothing to show, no picture")
+        base_ = r.idx.get(ALONE.get((like(r), n))); built = new if base_ is not None else built
         state = np.array([0 if k not in built else 2 if k in new or k in moved else 1 for k in range(r.n)]); off = np.zeros((r.n, 3)); paths = {}
         for k in sorted(new, key=lambda k: bool(r.screw[k])):
             i = r.items[k]; Rm = M0[k][:3, :3]; pts = [Rm @ (np.asarray(p, float) * MM) for p in i["insert"]][::-1]; pts = np.array([np.zeros(3), *[p for p in pts if np.linalg.norm(p) > 1e-6]]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
@@ -95,7 +100,7 @@ class Sheet:
             tl = max(sc, key=lambda k: (M0[k][:3, 3] + r.c[k]) @ back - 0.3 * abs(unit(M0[k][:3, :3] @ -np.asarray(r.items[k]["axis"], float)) @ back) * r.R); i = r.items[tl]; out = unit(M0[tl][:3, :3] @ -np.asarray(i["axis"], float))
             top = (M[tl] @ np.r_[np.asarray(i["head"], float) * MM, 1])[:3]; top = top + out * max(((r.pts[tl] @ M[tl][:3, :3].T + M[tl][:3, 3] - top) @ out).max() - 0.0004, 0); q, _ = Rot.align_vectors([out], [[0, 0, 1]]); q = q.as_quat(); tool = np.r_[top, q[3], q[:3]]
         name = f"step_{n}"; self.still(name, M, state, cam, tool=tool, draw=lambda d, pj, block=self.block: self.marks(d, pj, new, M0, M, paths, tl, block))
-        st = np.where(state > 0, 2, 0); self.small(name, "finished", M0, st, built, az, el); looks = MORE.get((r.name, n), []) + ([SIDE, ABOVE] if n == max(x["n"] for x in r.d["steps"]) else [])
+        st = np.where(state > 0, 2, 0); self.small(name, "finished", M0, st, built, az, el); looks = MORE.get((like(r), n), []) + ([SIDE, ABOVE] if n == max(x["n"] for x in r.d["steps"]) else [])
         for label, v in looks: v = np.asarray(v, float); self.small(name, label, M0, st, built, np.degrees(np.arctan2(v[1], v[0])), float(np.clip(np.degrees(np.arctan2(v[2], np.hypot(v[0], v[1]))), -89, 89)))
 
     def marks(self, d, pj, new, M0, M, paths, tl, block):

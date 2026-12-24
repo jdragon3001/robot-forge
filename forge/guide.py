@@ -28,7 +28,7 @@ PLAIN = {"cove": "dark wall", "horn_pan": "turning horn", "horn_lift": "lift hor
 def pretty(n):
     """'upper_rl' -> 'rear left upper leg', 'horn_fl_hip' -> 'front left hip horn'. The app names parts the same way (app/src/ui.js)."""
     if n in PLAIN: return PLAIN[n]
-    w = n.replace("scr_", "").replace("_", " ").split(); i = next((k for k, x in enumerate(w) if x in LEG), None)
+    w = n.replace("scr_", "").replace("femur_", "hip_joint_").replace("_", " ").split(); i = next((k for k, x in enumerate(w) if x in LEG), None)
     if i is None: return " ".join(w)
     kind, rest = w[:i], w[i + 1:]; num = [rest.pop()] if rest and rest[-1].isdigit() else []; out = [LEG[w[i]], *rest, *(["foot pad"] if kind == ["pad"] else kind)]
     return " ".join(out + (["leg"] if (kind and kind[-1] in ("upper", "lower") or not kind) and not rest else []) + num)

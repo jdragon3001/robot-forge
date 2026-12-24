@@ -348,6 +348,11 @@ def describe(s, z, b, A):
                   firmware=False, warnings=[NOT_READY if not PROGRAM_READY else UNTRIED, "Never connect the computer's USB cable and the wall charger at the same time. Pull the charger out of the wall first.", "Fill the drum before the phone goes in: with an empty drum and a phone in the cradle the arm drops and the rig stands much less firmly. Hold the base with one hand when you take the phone out.", "Keep fingers out of the gear at the side while it runs."],
                   after=AFTER if not PROGRAM_READY else READY_AFTER)
     m.steps = [Step(n, *((t, x) if not PROGRAM_READY else READY_STEPS.get(n, (t, x))), view=(1, -1, -.7) if n <= 6 else (1, -1, .7)) for n, t, x in STEPS]      # the body lies on its lid until its feet are on
+    far = dict(inner_arm=(0, -70, 40), drum=(-80, -70, 20), shot=(-80, -115, 20), drum_lid=(-80, -165, 20), gear_cover=(0, -170, -10), pinion=(0, -120, -20), horn_lift=(0, -85, -20), servo_lift=(0, -50, -20), arm_cap=(0, 10, 130), outer_arm=(75, -70, 95),
+               cradle=(140, -70, 145), nut_0=(140, -30, 145), nut_1=(140, -110, 145), jaw=(100, -70, 225), phone=(150, 60, 175))      # pulled apart, the arm leaves along its own line instead of landing before the plate
+    for i in m.items:
+        if i.name in far: i.explode = far[i.name]
+        elif isinstance(i, Screw) and i.joins and i.joins[0] in far: i.explode = tuple(float(a - 18 * b) for a, b in zip(far[i.joins[0]], i.axis))
     lb, bb = m.mesh("lid").bounds, m.mesh("body").bounds; m.meta["open"] = {"4": dict(sub="electronics", at=[float(lb[1][0]) + 12, 0.0, float(bb[1][2]) / 2], axis=[0, 1, 0])}      # wiring: the lid lies open beside the body, boards up
     v = lambda a, *p: [(a, tuple(map(float, q))) for q in p]
     m.wires = [Wire("servo lead", v("base", (z.sx - 18, z.yi - 4, z.sz), (4, z.yi - 4.5, 38), (-40, -40, 14), (-84, 18, 9)), 250.0), Wire("motor lead", v("base", (-25, 0, 26), (-34, 40, 16), (-20, 72, 12)), 200.0)]

@@ -93,13 +93,13 @@ def build():
 
     # ---- internal frame, battery, covers
     fr, bc, tc = solid(53, 0), solid(52, 0), solid(56, 1)
-    add(Item("frame", "printed", shape=fr, mass_g=print_mass("frame", fr), color=DARK, step=4, note="Internal-Frame-v121.stl", **body))
+    add(Item("frame", "printed", shape=fr, mass_g=print_mass("frame", fr), color=DARK, step=4, note="carries the servos, the boards and the battery (Internal-Frame-v121)", **body))
     bat = solid(55, 0)
     add(Item("battery", "bought", shape=bat, part="battery_14500", color="#1d3b2f", look="battery", step=5, insert=[(0, 0, -60)],
              note="Bambu Lab 14500 7.4 V 800 mAh, XH2.54 plug",
              touches={"frame": 34}, **body))      # clicks past two 0.4 mm lips along the bay on its way in
-    add(Item("top_cover", "printed", shape=tc, mass_g=print_mass("top_cover", tc), color=ORANGE, step=3, insert=[(0, 0, 70)], note="Top-Cover-Enclosed", **body))
-    add(Item("bottom_cover", "printed", shape=bc, mass_g=print_mass("bottom_cover", bc), color=ORANGE, step=15, insert=[(0, 0, -60)], note="Bottom-Cover-v121.stl", **body))
+    add(Item("top_cover", "printed", shape=tc, mass_g=print_mass("top_cover", tc), color=ORANGE, step=3, insert=[(0, 0, 70)], note="the head and back; holds the display and the switch (Top-Cover-Enclosed)", **body))
+    add(Item("bottom_cover", "printed", shape=bc, mass_g=print_mass("bottom_cover", bc), color=ORANGE, step=15, insert=[(0, 0, -60)], note="closes the belly (Bottom-Cover-v121)", **body))
 
     # ---- display and switch, both in the top cover
     n = np.array([.9397, 0, .342])                                             # display normal
@@ -143,7 +143,7 @@ def build():
         for k, c in enumerate(ears):
             add(screw(f"scr_{h}_ear{k}", "body", W(c[1][0], 24.47, c[1][2]), (0, 0, -1), "M2x5", 7, (f"servo_{h}", "frame")))
         # femur with its two horns
-        fm = solid(cf, 0); add(Item(f"femur_{h}", "printed", hip, fm, mass_g=print_mass(f"femur_{h}", fm), color=ORANGE, step=1, note=f"{h}-v117.stl"))
+        fm = solid(cf, 0); add(Item(f"femur_{h}", "printed", hip, fm, mass_g=print_mass(f"femur_{h}", fm), color=ORANGE, step=1, note=f"the hip joint: it holds two horns, one for the hip and one for the foot servo ({h}-v117)"))
         add(Item(f"horn_{h}", "bought", hip, bored_horn(solid(cs, 13), pivot, (0, 0, 1)), mass_g=.45, color="#f2efe6", step=1, insert=[(0, 0, -25)], note="one-sided horn from the servo bag",
                  touches={f"femur_{h}": 4, f"servo_{h}": 12}))      # pressed 0.13 mm into its seat; spline teeth
         # foot servo: the front pair in the STEP sits 0.3 mm off the femur's horn seat and has no horn, so both come from the rear pair
@@ -169,7 +169,7 @@ def build():
         add(screw(f"scr_{f}_hub", hip, face, -shaft, "M2.5x6", 14, (f"femur_{h}", f"horn_{f}", f"servo_{f}"), "flat"))
         # foot shell round its servo
         sh = shift(solid(ct, 0), fix)
-        add(Item(f"foot_{f}", "printed", ft, sh, mass_g=print_mass(f"foot_{f}", sh), color=ORANGE, step=1, note=f"{f}-v117.stl"))
+        add(Item(f"foot_{f}", "printed", ft, sh, mass_g=print_mass(f"foot_{f}", sh), color=ORANGE, step=1, note=f"the foot; its servo sits inside ({f}-v117)"))
         add(servo(f"servo_{f}", ft, ck, fix, 2, [tuple(shaft * 45)]))
         for k, c in enumerate([c for c in _cad[ck]["solids"][11]["cyl"] if abs(c[0] - 1.1) < .01]):
             p = (A @ [*c[1], 1])[:3] + fix; v = (solid(ck, 11).vertices + fix - p) @ shaft
@@ -219,7 +219,7 @@ def build():
                 remove={'battery': {'first': ['bottom_cover', 'scr_bot*'], 'path': [(0, 0, -60)]}},
                 stand={j.name: 0.0 for j in joints}, extra_parts=EXTRA, gait=GAIT, nets=NETS,
                 poses={"stand": {j.name: 0.0 for j in joints}, "rest": {j.name: math.radians(90 - j.centre_deg) for j in joints}})
-    m.meta = dict(tools=["Soldering iron and solder, wire cutters and strippers, a small saw or strong cutters for the perfboard.", "A multimeter, to find plus and minus, look for shorts and measure 5 V.", "Battery rules: this robot does not watch its battery. Stop when it slows down or restarts, switch off and unplug it. Keep it unplugged when you put it away. Charge it only with the charger from the list, never alone, plugged into a computer or a plain 5 V 1 to 2 A USB adapter: its maker warns of fire with fast phone chargers.", "The original design is short of power: with all eight servos pushing hard it needs about 6.5 A, and its converter and battery give 3 A. It walks, but it can restart under load.", "Keep the thin wires of the battery plug as short as you can: they are the weakest part.", "Tape and a pen, to label the servo leads.", "To charge the battery later: switch off, take out the two bottom screws, lift off the bottom cover and pull the battery's plug apart."],
+    m.meta = dict(drawn_by="Dorian Todd's published CAD", tools=["Soldering iron and solder, wire cutters and strippers, a small saw or strong cutters for the perfboard.", "A multimeter, to find plus and minus, look for shorts and measure 5 V.", "Battery rules: this robot does not watch its battery. Stop when it slows down or restarts, switch off and unplug it. Keep it unplugged when you put it away. Charge it only with the charger from the list, never alone, plugged into a computer or a plain 5 V 1 to 2 A USB adapter: its maker warns of fire with fast phone chargers.", "The original design is short of power: with all eight servos pushing hard it needs about 6.5 A, and its converter and battery give 3 A. It walks, but it can restart under load.", "Keep the thin wires of the battery plug as short as you can: they are the weakest part.", "Tape and a pen, to label the servo leads.", "To charge the battery later: switch off, take out the two bottom screws, lift off the bottom cover and pull the battery's plug apart."],
                   root_origin=(0, 0, 15.11), imu_pos=(0, 0, 40), foot_mu=.8, wire_mass_g=9.0, wire_note="harness beyond the servo leads: 22/30 AWG, shrink wrap, zip ties (guess)",
                   subassemblies=subs, source="github.com/dorianborian/sesame-robot, commit fe4a1aa", license="Apache-2.0",
                   held_by={"battery": "bottom cover closes its bay", "switch": "its own snap barbs", "buck": "foam tape and the wire bundle", "servo_plugs": "friction on the pins"},

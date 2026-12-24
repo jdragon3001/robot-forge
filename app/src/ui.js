@@ -11,7 +11,7 @@ const PLAIN = {cove: 'dark wall', horn_pan: 'turning horn', horn_lift: 'lift hor
 /** 'upper_rl' -> 'Rear left upper leg', 'horn_fl_hip' -> 'Front left hip horn', 'scr_deck_2' -> 'Deck screw 2' */
 export const pretty = n => {
   if (PLAIN[n]) return PLAIN[n].replace(/^./, c => c.toUpperCase());
-  let w = String(n).replace(/^scr_/, '').split(/[_ ]+/); const scr = /^scr_/.test(n) ? ['screw'] : [], tail = /^\d+$/.test(w.at(-1)) ? [w.pop()] : []; const i = w.findIndex(x => LEG[x]);
+  let w = String(n).replace(/^scr_/, '').split(/[_ ]+/); const scr = /^scr_/.test(n) ? ['screw'] : [], tail = /^\d+$/.test(w.at(-1)) ? [w.pop()] : []; if (w[0] === 'femur') w.splice(0, 1, 'hip', 'joint'); const i = w.findIndex(x => LEG[x]);
   if (i >= 0) { const leg = LEG[w[i]], kind = w.slice(0, i), rest = w.slice(i + 1); w = [leg, ...rest, ...kind]; if (/^(upper|lower)$/.test(kind.at(-1)) && !rest.length) w.push('leg'); if (kind[0] === 'pad') w.splice(-1, 1, 'foot pad'); if (!kind.length && !rest.length) w.push('leg'); }
   return [...w, ...scr, ...tail].join(' ').replace(/^./, c => c.toUpperCase());
 };
