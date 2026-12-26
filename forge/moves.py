@@ -15,6 +15,7 @@ END = {  # how a wire end is fixed: action, tool, how it looks when right, what 
     "motor plug": ("push its white plug into {to}", "your fingers", "It fits only one way round and clicks.", "Do not force it. Turn it round."),
     "bare end, 6 mm": ("loosen {to}, push the bare end into the hole beside it, and turn the screw tight", "small flat screwdriver", "The screw presses on copper, not on rubber. No loose hair of copper sticks out.", "Loosen the screw, twist the copper tight and put it in again."),
     "XT30 plug": ("push the two yellow plugs together", "your fingers", "They fit only one way round and close without a gap.", "Do not force it: turn one of them over."),
+    "XH plug": ("push the two white plugs together", "your fingers", "They fit only one way round.", "Do not force it: turn one of them over."),
     "solder": ("solder it to {to}", "soldering iron, solder", "The solder is shiny and has run round the wire like a small hill, not a ball.", "Heat it again for two seconds and add a little solder."),
     "screwed": ("loosen the screw at {to}, put the bare end under it, and turn the screw tight", "small flat screwdriver", "The screw presses on copper, not on rubber.", "Loosen the screw, twist the copper tight and put it in again."),
 }

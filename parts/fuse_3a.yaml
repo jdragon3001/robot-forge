@@ -1,0 +1,33 @@
+id: fuse_3a
+name: Mini blade fuse 3 A, violet (Littelfuse 0297003)
+category: power
+dims_mm: {}
+fit_critical: []
+mass_g: 1
+mass_basis: estimate
+electrical:
+  v_min: 0
+  v_max: 32
+  v_nom: 7.4
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+  fuse_a: 3.0
+servo: null
+holes: []
+pins: []
+price_usd: 0.08
+pack:
+  qty: 5
+  price_usd: 0.4
+link: https://www.lcsc.com/product-detail/C151092.html
+link_checked:
+  date: '2026-12-26'
+  how: search_snippet
+alt_links:
+- https://www.amazon.com/dp/B071X7ZJ4B
+sources: {}
+assumed: []
+notes: 'Any car shop has it: mini size (ATM, APM), 3 A, violet. It goes into the fuse
+  holder in place of the 10 A fuse. LCSC sells from 5 pieces; shipping is extra.'
+trust: one_source

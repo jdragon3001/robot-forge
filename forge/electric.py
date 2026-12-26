@@ -37,6 +37,7 @@ class Circuit:
                     for a, b in pairs: c.join(f"{i}.{a}", f"{i}.{b}")
             if i.startswith(("nut_", "lever_")):
                 p0 = next(iter(ps)); [c.join(f"{i}.{p0}", f"{i}.{p}") for p in ps]
+            if i == "servo_plugs": v = [p for p in ps if p.startswith("5V")]; [c.join(f"{i}.{v[0]}", f"{i}.{p}") for p in v]
             v = [p for p in ps if p.startswith("V+")]; [c.join(f"{i}.{v[0]}", f"{i}.{p}") for p in v]; v = [p for p in ps if p.startswith("VCC")]; [c.join(f"{i}.{v[0]}", f"{i}.{p}") for p in v if i.startswith("driver")]
             g = [p for p in ps if GND.match(p)]                # inside every board the grounds are one piece of copper
             for p in g: c.join(f"{i}.{g[0]}", f"{i}.{p}")
@@ -125,7 +126,7 @@ def check(m: Machine, power=None):
         amps[r.get("item", f"buck_{r['name']}")] = 1.25 * sum(k * load_a(part(p).get("electrical") or {}) for p, k in r["loads"].items())
     if not amps:                                              # one rail: every motor and board that is in the machine
         amps["all"] = 1.25 * sum(load_a(el(i.name)) for i in m.items if i.kind == "bought" and not i.name.startswith(("battery", "buck", "psu", "charger", "usb")))
-    total5 = sum(amps.values()); ibat = total5 * float(s.get("v_bus") or 5) / (float(s.get("efficiency") or .88) * float(s.get("v_batt_low") or 7)) if batt else total5
+    want5 = sum(amps.values()); total5 = min(want5, float(s.get("limit_a") or 1e9)); ibat = total5 * float(s.get("v_bus") or 5) / (float(s.get("efficiency") or .88) * float(s.get("v_batt_low") or 7)) if batt else total5
     servo = max([load_a(part(p).get("electrical") or {}) for r in s.get("rails") or [] for p in r["loads"]] or [load_a(el(i.name)) for i in m.items if i.kind == "bought" and i.name.startswith("servo")] or [0]) * 1.25; share = (m.meta.get("wire_share") or {}); thin = 99.0
     for a, b, w in m.nets:
         k = gauge(w)
@@ -142,6 +143,7 @@ def check(m: Machine, power=None):
         if i > .5 and any(it.startswith(("battery", "switch", "fuse")) for it, _, _ in ends): thin = min(thin, AWG[k][1])
         if i > AWG[k][1] * (1.3 if m.meta.get("stall_guard_s") else 1): bad.append(f"wire {a} to {b} is {k} AWG, good for {AWG[k][1]:g} A, but can carry {i:.1f} A")
     facts.append(f"worst case, all motors blocked: {total5:.1f} A at 5 V" + (f", {ibat:.1f} A from the battery" if batt else "") + ("" if any(x.startswith("wire ") for x in bad) else "; every wire is thick enough" + (f" for that, because the program lets go of a blocked motor within {m.meta['stall_guard_s']:g} s" if m.meta.get("stall_guard_s") else "")))
+    if want5 > total5: facts.append(f"the motors could ask for {want5:.1f} A; the converter ends at {total5:g} A, so the robot restarts before a wire gets warm")
     # 7. battery safety
     if batt:
         fuse = [i for i in c.terms if i.startswith("fuse")]
@@ -158,7 +160,8 @@ def check(m: Machine, power=None):
             if walk and f < 1.5 * walk: bad.append(f"the {f:g} A fuse is too small for {walk:.1f} A while walking")
             facts.append(f"{f:g} A fuse next to the battery protects wires good for {thin:g} A")
         sense = [x for x in m.pins if x == "vbat"]
-        if not sense: bad.append("nothing measures the battery, so it could be drained until it is damaged")
+        if not sense and m.meta.get("pack_board"): facts.append("nothing in this program reads the battery; only the board inside the pack protects it, so the guide says when to stop")
+        elif not sense: bad.append("nothing measures the battery, so it could be drained until it is damaged")
         else: facts.append("the controller reads the battery and sits down before it is too empty")
     return dict(ok=not bad, bad=bad, facts=facts, worst_5v_a=round(total5, 2), worst_battery_a=round(ibat, 2) if batt else None)
 

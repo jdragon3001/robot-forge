@@ -59,6 +59,7 @@ def main(name):
         say("load", "fail", "The program did not go in. Hold the small button marked B or BOOT, pull the cable out and push it in again, let the button go, and press Load the program again.")
         return say("log", "log", (r.stdout + r.stderr)[-400:])
     say("load", "ok", "The program is on the board")
+    if m.meta.get("sketch"): return say("wifi", "ok", "Pull the cable out. Its Wi-Fi is Sesame-Controller, the password is 12345678.")
     if "rig" in m.meta: return say("wifi", "ok", "Pull the cable out. Its Wi-Fi begins with Orbit- and needs no password.")
     say("wifi", "start", "Asking for the name of its Wi-Fi"); now = [x for x in glob.glob("/dev/cu.usb*") + glob.glob("/dev/ttyACM*") + glob.glob("/dev/ttyUSB*")]; w = wifi_of(p[0] if p[0] in now or not now else now[0])
     if not w: return say("wifi", "warn", "The program is on the board, but it did not tell its Wi-Fi name. Pull the cable out, push it in again and press the button once more.")

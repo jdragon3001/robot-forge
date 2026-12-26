@@ -214,18 +214,18 @@ def _cli(*a, **k):
     return subprocess.run([tools.need("arduino-cli"), *a], env=env, capture_output=True, text=True, **k)
 
 
-def compile(sketch: Path, chip="esp32s3", jobs=3, fqbn=None, place=None):
+def compile(sketch: Path, chip="esp32s3", jobs=3, fqbn=None, place=None, libs=None):
     """Returns dict(bin=merged flash image, flash, flash_max, ram, ram_max)."""
     if not tools.find("arduino-cli"): sys.exit("arduino-cli is missing: brew install arduino-cli (Linux: arduino.cc/en/software)")
     have = _cli("lib", "list", "--format", "json").stdout
-    for l in LIBS:
-        if f'"{l}"' not in have:
+    for l in libs or LIBS:
+        if f'"{l.split("@")[0]}"' not in have:
             r = _cli("lib", "install", l)
             if r.returncode: sys.exit(r.stderr)
     out = sketch.parent / f"bin-{chip}"; shutil.rmtree(out, ignore_errors=True)
     # every machine is compiled at one fixed place, so Wi-Fi and the other libraries are built once per chip and not once per robot
     work = STAGE / (place or chip); stage = work / "robot"; stage.mkdir(parents=True, exist_ok=True); lock = open(work / "lock", "w"); fcntl.flock(lock, fcntl.LOCK_EX)
-    new = {"robot.ino" if f.suffix == ".ino" else f.name: f.read_text() for f in sketch.iterdir() if f.is_file()}
+    new = {"robot.ino" if f.suffix == ".ino" else f.name: f.read_text() for f in sketch.iterdir() if f.suffix in (".ino", ".h", ".cpp")}
     for f in stage.iterdir():
         if f.is_dir(): shutil.rmtree(f)              # arduino-cli leaves a second copy of the program in build/
         elif f.name not in new: f.unlink()
@@ -257,8 +257,12 @@ def main():
     if o.machine == "bench":
         m = bench(); out = ROOT / ".tmp" / "firmware" / "bench"
     else: m = load(o.machine); out = ROOT / "machines" / m.name / "build" / "firmware"
-    chip = o.chip or chip_of(m); c = controller(m); kw = {}; fqbn = BOARDS[chip]["fqbn"]
-    if "rig" in m.meta:                              # the photo turntable is no robot: it has a program of its own
+    if m.meta.get("sketch"):                         # a published robot keeps its author's own program
+        chip, c, fqbn = "esp32s2", None, "esp32:esp32:lolin_s2_mini"; d = out / m.name; shutil.copytree(ROOT / "firmware" / m.meta["sketch"], d, dirs_exist_ok=True); print(d)
+        kw = dict(fqbn=fqbn, place="esp32s2-" + m.name, libs=["ESP32Servo@3.0.9", "Adafruit SSD1306", "Adafruit GFX Library"])
+    else: chip = o.chip or chip_of(m); c = controller(m); kw = {}; fqbn = BOARDS[chip]["fqbn"]
+    if m.meta.get("sketch"): pass
+    elif "rig" in m.meta:                              # the photo turntable is no robot: it has a program of its own
         from . import rig_firmware as rf
         d = rf.generate(m, out); print(d); fqbn = rf.FQBN; kw = dict(fqbn=fqbn, place=chip + "-rig")
     else: d, pins = generate(m, out, chip, c); print(d); [print(" note:", n) for n in pins["notes"]]

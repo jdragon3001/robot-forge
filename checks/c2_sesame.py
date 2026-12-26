@@ -27,7 +27,7 @@ def report(check, rows):
 
 def commanded_poses():
     """Every pose the firmware's named moves command, read from its source, with four points between neighbours."""
-    src = open("vendor/sesame-robot/firmware/movement-sequences.h").read(); out = {}
+    src = open("firmware/sesame/movement-sequences.h").read(); out = {}
     for name, body in re.findall(r"inline void run(\w+?)(?:Pose)?\([^)]*\) *\{(.*?)\n\}", src, re.S):
         d = dict(M.gait["stand_deg"]); seq = [dict(d)]
         for n, a in re.findall(r"setServoAngle\((\w\d), *(\d+)\)", body): d[n] = int(a); seq.append(dict(d))
