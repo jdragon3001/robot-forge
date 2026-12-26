@@ -10,7 +10,7 @@ from . import firmware as fw, tools, train
 from .assembly import ROOT
 
 QEMU_TAG, QEMU_VER = "esp-develop-9.2.2-20261109", "esp_develop_9.2.2_20261109"
-MODES = "off start pose walk lowbatt fallen nobatt asleep".split()
+MODES = "off start pose walk lowbatt fallen nobatt asleep blocked".split()
 G0 = 9.81
 
 
@@ -75,8 +75,8 @@ class Link:
                 l = self.line(2)
         raise TimeoutError("the firmware does not answer 'status':\n" + "\n".join(self.log[-25:]))
 
-    def tick(self, acc, gyro, vbat):
-        r = self.ask("I " + " ".join(f"{v:.4f}" for v in (*acc, *gyro, vbat)), lambda l: l.startswith("P ")).split()
+    def tick(self, acc, gyro, vbat, edge=0):
+        r = self.ask("I " + " ".join(f"{v:.4f}" for v in (*acc, *gyro, vbat)) + (f" {edge}" if edge else ""), lambda l: l.startswith("P ")).split()
         return MODES[int(r[1])], np.array(r[2:], int) / 2          # microseconds, 0 = off
 
     def close(self):
@@ -129,7 +129,7 @@ def pwm_registers(trace, n):
 
 
 def native(sketch, out):
-    subprocess.run(["clang++", "-O1", "-std=c++17", "-Wall", "-Wno-unused-function", f"-I{sketch}", str(ROOT / "firmware/native.cpp"), "-o", str(out)], check=True); return Link([str(out)])
+    subprocess.run([shutil.which("clang++") or "g++", "-O1", "-std=c++17", "-Wall", "-Wno-unused-function", f"-I{sketch}", str(ROOT / "firmware/native.cpp"), "-o", str(out)], check=True); return Link([str(out)])
 
 
 class SimController:

@@ -1,0 +1,27 @@
+id: wire_18awg
+name: 18 AWG silicone wire, 1.5 m red and 1.5 m black
+category: misc
+dims_mm:
+  od: 2.3
+fit_critical: []
+mass_g: 3.0
+mass_basis: estimate
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 5.55
+pack:
+  qty: 1
+  price_usd: 5.55
+link: https://www.amazon.com/dp/B0D967M3XJ
+link_checked:
+  date: '2026-12-26'
+  how: fetched
+alt_links:
+- https://www.amazon.com/dp/B01AQOI36M
+sources: {}
+assumed:
+- od
+notes: For everything that carries the motors' current. Soft, and it stands the heat of a soldering iron.
+trust: one_source

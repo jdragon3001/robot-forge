@@ -1,0 +1,67 @@
+id: xiao_s3_sense
+name: Seeed XIAO ESP32-S3 Sense with camera, pins already soldered
+category: mcu
+dims_mm:
+  l: 21.0
+  w: 17.8
+  h: 15.0
+fit_critical:
+- l
+- w
+- h
+mass_g: 6.6
+mass_basis: estimate
+electrical:
+  v_min: 3.7
+  v_max: 5.5
+  v_nom: 5
+  i_idle_a: 0.1
+  i_run_a: 0.35
+  i_stall_a: null
+servo: null
+holes: []
+pins:
+- 5V
+- GND
+- 3V3
+- GPIO1
+- GPIO2
+- GPIO3
+- GPIO4
+- GPIO5
+- GPIO6
+- GPIO43
+- GPIO44
+- GPIO7
+- GPIO8
+- GPIO9
+price_usd: 19.9
+pack:
+  qty: 1
+  price_usd: 19.9
+link: https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Sense-Pre-Soldered-p-6335.html
+link_checked:
+  date: '2026-12-26'
+  how: fetched
+alt_links:
+- https://www.amazon.com/dp/B0DRNW6KMG
+sources:
+  l:
+  - url: https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Sense-Pre-Soldered-p-6335.html
+    kind: maker
+    value: 21.0
+    seen: '2026-12-26'
+  w:
+  - url: https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Sense-Pre-Soldered-p-6335.html
+    kind: maker
+    value: 17.8
+    seen: '2026-12-26'
+  h:
+  - url: https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Sense-Pre-Soldered-p-6335.html
+    kind: maker
+    value: 15.0
+    seen: '2026-12-26'
+assumed: []
+notes: Buy the PRE-SOLDERED one. The camera clips on with a ribbon plug and uses its own pins, so all eleven header pins stay free. The camera sold with it is an
+  OV3660 or its follow-up OV5640; the program works out which. The size of 15 mm is with the camera board on, without the pins below.
+trust: one_source

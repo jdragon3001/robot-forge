@@ -4,8 +4,30 @@
 #include <soc/soc_caps.h>
 #include "config.h"
 static const uint32_t TICKS_PER_US = 2;
+static bool s_board = true;                            // the servo board answers
 
-#if SOC_MCPWM_SUPPORTED
+#if SERVO_I2C                                          // a PCA9685 on the two data wires: JOINT[].pin is its socket. Its outputs stay off from power-up until they are written.
+#include <Wire.h>
+static uint16_t s_half[16]; static bool s_sleeping = true;
+static bool pca(uint8_t reg, uint8_t v) { Wire.beginTransmission(0x40); Wire.write(reg); Wire.write(v); return Wire.endTransmission() == 0; }
+static void servos_begin() {}
+static void servo_write(int j, uint16_t half_us) { s_half[JOINT[j].pin] = half_us; }
+static void servos_show() {                            // all 16 in one message, so every servo turns in the same frame: 1.6 ms
+  static int again = 0;
+  if (s_sleeping) {                                    // not there yet, or it lost its power for a moment
+    if (again++ % 50) return;
+    if (!(s_board = pca(0x00, 0x30) && pca(0xFE, 121) && pca(0x01, 0x04) && pca(0x00, 0x20))) return;      // 50 Hz, outputs driven both ways, registers count up by themselves
+    delay(1); s_sleeping = false;
+  }
+  Wire.beginTransmission(0x40); Wire.write(0x06);
+  for (int k = 0; k < 16; k++) {
+    uint16_t on = k * 160, off = (on + (uint32_t)s_half[k] * 4096 / 40000) & 4095;                       // each socket starts a little later, so that the servos do not all pull at once
+    Wire.write(on & 255); Wire.write(on >> 8); Wire.write(off & 255); Wire.write(s_half[k] ? off >> 8 : 0x10);
+  }
+  s_board = Wire.endTransmission() == 0; if (!s_board) { s_sleeping = true; again = 1; return; }
+  if (++again % 50 == 0) { Wire.beginTransmission(0x40); Wire.write(0); if (Wire.endTransmission(false) == 0 && Wire.requestFrom(0x40, 1) == 1 && Wire.read() & 0x10) { s_sleeping = true; again = 0; } }      // asleep means it was restarted
+}
+#elif SOC_MCPWM_SUPPORTED
 #include <driver/mcpwm_prelude.h>
 static mcpwm_cmpr_handle_t s_cmp[NJ];
 static mcpwm_gen_handle_t s_gen[NJ];
@@ -47,4 +69,7 @@ static void servos_begin() {
   for (int j = 0; j < NJ; j++) { ledcAttach(JOINT[j].pin, 50, BITS); ledcWrite(JOINT[j].pin, 0); }
 }
 static void servo_write(int j, uint16_t half_us) { ledcWrite(JOINT[j].pin, (uint32_t)half_us * (1 << BITS) / 40000); }
+#endif
+#if !SERVO_I2C
+static void servos_show() {}
 #endif

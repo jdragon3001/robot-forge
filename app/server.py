@@ -6,7 +6,8 @@
 GET  /                      the built app (app/dist)
 GET  /api/machines          every folder in machines/ that has something in build/
 GET  /m/<name>/<file>       a file from machines/<name>/build
-POST /api/idea {"idea":..}  starts forge.make and streams its JSON lines; GET re-attaches; DELETE stops it"""
+POST /api/idea {"idea":..}  starts forge.make and streams its JSON lines; GET re-attaches; DELETE stops it
+POST /api/flash {"machine":..}  starts forge.flash, which loads the program on the board at the USB cable, and streams its lines"""
 from __future__ import annotations
 import argparse, json, mimetypes, os, re, signal, subprocess, sys, threading, time, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = Path(os.environ.get("FORGE_DIST") or ROOT / "app/dist")      # tests can serve another build beside the one in use
 MACHINES = [ROOT / "machines"] + [Path(p).resolve() for p in os.environ.get("FORGE_MACHINES", "").split(":") if p]
 MAKE = json.loads(os.environ["FORGE_MAKE"]) if os.environ.get("FORGE_MAKE") else ["uv", "run", "python", "-m", "forge.make"]
+FLASH = json.loads(os.environ["FORGE_FLASH"]) if os.environ.get("FORGE_FLASH") else ["uv", "run", "python", "-m", "forge.flash"]
 NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_-]{0,60}")
 TYPES = {".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm", ".glb": "model/gltf-binary", ".json": "application/json",
          ".xml": "text/xml", ".woff2": "font/woff2", ".html": "text/html; charset=utf-8", ".css": "text/css"}
@@ -49,10 +51,10 @@ def machines():
 
 class Job:
     """One idea at a time. Lines are kept, so a reloaded page can pick the job up again."""
-    def __init__(self, idea):
+    def __init__(self, idea, cmd=None):
         self.idea, self.lines, self.over, self.cv, self.t0 = idea, [], False, threading.Condition(), time.time()
         # the idea is one argument, never part of a shell line; leading dashes would read as options
-        self.p = subprocess.Popen([*MAKE, idea], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", start_new_session=True)
+        self.p = subprocess.Popen([*(cmd or MAKE), idea], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", start_new_session=True)
         self.add(dict(stage="job", state="start", text=idea)); threading.Thread(target=self.read, daemon=True).start()
 
     def add(self, d):
@@ -88,6 +90,7 @@ class Job:
 
 
 JOB: Job | None = None
+LOADER: Job | None = None
 LOCK = threading.Lock()
 
 
@@ -135,14 +138,23 @@ class H(BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def do_POST(self):
-        global JOB
+        global JOB, LOADER
         if not self.allowed(): return self.refuse(403, "this server only answers its own page")
-        if urlsplit(self.path).path != "/api/idea": return self.refuse(404, "not found")
+        path = urlsplit(self.path).path
+        if path not in ("/api/idea", "/api/flash"): return self.refuse(404, "not found")
         try: n = int(self.headers.get("Content-Length", 0))
         except ValueError: n = -1
         if not 0 < n <= 20000: return self.refuse(413, "too long")
         if not self.headers.get("Content-Type", "").startswith("application/json"): return self.refuse(415, "send JSON")
         body = self.rfile.read(n); self.eaten = True
+        if path == "/api/flash":
+            try: name = json.loads(body)["machine"]; assert isinstance(name, str) and build_of(name)
+            except Exception: return self.refuse(400, "no such machine")
+            with LOCK:
+                if LOADER and not LOADER.over: return self.refuse(409, "a program is being loaded already")
+                try: LOADER = job = Job(name, FLASH)
+                except OSError as e: return self.refuse(500, f"could not start: {e}")
+            return self.stream(job)
         try: idea = json.loads(body)["idea"]; assert isinstance(idea, str)
         except Exception: return self.refuse(400, "send {\"idea\": \"...\"}")
         idea = re.sub(r"[\x00-\x1f\x7f]+", " ", idea).strip().lstrip("-").strip()[:MAX_IDEA]
@@ -193,6 +205,7 @@ def main():
     except KeyboardInterrupt: pass
     finally:
         if JOB: JOB.stop()
+        if LOADER: LOADER.stop()
 
 
 if __name__ == "__main__": main()

@@ -72,6 +72,8 @@ class Wire:
     length: float                 # what the builder has: the free length in mm
     d: float = 3.0
     min_slack: float = 5.0
+    cores: list = field(default_factory=list)     # the single wires in it: [{color, awg, a: 'item.PIN', b: 'item.PIN'}]
+    ends: tuple = ()              # what is on each end: 'built in' | 'servo plug' | 'jumper' | 'XT30 plug' | 'bare end, 11 mm' | 'solder'
 
 
 @dataclass
@@ -82,6 +84,7 @@ class Step:
     view: tuple = (1, -1, 0.7)    # camera direction for the picture
     focus: str | None = None
     q: dict = field(default_factory=dict)
+    moves: list = field(default_factory=list)     # one action each, see forge/moves.py
 
 
 @dataclass

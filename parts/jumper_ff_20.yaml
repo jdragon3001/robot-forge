@@ -1,0 +1,32 @@
+id: jumper_ff_20
+name: Jumper wires with a socket at each end, 20 cm, 40 colours in a ribbon
+category: misc
+dims_mm: {}
+fit_critical: []
+mass_g: 0.6
+mass_basis: estimate
+electrical:
+  v_min: 0
+  v_max: 30
+  v_nom: 5
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+  i_max_a: 1.0
+servo: null
+holes: []
+pins: []
+price_usd: 0.12
+pack:
+  qty: 40
+  price_usd: 4.59
+link: https://www.amazon.com/dp/B0BRTJQGS6
+link_checked:
+  date: '2026-12-26'
+  how: search_snippet
+alt_links:
+- https://www.amazon.com/dp/B07GD312VG
+sources: {}
+assumed: []
+notes: Peel off single wires. They push onto pins, no tool needed. A drop of hot glue keeps them on in a robot that shakes.
+trust: one_source

@@ -236,4 +236,7 @@ if __name__ == "__main__":
     for x in a[1:]:
         if "=" in x: k, v = x.split("="); inf[k] = float(v)
     r = Fit(load(a[0]), inf).all(quick="--quick" in a)
-    print(json.dumps(r, indent=1, default=str)); sys.exit(0 if r["ok"] else 1)
+    if "--brief" in a:
+        for k, v in r.items(): print(k, v if not isinstance(v, list) else len(v), *([str(x)[:230] for x in v[:30]] if isinstance(v, list) else []), sep="\n   ")
+    else: print(json.dumps(r, indent=1, default=str))
+    sys.exit(0 if r["ok"] else 1)

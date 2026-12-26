@@ -1,0 +1,25 @@
+id: multimeter
+name: AstroAI multimeter with a beeper (measures volts, finds broken and touching wires)
+category: misc
+dims_mm: {}
+fit_critical: []
+mass_g: null
+mass_basis: null
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 15.99
+pack:
+  qty: 1
+  price_usd: 15.99
+link: https://www.amazon.com/dp/B01ISAMUA6
+link_checked:
+  date: '2026-12-26'
+  how: fetched
+alt_links: []
+sources: {}
+assumed: []
+notes: A tool. Two settings are used here - 20 V with a straight line (DC), and the beeper.
+trust: one_source
+tool: true

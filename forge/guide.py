@@ -16,6 +16,9 @@ body{max-width:920px;margin:0 auto;padding:40px 24px}h1{font-size:44px;line-heig
 ul{padding-left:18px;margin:8px 0}table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #dcdee3;vertical-align:top}th{font-weight:600}
 .warn{border-left:4px solid var(--a);padding:8px 14px;background:#faf6f1;margin:14px 0}.scr{display:inline-block;height:10px;background:#8a909c;border-radius:0 5px 5px 0;vertical-align:middle;margin-right:8px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}a{color:inherit}@media(max-width:700px){.step{grid-template-columns:1fr}}@media print{html{font-size:12.5px;line-height:1.38}body{padding:0;max-width:none}h2.page{break-before:page;margin-top:0}h2,h3,.n{break-after:avoid}.step{break-inside:auto;margin-top:14px;padding:10px 0 12px;grid-template-columns:1fr 1.15fr;gap:18px}.step>div+div{break-inside:avoid}.step img{max-height:88mm;object-fit:contain}.step p{margin:6px 0;orphans:3;widows:3}tr,li{break-inside:avoid}.n{font-size:40px}.hero{max-height:110mm;object-fit:contain}}
+.one{display:block;break-inside:auto}.one .top{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;break-after:avoid;break-inside:avoid}.have{background:#f4f5f7;border-radius:6px;padding:10px 16px;margin:12px 0;break-inside:avoid;font-size:14px}.have ul{columns:2;column-gap:28px}.have li{break-inside:avoid}
+.move{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid #d3d6dc;padding:14px 0;break-inside:avoid;align-items:center}.move.bare{grid-template-columns:1fr}.move img{width:100%;display:block}.do{font-size:17px;line-height:1.4;margin:0 0 8px}.do b{color:#5c6270;margin-right:4px}.box{display:inline-block;width:14px;height:14px;border:1.6px solid #191b1f;border-radius:3px;margin-right:9px;vertical-align:-2px}
+.move dl{display:grid;grid-template-columns:84px 1fr;gap:4px 12px;margin:0;font-size:14px}.move dt{color:#5c6270}.move dt.t{color:#191b1f;font-weight:700}.move dd{margin:0}.sw{display:inline-flex;gap:2px;margin-right:8px;vertical-align:-2px}.sw i{width:9px;height:14px;border-radius:2px;box-shadow:inset 0 0 0 1px #0003}
 """
 
 
@@ -68,7 +71,7 @@ def step_rows(m: Machine):
 def check(m: Machine):
     """Every item belongs to a described step; returns problems."""
     ns = {s.n for s in m.steps}; bad = [f"{i.name}: step {i.step} is not in the guide" for i in m.items if i.step not in ns]
-    bad += [f"step {s.n} has no words" for s in m.steps if not s.text.strip()]
+    bad += [f"step {s.n} has no words" for s in m.steps if not s.text.strip() and not s.moves]
     bad += [f"steps out of order at {b}" for a, b in zip([s.n for s in m.steps], [s.n for s in m.steps][1:]) if b <= a]
     return bad
 
@@ -127,15 +130,52 @@ FIRMWARE = """You need a computer with the robot-forge project folder on it and 
 From here on the servos take their power from the supply or battery. Pull the USB cable out before you switch that on: the board may join the two 5 V sources, and that can harm the computer. The phone page does all the rest."""
 
 
+HEX = dict(red="#d8342b", black="#26282e", orange="#ef8a2b", yellow="#f2c530", blue="#3579d8", green="#3aa655", purple="#8b57c9", white="#f1efe8", brown="#7c5135", grey="#8d929b")      # the wires in the app have the same colours
+
+
+def wire_rows(m):
+    """The wire list for paper: one line for a cable whose wires all go the same way."""
+    from .moves import table
+    rows = collections.OrderedDict()
+    for t in table(m): rows.setdefault((t["cable"], t["from_"], t["to"]), []).append(t)
+    kinds = [("Power wires", lambda t: t["awg"] <= 22), ("Motor wires", lambda t: t["ends"][1] == "servo plug"), ("Thin wires", lambda t: True)]; out = []; left = list(rows.values())
+    for name, f in kinds:
+        g = [r for r in left if f(r[0])]; left = [r for r in left if not f(r[0])]
+        if g: out.append((name, g))
+    return out
+
+
+def moves_pages(m, out, img):
+    """The building steps in single actions, each with its picture (app/test/pages.mjs), then every wire."""
+    h = ['<h2 class="page">Put it together</h2><p>Do one numbered line at a time and tick its box. In each picture the new part or wire has its real colour; everything that is there already is grey. A new wire is drawn in front of everything, so that you can follow it.</p>']; cap = lambda t: t[:1].upper() + t[1:]
+    for s, parts, scr in step_rows(m):
+        li = "".join(f"<li>{q} x {E(n)}</li>" if q > 1 else f"<li>{E(n)}</li>" for n, q in parts) + "".join(f'<li><span class="scr" style="width:{4 * float(z.split("x")[1]):.0f}px"></span>{q} x {z} ({tool_name(t)}): {E(w)}</li>' for z, st, t, w, q in scr) + "".join(f"<li>{E(x)}</li>" for x in m.meta.get("also", {}).get(str(s.n), []))
+        h.append(f'<div class="step one"><div class="top"><div class="n">{s.n}</div><div><h3>{E(s.title)}</h3>{paras(s.text) if s.text else ""}</div></div>' + (f'<div class="have"><b>For this step</b><ul>{li}</ul></div>' if li else ""))
+        for j, v in enumerate(s.moves):
+            pic = img(f"move_{s.n}_{j}.jpg"); rows = "".join(f'<dt class="{c}">{a}</dt><dd>{E(str(v[k]))}</dd>' for a, k, c in (("Use", "tool", ""), ("Right when", "right", ""), ("Test", "test", "t"), ("If not", "fail", "")) if v.get(k))
+            flash = "<p>The button is in the Forge app: open start.command in the project folder, choose this robot, then Build, step " + str(s.n) + ".</p>" if v.get("flash") else ""
+            h.append(f'<div class="move{"" if pic else " bare"}"><div><p class="do"><span class="box"></span><b>{s.n}.{j + 1}</b> {E(v["do"])}</p>' + (f'<div class="warn"><b>Careful.</b> {E(v["care"])}</div>' if v.get("care") else "") + f"{flash}<dl>{rows}</dl></div>{f'<div>{pic}</div>' if pic else ''}</div>")
+        h.append("</div>")
+    h.append(f'<h2 id="every-wire" class="page">Every wire</h2><p>{sum(len(w.cores) for w in m.wires)} wires. Use this list to check your work: put a finger on one end, follow the wire, and tick it.</p>')
+    for name, g in wire_rows(m):
+        h.append(f"<h3>{name}</h3><table><tr><th></th><th>Colour</th><th>From</th><th>To</th><th>Length</th><th>Thickness</th></tr>")
+        for r in g:
+            t = r[0]; sw = "".join(f'<i style="background:{HEX.get(x["color"], "#888")}"></i>' for x in r); names = [x["color"] for x in r]
+            h.append(f'<tr><td><span class="box"></span></td><td><span class="sw">{sw}</span>{E(", ".join(names))}</td><td>{E(cap(t["from_"]))}</td><td>{E(cap(t["to"]))}</td><td class="num">{t["length"]} mm</td><td class="num">{t["mm"]} mm ({t["awg"]} AWG)</td></tr>')
+        h.append("</table>")
+    for t, body in m.meta.get("after", []): h.append(f'<h2 id="{anchor(t)}">{E(t)}</h2>' + "".join(f"<p>{E(p)}</p>" for p in body.split("\n") if p))
+    return "".join(h)
+
+
 def page(m: Machine, bom, out: Path):
     from .gauge import write as gauge
     gauge_g = gauge(m); acc = m.meta.get("accent") or next((i.color for i in m.printed), "#e8731f")
     img = lambda n, c="": f'<img class="{c}" src="{n}" alt="">' if (out / n).exists() else (out / n).with_suffix(".svg").read_text() if (out / n).with_suffix(".svg").exists() else ""
-    h = [f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Build {E(m.title)}</title><style>:root{{--a:{acc}}}{CSS}</style><h1>Build {E(m.title)}</h1><p class="sub">{E(m.blurb)}</p>', img("exploded.png", "hero")]
+    h = [f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Build {E(m.title)}</title><style>:root{{--a:{acc}}}{CSS}</style><h1>Build {E(m.title)}</h1><p class="sub">{E(m.blurb)}</p>', img("exploded.png", "hero") or img("whole.jpg", "hero")]
     tools = sorted({tool_name(tool_of(s)) for s in m.screws}, reverse=True); mt = m.meta; d = ROOT / "machines" / m.name / "design.py"
     own_family = d.exists() and "forge.families" in (src := d.read_text()) and "SPEC =" in src      # its sizes can be changed in one line
     h.append('<h2 id="before-you-start">Before you start</h2><ul>' + ("" if gauge_g is None else "<li>Print the fit gauge first and test it with your own servo and screws. The best pocket has one, two or three dots. Two: print everything as it is. " + (f"One or three: open machines/{m.name}/spec.json, put the line \"clear\": -0.05, (one dot) or \"clear\": 0.10, (three dots) under its first bracket, or change that line if it is there, and run uv run python -m forge.make --again {m.name} to get new print files." if (ROOT / "machines" / m.name / "spec.json").exists() else f"One or three: open machines/{m.name}/design.py, write clear=-0.05 for one dot or clear=0.10 for three inside the brackets of the line that starts with SPEC, and run uv run python -m forge.plates {m.name} to get new print files." if own_family else "One or three: these parts come from a published design with a fixed size, so change your slicer's XY hole compensation by 0.05 mm at a time and print the gauge again until two dots fits best.") + "</li>")
-             + "<li>" + mt.get("front", "Front is where the face looks. Left and right are the robot's own, as if you sat on its back.") + "</li>" + f"<li>For the screws: {', '.join(tools) or 'none'}.</li>" + ("" if not m.nets else "<li>Where the wiring chart says red or orange 22AWG, the thick white wire from the list will do: white, red or orange is plus, black is always minus. Mark both ends of every plus wire with tape before you solder it. Thin wires may have any colour: label both ends.</li>" + ("<li>A fire-safe LiPo bag, which is not in the parts table or its total. Charge the battery first: in the bag, on a hard surface, with you in the room. Its small white 3-pin plug goes into the 2S socket of the charger; the thick plug stays free. The charger\'s leaflet says which light means full.</li>" if any(i.part == "battery_2s" for i in m.items) else "") + ("" if any("stripper" in x for x in m.meta.get("tools", [])) else "<li>Wire strippers and cutters.</li>")) + "".join(f"<li>{E(x)}</li>" for x in mt.get("tools", [])) + "</ul>")
+             + "<li>" + mt.get("front", "Front is where the face looks. Left and right are the robot's own, as if you sat on its back.") + "</li>" + f"<li>For the screws: {', '.join(tools) or 'none'}.</li>" + ("" if not m.nets or m.wires and m.wires[0].cores else "<li>Where the wiring chart says red or orange 22AWG, the thick white wire from the list will do: white, red or orange is plus, black is always minus. Mark both ends of every plus wire with tape before you solder it. Thin wires may have any colour: label both ends.</li>" + ("<li>A fire-safe LiPo bag, which is not in the parts table or its total. Charge the battery first: in the bag, on a hard surface, with you in the room. Its small white 3-pin plug goes into the 2S socket of the charger; the thick plug stays free. The charger\'s leaflet says which light means full.</li>" if any(i.part == "battery_2s" for i in m.items) else "") + ("" if any("stripper" in x for x in m.meta.get("tools", [])) else "<li>Wire strippers and cutters.</li>")) + "".join(f"<li>{E(x)}</li>" for x in mt.get("tools", [])) + "</ul>")
     for w in mt.get("warnings", []): h.append(f'<div class="warn">{E(w)}</div>')
     h.append("<h2>What to buy</h2><table><tr><th>Qty</th><th>Part</th><th>Used for</th><th>This robot</th><th>At checkout</th></tr>")
     for r in bom["rows"]:
@@ -146,6 +186,7 @@ def page(m: Machine, bom, out: Path):
     h.append("<h2>What to print</h2>" + f"<p>The files are in machines/{E(m.name)}/build/print: one .stl for each part, and .3mf plates that open in OrcaSlicer or Bambu Studio. The gauge is machines/{E(m.name)}/build/gauge.stl.</p>" + img("flatlay.png", "hero") + "<table><tr><th>Part</th><th>File</th><th>Material</th><th>Weight</th></tr>" + ("" if gauge_g is None else f'<tr><td>fit gauge (print first)</td><td>gauge.stl</td><td>any</td><td class="num">{gauge_g:.1f} g</td></tr>') + "".join(f'<tr><td>{E(pretty(n))}</td><td>{E(n)}.stl</td><td><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:{c}"></span> {mat}</td><td class="num">{m.mass(n):.1f} g</td></tr>' for (n, c, mat), _ in pr.items()) + "</table>")
     if mt.get("firmware", True) and any((i.part or "").startswith("esp32") for i in m.items):
         h.append('<h2 id="load-the-firmware">Load the firmware</h2>' + "".join(f"<p>{E(p)}</p>" for p in FIRMWARE.format(name=m.name, screen=", or later, once the display is connected, read them there in the first 20 seconds after switching on" if any("oled" in (i.part or "") for i in m.items) else "").split("\n")))
+    if m.wires and m.wires[0].cores: return "".join(h) + moves_pages(m, out, img)
     h.append('<h2 class="page">Put it together</h2>')
     for s, parts, scr in step_rows(m):
         li = "".join(f"<li>{q} x {E(n)}</li>" if q > 1 else f"<li>{E(n)}</li>" for n, q in parts)

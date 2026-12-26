@@ -122,6 +122,9 @@ def check(m, quick):
     rep = {"fit": Fit(m).all(quick=quick)}
     b = ROOT / "machines" / m.name / "build"; (b / "fit.json").write_text(json.dumps(rep["fit"], indent=1, default=float))
     rep["bom"] = bom(m); rep["power"] = power(m)
+    if not quick and m.wires:
+        from .wiring import write as wiring
+        w = wiring(m); rep["wiring"] = {k: w[k] for k in ("ok", "faults", "electric")}
     try:
         from .printcheck import sound_solid, fits_bed
         bad = []

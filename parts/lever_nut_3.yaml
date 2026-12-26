@@ -1,0 +1,37 @@
+id: lever_nut_3
+name: WAGO 221-413 lever nut, three wires (10-pack)
+category: power
+dims_mm:
+  l: 18.6
+  w: 18.8
+  h: 8.3
+fit_critical: []
+mass_g: 2.0
+mass_basis: read
+electrical:
+  v_min: 0
+  v_max: 300
+  v_nom: 12
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+  i_max_a: 20.0
+servo: null
+holes: []
+pins: []
+price_usd: 0.8
+pack:
+  qty: 10
+  price_usd: 7.99
+link: https://www.amazon.com/dp/B0GLHLRZR4
+link_checked:
+  date: '2026-12-26'
+  how: fetched
+alt_links: []
+sources: {}
+assumed:
+- l
+- w
+- h
+notes: 'Joins up to three wires without solder: lift the orange lever, push in 11 mm of bare wire, close the lever, pull to test. Takes 24 to 12 AWG.'
+trust: one_source

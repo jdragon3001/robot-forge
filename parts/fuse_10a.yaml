@@ -1,0 +1,47 @@
+id: fuse_10a
+name: Fuse holder on a wire, 16 AWG, with 10 A mini fuse (2-pack)
+category: power
+dims_mm:
+  l: 40.0
+  w: 14.0
+  h: 10.0
+fit_critical:
+- l
+- h
+mass_g: 12
+mass_basis: estimate
+electrical:
+  v_min: 0
+  v_max: 32
+  v_nom: 12
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+  fuse_a: 10.0
+servo: null
+holes: []
+pins: []
+price_usd: 2.5
+pack:
+  qty: 2
+  price_usd: 4.99
+link: https://www.amazon.com/dp/B0FWKNT58V
+link_checked:
+  date: '2026-12-26'
+  how: fetched
+alt_links: []
+sources:
+  l:
+  - url: https://www.amazon.com/dp/B0FWKNT58V
+    kind: shop
+    value: 39.9
+    seen: '2026-12-26'
+  h:
+  - url: https://www.amazon.com/dp/B0FWKNT58V
+    kind: shop
+    value: 9.9
+    seen: '2026-12-26'
+assumed:
+- w
+notes: 'The wire comes as a loop: cut it in the middle. Ten amps is above anything the robot draws while walking and below what its thinnest battery wire stands.'
+trust: one_source

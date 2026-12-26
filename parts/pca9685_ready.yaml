@@ -1,0 +1,71 @@
+id: pca9685_ready
+name: PCA9685 servo board, 16 plugs, pins and screw terminal already soldered (HiLetgo, 2-pack)
+category: driver
+dims_mm:
+  l: 62.5
+  w: 25.4
+  h: 3.0
+  hole_spacing_x: 55.9
+  hole_spacing_y: 19.0
+fit_critical:
+- l
+- w
+- hole_spacing_x
+- hole_spacing_y
+mass_g: 12
+mass_basis: estimate
+electrical:
+  v_min: 4.0
+  v_max: 6.0
+  v_nom: 5.0
+  i_idle_a: null
+  i_run_a: 0.01
+  i_stall_a: null
+  v_logic_max: 5.5
+  i_rail_a: 10.0
+servo: null
+holes: []
+pins:
+- GND
+- OE
+- SCL
+- SDA
+- VCC
+- V+
+price_usd: 7.35
+pack:
+  qty: 2
+  price_usd: 14.69
+link: https://www.amazon.com/dp/B07BRS249H
+link_checked:
+  date: '2026-12-26'
+  how: fetched
+alt_links:
+- https://www.adafruit.com/product/815
+sources:
+  l:
+  - url: https://www.adafruit.com/product/815
+    kind: maker
+    value: 62.5
+    seen: '2026-12-26'
+  w:
+  - url: https://www.adafruit.com/product/815
+    kind: maker
+    value: 25.4
+    seen: '2026-12-26'
+  hole_spacing_x:
+  - url: https://github.com/abhipraja2019-droid/chotu-v2/blob/main/chotu.scad
+    kind: cad_model
+    value: 55.9
+    seen: '2026-12-26'
+  hole_spacing_y:
+  - url: https://github.com/abhipraja2019-droid/chotu-v2/blob/main/chotu.scad
+    kind: cad_model
+    value: 19.0
+    seen: '2026-12-26'
+assumed:
+- h
+notes: 'Servos plug straight in. The shop says 25 x 61 mm, the maker of the original 62.5 x 25.4; the posts take both. Adafruit says the servo rail of its own board
+  carries about 10 A in all; this copy prints no number. VCC is the chip (3.3 V), V+ is the servos (5 V): swapping them kills the board. Check the photo: the pins
+  must be standing on the board, not lying in a bag.'
+trust: one_source

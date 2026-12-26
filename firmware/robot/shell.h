@@ -1,5 +1,5 @@
 // Text commands, one per line, the same on USB, on the UART pins and in the Mac build.
-//   I ax ay az gx gy gz vbat     hardware-in-the-loop: one 20 ms tick from these readings (m/s2, rad/s, V)
+//   I ax ay az gx gy gz vbat [edges]   hardware-in-the-loop: one 20 ms tick from these readings (m/s2, rad/s, V)
 //     -> P <mode> <pulse of each joint in half microseconds, 0 = off>
 //   look <pan> <tilt> [s]  (-1..1, a body that stays put)   life on|off   light on|off|<0-100>
 //   go <vx m/s> <wz rad/s> [s]   stop   pose <name>   trim <joint> <deg>   on   off   status
@@ -21,7 +21,7 @@ static bool shell_line(Brain &b, const char *line, char *out, size_t n, bool all
     if (!allow_hil) { snprintf(out, n, "ERR send hil first"); return true; }
     float v[7]; const char *p = line + 1; char *e;
     for (int i = 0; i < 7; i++) { v[i] = strtof(p, &e); if (e == p) { snprintf(out, n, "ERR I needs 7 numbers"); return true; } p = e; }
-    Sense s = {{v[0], v[1], v[2]}, {v[3], v[4], v[5]}, PIN_VBAT < 0 ? 0 : v[6], HAS_IMU};    // a robot without the sensor must not feel it here either
+    Sense s = {{v[0], v[1], v[2]}, {v[3], v[4], v[5]}, PIN_VBAT < 0 ? 0 : v[6], HAS_IMU, (uint8_t)strtol(p, nullptr, 10)};    // a robot without the sensor must not feel it here either
     brain_tick(b, s); ticked = true;
     size_t k = snprintf(out, n, "P %d", b.mode);
     for (int j = 0; j < NJ && k < n; j++) k += snprintf(out + k, n - k, " %u", pulse_half_us(b, j));
@@ -54,6 +54,9 @@ static bool shell_line(Brain &b, const char *line, char *out, size_t n, bool all
     sscanf(line, "%*s %23s", name); int p = find_pose(name);
     if (p >= 0) { brain_pose(b, p); snprintf(out, n, "ok"); }
     else { size_t k = snprintf(out, n, "ERR poses:"); for (int i = 0; i < N_POSES && k < n; i++) k += snprintf(out + k, n - k, " %s", POSE_NAME[i]); }
+  } else if (!strcmp(cmd, "wiggle")) {
+    sscanf(line, "%*s %23s", name); int j = find_joint(name);
+    if (j < 0 || b.mode != M_POSE) snprintf(out, n, j < 0 ? "ERR no such joint" : "ERR it must be standing"); else { brain_wiggle(b, j); snprintf(out, n, "ok"); }
   } else if (!strcmp(cmd, "trim")) {
     int c = sscanf(line, "%*s %23s %f", name, &x), j = find_joint(name);
     if (c == 2 && j >= 0 && isfinite(x)) b.trim[j] = clampf(x, -TRIM_MAX, TRIM_MAX);

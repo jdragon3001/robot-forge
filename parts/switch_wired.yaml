@@ -1,0 +1,52 @@
+id: switch_wired
+name: KCD1 rocker switch with wires already on (5-pack)
+category: power
+dims_mm:
+  l: 21.0
+  w: 15.0
+  depth: 25.0
+  cutout_l: 19.2
+  cutout_w: 13.2
+fit_critical:
+- cutout_l
+- cutout_w
+mass_g: 7.0
+mass_basis: estimate
+electrical:
+  v_min: 0
+  v_max: 125
+  v_nom: 12
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+  i_max_a: 10.0
+servo: null
+holes: []
+pins: []
+price_usd: 1.6
+pack:
+  qty: 5
+  price_usd: 7.99
+link: https://www.amazon.com/dp/B0DRHW2ZB8
+link_checked:
+  date: '2026-12-26'
+  how: search_snippet
+alt_links:
+- https://www.amazon.com/dp/B07S2QJKTX
+sources:
+  cutout_l:
+  - url: https://www.amazon.com/dp/B08683RMVY
+    kind: shop
+    value: 19.2
+    seen: '2026-12-26'
+  cutout_w:
+  - url: https://www.amazon.com/dp/B08683RMVY
+    kind: shop
+    value: 13.2
+    seen: '2026-12-26'
+assumed:
+- l
+- w
+- depth
+notes: 'Same housing as the plain switch; two wires come crimped on, so nothing is soldered. Size of the hole from the plain KCD1-101: try it in the gauge first.'
+trust: one_source

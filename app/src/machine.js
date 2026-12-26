@@ -1,6 +1,8 @@
 // machines/<name>/build -> links, items, joints. Works with whatever files are there.
 import * as THREE from 'three';
+import {PAPER} from './paper.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {Wires} from './wires.js';
 import {computeBoundsTree, acceleratedRaycast} from 'three-mesh-bvh';
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree; THREE.Mesh.prototype.raycast = acceleratedRaycast;
 const MM = .001, v3 = a => new THREE.Vector3(...a).multiplyScalar(MM), clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
@@ -21,8 +23,8 @@ function layered(m) {
 export class Machine {
   static async load(info, onPart) {
     const u = f => `/m/${encodeURIComponent(info.name)}/${f}?v=${info.files[f] ?? 0}`, has = f => f in info.files, m = new Machine(info), one = async (f, k = 'json') => { const d = has(f) ? await get(u(f), k) : null; onPart?.(); return d; };
-    const [data, glb, robot, xml, policy, bom, fit, report, power, walk, print] = await Promise.all([one('machine.json'), one('machine.glb', 'arrayBuffer'), one('robot.json'), one('robot.xml', 'text'), one('policy.json'), one('bom.json'), one('fit.json'), one('report.json'), one('power.json'), one('walk.json'), one('print/print.json')]);
-    Object.assign(m, {print, robot, xml, policy, bom, fit: fit || report?.fit, report, power: power || report?.power, walk: walk || report?.walk}); await m.make(data, glb); return m;
+    const [data, glb, robot, xml, policy, bom, fit, report, power, walk, print, wiring] = await Promise.all([one('machine.json'), one('machine.glb', 'arrayBuffer'), one('robot.json'), one('robot.xml', 'text'), one('policy.json'), one('bom.json'), one('fit.json'), one('report.json'), one('power.json'), one('walk.json'), one('print/print.json'), one('wiring.json')]);
+    Object.assign(m, {print, wiring, robot, xml, policy, bom, fit: fit || report?.fit, report, power: power || report?.power, walk: walk || report?.walk}); await m.make(data, glb); return m;
   }
   constructor(info) { this.info = info; this.name = info.name; this.root = new THREE.Group(); this.root.name = 'machine'; this.links = new Map(); this.items = []; this.byName = new Map(); }
 
@@ -55,7 +57,7 @@ export class Machine {
     }
     this.empty = !this.items.length; this.maxStep = Math.max(1, ...this.items.map(i => i.step)); this.minStep = Math.min(this.maxStep, ...this.items.map(i => i.step));
     this.origin = new Map([[this.rootLink, v3(D.meta?.root_origin || [0, 0, 0])], ...this.joints.map(j => [j.child, v3(j.origin)])]);
-    this.accent = this.pickAccent(); this.measure();
+    this.accent = this.pickAccent(); this.measure(); if (this.wiring?.cables?.some(c => c.cores?.length)) this.wires = new Wires(this, this.wiring);
   }
   pickAccent() { const a = this.data.meta?.accent, w = new Map(); for (const i of this.items) if (i.d.kind === 'printed') for (const m of i.meshes) { const h = m.material.userData.c.getHSL({}), k = '#' + m.material.userData.c.getHexString(); if (h.s > .35) w.set(k, (w.get(k) || 0) + i.r); } const hex = /^#[0-9a-f]{6}$/i.test(a) ? a : [...w].sort((a, b) => b[1] - a[1])[0]?.[0] || '#ff8a3d'; const c = new THREE.Color(hex), h = c.getHSL({}); return '#' + c.setHSL(h.h, h.s, clamp(h.l, .53, .68)).getHexString(); }
 
@@ -94,10 +96,10 @@ export class Machine {
   /** Turn an item about its screw axis, keeping the axis in place. */
   turn(i, a) { const g = i.group; g.quaternion.setFromAxisAngle(i.axis, a); g.position.add(i.head).sub(i.head.clone().applyQuaternion(g.quaternion)); }
   home() { for (const i of this.items) { i.group.position.set(0, 0, 0); i.group.quaternion.identity(); i.group.visible = true; this.alpha(i, 1); } }
-  alpha(i, a) { if (i.alpha === a) return; i.alpha = a; for (const m of i.mats) { m.transparent = a < 1; m.opacity = a; } for (const m of i.meshes) m.castShadow = a > .5; }
+  alpha(i, a) { if (i.alpha === a) return; i.alpha = a; for (const m of i.mats) { if (m.transparent !== a < 1) { m.transparent = a < 1; m.needsUpdate = true; /* or a part once drawn solid stays solid */ } m.opacity = a; } for (const m of i.meshes) m.castShadow = a > .5; }
   tint(dt) {
     const k = 1 - Math.exp(-dt * 9);
-    for (const i of this.items) { if (Math.abs(i.dim - i.dimTo) < .003 && Math.abs(i.glow - i.glowTo) < .003 && i.dim === i.dimTo) continue; i.dim = Math.abs(i.dim - i.dimTo) < .003 ? i.dimTo : i.dim + (i.dimTo - i.dim) * k; i.glow += (i.glowTo - i.glow) * k; for (const m of i.mats) { if (m.userData.lit) { m.emissive.copy(m.userData.c).multiplyScalar(.55 * i.dim); continue; } m.color.copy(m.userData.c).multiplyScalar(i.dim); m.specularIntensity = (m.userData.look === 'plastic' ? .42 : m.userData.look === 'pcb' ? .3 : 1) * i.dim; m.emissive.copy(i.hot || m.userData.c).multiplyScalar(i.glow * .34).addScalar(i.glow * .02); } }
+    for (const i of this.items) { if (Math.abs(i.dim - i.dimTo) < .003 && Math.abs(i.glow - i.glowTo) < .003 && i.dim === i.dimTo) continue; i.dim = Math.abs(i.dim - i.dimTo) < .003 ? i.dimTo : i.dim + (i.dimTo - i.dim) * k; i.glow += (i.glowTo - i.glow) * k; for (const m of i.mats) { if (m.userData.lit) { m.emissive.copy(m.userData.c).multiplyScalar(.55 * i.dim); continue; } if (document.body.classList.contains('paper')) { const old = i.dim < .95; m.color.copy(m.userData.c).lerp(PAPER, old ? .88 : 0); m.userData.metal ??= m.metalness; m.metalness = old ? 0 : m.userData.metal; } else m.color.copy(m.userData.c).multiplyScalar(i.dim); m.specularIntensity = (m.userData.look === 'plastic' ? .42 : m.userData.look === 'pcb' ? .3 : 1) * i.dim; m.emissive.copy(i.hot || m.userData.c).multiplyScalar(i.glow * .34).addScalar(i.glow * .02); } }
   }
   spotlight(set) { for (const i of this.items) { const on = !set || set.has(i); i.dimTo = on ? 1 : .1; i.glowTo = set && on ? .5 : 0; } }
   worldOf(i) { return i.centre.clone().applyMatrix4(i.group.matrixWorld); }

@@ -1,0 +1,25 @@
+id: wire_stripper
+name: Wire stripper and cutter, 10 to 22 AWG (DOWELL)
+category: misc
+dims_mm: {}
+fit_critical: []
+mass_g: null
+mass_basis: null
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 7.99
+pack:
+  qty: 1
+  price_usd: 7.99
+link: https://www.amazon.com/dp/B06X9875Z7
+link_checked:
+  date: '2026-12-26'
+  how: fetched
+alt_links: []
+sources: {}
+assumed: []
+notes: A tool. It takes the rubber off a wire end without cutting the copper.
+trust: one_source
+tool: true

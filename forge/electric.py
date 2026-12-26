@@ -10,13 +10,14 @@ from collections import defaultdict
 from .assembly import Machine, load, part
 from .wiring import AWG
 
-GND = re.compile(r"^(GND\d*|G|-|IN-|OUT-|COM|minus)$", re.I)
+GND = re.compile(r"^(GND.*|G|-|IN-|OUT-|COM|minus)$", re.I)
 PLUS = ("VCC", "V+", "5V", "IN+", "VIN", "VDD", "V", "+", "VBUS")
 SOURCE = ("psu", "charger")                                  # 5 V from the wall
 PASS = {"switch": [("1", "2"), ("IN", "OUT")], "fuse": [("1", "2")], "jack": [], "servo_plugs": []}      # by the start of the item's name; lever nuts and hubs: every terminal of one rail is one node
 ADDRESS = {"imu_mpu6050": 0x68, "oled_096_ssd1306": 0x3C, "pca9685": 0x40}
 STOP_V, FULL_V = 6.4, 8.4                                    # two-cell LiPo: empty under load, freshly charged
-NEVER = {"esp32s3": {0: "decides how the chip starts", 3: "decides how the chip starts", 45: "sets the voltage of the memory", 46: "decides how the chip starts", 19: "is the USB cable", 20: "is the USB cable"},
+# GPIO3 of the S3 only picks where a debugger is attached, and only after a fuse in the chip was burnt, so it may be used
+NEVER = {"esp32s3": {0: "decides how the chip starts", 45: "sets the voltage of the memory", 46: "decides how the chip starts", 19: "is the USB cable", 20: "is the USB cable"},
          "esp32s2": {0: "decides how the chip starts", 45: "sets the voltage of the memory", 46: "is an input only", 19: "is the USB cable", 20: "is the USB cable"}}
 
 
@@ -36,6 +37,7 @@ class Circuit:
                     for a, b in pairs: c.join(f"{i}.{a}", f"{i}.{b}")
             if i.startswith(("nut_", "lever_")):
                 p0 = next(iter(ps)); [c.join(f"{i}.{p0}", f"{i}.{p}") for p in ps]
+            v = [p for p in ps if p.startswith("V+")]; [c.join(f"{i}.{v[0]}", f"{i}.{p}") for p in v]; v = [p for p in ps if p.startswith("VCC")]; [c.join(f"{i}.{v[0]}", f"{i}.{p}") for p in v if i.startswith("driver")]
             g = [p for p in ps if GND.match(p)]                # inside every board the grounds are one piece of copper
             for p in g: c.join(f"{i}.{g[0]}", f"{i}.{p}")
         c.terms = terms
@@ -68,6 +70,8 @@ def check(m: Machine, power=None):
             if p == "OUT+": volt[c.node(f"{i}.{p}")][i] = float(s.get("v_bus") or 5)
             if p in ("3V3", "3.3V"): volt[c.node(f"{i}.{p}")][i] = 3.3
             if i.startswith(SOURCE) and p in PLUS: volt[c.node(f"{i}.{p}")][i] = 5.0
+    drive = m.meta.get("pin_power") or {}                      # small sensors fed straight from a controller pin: {pin: what}
+    for pin in drive: volt[c.node(pin)][pin] = 3.1             # 3.3 V less what the pin itself loses at some 20 mA
     for n, src in volt.items():
         if n in g: bad.append("short circuit: " + ", ".join(src) + " feeds straight into ground")
         if len(src) > 1: bad.append("two supplies push into the same wire: " + " and ".join(src))
@@ -84,6 +88,10 @@ def check(m: Machine, power=None):
             if hi and v > hi + .05: bad.append(f"{i}.{p} sees {v} V but allows only {hi} V")
             if lo and (STOP_V if v == FULL_V else v) < lo - .05: bad.append(f"{i}.{p} sees {v} V but needs {lo} V")
     facts.append(f"{n} supply pins checked against their part's allowed voltage")
+    for pin in drive:
+        ma = 1000 * sum(el(i).get("i_run_a") or 0 for i in {x.split(".")[0] for x in c.on(pin)} - {pin.split(".")[0]})
+        if ma > 30: bad.append(f"{pin} would have to give {ma:.0f} mA; a pin gives 40 at the very most")
+    if drive: facts.append(f"{len(drive)} sensors take their power from a controller pin, at most {ma:.0f} mA each; a pin gives 40")
     # 4. controller pins: each once, none that the chip needs for itself
     used = defaultdict(set)
     for i, ps in c.terms.items():
@@ -132,16 +140,20 @@ def check(m: Machine, power=None):
         if any(it.startswith("sense") or p.startswith("GPIO") for it, _, p in ends) or "purple" in w: i = .02
         i *= share.get(f"{a}>{b}", 1.0)
         if i > .5 and any(it.startswith(("battery", "switch", "fuse")) for it, _, _ in ends): thin = min(thin, AWG[k][1])
-        if i > AWG[k][1]: bad.append(f"wire {a} to {b} is {k} AWG, good for {AWG[k][1]:g} A, but can carry {i:.1f} A")
-    facts.append(f"worst case, all motors blocked: {total5:.1f} A at 5 V" + (f", {ibat:.1f} A from the battery" if batt else "") + ("" if any(x.startswith("wire ") for x in bad) else "; every wire is thick enough"))
+        if i > AWG[k][1] * (1.3 if m.meta.get("stall_guard_s") else 1): bad.append(f"wire {a} to {b} is {k} AWG, good for {AWG[k][1]:g} A, but can carry {i:.1f} A")
+    facts.append(f"worst case, all motors blocked: {total5:.1f} A at 5 V" + (f", {ibat:.1f} A from the battery" if batt else "") + ("" if any(x.startswith("wire ") for x in bad) else "; every wire is thick enough" + (f" for that, because the program lets go of a blocked motor within {m.meta['stall_guard_s']:g} s" if m.meta.get("stall_guard_s") else "")))
     # 7. battery safety
     if batt:
         fuse = [i for i in c.terms if i.startswith("fuse")]
         if not fuse: bad.append("no fuse: a pinched battery wire would glow until the battery burns")
         else:
             f = float(el(fuse[0]).get("fuse_a") or 0); walk = (power or {}).get("battery_a") or m.meta.get("battery_run_a")
-            first = [b if a.startswith("battery.+") else a for a, b, _ in m.nets if "battery.+" in (a, b)]
-            if not all(x.startswith("fuse") for x in first): bad.append("the fuse is not the first thing after the battery's plus wire")
+            first, todo = set(), ["battery.+"]                # everything before the fuse: only plugs and wire joints may be there
+            while todo:
+                t = todo.pop(); near = {b if a == t else a for a, b, _ in m.nets if t in (a, b)}
+                if t.startswith("nut_"): near |= {f"{t.split('.')[0]}.{p}" for p in c.terms[t.split(".")[0]]}
+                todo += [x for x in near - first if not x.startswith("fuse")]; first |= near
+            if not all(x.startswith(("fuse", "nut_", "plug", "battery")) for x in first): bad.append("the fuse is not the first thing after the battery's plus wire")
             if f > thin: bad.append(f"the {f:g} A fuse blows later than the thinnest battery wire can stand ({thin:g} A)")
             if walk and f < 1.5 * walk: bad.append(f"the {f:g} A fuse is too small for {walk:.1f} A while walking")
             facts.append(f"{f:g} A fuse next to the battery protects wires good for {thin:g} A")

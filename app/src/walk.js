@@ -14,6 +14,19 @@ export function gaitTargets(p, offs, phase, gain, legs, neutral) {
   return q;
 }
 
+/** For legs with three joints: the foot is led along a line on the floor and the joints follow (foot_targets in forge/train.py). vx in m/s, wz in rad/s. */
+export function footTargets(p, offs, phase, vx, wz, legs, neutral, k) {
+  const q = Array.from(neutral), {duty} = p, half = p.reach * duty / p.freq / 2, top = .03, fx = [1, 1, -1, -1], sy = [1, -1, 1, -1], V = sy.map((s, i) => [vx - wz * s * (k.hip_y + k.d), wz * fx[i] * k.hip_x]);
+  const act = Math.min(1, Math.max(...V.map(v => Math.hypot(...v))) / .03), H0 = k.l1 * Math.cos(k.a) + k.l2 * Math.cos(k.b);
+  for (let i = 0; i < 4; i++) {
+    const a = mod(phase + offs[i], 1), s = a < duty ? 1 - 2 * a / duty : -Math.cos(PI * (a - duty) / (1 - duty)), b = mod(a + p.lead, 1), up = act * (b < duty ? -p.press * Math.sin(PI * b / duty) : p.lift * Math.sin(PI * (b - duty) / (1 - duty)));
+    const x = (i < 2 ? p.x_f : p.x_r) + s * clamp(V[i][0] * half, -top, top), Y = k.d + p.width + sy[i] * (s * clamp(V[i][1] * half, -top, top) + act * p.sway * Math.sin(2 * PI * phase)), H = H0 + p.height + fx[i] * p.pitch - up;
+    const h = Math.sqrt(Math.max(Y * Y + H * H - k.d * k.d, 1e-6)), c = clamp((x * x + h * h - k.l1 ** 2 - k.l2 ** 2) / (2 * k.l1 * k.l2), -1, .9998), K = Math.acos(c);
+    q[legs.roll[i]] += Math.atan2(Y, H) - Math.atan2(k.d, h); q[legs.swing[i]] += Math.atan2(x, h) - Math.atan2(k.l2 * Math.sin(K), k.l1 + k.l2 * c) + k.a; q[legs.lift[i]] += K - k.a - k.b;
+  }
+  return q;
+}
+
 export function net(layers, mean, std, obs) {
   let x = obs.map((o, i) => (o - mean[i]) / std[i]);
   layers.forEach((L, n) => { x = L.W.map((row, r) => { let s = L.b[r]; for (let c = 0; c < row.length; c++) s += row[c] * x[c]; return n < layers.length - 1 ? Math.tanh(s) : clamp(s, -1, 1); }); });
@@ -27,10 +40,10 @@ export function findLegs(neutral, limits, feet, chain, foot) {
     const p0 = foot(neutral, f), move = (k, dq) => { const q = Array.from(neutral); q[k] = clamp(q[k] + dq, ...limits[k]); return foot(q, f).map((x, i) => x - p0[i]); };
     const ch = chain[f]; if (ch.length < 2) return; const lift = ch[0], reach = k => Math.abs(move(k, .1)[0]) + Math.abs(move(k, -.1)[0]);
     const swing = ch.slice(1).reduce((a, b) => reach(b) > reach(a) ? b : a);
-    out[(p0[0] > 0 ? 'F' : 'R') + (p0[1] > 0 ? 'L' : 'R')] = {swing, lift, swing_sign: move(swing, .15)[0] - move(swing, -.15)[0] > 0 ? 1 : -1, lift_sign: move(lift, .6)[2] > move(lift, -.6)[2] ? 1 : -1, pos: p0};
+    out[(p0[0] > 0 ? 'F' : 'R') + (p0[1] > 0 ? 'L' : 'R')] = {swing, lift, roll: ch.find(k => k !== swing && k !== lift), swing_sign: move(swing, .15)[0] - move(swing, -.15)[0] > 0 ? 1 : -1, lift_sign: move(lift, .6)[2] > move(lift, -.6)[2] ? 1 : -1, pos: p0};
   });
   if (!LEGS.every(k => out[k])) return null; const L = LEGS.map(k => out[k]);
-  return {swing: L.map(l => l.swing), lift: L.map(l => l.lift), swing_sign: L.map(l => l.swing_sign), lift_sign: L.map(l => l.lift_sign), half_track: L.reduce((s, l) => s + Math.abs(l.pos[1]), 0) / 4};
+  return {swing: L.map(l => l.swing), roll: L.map(l => l.roll), lift: L.map(l => l.lift), swing_sign: L.map(l => l.swing_sign), lift_sign: L.map(l => l.lift_sign), half_track: L.reduce((s, l) => s + Math.abs(l.pos[1]), 0) / 4};
 }
 
 /** Learned or plain gait. tick() runs at 50 Hz and returns joint targets. */
@@ -43,7 +56,7 @@ export class GaitWalker {
     const v = cmd.v * d.v_ref; let a = null;
     if (d.layers) a = this.last = net(d.layers, d.obs_mean, d.obs_std, [...grav, ...gyro.map(x => x * .2), ...this.last, Math.sin(2 * PI * this.phase), Math.cos(2 * PI * this.phase), v / d.v_ref, w * .5].map(x => clamp(x, -10, 10)));
     const gain = [1, -1, 1, -1].map(s => clamp(v / d.v_ref - s * w * this.legs.half_track / d.v_ref, -1.4, 1.4));
-    let q = gaitTargets(d.gait, d.leg_phase, this.phase, gain, this.legs, this.neutral);
+    let q = d.ik ? footTargets(d.gait, d.leg_phase, this.phase, v, w, this.legs, this.neutral, d.ik) : gaitTargets(d.gait, d.leg_phase, this.phase, gain, this.legs, this.neutral);
     if (a) q = q.map((x, i) => x + (d.residual_rad ?? .3) * a[i]);
     const idle = !cmd.v && !cmd.w; this.phase = idle ? 0 : mod(this.phase + d.gait.freq * dt, 1);
     return q.map((x, i) => clamp(x, ...d.limits[i]));

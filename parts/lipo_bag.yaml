@@ -1,0 +1,25 @@
+id: lipo_bag
+name: Fire-safe bag for charging the battery (Zeee, 2-pack)
+category: misc
+dims_mm: {}
+fit_critical: []
+mass_g: null
+mass_basis: null
+electrical: null
+servo: null
+holes: []
+pins: []
+price_usd: 16.19
+pack:
+  qty: 1
+  price_usd: 16.19
+link: https://www.amazon.com/dp/B08X2MSWBW
+link_checked:
+  date: '2026-12-26'
+  how: fetched
+alt_links: []
+sources: {}
+assumed: []
+notes: A tool. The battery charges in it, on stone or tile.
+trust: one_source
+tool: true

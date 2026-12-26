@@ -9,6 +9,7 @@ FILAMENT_USD_KG = 20.0   # ordinary PLA spool
 def supplies(m, n):
     """What every wired machine needs, whether or not its designer listed it: a list without wire or a charger only looks cheap."""
     if not any(part(p).get("category") == "mcu" for p in n): return []
+    if m.meta.get("plug_in"): return []             # it lists its own wires and tools
     return [("wire_22awg", "every plus wire"), ("wire_22awg_black", "every minus wire"), ("wire_30awg", "signal wires"), ("heat_shrink", "over the solder joints"), ("foam_tape", "holds the small boards"), ("usb_c_cable", "loads the firmware; its other plug is USB-A, so a Mac with only USB-C ports needs an adapter, or use a USB-C to USB-C data cable you own")] + ([("charger_2s", "charges the battery")] if n["battery_2s"] else [])
 
 

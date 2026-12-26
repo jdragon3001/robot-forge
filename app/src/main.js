@@ -10,7 +10,7 @@ import {h, pretty, count, grams, naming} from './ui.js';
 import {rooms} from './rooms.js';
 import wasmUrl from '@mujoco/mujoco/mujoco.wasm?url';
 
-const $ = s => document.querySelector(s), canvas = $('#stage'), ROOMS = [['look', 'Look'], ['drive', 'Drive'], ['build', 'Build'], ['parts', 'Parts'], ['idea', 'New idea']];
+const $ = s => document.querySelector(s), canvas = $('#stage'), ROOMS = [['look', 'Look'], ['drive', 'Drive'], ['build', 'Build'], ['wiring', 'Wiring'], ['parts', 'Parts'], ['idea', 'New idea']];
 const stage = new Stage(canvas), rig = new Rig(stage.camera, canvas), face = new Face(), sound = new Sound(), ray = new THREE.Raycaster();
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const app = window.__forge = {THREE, stage, rig, face, sound, calm, list: [], machine: null, room: null, roomName: '', t: 0, frames: 0, mouse: null, engine: () => engine({locateFile: f => f.endsWith('.wasm') ? wasmUrl : f}), errors: []};
@@ -23,9 +23,10 @@ app.pick = (x, y) => {
 app.ray = (x, y) => { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), stage.camera); return ray.ray; };
 app.project = p => { const v = p.clone().project(stage.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, v.z < 1]; };
 const tag = $('#tag'), leader = $('#leader');
-app.label = (item, sub) => {
-  const on = !!item; tag.classList.toggle('on', on); leader.classList.toggle('on', on); if (!on) return; const [x, y] = app.project(app.machine.worldOf(item)), left = x > innerWidth * .62, X = x + (left ? -64 : 64), Y = Math.max(y - 46, 70);
-  if (tag.dataset.n !== item.name + sub) { tag.dataset.n = item.name + sub; tag.replaceChildren(pretty(item.name), sub ? h('span', sub) : ''); } const w = left ? -tag.offsetWidth - 8 : 8; tag.style.transform = `translate(${X + w}px,${Y - 13}px)`;
+/** A name beside a part, or beside any {name, at} in the world. */
+app.label = (item, sub = '') => {
+  const on = !!item; tag.classList.toggle('on', on); leader.classList.toggle('on', on); if (!on) return; const [x, y] = app.project(item.at || app.machine.worldOf(item));
+  if (tag.dataset.n !== item.name + sub) { tag.dataset.n = item.name + sub; tag.replaceChildren(item.at ? item.name : pretty(item.name), sub ? h('span', sub) : ''); } const W = tag.offsetWidth, left = x > innerWidth * .62 || x + 80 + W > innerWidth, X = x + (left ? -64 : 64), Y = Math.max(y - 46, 70), w = left ? -W - 8 : 8; tag.style.transform = `translate(${X + w}px,${Y - 13}px)`;
   const l = leader.firstElementChild, c = leader.lastElementChild; for (const [k, v] of [['x1', x], ['y1', y], ['x2', X], ['y2', Y]]) l.setAttribute(k, v); c.setAttribute('cx', x); c.setAttribute('cy', y);
 };
 canvas.addEventListener('pointermove', e => { app.mouse = [e.clientX, e.clientY]; }); canvas.addEventListener('pointerleave', () => { app.mouse = null; });
@@ -88,7 +89,7 @@ app.refresh = async () => {
 app.open = async (name, opt = {}) => {
   const info = app.list.find(x => x.name === name) || app.list.find(x => x.items) || app.list[0]; if (!info) return blank();
   const token = app.token = {}; let n = 0; const bar = $('#veilbar i'); stage.fadeTo = app.machine ? .12 : 0; let m;
-  try { m = await Machine.load(info, () => { bar.style.width = ++n * 10 + '%'; }); } catch (e) { console.error(e); stage.fadeTo = 1; await app.refresh(); if (app.down) stopped(); else app.note(`${info.title} could not be opened.`); if (app.machine) history.replaceState(null, '', `#/${app.machine.name}/${app.roomName}`); return; }
+  try { m = await Machine.load(info, () => { bar.style.width = ++n * 9 + '%'; }); } catch (e) { console.error(e); stage.fadeTo = 1; await app.refresh(); if (app.down) stopped(); else app.note(`${info.title} could not be opened.`); if (app.machine) history.replaceState(null, '', `#/${app.machine.name}/${app.roomName}`); return; }
   if (app.token !== token) return m.dispose(); const room = opt.room || app.roomName || 'look'; app.room?.leave?.(); app.room = null; app.roomName = ''; app.machine?.dispose(); app.blend = null; app.machine = m; stage.scene.add(m.root); mountFace(m);
   document.documentElement.style.setProperty('--a', m.accent); const [short, rest] = naming(m.title); nameB.firstElementChild.textContent = short; document.title = `${m.title}, Forge`;
   const mot = m.joints.filter(j => j.servo).length, scr = m.items.filter(i => i.isScrew).length; const fact = m.empty ? ['Not drawn yet.'] : [m.blurb || rest ? h('span', m.blurb || rest + '.') : null, `${count(mot, 'motor')}, ${count(m.items.length - scr, 'part')}, ${count(scr, 'screw')}, ${grams(m.data.mass_g)}.`].filter(Boolean);
@@ -118,7 +119,7 @@ function frame(now) {
 }
 app.tick = dt => {                                           // film/live.mjs calls this itself, one film picture at a time
   app.t += dt; app.frames++; app.dt = dt;
-  try { app.room?.update?.(dt, app.t); mix(dt); app.machine?.tint(dt); face.update(dt, app.t); const g = stage.fu.uGrid; g.value += ((app.grid || 0) - g.value) * (1 - Math.exp(-dt * 4)); rig.update(dt); stage.relight(rig.c.az, dt); app.room?.after?.(dt);
+  try { app.room?.update?.(dt, app.t); mix(dt); app.machine?.tint(dt); app.machine?.wires?.update(dt, app.roomName !== 'drive'); face.update(dt, app.t); const g = stage.fu.uGrid; g.value += ((app.grid || 0) - g.value) * (1 - Math.exp(-dt * 4)); rig.update(dt); stage.relight(rig.c.az, dt); app.room?.after?.(dt);
     // tests without a GPU: everything lives at full rate, the picture is drawn only when one is asked for (app.draw)
     if (window.FORGE_LEAN && !app.draw) { stage.fade = stage.fadeTo; stage.scene.updateMatrixWorld(); } else { stage.render(dt, app.t); if (app.draw) app.draw--; } }
   catch (e) { if (app.errors.push(String(e.stack || e)) < 4) console.error(e); }

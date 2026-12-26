@@ -19,17 +19,26 @@ BOARDS = {  # chip -> board options, pins free for servos in order, i2c, battery
                     bad={0: "boot button", 19: "USB", 20: "USB", 45: "sets the flash voltage at boot", 46: "input only", **{p: "flash" for p in range(26, 33)}}, last=46),
     "esp32": dict(fqbn="esp32:esp32:esp32:PartitionScheme=default", servo=(13, 14, 16, 17, 18, 19, 23, 25, 26, 27), sda=21, scl=22, vbat=34,
                   adc1=range(32, 40), bad={0: "boot button", 1: "UART", 3: "UART", 12: "sets the flash voltage at boot", **{p: "flash" for p in range(6, 12)}, **{p: "input only" for p in range(34, 40)}}, last=39),
+    "xiao": dict(like="esp32s3", fqbn="esp32:esp32:XIAO_ESP32S3:PSRAM=opi", servo=(), sda=5, scl=6, vbat=1, adc1=range(1, 11),      # XIAO ESP32-S3 Sense: only these pins come out, and the camera has the rest
+                 bad={p: "not on this board's edge, or used by its camera" for p in range(49) if p not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 43, 44)}, last=48),
 }
 
 
 class PinError(ValueError): ...
 
 
+EDGES = ("fl", "fr", "rl", "rr")
+
+
 def chip_of(m: Machine):
     """The chip on the board the design holds."""
     if m.meta.get("chip"): return m.meta["chip"]
     t = " ".join(str(x) for x in [*(i.part for i in m.items), *(p[0] for p in m.extra_parts), *(a for n in m.nets for a in n[:2])]).lower()
+    if "xiao_s3_sense" in t: return "xiao"
     return "esp32s2" if re.search(r"s2[_-]?mini|esp32[_-]?s2", t) else "esp32s3"
+
+
+def i2c_servos(m): return any(re.search(r"pca9685", i.part or "") for i in m.items)
 
 
 def pin_no(p):
@@ -38,8 +47,8 @@ def pin_no(p):
 
 def assign_pins(m: Machine, chip):
     """Pins from the design; a machine without any gets the board's defaults. Refuses pins that cannot work."""
-    b = BOARDS[chip]; notes = []; other = chip != chip_of(m)
-    have = [None if other else pin_no(j.pin) for j in m.joints]
+    own = chip_of(m); other = chip != own and BOARDS[own].get("like") != chip; b = BOARDS[chip if other else own]; notes = []; hub = i2c_servos(m)
+    have = [None if other and not hub else pin_no(j.pin) for j in m.joints]
     if all(p is None for p in have): have = list(b["servo"][:len(have)]); notes.append("servo pins: board defaults " + (f"(the design is for {chip_of(m)})" if other else "(the design names none)"))
     if None in have or len(have) != len(m.joints): raise PinError(f"joints without a pin: {[j.name for j, p in zip(m.joints, have) if p is None] or 'too many joints'}")
     low = {} if other else {str(k).lower(): pin_no(v) for k, v in m.pins.items()}
@@ -51,16 +60,17 @@ def assign_pins(m: Machine, chip):
     if scl is None: scl = b["scl"]; notes.append("scl: board default")
     if vb is None: notes.append("battery is not watched: the design has no 'vbat' pin")
     used = {}
-    for name, p in [*((j.name, p) for j, p in zip(m.joints, have)), ("sda", sda), ("scl", scl), ("vbat", vb)]:
+    for name, p in [*(() if hub else ((j.name, p) for j, p in zip(m.joints, have))), ("sda", sda), ("scl", scl), ("vbat", vb), *((f"{a}_{n}", low[f"{a}_{n}"]) for a in ("eye", "power") for n in EDGES if f"eye_{n}" in low)]:
         if p is None: continue
         if p in used: raise PinError(f"GPIO{p} is used by both {used[p]} and {name}")
         if p > b["last"] or (p in b["bad"] and not (name == "vbat" and b["bad"][p] == "input only")): raise PinError(f"{name} on GPIO{p}: {b['bad'].get(p, 'no such pin')}")
         used[p] = name
+    if hub and (len(set(have)) < len(have) or not set(have) <= set(range(16))): raise PinError(f"sockets of the servo board: {have}")
     if vb is not None and vb not in b["adc1"]: raise PinError(f"vbat on GPIO{vb}: only ADC1 pins work while Wi-Fi is on")
     lit = None if other else light_of(m)
     if lit:
         if lit[0] in used or lit[0] in b["bad"]: raise PinError(f"light on GPIO{lit[0]}: {b['bad'].get(lit[0]) or 'used by ' + used[lit[0]]}")
-    return dict(light=lit, servo=have, sda=sda, scl=scl, vbat=-1 if vb is None else vb, notes=notes)
+    return dict(light=lit, servo=have, edge=[[low[f"{a}_{n}"] for n in EDGES] for a in ("eye", "power")] if f"eye_{EDGES[0]}" in low else None, sda=sda, scl=scl, vbat=-1 if vb is None else vb, notes=notes)
 
 
 def imu_matrix(axes="+x+y+z"):
@@ -120,7 +130,7 @@ def config_h(m: Machine, chip, walk=None):
         if set(p) - set(names): raise ValueError(f"pose {n}: unknown joints {set(p) - set(names)}")
         for j in m.joints:
             if not j.lo - 1e-3 <= p.get(j.name, 0) <= j.hi + 1e-3: raise ValueError(f"pose {n}: {j.name} is outside its limits")
-    pn = list(poses); sit = next((pn.index(k) for k in ("sit", "lie_down", "crouch", "rest", "lie") if k in pn), 0)
+    pn = list(poses); sit = next((pn.index(k) for k in (m.meta.get("flat_pose"), "sit", "lie_down", "crouch", "rest", "lie") if k in pn), 0)
     lit = P["light"] or (-1, 0, 0); still = bool(m.meta.get("fixed_base")) and {"pan", "tilt"} <= set(names)
     low = v_low(m); esc = lambda s: re.sub(r"[^A-Za-z0-9 _-]", "", s)[:20] or "robot"
     s = f"""// Generated by forge/firmware.py from machines/{m.name}. Do not edit: change the design and generate again.
@@ -135,6 +145,12 @@ static const JointCfg JOINT[NJ] = {{
 #define PIN_SDA {P['sda']}
 #define PIN_SCL {P['scl']}
 #define PIN_VBAT {P['vbat']}
+#define SERVO_I2C {int(i2c_servos(m))}   // the servos hang on a PCA9685, not on the chip's own pins
+#define HAS_FACE {int(bool(m.meta.get('face', True)))}
+#define HAS_CAM {(1 + bool(m.meta.get('cam_over'))) if chip == 'xiao' else 0}   // 2: the camera is mounted upside down
+#define N_EDGE {4 if P['edge'] else 0}   // sensors that look for the edge of the desk
+{('static const uint8_t EDGE_PIN[4] = {' + ', '.join(map(str, P['edge'][0])) + '}, EDGE_POWER[4] = {' + ', '.join(map(str, P['edge'][1])) + '};') if P['edge'] else ''}
+static const float SAG_V = {f(m.meta.get('sag_v', 0))};   // the battery drops by this much when many motors are blocked. 0: not watched
 #define OLED_ADDR {m.meta.get('oled_addr', '0x3C')}
 #define OLED_ROT {int(m.meta.get('oled_rot', 0))}
 static const float VBAT_DIV = {f(m.meta.get('vbat_div', BATTERY['divider']))}, VBAT_LOW = {f(low)}, VBAT_BACK = 0.5f, VBAT_NONE = {f(BATTERY["no_reading_below_v"])}, VBAT_HIGH = {f(BATTERY["impossible_above_v"])}, TRIM_MAX = 20.f;

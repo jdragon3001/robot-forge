@@ -94,7 +94,7 @@ def build(m: Machine, servo=None, floor=True, timestep=0.002, extra_world="", ex
     meta = dict(name=m.name, joints=[j.name for j in m.joints], actuated=[j.name for j in act],
                 lo=[j.lo for j in m.joints], hi=[j.hi for j in m.joints], stand=[m.stand.get(j.name, 0.0) for j in m.joints],
                 feet=[f"foot{i}" for i in range(len(m.feet))], mass_kg=sum(masses.values()), link_mass=masses,
-                root_height=stand_height(m), gait=m.gait, supply=m.supply)
+                root_height=stand_height(m), gait=m.gait, supply=m.supply, **({"ik": m.meta["ik"]} if "ik" in m.meta else {}))
     return xml, meta
 
 

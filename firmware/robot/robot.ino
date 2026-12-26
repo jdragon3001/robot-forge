@@ -14,7 +14,11 @@
 #include "servo_out.h"
 #include "imu.h"
 #include "light.h"
+#if HAS_FACE
 #include "face.h"
+#endif
+#include "edge.h"
+#include "camera.h"
 #include "web.h"
 
 static Brain brain; static SemaphoreHandle_t lock_; static bool hil = false;
@@ -28,21 +32,23 @@ static Stream *const PORT[] = {&Serial};
 static const int N_PORT = sizeof PORT / sizeof PORT[0];
 struct Hold { Hold() { xSemaphoreTake(lock_, portMAX_DELAY); } ~Hold() { xSemaphoreGive(lock_); } };
 
-static void write_pulses() { for (int j = 0; j < NJ; j++) servo_write(j, pulse_half_us(brain, j)); }
+static void write_pulses() { for (int j = 0; j < NJ; j++) servo_write(j, pulse_half_us(brain, j)); if (!hil) servos_show(); }
 static float battery_v() { return PIN_VBAT < 0 ? 0 : analogReadMilliVolts(PIN_VBAT) * .001f * VBAT_DIV; }
 
+static volatile uint8_t s_edge = 0;
 static void control_task(void *) {
   esp_task_wdt_add(nullptr);
   for (TickType_t t = xTaskGetTickCount();;) {
     vTaskDelayUntil(&t, pdMS_TO_TICKS(20));
     esp_task_wdt_reset();
     if (hil) continue;
-    Sense s = {}; if (HAS_IMU) imu_read(s); s.vbat = battery_v();
+    Sense s = {}; if (HAS_IMU) imu_read(s); s.vbat = battery_v(); s.edge = edge_read(); s_edge = s.edge;
     uint8_t w; { Hold h; brain_tick(brain, s); write_pulses(); w = light_level(brain); }
     light_write(w);
   }
 }
 static volatile bool face_up = false;
+#if HAS_FACE
 static void face_task(void *) {
   if (!face_begin()) vTaskDelete(nullptr);
   for (face_up = true;; vTaskDelay(pdMS_TO_TICKS(60))) {
@@ -55,6 +61,7 @@ static void face_task(void *) {
     face_draw(b, millis());
   }
 }
+#endif
 
 static bool run_line(const char *line, char *out, size_t n) {
   bool ticked = false, known; float trim[NJ] = {};
@@ -65,10 +72,16 @@ static bool run_line(const char *line, char *out, size_t n) {
   }
   if (known) return true;
   if (!strcmp(line, "save")) { bool ok = store.putBytes("trim", trim, sizeof trim) == sizeof trim; snprintf(out, n, ok ? "saved" : "ERR flash"); }
+  else if (!strcmp(line, "check")) {                    // what answers, for the tests in the guide: -1 this robot has none, 0 no answer, 1 fine
+    float v; bool imu = s_imu_ok; { Hold h; v = brain.vbat; }
+    snprintf(out, n, "check battery=%d servoboard=%d motion=%d camera=%d edges=%s volts=%.2f", PIN_VBAT < 0 ? -1 : v > VBAT_NONE && v < VBAT_HIGH, SERVO_I2C ? s_board : -1, HAS_IMU ? imu : -1, HAS_CAM ? s_cam : -1,
+             N_EDGE ? (String(s_edge & 1) + (s_edge >> 1 & 1) + (s_edge >> 2 & 1) + (s_edge >> 3 & 1)).c_str() : "none", v);
+  }
+  else if (!strcmp(line, "turn picture")) { bool o = !store.getBool("over", HAS_CAM > 1); store.putBool("over", o); cam_turn(o); snprintf(out, n, "ok"); }
   else if (!strcmp(line, "wifi")) snprintf(out, n, "%s %s http://192.168.4.1", ap_name.c_str(), ap_pass.c_str());
   else if (!strcmp(line, "hil")) snprintf(out, n, hil ? "HIL ready %d" : "ERR send hil right after a reset", NJ);
   else if (!strcmp(line, "reboot")) { { Hold h; brain_off(brain, M_OFF); write_pulses(); } delay(50); ESP.restart(); }
-  else { snprintf(out, n, "ERR commands: go look life light stop pose trim save on off status wifi reboot"); return false; }
+  else { snprintf(out, n, "ERR commands: go look life light stop pose wiggle trim save on off status check wifi reboot"); return false; }
   return true;
 }
 
@@ -87,7 +100,7 @@ static void wifi_begin() {
   server.on("/info", [] {
     Brain b; { Hold h; b = brain; }
     static const char *const YES[] = {"false", "true"};
-    String s = String("{\"fixed\":") + YES[FIXED_BASE] + ",\"life\":" + YES[b.life] + (LED_N ? String(",\"light\":[") + YES[b.light] + "," + String(b.light_set * 100, 0) + "]" : String("")) + String(",\"name\":\"" ROBOT_NAME "\",\"vx\":") + String(VX_MAX, 3) + ",\"wz\":" + String(WZ_MAX, 2) + ",\"poses\":[";
+    String s = String("{\"fixed\":") + YES[FIXED_BASE] + ",\"cam\":" + YES[s_cam] + ",\"life\":" + YES[b.life] + (LED_N ? String(",\"light\":[") + YES[b.light] + "," + String(b.light_set * 100, 0) + "]" : String("")) + String(",\"name\":\"" ROBOT_NAME "\",\"vx\":") + String(VX_MAX, 3) + ",\"wz\":" + String(WZ_MAX, 2) + ",\"poses\":[";
     for (int i = 0; i < N_POSES; i++) s += String(i ? ",\"" : "\"") + POSE_NAME[i] + "\"";
     s += "],\"joints\":["; for (int j = 0; j < NJ; j++) s += String(j ? ",[\"" : "[\"") + JOINT[j].name + "\"," + String(b.trim[j], 1) + "]";
     server.send(200, "application/json", s + "]}");
@@ -108,7 +121,9 @@ static bool read_port(Stream &p, char *buf, int &n) {
 static char s_buf[2][200]; static int s_n[2];
 
 void setup() {
+#if !SERVO_I2C
   for (int j = 0; j < NJ; j++) { pinMode(JOINT[j].pin, OUTPUT); digitalWrite(JOINT[j].pin, LOW); }
+#endif
   lock_ = xSemaphoreCreateMutex();
   Serial.begin(921600);
 #if ARDUINO_USB_CDC_ON_BOOT
@@ -118,6 +133,10 @@ void setup() {
   if (store.getBytes("trim", t, sizeof t) == sizeof t) for (int j = 0; j < NJ; j++) if (isfinite(t[j])) brain.trim[j] = clampf(t[j], -TRIM_MAX, TRIM_MAX);
   for (uint32_t t0 = millis(); millis() - t0 < 500 && !hil; delay(5))
     for (int i = 0; i < N_PORT; i++) if (read_port(*PORT[i], s_buf[i], s_n[i]) && !strcmp(s_buf[i], "hil")) hil = true;
+#if ARDUINO_USB_CDC_ON_BOOT && N_EDGE
+  if (!hil) Serial0.end();                              // two of its pins feed the edge sensors
+#endif
+  if (!hil) edge_begin();
   servos_begin();
   brain_start(brain);
 #if FIXED_BASE
@@ -128,7 +147,11 @@ void setup() {
   light_begin();
 #endif
   if (hil) for (int i = 0; i < N_PORT; i++) PORT[i]->printf("HIL ready %d\n", NJ);
-  else { Wire.begin(PIN_SDA, PIN_SCL, 400000); Wire.setTimeOut(8); if (HAS_IMU) imu_begin(); wifi_begin(); xTaskCreate(face_task, "face", 6144, nullptr, 1, nullptr); }
+  else { Wire.begin(PIN_SDA, PIN_SCL, 400000); Wire.setTimeOut(8); if (HAS_IMU) imu_begin(); cam_begin(store.getBool("over", HAS_CAM > 1)); wifi_begin();
+#if HAS_FACE
+    xTaskCreate(face_task, "face", 6144, nullptr, 1, nullptr);
+#endif
+  }
   esp_task_wdt_config_t w = {}; w.timeout_ms = 1000; w.trigger_panic = true;      // stuck for a second: reset, and the servos go limp
   if (esp_task_wdt_reconfigure(&w) != ESP_OK) esp_task_wdt_init(&w);
   xTaskCreatePinnedToCore(control_task, "control", 6144, nullptr, 10, nullptr, portNUM_PROCESSORS - 1);

@@ -13,7 +13,8 @@ export class Sim {
     this.mj = mj; this.machine = machine; const meta = this.meta = machine.robot || {}, D = machine.data;
     const balls = Array.from({length: BALLS}, (_, i) => `<body name="ball${i}" pos="${40 + i} 0 5" gravcomp="1"><freejoint name="ballj${i}"/><geom name="ballg${i}" type="sphere" size="${BALL_R}" mass="${BALL_M}" contype="6" conaffinity="6" condim="4" friction="0.6 0.004 0.0002" solref="0.012 0.45"/></body>`).join('\n');
     const s = this.block = clamp(machine.R * .15, .009, .02), walks = machine.robot?.feet?.length === 4, blocks = walks ? WALL.map((_, i) => `<body name="block${i}" pos="${50 + i} 0 5"><freejoint name="blockj${i}"/><geom type="box" size="${s} ${s} ${s}" density="260" contype="6" conaffinity="6" condim="4" friction="0.55 0.003 0.0001"/></body>`).join('\n') : '';
-    const m = this.m = mj.MjModel.from_xml_string(machine.xml.replace('</worldbody>', balls + blocks + '\n</worldbody>')); if (!m) throw new Error('MuJoCo could not read robot.xml');
+    this.desk = D.meta?.edge_eyes ? {x: .6, y: .35, h: .7} : null; let xml = machine.xml; if (this.desk) { const K = this.desk; xml = xml.replace(/<geom name="floor" type="plane" size="[^"]*"([^>]*)\/>/, (_, r) => `<geom name="floor" type="box" size="${K.x} ${K.y} .02" pos="0 0 -.02"${r}/><geom name="ground" type="plane" size="20 20 .1" pos="0 0 ${-K.h}"${r}/>`); }          // this one looks out for the edge of the desk, so it gets a desk
+    const m = this.m = mj.MjModel.from_xml_string(xml.replace('</worldbody>', balls + blocks + '\n</worldbody>')); if (!m) throw new Error('MuJoCo could not read robot.xml');
     const d = this.d = new mj.MjData(m), O = mj.mjtObj, id = (t, n) => mj.mj_name2id(m, t.value ?? t, n); this.id = id; this.O = O;
     this.dt = m.opt.timestep; this.sub = Math.max(1, Math.round(.02 / this.dt));
     this.links = [...machine.links.keys()].map(n => [n, id(O.mjOBJ_BODY, n)]).filter(x => x[1] > 0); this.root = id(O.mjOBJ_BODY, machine.rootLink);
@@ -39,14 +40,25 @@ export class Sim {
   }
   reset(at) {
     const {m, d, mj} = this, x = at?.x || 0, y = at?.y || 0, yaw = at?.yaw || 0; mj.mj_resetData(m, d); this.hold = null; this.want = {v: 0, w: 0}; this.cmd = {v: 0, w: 0}; this.poseT = null;
-    this.walker?.reset(); const start = this.walker ? this.walker.tick({v: 0, w: 0}, [0, 0, -1], [0, 0, 0]) : this.stand; this.walker?.reset(); this.targets = [...start];
+    this.edge = null; this.seen = 0; this.walker?.reset(); const start = this.walker ? this.walker.tick({v: 0, w: 0}, [0, 0, -1], [0, 0, 0]) : this.stand; this.walker?.reset(); this.targets = [...start];
     start.forEach((v, i) => { d.qpos[this.qa[i]] = v; }); if (this.free) d.qpos.set([x, y, this.z0 + .002, Math.cos(yaw / 2), 0, 0, Math.sin(yaw / 2)], this.rq);
-    this.bank.reset(this.ai.map(i => start[i])); for (let i = 0; i < BALLS; i++) this.park(i); this.balls.fill(false); this.kj.forEach(([j], i) => { const [row, k] = WALL[i], s = this.block, a = this.machine.R * 2.05, b = k * 2.12 * s, c = Math.cos(yaw), n = Math.sin(yaw); d.qpos.set([x + a * c - b * n, y + a * n + b * c, s * (1 + 2 * row) + .0003, Math.cos(yaw / 2), 0, 0, Math.sin(yaw / 2)], m.jnt_qposadr[j]); }); mj.mj_forward(m, d); this.n = 0; this.t = 0; this.fell = 0; this.acc = 0; this.hist.length = 0; this.hit = 0; this.now = this.snap(); this.was = this.now; this.speed = this.act.map(() => 0);
+    this.bank.reset(this.ai.map(i => start[i])); for (let i = 0; i < BALLS; i++) this.park(i); this.balls.fill(false); this.kj.forEach(([j], i) => { const [row, k] = WALL[i], s = this.block, a = this.desk ? .36 : this.machine.R * 2.05, b = k * 2.12 * s, c = Math.cos(yaw), n = Math.sin(yaw); d.qpos.set([x + a * c - b * n, y + a * n + b * c, s * (1 + 2 * row) + .0003, Math.cos(yaw / 2), 0, 0, Math.sin(yaw / 2)], m.jnt_qposadr[j]); }); mj.mj_forward(m, d); this.n = 0; this.t = 0; this.fell = 0; this.acc = 0; this.hist.length = 0; this.hit = 0; this.now = this.snap(); this.was = this.now; this.speed = this.act.map(() => 0);
   }
   park(i) { const [j, b] = this.bj[i], q = this.m.jnt_qposadr[j]; this.d.qpos.set([40 + i, 0, 5, 1, 0, 0, 0], q); this.d.qvel.fill(0, this.m.jnt_dofadr[j], this.m.jnt_dofadr[j] + 6); this.m.body_gravcomp[b] = 1; }
   throwBall(p, v) { const i = this.nextBall; this.nextBall = (i + 1) % BALLS; const [j, b] = this.bj[i], q = this.m.jnt_qposadr[j], a = this.m.jnt_dofadr[j]; this.d.qpos.set([p.x, p.y, p.z, 1, 0, 0, 0], q); this.d.qvel.set([v.x, v.y, v.z, 0, 6, 0], a); this.m.body_gravcomp[b] = 0; this.balls[i] = true; this.mj.mj_forward(this.m, this.d); this.now = this.snap(); this.was = this.now; return i; }
   setFriction(mu) {                                           // the floor meets feet, hulls and pads: the larger of the two numbers counts, so every one is set
     this.mu = mu; const F = this.m.geom_friction, own = this.own0 ||= Float64Array.from(F), foot = new Set([this.floor, ...this.feet]); for (let g = 0; g < this.m.ngeom; g++) if (foot.has(g)) F[g * 3] = mu; else if (this.m.geom_contype[g] & 2) F[g * 3] = Math.min(own[g * 3], mu);
+  }
+  /** The four sensors that look down past the feet, and what forge's firmware does when one sees no desk (brain_tick in firmware/robot/brain.h). */
+  edges() {
+    const E = this.machine.data.meta.edge_eyes, o = this.machine.origin.get(this.machine.rootLink), q = this.quat(this.root), p = this.pos(this.root), K = this.desk; let bits = 0;
+    ['fl', 'fr', 'rl', 'rr'].forEach((n, i) => { const a = new THREE.Vector3(...E[n][0]).multiplyScalar(.001).sub(o).applyQuaternion(q).add(p), r = new THREE.Vector3(...E[n][1]).applyQuaternion(q), t = -a.z / r.z; if (r.z > -1e-3 || t > .2 || t < 0 || Math.abs(a.x + t * r.x) > K.x || Math.abs(a.y + t * r.y) > K.y) bits |= 1 << i; }); return bits;
+  }
+  guard(want) {
+    const s = this.edge ||= {n: [0, 0, 0, 0], away: 0, spin: 0, left: 0}, bits = this.edges(); let seen = 0; s.n = s.n.map((n, i) => bits >> i & 1 ? n + 1 : 0); s.n.forEach((n, i) => { if (n > 1) seen |= 1 << i; }); this.seen = seen;
+    const f = !!(seen & 3), r = !!(seen & 12), side = (seen & 5 ? 1 : 0) - (seen & 10 ? 1 : 0); if (f && r) { s.left = 0; return {v: 0, w: 0, hurry: 1}; }
+    if ((f || r) && (want.v || want.w || this.cmd.v || this.cmd.w)) { s.away = f ? -1 : 1; s.spin = f ? -side : side; s.left = 40; }
+    if (s.left > 0) { s.left--; if (want.v * s.away <= 0 || want.w) return {v: s.spin ? 0 : s.away, w: s.spin * .8, hurry: 3}; } return {...want, hurry: 1};
   }
   setSlope(deg) { this.slope = deg; const a = deg * Math.PI / 180; this.g = [-9.81 * Math.sin(a), 0, -9.81 * Math.cos(a)]; this.m.opt.gravity.set(this.g); }
   setPose(name) { const p = this.machine.data.poses?.[name]; this.poseT = p ? this.names.map((n, i) => clamp(p[n] ?? this.stand[i], ...this.lim[i])) : null; this.poseName = p ? name : null; }
@@ -59,7 +71,7 @@ export class Sim {
   view() { const a = clamp(this.acc / this.dt, 0, 1), o = new Map(); for (const [n, x] of this.now) { const w = this.was.get(n); o.set(n, {p: w.p.clone().lerp(x.p, a), q: w.q.clone().slerp(x.q, a)}); } return o; }
 
   control() {
-    const {d, bank} = this, ease = (a, b, k) => Math.abs(b - a) < k ? b : a + Math.sign(b - a) * k; this.cmd.v = ease(this.cmd.v, this.want.v, .06); this.cmd.w = ease(this.cmd.w, this.want.w, .12);
+    const {d, bank} = this, ease = (a, b, k) => Math.abs(b - a) < k ? b : a + Math.sign(b - a) * k, go = this.desk ? this.guard(this.want) : {...this.want, hurry: 1}; this.cmd.v = ease(this.cmd.v, go.v, .06 * go.hurry); this.cmd.w = ease(this.cmd.w, go.w, .12 * go.hurry);
     const moving = this.cmd.v || this.cmd.w; if (this.want.v || this.want.w) { this.poseT = null; this.poseName = null; } let t = this.stand, up = 1;
     if (this.free) { const q = this.quat(this.root).invert(), g = new THREE.Vector3(...(this.g || [0, 0, -9.81])).normalize().applyQuaternion(q), w = d.qvel; up = new THREE.Vector3(0, 0, 1).applyQuaternion(this.quat(this.root)).z; this.fell = up < .5 ? this.fell + .02 : 0; if (this.walker) t = this.walker.tick(this.fell > .1 ? {v: 0, w: 0} : this.cmd, [g.x, g.y, g.z], [w[this.rv + 3], w[this.rv + 4], w[this.rv + 5]]); }
     const posing = this.poseT && !moving; if (posing) t = this.poseT; const rate = posing || (this.walker?.kind !== 'keys' && !moving) ? .07 : 9; this.targets = t.map((x, i) => ease(this.targets[i], clamp(x, ...this.lim[i]), rate));

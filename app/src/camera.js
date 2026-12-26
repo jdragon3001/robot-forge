@@ -21,7 +21,7 @@ export class Rig {
   zoom(f) { const whole = this.g.t.distanceTo(this.home.target) < this.home.radius * .3; this.g.d = clamp(this.g.d * f, whole ? this.home.radius * 1.3 : this.min(), this.max()); }      // looking at the whole machine, the eye stays outside it
   fit(r, fov = this.g.fov) { const [x, y] = this.want(), a = Math.min(y >= .2 ? .7 : 1, this.cam.aspect * (1 - Math.abs(x) * 2));return r / Math.sin(fov * Math.PI / 360) / Math.max(a, .45); }
   /** Where the picture sits: beside the words in a wide window, left of them in a low one, above them in a narrow one. */
-  want() { const w = this.el.clientWidth, h = this.el.clientHeight, [x, y] = this.shiftGoal, words = Math.abs(x) > .11; if (w > 900 && h > 560) return [x, y]; if (h <= 560 && w > 560) return x > .11 ? [.25, 0] : words ? [0, .22] : [.12, .14]; return [0, words ? .2 : .03]; }
+  want() { if (this.plain) return [0, 0]; const w = this.el.clientWidth, h = this.el.clientHeight, [x, y] = this.shiftGoal, words = Math.abs(x) > .11; if (w > 900 && h > 560) return [x, y]; if (h <= 560 && w > 560) return x > .11 ? [.25, 0] : words ? [0, .22] : [.12, .14]; return [0, words ? .2 : .03]; }
   min() { return this.fit(this.home.radius * .2); }
   max() { return this.fit(this.home.radius * 3.6); }
 

@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
-from .assembly import Machine, Screw, load, part, to_manifold
+from .assembly import ROOT, Machine, Screw, load, part, to_manifold
 
 CELL = 1.5            # mm of the routing grid
 TIGHT = .92           # a loop is pulled when the straight line between its anchors uses more than this share of it
@@ -151,23 +151,33 @@ def _joint_loop(m, S, la, a, lb, b, r, tries, seed):
 # ---------------------------------------------------------------- all cables of a machine
 def route(m: Machine, S=None):
     """One record per cable: runs inside links and loops across joints, in design-pose coordinates."""
-    S = S or spaces(m); out = []; room = {l: swept(m, S, l) for l in {l for w in m.wires for l, _ in w.path}}
-    for w in m.wires:
-        segs, r = [], w.d / 2; runs = [(l, [np.asarray(p, float) for _, p in g]) for l, g in itertools.groupby(w.path, key=lambda x: x[0])]; loops = []
-        for (la, pa), (lb, pb) in zip(runs, runs[1:]): loops.append(joint_loop(m, S, la, pa[-1], lb, pb[0], r))
-        for k, (l, pts) in enumerate(runs):
-            pts = list(pts)
-            if k: pts[0] = np.asarray(loops[k - 1]["b"]["p"])
-            if k < len(loops): pts[-1] = np.asarray(loops[k]["a"]["p"]) if len(pts) > 1 or not k else pts[-1]
-            if len(pts) == 1 and k < len(loops): pts.append(np.asarray(loops[k]["a"]["p"]))
-            P = [shortest(room[l], a, b, r) for a, b in zip(pts, pts[1:]) if np.linalg.norm(a - b) > .5]
-            if P:
-                P = np.vstack([P[0]] + [x[1:] for x in P[1:]]); d = room[l].at(P); step = length(P) / max(1, len(P) - 1); s0 = np.arange(len(P)) * step; inner = (s0 > 9) & (s0[-1] - s0 > 9)      # the ends sit in a plug
-                segs.append(dict(kind="run", link=l, pts=P, length=round(length(P), 1), blocked_mm=round(float(((d < -.8) & inner).sum() * step), 1)))
-            if k < len(loops): segs.append(loops[k])
-        need = sum(s["length"] for s in segs)
-        out.append(dict(name=w.name, d=w.d, segs=segs, need_mm=round(need, 1), has_mm=w.length, spare_mm=round(w.length - need, 1), wires=[dict(c) for c in getattr(w, "cores", [])], ends=list(getattr(w, "ends", ()))))
-    return out
+    S = S or spaces(m); links = sorted({l for w in m.wires for l, _ in w.path})
+    def each(f, xs):                                          # every core of the Linux computers; one after the other on a Mac, where a child cannot take over the solids
+        global _JOB
+        if sys.platform != "linux": return [f(x) for x in xs]
+        import multiprocessing as mp, os; _JOB = f
+        with mp.get_context("fork").Pool(min(len(xs), max(1, (os.cpu_count() or 2) - 4))) as p: return p.map(_work, xs, 1)
+    room = dict(zip(links, each(lambda l: swept(m, S, l), links))); return each(lambda w: _cable(m, S, room, w), m.wires)
+
+
+def _work(x): return _JOB(x)
+
+
+def _cable(m, S, room, w):
+    segs, r = [], w.d / 2; runs = [(l, [np.asarray(p, float) for _, p in g]) for l, g in itertools.groupby(w.path, key=lambda x: x[0])]; loops = []
+    for (la, pa), (lb, pb) in zip(runs, runs[1:]): loops.append(joint_loop(m, S, la, pa[-1], lb, pb[0], r))
+    for k, (l, pts) in enumerate(runs):
+        pts = list(pts)
+        if k: pts[0] = np.asarray(loops[k - 1]["b"]["p"])
+        if k < len(loops): pts[-1] = np.asarray(loops[k]["a"]["p"]) if len(pts) > 1 or not k else pts[-1]
+        if len(pts) == 1 and k < len(loops): pts.append(np.asarray(loops[k]["a"]["p"]))
+        P = [shortest(room[l], a, b, r) for a, b in zip(pts, pts[1:]) if np.linalg.norm(a - b) > .5]
+        if P:
+            P = np.vstack([P[0]] + [x[1:] for x in P[1:]]); d = room[l].at(P); step = length(P) / max(1, len(P) - 1); s0 = np.arange(len(P)) * step; inner = (s0 > 9) & (s0[-1] - s0 > 9)      # the ends sit in a plug
+            segs.append(dict(kind="run", link=l, pts=P, length=round(length(P), 1), blocked_mm=round(float(((d < -.8) & inner).sum() * step), 1)))
+        if k < len(loops): segs.append(loops[k])
+    need = sum(s["length"] for s in segs)
+    return dict(name=w.name, d=w.d, segs=segs, need_mm=round(need, 1), has_mm=w.length, spare_mm=round(w.length - need, 1), cores=[dict(c) for c in w.cores], ends=list(w.ends))
 
 
 def faults(routes):
@@ -181,8 +191,19 @@ def faults(routes):
     return bad
 
 
+def write(m: Machine, out=None):
+    """build/wiring.json: every route, what is wrong with it, the electrical check and the wire list."""
+    from . import electric, moves
+    R = route(m); bad = faults(R); e = electric.check(m)
+    r = dict(ok=not bad and e["ok"], cables=R, faults=bad, electric=e, table=moves.table(m), poses=sum(s.get("poses", 0) for w in R for s in w["segs"]))
+    out = out or ROOT / "machines" / m.name / "build"; out.mkdir(parents=True, exist_ok=True)
+    num = lambda x: [num(y) for y in x] if isinstance(x, (list, tuple, np.ndarray)) else round(float(x), 2) if isinstance(x, (float, np.floating)) else int(x) if isinstance(x, np.integer) else {k: num(v) for k, v in x.items()} if isinstance(x, dict) else x
+    (out / "wiring.json").write_text(json.dumps(num(r))); return r
+
+
 if __name__ == "__main__":
     import time
+    if "--write" in sys.argv: r = write(load(sys.argv[1])); print(sys.argv[1], r["ok"], json.dumps(r["faults"], default=float), json.dumps(r["electric"], indent=1)); sys.exit(not r["ok"])
     t = time.time(); m = load(sys.argv[1]); R = route(m)
     for w in R: print(f'{w["name"]:16} needs {w["need_mm"]:6.1f} has {w["has_mm"]:5} |', *[f'{s["link"]} {s["length"]:.0f}mm blocked {s["blocked_mm"]}' if s["kind"] == "run" else f'loop {s["length"]:.0f}mm clear {s["clear_mm"]} pull {s["pull"]}' for s in w["segs"]], sep="  ")
     print(json.dumps(faults(R), indent=1)); print(f"{time.time() - t:.0f} s")

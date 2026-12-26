@@ -73,6 +73,41 @@ def gait_targets(p, offs, phase, gain, legs, neutral):
     return q
 
 
+# ---------------------------------------------------------------- legs with three joints: the foot follows a path, the joints follow from it
+#          name        low    high  start  (m unless said)
+FOOT_SPACE = [("freq", 1.4, 3.6, 2.4),       # Hz
+              ("duty", .5, .75, .58),
+              ("lift", .010, .034, .020), ("height", -.016, .012, .002),        # how high a foot goes; how much longer than drawn the leg stands
+              ("x_f", -.02, .02, 0), ("x_r", -.02, .02, 0), ("width", -.030, .010, -.012),
+              ("reach", .6, 1.8, 1.1),       # stride asked for, as a share of what the speed needs
+              ("pitch", -.01, .01, 0), ("sway", -.012, .012, 0), ("lead", -.12, .12, 0), ("press", -.004, .004, 0)]
+STRIDE = .030                                # m, half a step at most
+def space(meta):
+    """Names, lowest, highest and first value of the numbers that make up this machine's gait."""
+    s = FOOT_SPACE if meta.get("ik") else GAIT_SPACE; return [g[0] for g in s], *(np.array([g[i] for g in s], float) for i in (1, 2, 3))
+
+
+def leg_ik(k, x, Y, H):
+    """Foot at x forward of the hip, Y outward and H below the roll axis -> roll, thigh, knee, as joint angles from the design pose."""
+    h = np.sqrt(np.maximum(Y * Y + H * H - k["d"] ** 2, 1e-6)); roll = np.arctan2(Y, H) - np.arctan2(k["d"], h)
+    c = np.clip((x * x + h * h - k["l1"] ** 2 - k["l2"] ** 2) / (2 * k["l1"] * k["l2"]), -1, .9998); K = np.arccos(c)
+    return roll, np.arctan2(x, h) - np.arctan2(k["l2"] * np.sin(K), k["l1"] + k["l2"] * c) + k["a"], K - k["a"] - k["b"]
+
+
+def foot_targets(p, offs, phase, cmd, legs, neutral):
+    """p (n,12), offs (n,4), phase (n,), cmd (n,2) m/s and rad/s -> joint targets (n,J). Mirrored in export_c and app/src/walk.js."""
+    c = {g[0]: p[:, i:i + 1] for i, g in enumerate(FOOT_SPACE)}; k = legs["ik"]; fx, sy = np.array([1., 1, -1, -1]), np.array([1., -1, 1, -1]); duty = c["duty"]
+    vx, vy = cmd[:, :1] - cmd[:, 1:] * sy * (k["hip_y"] + k["d"]), cmd[:, 1:] * fx * k["hip_x"]; act = np.minimum(1., np.sqrt(vx ** 2 + vy ** 2).max(1, keepdims=True) / .03)
+    a = np.mod(phase[:, None] + offs, 1.); s = np.where(a < duty, 1 - 2 * a / duty, -np.cos(np.pi * (a - duty) / (1 - duty))); half = c["reach"] * duty / c["freq"] / 2
+    b = np.mod(a + c["lead"], 1.); up = np.where(b < duty, -c["press"] * np.sin(np.pi * b / duty), c["lift"] * np.sin(np.pi * (b - duty) / (1 - duty))) * act
+    x = np.where(fx > 0, c["x_f"], c["x_r"]) + s * np.clip(vx * half, -STRIDE, STRIDE)
+    Y = k["d"] + c["width"] + sy * (s * np.clip(vy * half, -STRIDE, STRIDE) + act * c["sway"] * np.sin(2 * np.pi * phase)[:, None])
+    H = k["l1"] * math.cos(k["a"]) + k["l2"] * math.cos(k["b"]) + c["height"] + fx * c["pitch"] - up
+    q = np.repeat(neutral[None], len(p), 0)
+    for j, v in zip(("roll", "swing", "lift"), leg_ik(k, x, Y, H)): q[:, legs[j]] += v
+    return q
+
+
 # ---------------------------------------------------------------- servo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
@@ -247,9 +282,10 @@ def _find_legs(m, meta, base):
         out[("F" if p0[0] > 0 else "R") + ("L" if p0[1] > 0 else "R")] = dict(
             swing=swing, lift=lift, foot=f, swing_sign=1. if move(swing, .15)[0] - move(swing, -.15)[0] > 0 else -1.,
             lever=(move(swing, .15)[0] - move(swing, -.15)[0]) / .3, lift_sign=1. if move(lift, .6)[2] > move(lift, -.6)[2] else -1., pos=p0)
+        if len(chain) == 3: out[("F" if p0[0] > 0 else "R") + ("L" if p0[1] > 0 else "R")]["roll"] = chain[2]
     assert set(out) == set(LEGS), f"feet are not in four corners: {out}"
     L = [out[k] for k in LEGS]
-    return dict(swing=np.array([l["swing"] for l in L]), lift=np.array([l["lift"] for l in L]),
+    return dict(**(dict(ik=meta["ik"], roll=np.array([l["roll"] for l in L])) if meta.get("ik") else {}),swing=np.array([l["swing"] for l in L]), lift=np.array([l["lift"] for l in L]),
                 swing_sign=np.array([l["swing_sign"] for l in L]), lift_sign=np.array([l["lift_sign"] for l in L]),
                 lever=float(np.mean([abs(l["lever"]) for l in L])), half_track=float(np.mean([abs(l["pos"][1]) for l in L])))
 
@@ -270,7 +306,7 @@ class WalkEnvBatch:
         self.m, self.base = _walk_model(model_xml_path, meta); m = self.m
         self.legs = _find_legs(m, meta, self.base)
         self.J = len(meta["joints"]); self.neutral = np.array(meta["neutral"], float); self.lim = np.array(meta["limits"], float)
-        self.leg = np.zeros(self.J); self.leg[np.r_[self.legs['swing'], self.legs['lift']]] = 1.
+        self.leg = np.zeros(self.J); self.leg[np.r_[self.legs['swing'], self.legs['lift'], self.legs.get('roll', [])].astype(int)] = 1.
         self.qa = np.array([m.joint(j).qposadr[0] for j in meta["joints"]]); self.va = np.array([m.joint(j).dofadr[0] for j in meta["joints"]])
         root = m.joint(m.body_jntadr[m.body(self.base).id]); self.rq, self.rv = root.qposadr[0], root.dofadr[0]
         self.models = [copy.copy(m) for _ in range(n)]; self.fl = [x.dof_frictionloss for x in self.models]
@@ -292,7 +328,7 @@ class WalkEnvBatch:
             self.grip = np.full(m.ngeom, .3 / .8); self.grip[m.geom_type == mujoco.mjtGeom.mjGEOM_PLANE] = 1e-3      # the larger of the two counts, so the floor steps back
             for k, c in enumerate(meta["contacts"]): self.grip[m.geom(f"real{k}").id] = c[2]
         self.servo = (servo or default_servo)(n, meta, np.random.default_rng(seed + 991), m.opt.timestep, randomize)
-        self.set_gait(gait if gait is not None else G_0, gait_type, v_ref)
+        self.set_gait(gait if gait is not None else space(meta)[3], gait_type, v_ref)
         z = lambda *s: np.zeros((n, *s))
         self.fric, self.delay, self.g, self.vb = z(), z(), z(3), z()
         self.horn, self.imu, self.bias = z(self.J), z(3), z(3)
@@ -305,7 +341,7 @@ class WalkEnvBatch:
     def close(self): self.pool.close()
 
     def set_gait(self, p, gait_type="trot", v_ref=None):
-        self.gp = np.broadcast_to(np.asarray(p, float), (self.n, len(GP))).copy(); self.gait_type = gait_type
+        self.gp = np.broadcast_to(np.asarray(p, float), (self.n, len(space(self.meta)[0]))).copy(); self.gait_type = gait_type
         self.offs = np.broadcast_to(np.array(PHASES[gait_type], float), (self.n, 4))
         if v_ref: self.v_ref = v_ref
 
@@ -337,7 +373,7 @@ class WalkEnvBatch:
             m.body_inertia[:] = self.m.body_inertia * mass[a][:, None]; m.body_ipos[b] = self.m.body_ipos[b] + com[a]
         s = self.state[ids, 0]; s[:] = 0; nq = self.m.nq
         s[:, 1 + self.rq:8 + self.rq] = [0, 0, self.meta["stand_height"] + .002, 1, 0, 0, 0]
-        start = gait_targets(self.gp[ids], self.offs[ids], np.zeros(q), np.zeros((q, 4)), self.legs, self.neutral)
+        start = foot_targets(self.gp[ids], self.offs[ids], np.zeros(q), np.zeros((q, 2)), self.legs, self.neutral) if "ik" in self.legs else gait_targets(self.gp[ids], self.offs[ids], np.zeros(q), np.zeros((q, 4)), self.legs, self.neutral)
         s[:, 1 + self.qa] = np.clip(start, *self.lim.T); self.state[ids, 0] = s
         self.hist[:, ids] = s[:, 1 + self.qa]
         for x in (self.last, self.vema, self.head, self.push, self.t, self.x0): x[ids] = 0
@@ -356,7 +392,7 @@ class WalkEnvBatch:
 
     def step(self, action=None):
         a = np.zeros((self.n, self.J)) if action is None else np.clip(action, -1, 1) * self.leg
-        tgt = gait_targets(self.gp, self.offs, self.phase, self.gains(), self.legs, self.neutral) + RESIDUAL * a
+        tgt = (foot_targets(self.gp, self.offs, self.phase, self.cmd, self.legs, self.neutral) if "ik" in self.legs else gait_targets(self.gp, self.offs, self.phase, self.gains(), self.legs, self.neutral)) + RESIDUAL * a
         return self.apply(np.clip(tgt, *self.lim.T), a)
 
     def apply(self, tgt, a=None):
@@ -401,6 +437,7 @@ class WalkEnvBatch:
         rew = (1.5 * np.exp(-ev ** 2) + .5 * np.exp(-((om[:, 2] - self.cmd[:, 1]) / 1.) ** 2) - .3 * np.minimum(np.abs(self.vema[:, 1]) / self.v_ref, 2)
                - 2. * (1 - R[:, 2, 2]) - .01 * (om[:, :2] ** 2).sum(1).clip(0, 50) - .15 * np.minimum(slip / self.v_ref, 6)
                - .5 * (frac / self.sub) - .05 * ((a - self.last) ** 2).sum(1) - .02 * (a ** 2).sum(1) - .5 * belly - 20. * fell)
+        if "ik" in self.legs: rew = rew - 1.5 * np.maximum(frac_j.max(1) - .3, 0)
         rew = np.where(np.isfinite(rew), rew, -20.)
         self.last = a.copy()
         self.obs = np.concatenate([grav, gyro * .2, self.last, np.sin(2 * np.pi * self.phase)[:, None], np.cos(2 * np.pi * self.phase)[:, None],
@@ -441,7 +478,7 @@ class Controller:
     def save(self, path):
         r = lambda a: np.round(np.asarray(a, float), 7).tolist()
         d = dict(format="robot-forge/walk-1", joints=self.meta["joints"], neutral=self.meta["neutral"], limits=self.meta["limits"], gait_type=self.gait_type,
-                 gait=dict(zip(GP, r(self.gait))), leg_phase=PHASES[self.gait_type], v_ref=self.v_ref, ctrl_hz=1 / CTRL_DT, residual_rad=RESIDUAL,
+                 gait=dict(zip(space(self.meta)[0], r(self.gait))), **({"ik": self.meta["ik"]} if self.meta.get("ik") else {}), leg_phase=PHASES[self.gait_type], v_ref=self.v_ref, ctrl_hz=1 / CTRL_DT, residual_rad=RESIDUAL,
                  yaw_hold=YAW_HOLD if self.heading_hold else 0, obs=OBS, model=os.path.relpath(self.xml, Path(path).parent), meta={k: v for k, v in self.meta.items() if k != "contacts"})
         if self.net: d.update(obs_mean=r(self.mean), obs_std=r(self.std), layers=[dict(W=r(W.T), b=r(b)) for W, b in self.net], activation="tanh, last layer clipped to [-1,1]")
         Path(path).parent.mkdir(parents=True, exist_ok=True); Path(path).write_text(json.dumps(d)); return path
@@ -450,16 +487,16 @@ class Controller:
     def load(cls, path, xml=None, meta=None):
         d = json.loads(Path(path).read_text())
         net = [(np.array(l["W"]).T, np.array(l["b"])) for l in d["layers"]] if "layers" in d else None
-        return cls(xml or Path(path).parent / d["model"], meta or d["meta"], [d["gait"][k] for k in GP], d["gait_type"], d["v_ref"], net,
+        return cls(xml or Path(path).parent / d["model"], meta or d["meta"], [d["gait"][k] for k in space(meta or d["meta"])[0]], d["gait_type"], d["v_ref"], net,
                    np.array(d["obs_mean"]) if net else None, np.array(d["obs_std"]) if net else None, bool(d["yaw_hold"]))
 
 
 def export_c(ctrl, path):
     """One self-contained header: same gait, same network, float32. Call walk_step() at 50 Hz."""
-    m, _b = _walk_model(ctrl.xml, ctrl.meta); L = _find_legs(m, ctrl.meta, _b); J = len(ctrl.meta["joints"]); leg = np.zeros(J); leg[np.r_[L['swing'], L['lift']]] = 1
+    m, _b = _walk_model(ctrl.xml, ctrl.meta); L = _find_legs(m, ctrl.meta, _b); J = len(ctrl.meta["joints"]); leg = np.zeros(J); leg[np.r_[L['swing'], L['lift'], L.get('roll', [])].astype(int)] = 1
     f = lambda a: "{" + ",".join(f"{float(v):.7e}f" for v in np.ravel(a)) + "}"
     i = lambda a: "{" + ",".join(str(int(v)) for v in a) + "}"
-    g = dict(zip(GP, ctrl.gait)); net = ctrl.net or []; sizes = [net[0][0].shape[0]] + [W.shape[1] for W, _ in net] if net else [10 + J]
+    g = dict(zip(space(ctrl.meta)[0], ctrl.gait)); net = ctrl.net or []; sizes = [net[0][0].shape[0]] + [W.shape[1] for W, _ in net] if net else [10 + J]
     s = f"""/* Generated by robot-forge forge/train.py. Joints: {' '.join(ctrl.meta['joints'])}. Angles in rad. */
 #pragma once
 #include <math.h>
@@ -471,9 +508,9 @@ static const float wk_neutral[WALK_J]={f(ctrl.meta['neutral'])},wk_lo[WALK_J]={f
 static const float wk_phase[4]={f(PHASES[ctrl.gait_type])},wk_ss[4]={f(L['swing_sign'])},wk_ls[4]={f(L['lift_sign'])};
 static const float wk_leg[WALK_J]={f(leg)};
 static const int wk_swing[4]={i(L['swing'])},wk_lift[4]={i(L['lift'])};
-static const float wk_sweep[2]={f([g['sweep_f'], g['sweep_r']])},wk_lifta[2]={f([g['lift_f'], g['lift_r']])},wk_so[2]={f([g['swing_off_f'], g['swing_off_r']])},wk_lo_[2]={f([g['lift_off_f'], g['lift_off_r']])};
 typedef struct {{ float phase, heading, last[WALK_J]; }} walk_state;
 """
+    if "ik" not in L: s += f"static const float wk_sweep[2]={f([g['sweep_f'], g['sweep_r']])},wk_lifta[2]={f([g['lift_f'], g['lift_r']])},wk_so[2]={f([g['swing_off_f'], g['swing_off_r']])},wk_lo_[2]={f([g['lift_off_f'], g['lift_off_r']])};\n"
     if net:
         s += f"static const float wk_mean[WALK_OBS]={f(ctrl.mean)},wk_std[WALK_OBS]={f(ctrl.std)};\n"
         for k, (W, b) in enumerate(net): s += f"static const float wk_W{k}[{W.shape[1]}][{W.shape[0]}]={{{','.join(f(r) for r in W.T)}}},wk_b{k}[{W.shape[1]}]={f(b)};\n"
@@ -495,7 +532,22 @@ static void walk_step(walk_state*s,const float grav[3],const float gyro[3],float
             if o != "a": s += f"  float {o}[{sizes[k + 1]}];\n"
             end = "(v>1?1:v<-1?-1:v)*wk_leg[i]" if o == "a" else "tanhf(v)"
             s += f"  for(int i=0;i<{sizes[k + 1]};i++){{float v=wk_b{k}[i];for(int j=0;j<{sizes[k]};j++)v+=wk_W{k}[i][j]*{prev}[j];{o}[i]={end};}}\n"; prev = o
-    s += f"""  float gain[4],act=0;const float duty={g['duty']:.7f}f,pi=3.14159265f;
+    if "ik" in L:
+        k = L["ik"]; n = lambda v: f"{float(v):.7e}f"; H0 = k["l1"] * math.cos(k["a"]) + k["l2"] * math.cos(k["b"])
+        s += f"""  static const int wk_roll[4]={i(L['roll'])};static const float fx[4]={{1,1,-1,-1}},sy[4]={{1,-1,1,-1}},x0[2]={f([g['x_f'], g['x_r']])};
+  const float duty={n(g['duty'])},pi=3.14159265f,half={n(g['reach'] * g['duty'] / g['freq'] / 2)},l1={n(k['l1'])},l2={n(k['l2'])},d={n(k['d'])},top={n(STRIDE)};float vxl[4],vyl[4],act=0;
+  for(int l=0;l<4;l++){{vxl[l]=vx-wz*sy[l]*{n(k['hip_y'] + k['d'])};vyl[l]=wz*fx[l]*{n(k['hip_x'])};float v=sqrtf(vxl[l]*vxl[l]+vyl[l]*vyl[l]);if(v>act)act=v;}}
+  act=act/0.03f>1?1:act/0.03f;
+  for(int i=0;i<WALK_J;i++)target[i]=wk_neutral[i];
+  for(int l=0;l<4;l++){{float p=s->phase+wk_phase[l];p-=floorf(p);float sw=p<duty?1-2*p/duty:-cosf(pi*(p-duty)/(1-duty));
+    float b=p+{n(g['lead'])};b-=floorf(b);float up=act*(b<duty?-({n(g['press'])})*sinf(pi*b/duty):{n(g['lift'])}*sinf(pi*(b-duty)/(1-duty)));
+    float sx=vxl[l]*half,s2=vyl[l]*half;sx=sx>top?top:sx<-top?-top:sx;s2=s2>top?top:s2<-top?-top:s2;
+    float x=x0[l>>1]+sw*sx,Y=d+{n(g['width'])}+sy[l]*(sw*s2+act*{n(g['sway'])}*sinf(2*pi*s->phase)),H={n(H0 + g['height'])}+fx[l]*{n(g['pitch'])}-up;
+    float h=Y*Y+H*H-d*d;h=sqrtf(h<1e-6f?1e-6f:h);float c=(x*x+h*h-l1*l1-l2*l2)/(2*l1*l2);c=c>0.9998f?0.9998f:c<-1?-1:c;float K=acosf(c);
+    target[wk_roll[l]]+=atan2f(Y,H)-atan2f(d,h);target[wk_swing[l]]+=atan2f(x,h)-atan2f(l2*sinf(K),l1+l2*c)+{n(k['a'])};target[wk_lift[l]]+=K-{n(k['a'] + k['b'])};}}
+"""
+    else:
+        s += f"""  float gain[4],act=0;const float duty={g['duty']:.7f}f,pi=3.14159265f;
   for(int l=0;l<4;l++){{float v=vx/WALK_VREF-((l&1)?-1.f:1.f)*wz*{L['half_track']:.7f}f/WALK_VREF;gain[l]=v>1.4f?1.4f:v<-1.4f?-1.4f:v;if(fabsf(gain[l])>act)act=fabsf(gain[l]);}}
   act=act*4>1?1:act*4;
   for(int i=0;i<WALK_J;i++)target[i]=wk_neutral[i];
@@ -585,13 +637,18 @@ def _tune_chunk(xml, meta, G, gait_type, vt, reps, seconds, seed, servo):
     key = (xml, len(G), reps, str(servo), json.dumps(meta, sort_keys=True))
     if key not in _ENV: _ENV.clear(); _ENV[key] = WalkEnvBatch(xml, meta, len(G) * reps, 5, servo, dr_groups=reps, v_ref=vt)
     e = _ENV[key]; e.rng = np.random.default_rng(seed); e.set_gait(np.repeat(G, reps, 0), gait_type, vt); e.reset(np.ones(e.n, bool)); e.cmd[:] = [vt, 0]
-    alive = np.ones(e.n, bool); acc = np.zeros((4, e.n)); N = int(seconds / e.dt); pos = np.zeros((e.n, 2)); yaw = np.zeros(e.n); high = np.zeros((e.n, 4))
+    if meta.get("ik"): e.cmd[:, 0] *= ways(reps, len(G))
+    alive = np.ones(e.n, bool); acc = np.zeros((4, e.n)); N = int(seconds / e.dt); pos = np.zeros((e.n, 2)); yaw = np.zeros(e.n); high = np.zeros((e.n, 4)); load = np.zeros((e.n, e.J))
     for k in range(N):
         _, _, f, i = e.step(); alive &= ~f
         acc += alive * np.stack([i["frac"], i["slip"] / 4, i["belly"], (e.qv[:, e.rv + 3:e.rv + 5] ** 2).sum(1).clip(0, 50)]) / N
+        load += i["frac_j"] ** 2 / N
         if k > 25: high = np.maximum(high, i["foot_h"])
         pos[alive] = e.qp[alive, e.rq:e.rq + 2]; yaw[alive] = i["yaw"][alive]
-    return np.concatenate([pos.T, yaw[None], alive[None], acc, np.minimum(high / e.clear, 1).mean(1)[None]])
+    return np.concatenate([pos.T, yaw[None], alive[None], acc, np.minimum(high / e.clear, 1).mean(1)[None], np.sqrt(load.max(1))[None]])
+
+
+def ways(reps, n): return np.tile(np.where(np.arange(reps) % 3 == 2, -.7, 1.), n)      # every third try goes backwards
 
 
 def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., target_speed=None, seed=0, servo=None, log=lambda x: print(x, flush=True), stop_at=None, min_gens=16, state=None, deadline=None, start=None):
@@ -599,7 +656,7 @@ def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., 
     state: a dict that is kept up to date after every generation and continued from when it holds something.
     deadline: time.time() at which to stop and return None, with the work so far in state.
     start: a gait to begin from, searched more narrowly than from nothing."""
-    vt = target_speed or meta.get("target_speed", .15); d = len(GP); rng = np.random.default_rng(seed)
+    vt = target_speed or meta.get("target_speed", .15); GP, G_LO, G_HI, G_0 = space(meta); d = len(GP); rng = np.random.default_rng(seed)
     lo = np.array([G_LO_BY.get(gait_type, {}).get(k, v) for k, v in zip(GP, G_LO)]); hi = G_HI
     xml = str(xml)
     mu = pop // 2; w = np.log(mu + .5) - np.log(np.arange(1, mu + 1)); w /= w.sum(); me = 1 / (w ** 2).sum()
@@ -613,9 +670,10 @@ def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., 
         D, B = np.linalg.eigh(C); D = np.sqrt(np.maximum(D, 1e-12)); Y = rng.normal(size=(pop, d)) * D @ B.T; X = x + sig * Y; Xc = np.clip(X, 0, 1)
         fs = [pool().submit(_tune_chunk, xml, meta, c, gait_type, vt, reps, seconds, seed * 7919 + g, servo) for c in np.array_split(lo + Xc * (hi - lo), WORKERS)]
         r = np.concatenate([f.result() for f in fs], 1); pos, yaw, alive, acc = r[:2].T, r[2], r[3] > 0, r[4:]
-        steps += int(seconds / CTRL_DT) * pop * reps; v = pos[:, 0] / seconds
+        steps += int(seconds / CTRL_DT) * pop * reps; v = pos[:, 0] / seconds / (ways(reps, pop) if meta.get("ik") else 1)
         s = (np.minimum(v / vt, 1.15) - 1. * ~alive - .5 * np.minimum(np.abs(pos[:, 1]) / (vt * seconds), 1) - .3 * np.minimum(np.abs(yaw), 1.5)
              - .25 * np.minimum(acc[1] / vt, 2) - .8 * acc[0] - 1. * np.maximum(acc[0] - .4, 0) - .3 * acc[2] - .03 * acc[3] - .6 * (1 - acc[4]))      # the last: feet that shuffle on a perfect floor trip on a real one
+        if meta.get("ik"): s = s - 4. * np.maximum(acc[5] - .22, 0) - .4 * np.minimum(np.abs(v / vt - 1), 1)      # twelve small motors: the one that works hardest burns first
         s = s.reshape(pop, reps); fit = .5 * s.mean(1) + .5 * np.sort(s, 1)[:, :max(1, reps // 3)].mean(1) - .5 * ((X - Xc) ** 2).sum(1)   # half the score is the worst third
         o = np.argsort(-fit); y = w @ Y[o[:mu]]; x = x + sig * y; ps = (1 - cs) * ps + math.sqrt(cs * (2 - cs) * me) * (B / D @ B.T @ y)
         hs = np.linalg.norm(ps) / math.sqrt(1 - (1 - cs) ** (2 * (g + 1))) < (1.4 + 2 / (d + 1)) * chi
@@ -630,6 +688,7 @@ def tune_gait(xml, meta, gait_type="trot", gens=40, pop=32, reps=8, seconds=5., 
     gait = lo + np.clip(x, 0, 1) * (hi - lo)
     c = Controller(xml, meta, gait, gait_type, vt)
     c.v_ref = max(.02, evaluate(c, 32, distance=99, time_limit=6., randomize=.01, servo=servo, speed=vt)["speed_all"])      # what full stride really gives
+    if meta.get("ik"): c.gait[GP.index("reach")] *= vt / c.v_ref
     return c, dict(gait_type=gait_type, seconds=round(time.time() - t0, 1), control_steps=steps, steps_per_s=round(steps / (time.time() - t0)), first_walk=first, fitness=hist[-1][3], history=hist)
 
 
@@ -755,7 +814,7 @@ def machine_meta(build):
     r = json.loads((build / "robot.json").read_text()); at = {j: i for i, j in enumerate(r["joints"])}; J = r["actuated"]; s = r.get("supply") or {}; v = s.get("v_bus") or 5.
     if len(r["feet"]) != 4: raise SystemExit(f"{r['name']} has {len(r['feet'])} feet; this teaches four-legged machines")
     meta = dict(joints=J, neutral=[r["stand"][at[j]] for j in J], limits=[[r["lo"][at[j]], r["hi"][at[j]]] for j in J], feet=r["feet"], stand_height=r["root_height"],
-                v_nom=v, r_source=s.get("r_source") or .15, dr=dict(v_bus=(.94 * v, 1.04 * v)), all_joints=r["joints"], all_stand=r["stand"], **{k: r[k] for k in ("base", "assets", "servo") if k in r})
+                v_nom=v, r_source=s.get("r_source") or .15, dr=dict(v_bus=(.94 * v, 1.04 * v)), all_joints=r["joints"], all_stand=r["stand"], **{k: r[k] for k in ("base", "assets", "servo", "ik") if k in r})
     m, base = _walk_model(build / "robot.xml", meta); L = _find_legs(m, meta, base)
     meta["target_speed"] = (r.get("gait") or {}).get("speed") or round(float(np.clip(5 * L["lever"], .04, .3)), 3)      # half a radian of sweep each way at 2.5 steps a second
     return meta
@@ -811,7 +870,7 @@ def teach(name, minutes=3., ppo=False, n=100, gaits=("trot", "walk"), keep=None,
         share = minutes * 60 * (.45 if ppo else .85) / len(gaits)
         for g in gaits:
             if g not in S["done"]:
-                got = tune_gait(xml, fast, g, gens=60, pop=20, reps=6, seconds=4., stop_at=share, state=S["tune"].setdefault(g, {}), deadline=end, start=old.gait if old else None)
+                got = tune_gait(xml, fast, g, gens=120 if meta.get("ik") else 60, pop=40 if meta.get("ik") else 20, reps=9 if meta.get("ik") else 6, seconds=4., stop_at=share, state=S["tune"].setdefault(g, {}), deadline=end, start=old.gait if old else None)
                 if got is None: return pause()
                 got[0].meta = meta                                             # learn in 4 ms steps, half the cost; judge in the model's own 2 ms
                 S["done"][g] = (*got, evaluate(got[0], 48, seed=777))
@@ -820,7 +879,7 @@ def teach(name, minutes=3., ppo=False, n=100, gaits=("trot", "walk"), keep=None,
             if score is None or (round(r["success"], 1), r["speed_mps"]) > (round(score["success"], 1), score["speed_mps"]): best, score = c, r
     if ppo:
         if end and time.time() > end - 30: return pause()
-        pupil = copy.copy(best); pupil.meta = fast; got = train_ppo(pupil, max(20, minutes * 60 * .5), state=S["ppo"], deadline=end)
+        pupil = copy.copy(best); pupil.meta = fast; got = train_ppo(pupil, max(20, minutes * 60 * .5), state=S["ppo"], deadline=end, speed_range=(-.8, 1.3) if meta.get("ik") else (0., 1.3))
         if got is None: return pause()
         c, i = got; c.meta = meta; r = evaluate(c, 48, seed=777); info["ppo"] = dict(seconds=i["seconds"], control_steps=i["control_steps"], trial=r)
         print(f"ppo: {r['success']:.0%} of 48 trials, {r['speed_mps']} m/s, slip {r['slip_per_m']} (gait alone {score['success']:.0%}, {score['speed_mps']}, {score['slip_per_m']})", flush=True)

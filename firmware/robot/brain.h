@@ -19,12 +19,14 @@ static const float LIFE_RATE = 0.7f;         // rad/s, the fastest moment of a l
 static const float LIGHT_S = 1.5f;           // s, the light from off to full
 static const int EMPTY_TICKS = 1500;         // 30 s from a flat battery to switching itself off
 static const int NOBATT_TICKS = 30000;       // 10 min without a reading, and no computer on the USB: the same, because the battery may be draining unseen
+static const int EDGE_AWAY = 40;             // ticks it goes on backing away after the desk is under every sensor again
+static const float SAG_S = 0.6f;             // s of a sagging battery before a blocked robot lets go
 static const int START_GAP = 8;             // ticks between switching on one servo and the next
 
-enum Mode : uint8_t { M_OFF, M_START, M_POSE, M_WALK, M_LOWBATT, M_FALLEN, M_NOBATT, M_SLEEP };   // NOBATT: the battery cannot be read. SLEEP: the last act, only a reset ends it
-static const char *const MODE_NAME[] = {"off", "start", "pose", "walk", "lowbatt", "fallen", "nobatt", "asleep"};
+enum Mode : uint8_t { M_OFF, M_START, M_POSE, M_WALK, M_LOWBATT, M_FALLEN, M_NOBATT, M_SLEEP, M_BLOCKED };   // NOBATT: the battery cannot be read. SLEEP: the last act, only a reset ends it. BLOCKED: the motors pulled the battery down for too long
+static const char *const MODE_NAME[] = {"off", "start", "pose", "walk", "lowbatt", "fallen", "nobatt", "asleep", "blocked"};
 
-struct Sense { float acc[3], gyro[3]; float vbat; bool imu; };   // IMU chip axes; m/s2, rad/s, V
+struct Sense { float acc[3], gyro[3]; float vbat; bool imu; uint8_t edge; };   // IMU chip axes; m/s2, rad/s, V; edge: bit 0 front left, 1 front right, 2 rear left, 3 rear right, set = no desk there
 
 struct Brain {
   Mode mode = M_OFF;
@@ -37,6 +39,9 @@ struct Brain {
   int bad_n = 0, good_n = 0, empty_n = 0; bool usb = false;                    // bad_n: ticks without a believable battery reading; usb: a computer is on the cable
   float vbat = 0, blend = 1, from[NJ] = {};
   uint32_t faults = 0;
+  int edge_n[4] = {}, away = 0, spin = 0, away_n = 0;    // ticks each sensor has seen no desk; the way back to the desk: -1 backwards, 1 forwards
+  float v_rest = 0; int sag_n = 0;             // battery volts when nothing is blocked
+  int wig = -1, wig_n = 0;                     // the joint that waves, to show that its lead is in the right socket
   bool life = true, look = false;           // life: looks around by itself. look: the pad has it
   float aim[NJ] = {}, l_from[2] = {}, l_to[2] = {}; int rest = 150, l_n = 0, l_len = 0;   // rest: ticks until it comes to life, -1 = never
   uint32_t looks = 0, rng = 2463534242u;    // looks: how many it has started; the eyes blink with each
@@ -59,6 +64,7 @@ static float joint_pulse_us(int j, float q, float trim_deg) {
 static void brain_drive(Brain &b, float vx, float wz, float hold_s) {
   b.cmd_vx = clampf(vx, -VX_MAX, VX_MAX); b.cmd_wz = clampf(wz, -WZ_MAX, WZ_MAX); b.cmd_left = (int)(hold_s / TICK);
 }
+static void brain_wiggle(Brain &b, int j) { b.wig = j; b.wig_n = 100; b.cmd_left = 0; if (b.mode == M_WALK) b.mode = M_POSE; }
 static void brain_pose(Brain &b, int p) {
   b.pose = p; b.cmd_vx = b.cmd_wz = 0; b.cmd_left = 0;
   if (b.mode == M_WALK) b.mode = M_POSE;
@@ -88,7 +94,7 @@ static void life_look(Brain &b) {            // choose the next thing to look at
 }
 #endif
 static void brain_start(Brain &b) {          // wake up standing, one servo after another
-  b.mode = M_START; b.n = 0; b.empty_n = 0; b.pose = POSE_STAND; b.vx = b.wz = 0;
+  b.mode = M_START; b.n = 0; b.empty_n = 0; b.pose = POSE_STAND; b.vx = b.wz = 0; b.sag_n = b.away_n = 0; b.v_rest = 0; b.wig = -1;
   for (int j = 0; j < NJ; j++) { b.on[j] = false; b.q[j] = b.aim[j] = POSE[POSE_STAND][j]; }
   b.look = false; b.l_len = 0; b.rest = 150;
 }
@@ -137,6 +143,12 @@ static void brain_tick(Brain &b, const Sense &s) {
     b.bad_n++; b.good_n = 0;
     if (b.bad_n >= 25 && !brain_empty(b)) { b.mode = M_NOBATT; b.n = b.empty_n = 0; }
   }
+  if (SAG_V > 0 && !b.bad_n && !brain_empty(b) && b.mode != M_OFF && b.mode != M_BLOCKED) {      // no servo reports its current, but all of them blocked pull the battery down
+    bool sag = b.v_rest > 1 && s.vbat < b.v_rest - SAG_V;
+    b.sag_n = sag ? b.sag_n + 1 : b.sag_n > 0 ? b.sag_n - 1 : 0;
+    if (!sag) b.v_rest = b.v_rest < 1 ? s.vbat : b.v_rest + (s.vbat - b.v_rest) * TICK / 5;
+    if (b.sag_n > SAG_S / TICK) brain_off(b, M_BLOCKED);
+  }
   if (b.mode == M_LOWBATT || (b.mode == M_NOBATT && !b.usb)) b.empty_n++;
   if (b.empty_n >= (b.mode == M_LOWBATT ? EMPTY_TICKS : NOBATT_TICKS)) { brain_off(b, M_SLEEP); return; }
 #endif
@@ -145,10 +157,24 @@ static void brain_tick(Brain &b, const Sense &s) {
   for (int j = 0; j < NJ; j++) want[j] = b.q[j];
   bool go = HAS_WALK && b.cmd_left > 0 && (b.cmd_vx != 0 || b.cmd_wz != 0);
   if (b.cmd_left > 0) b.cmd_left--; else go = false;
-  (void)go;                                  // a body that cannot walk has no use for it
+  float cvx = b.cmd_vx, cwz = b.cmd_wz, hurry = 1;
+#if N_EDGE
+  int seen = 0;
+  for (int i = 0; i < 4; i++) { b.edge_n[i] = s.edge >> i & 1 ? b.edge_n[i] + 1 : 0; seen |= (b.edge_n[i] >= 2) << i; }
+  bool f = seen & 3, r = seen & 12; int side = (seen & 5 ? 1 : 0) - (seen & 10 ? 1 : 0);      // 1: only on the left
+  if (f && r) { go = false; b.away_n = 0; }    // held in a hand, or a desk too black to see: stand still
+  else if (b.mode == M_WALK || go) {
+    if (f || r) { b.away = f ? -1 : 1; b.spin = f ? -side : side; b.away_n = EDGE_AWAY; }
+    if (b.away_n > 0) {                        // square to the edge: straight back. At an angle: turn on the spot until the desk is ahead again
+      b.away_n--; go = true;
+      if (cvx * b.away <= 0 || cwz) { cvx = b.spin ? 0 : b.away * VX_MAX; cwz = b.spin * WZ_MAX; hurry = 3; }
+    }
+  }
+#endif
+  (void)go; (void)cvx; (void)cwz; (void)hurry;                                  // a body that cannot walk has no use for it
 
   switch (b.mode) {
-    case M_OFF: case M_SLEEP: return;
+    case M_OFF: case M_SLEEP: case M_BLOCKED: return;
     case M_FALLEN: {
       bool calm = b.g[2] < -.9f && b.drop_n == 0 && fabsf(b.w[0]) + fabsf(b.w[1]) + fabsf(b.w[2]) < .3f;
       if ((b.calm_n = calm ? b.calm_n + 1 : 0) >= 100) brain_start(b);   // set down, level and still for 2 s
@@ -169,6 +195,7 @@ static void brain_tick(Brain &b, const Sense &s) {
     }
     case M_POSE:
       for (int j = 0; j < NJ; j++) want[j] = POSE[b.pose][j];
+      if (b.wig >= 0) { want[b.wig] += .17f * sinf(b.wig_n * .1885f); if (--b.wig_n <= 0) b.wig = -1; }        // three waves of 10 degrees in 2 s
 #if FIXED_BASE
       if (b.look && b.cmd_left <= 0) b.look = false;
       if (b.l_len) {                         // on its way: smooth start, smooth stop
@@ -194,9 +221,9 @@ static void brain_tick(Brain &b, const Sense &s) {
 
 #if HAS_WALK
   if (b.mode == M_WALK) {
-    b.vx = toward(b.vx, go ? b.cmd_vx : 0, WALK_VREF * TICK / RAMP_S);
-    b.wz = toward(b.wz, go ? b.cmd_wz : 0, 1.f * TICK / RAMP_S);
-    bool turning = b.wz != 0 || (go && b.cmd_wz != 0);
+    b.vx = toward(b.vx, go ? cvx : 0, hurry * WALK_VREF * TICK / RAMP_S);
+    b.wz = toward(b.wz, go ? cwz : 0, hurry * TICK / RAMP_S);
+    bool turning = b.wz != 0 || (go && cwz != 0);
     if (turning) b.ws.heading = 0;           // after a turn, hold the new heading, not the old one
     float t[WALK_J];
     walk_step(&b.ws, b.g, b.w, b.vx, turning ? b.wz : b.vx != 0 ? NAN : 0, t);
