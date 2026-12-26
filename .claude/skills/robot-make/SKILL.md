@@ -38,7 +38,7 @@ On a shared computer put `../../plans/tools/heavy --kind cpu --mem 4 --` in fron
 | walkers only: walks 1 m in at least 90 of 100 random worlds | `build/walk.json` |
 | guide has every step and screw | `uv run python -m forge.guide <name>` |
 Then LOOK. `node app/test/views.mjs <name> <out.png>` takes it from four sides and `node app/test/thumbs.mjs <name>` makes its small picture for the app's list; both start their own server. For the person: `start.command`, then the arrow beside the name.
-The guide starts without pictures; `uv run python -m film.stills <name>` draws them (about 5 minutes for a lamp, 20 for a walker, more on a busy computer), then run `forge.guide <name>` again.
+The guide starts without pictures; `node app/test/pages.mjs <name>` draws them (under a minute), then run `forge.guide <name>` again.
 Does it look like the idea? Is it lovely? If a field can bring it closer, go to `robot-refine`. If no field can make the shape (a muzzle, wings, a tail on a lamp), add it in `design.py` the way `robot-refine` explains. If you do not, say so to the person in plain words; do not call it the animal they asked for.
 
 ## 5. Hand over

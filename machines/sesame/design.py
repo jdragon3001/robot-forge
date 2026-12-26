@@ -247,7 +247,7 @@ def build():
                 remove={'battery': {'first': ['bottom_cover', 'scr_bot*'], 'path': [(0, 0, -60)]}},
                 stand={j.name: 0.0 for j in joints}, extra_parts=EXTRA, gait=GAIT, nets=nets,
                 poses={"stand": {j.name: 0.0 for j in joints}, "rest": {j.name: math.radians(90 - j.centre_deg) for j in joints}})
-    m.meta = dict(after=guide.AFTER, drawn_by="Dorian Todd's published CAD", tools=["Soldering iron with a stand, solder, a small saw, cutters and a lighter or hair dryer.", "Drill bits of 1.5 and 2 mm, tape and a pen."],
+    m.meta = dict(after=guide.AFTER, drawn_by="Dorian Todd's published CAD", tools=["Soldering iron with a stand and a damp sponge, solder with flux inside, safety glasses, a small saw, cutters, a sharp craft knife, and a lighter or hair dryer.", "Drill bits of 1.5 and 2 mm, tape and a pen."],
                   root_origin=(0, 0, 15.11), imu_pos=(0, 0, 40), foot_mu=.8, wire_mass_g=9.0, wire_note="harness beyond the servo leads: 22/30 AWG, shrink wrap, zip ties (guess)",
                   sketch="sesame", pack_board=True, pads={k: [l, [round(float(x), 2) for x in p], [round(float(x), 3) for x in v]] for k, (l, p, v) in Q.items()}, front="Front is where the face looks. Left and right are the robot's own, as if you sat on its back.",
                   subassemblies=subs, source="github.com/dorianborian/sesame-robot, commit fe4a1aa", license="Apache-2.0",
@@ -288,7 +288,7 @@ def servo(name, link, c, fix, step, insert):
                 touches={"frame": 22})    # the 0.1 mm labels squeezed in a pocket drawn with no clearance
 
 
-EXTRA = [("pin_header_36", 1, "three rows of nine pins on the socket board"), ("usb_c_cable", 1, "loads the program"), ("wire_22awg", 1, "red wire for 5 V"), ("wire_22awg_black", 1, "black wire for GND"), ("wire_30awg", 1, "the eight signal wires"),
+EXTRA = [("pin_header_36", 1, "three rows of nine pins on the socket board"), ("usb_c_cable", 1, "loads the program"), ("wire_22awg", 1, "plus wire for 5 V; this guide calls it red"), ("wire_22awg_black", 1, "black wire for GND"), ("wire_30awg", 1, "the eight signal wires"),
          ("jumper_ff_20", 4, "the display's wires"), ("heat_shrink", 1, "covers the joints of the battery line"), ("zip_ties", 1, "wire bundles"), ("foam_tape", 1, "holds converter and fuse"), ("xh254_22awg", 1, "the plug that fits the battery"),
          ("fuse_10a", 1, "the fuse holder; its 10 A fuse is not used"), ("charger_7v4_xh254", 1, "battery charger"), ("lipo_bag", 1, "to charge the battery in"), ("multimeter", 1, "every test in this guide"), ("wire_stripper", 1, "takes the rubber off wires")]
 

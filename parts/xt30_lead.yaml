@@ -1,5 +1,5 @@
 id: xt30_lead
-name: XT30 plug with 10 cm of 16 AWG wire, the half that fits the battery (2-pack)
+name: XT30 plug and socket, each with 15 cm of 16 AWG wire (1 pair)
 category: power
 dims_mm: {}
 fit_critical: []
@@ -16,17 +16,17 @@ electrical:
 servo: null
 holes: []
 pins: []
-price_usd: 3.45
+price_usd: 6.99
 pack:
-  qty: 2
-  price_usd: 6.89
-link: https://www.amazon.com/dp/B0HJDPSV2F
+  qty: 1
+  price_usd: 6.99
+link: https://www.amazon.com/dp/B07TQMHHCX
 link_checked:
   date: '2026-12-26'
-  how: search_snippet
+  how: fetched
 alt_links:
-- https://www.lumenier.com/products/xt30-lipo-pigtail-16awg-5pcs
+- https://www.amazon.com/dp/B0D7CC89XD
 sources: {}
 assumed: []
-notes: 'Hold it against the battery before you cut anything: it must push in and only fit one way round.'
+notes: '15 cm is needed, shorter ones do not reach. Use the half that fits your battery. Hold it against the battery before you cut anything: it must push in and only fit one way round.'
 trust: one_source

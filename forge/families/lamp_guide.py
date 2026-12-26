@@ -17,8 +17,8 @@ def words(m, Q):
 
 def steps(m, s):
     lit = s.face == "light"; dev = "light" if lit else "display"; S = []; fit = dict(tool="your fingers", fail="Pull the horn off, turn it by one tooth and press it on again. Do not turn the shaft by hand.")
-    on = move("Plug the supply in, join the robot's Wi-Fi on your phone and open http://192.168.4.1. Open Trim the joints and press Centre.", parts=[], tool="phone", right="The motor that is plugged in turns to its middle and hums softly.", test="Try to turn its shaft with two fingers. It must push back.", fail="It stays loose: pull the supply out and look at its plug. Brown belongs on the GND side.", care="Keep the shaft free. It turns at once.")
-    off = move("Pull the supply out of the wall.", tool="your fingers", parts=[], care=OFF)
+    on = move("Plug the supply in, join the robot's Wi-Fi on your phone and open http://192.168.4.1. Open Trim the joints and press Centre.", parts=[], tool="phone", right="Every motor that is plugged in turns to its middle and hums softly.", test="Try to turn its shaft with two fingers. It must push back.", fail="It stays loose: pull the supply out and look at its plug. Brown belongs on the GND side.", care="Keep the shaft free. It turns at once.")
+    off = move("Pull the supply out of the wall and its plug out of the power socket.", tool="your fingers", parts=[], care=OFF)
     def step(key, title, text, view, focus, moves, items=()): S.append((key, Step(len(S) + 1, title, text, view, focus, moves=moves), items))
 
     step("ready", "Get ready", "Clear a table and put everything from the parts list on it. Set aside an afternoon; the wiring is about 40 minutes of it.", (1, -1, .9), None, [
@@ -44,8 +44,8 @@ def steps(m, s):
         *[w for c in ("red", "black") for w in (wire(m, f"power, {c}", end=0, what=f"one end of the {c} wire"), wire(m, f"power, {c}", end=1, what=f"the other end of the {c} wire", care="Red on +, black on -. Swapped, the servo board dies the moment you plug in. Look twice." if c == "red" else None))],
         move("Turn the multimeter to the beeper and touch the two screws of the green block.", tool="multimeter", test="No beep that stays. One short beep is fine.", fail="A hair of copper bridges the two screws. Loosen, twist, tighten.", wires=[["power, red", None], ["power, black", None]])], ("driver", "scr_driver_*"))
     step("brain", "The brain and its wires", "The thin wires have a small black socket at each end and just push on. Peel them off the ribbon one by one. If your set has other colours, take any: only the two ends matter.", (1, -.9, 1.2), "esp32", [
-        move("Read the names printed on the brain beside its pins and write the first three of that row on tape: 5V, GND, 3V3. They will be hidden soon.", tool="tape and pen", right="Begin to count at the USB socket.", light=["esp32"]),
-        move("Lay the brain on its two rails, pins up, USB socket to the edge of the lid.", tool="your fingers", parts=["esp32"], right="It lies flat and touches the small wall behind it."),
+        move("Read the names printed on the brain beside its pins and copy both rows onto two strips of tape. They will be hidden soon.", tool="tape and pen", right="From the USB socket one row is 5V, GND, 3V3, 1, 2, 3, 4, 5, 6 and the other TX, RX, 13, 12, 11, 10, 9, 8, 7.", light=["esp32"]),
+        move("Lay the brain on its two rails, pins up, USB socket to the edge of the lid.", tool="your fingers", parts=["esp32"], right="It lies flat and touches the small wall behind it. Stick each strip on the lid beside its own row: turning the board over has swapped left and right."),
         screws("Lay the small bar over the last three pins of each row, so that the pins come up through its slots, and tighten its two M2x6 screws.", ["board_clamp", "scr_esp_*"], right="The brain cannot move."),
         *jumpers(m, "servo board to brain"), *jumpers(m, "data to servo board"),
         move("Check two pins once more: the wire from V+ goes to 5V, the wire from VCC goes to 3V3.", tool="your eyes", right="V+ and VCC sit side by side on the servo board. V+ is 5 V for the motors. VCC is 3.3 V for the electronics.", fail="Move the socket before you plug in.", care="Swapped, 5 V runs into the brain and kills it.", wires=[["servo board to brain", 1], ["servo board to brain", 2]])], ("esp32", "board_clamp", "scr_esp_*"))
@@ -61,7 +61,7 @@ def steps(m, s):
         wire(m, "pan lead", what="the wire of the motor in the base"), on,
         move("Look from above. Press a horn on the shaft, with its arm pointing to the front.", parts=["horn_pan"], right="Front is the side opposite the power plug.", **fit), off], ("horn_pan",))
     step("column", "The column", "", (1, -1, .9), "column", [
-        move("Set the column over the horn so that the arm drops into its slot.", tool="your fingers", parts=["column"], right="It lies flat, and its round hole for wires is at the back."),
+        move("Stand the base upright beside the lid, its wire led out below. Set the column over the horn so that the arm drops into its slot.", tool="your fingers", parts=["column"], right="It lies flat, and its round hole for wires is at the back."),
         screws("Two thin M2x6 screws go from above into the arm.", ["scr_horn_pan_0", "scr_horn_pan_1"]),
         screws("One thicker M2.5x6 screw goes down the middle hole into the metal shaft.", ["scr_horn_pan_c"], right="The column has no play.")], ("column", "scr_horn_pan_*"))
     if lit:
@@ -77,7 +77,7 @@ def steps(m, s):
             screws("Lay the bar across the ring and tighten its two M2x6 screws until the ring just stops moving.", ["face_bar", "scr_face_*"])], ("head", "diffuser", "led_ring", "face_bar", "scr_face_*"))
     else:
         step("face", "Build the face", "", (-1, -.6, .5), "head", [
-            move("Lay the face half of the head on its front and drop the dark frame into it.", tool="your fingers", parts=["head", "visor"], right="The frame lies flat round the window."),
+            move("Lay the face half of the head on its front and drop the visor, the thin frame, into it.", tool="your fingers", parts=["head", "visor"], right="The frame lies flat round the window."),
             move("Peel the film off the display and lay it on the frame, glass down, with its four pins at the chin.", tool="your fingers", parts=["oled", "oled_glass"], right="Seen from the front the glass sits in the middle of the window."),
             screws("Lay the bar across the back of the display and tighten its two M2x6 screws until the display just stops moving.", ["face_bar", "scr_face_*"], care="The glass cracks if you force it."),
             *[wire(m, "display cable", k, 1, what=f"one end of {'an' if c['color'][0] in 'aeiou' else 'a'} {c['color']} wire", care="Read the names printed beside the pins: some displays have GND and VCC the other way round. Swapped, the display breaks." if k < 2 else None) for k, c in enumerate(cable(m, "display cable").cores)]], ("head", "visor", "oled", "oled_glass", "face_bar", "scr_face_*"))
@@ -87,7 +87,7 @@ def steps(m, s):
         screws("Drive four M2x8 screws from behind.", ["scr_head_*"])], ("neck", "scr_head_*"))
     step("tilt", "Nodding motor", "", (.6, -1, .6), "servo_neck", [
         move("Lead the plug of the second motor down through the round hole in the column and out at the bottom of the base.", tool="tweezers", right="The plug hangs out of the base.", fail="It sticks: turn the column until the hole stands over the curved slot below.", wires=[["tilt lead", None]]),
-        move("Lay the motor between the two posts of the column, shaft to the front and facing the robot's left.", tool="your fingers", parts=["servo_neck"], right="Its ears lie against the posts."),
+        move("Lay the motor between the two posts of the column, shaft pointing to the robot's left, the shaft's end of the motor nearer the front.", tool="your fingers", parts=["servo_neck"], right="Its ears lie against the posts."),
         screws("Two M2x8 screws go in from the robot's left.", ["scr_servo_neck_*"]), wire(m, "tilt lead", what="the wire of the nodding motor")], ("servo_neck", "scr_servo_neck_*"))
     step("tilthorn", "Centre the nodding motor", "", (.6, 1, .6), "horn_neck", [on, move("Press a horn on its shaft, with the arm pointing straight to the front.", parts=["horn_neck"], right="The arm lies level.", **fit), off], ("horn_neck",))
     step("head", "Put the head on", "", (.4, 1, .6), "neck", [
@@ -97,13 +97,13 @@ def steps(m, s):
         move(f"Lead the {dev}'s wires, one after the other, down through the round hole in the column and out at the bottom of the base.", tool="tweezers", right="All ends hang out of the base. Leave a loose bow behind the head, so that it can nod.", fail="A socket sticks: turn it so that its flat side lies along the other wires.", wires=[[n, None] for n in names]),
         *[wire(m, n, k, 0, what=f"the {c['color']} wire of the {dev}") for n in names for k, c in enumerate(cable(m, n).cores)]])
     step("test", "Test it open", "Do this while you can still reach the plugs.", (1, -1, .8), "head", [
-        move("Hold the base upright over the lid and plug the supply in.", tool="your hands", test=("The light comes on." if lit else "The face opens its eyes."), fail=f"It stays dark: pull the supply out and compare the {dev}'s wires with the picture, at both ends."),
+        move("Stand the base upright on two equal stacks of books, with the lid between them and the wires hanging free. Plug the supply in.", tool="books", test=("The light comes on." if lit else "The face opens its eyes."), fail=f"It stays dark: pull the supply out and compare the {dev}'s wires with the picture, at both ends."),
         move("Open Check the wiring on your phone and press one joint after another.", tool="phone", test="Only the joint you pressed waves, three times.", fail="The other joint waves: the two plugs are swapped. Nothing waves: pull the supply out and turn that plug round."),
         move("Open Trim the joints, press Centre, and nudge each joint until the head looks straight ahead and level. Then press Save.", tool="phone", right="It looks like the picture.", fail="A joint needs more than 15 degrees: pull the supply out, take its three horn screws out and put the horn on one tooth further."), off])
     step("close", "Close the base", "", (1, -1, -.8), "lid", [
         move("Turn the column slowly by hand to each side, about 60 degrees and no further.", tool="your hands", right="No wire pulls tight.", fail="Feed 3 cm more wire down into the base."),
         move("Fold the wires flat over the boards, away from the motor in the middle. Turn the lid until its power socket and the brain's USB socket stand in their openings, and press it on.", tool="your fingers", parts=[], light=["lid"], right="The lid lies flat all round.", fail="It stands off: a wire is between lid and base. Open it and fold again. Never pull it shut with the screws."),
-        screws("Fix it with four M2x8 screws.", ["scr_lid_*"])], ("scr_lid_*",))
+        screws("Hold the lid shut, lay the robot on its side on a soft cloth and drive in four M2x8 screws from below.", ["scr_lid_*"])], ("scr_lid_*",))
     step("feet", "Rubber feet", "", (1, -1, -.8), "pad_0", [move("Peel six rubber feet off their paper and press one into each ring under the lid.", tool="your fingers", parts=["pad_*"], right="It does not slide on the table.")], ("pad_*",))
     step("first", "Switch it on", "", (1, -1, .6), None, [move("Set it on the table, push the supply's plug in at the back and plug it into the wall.", tool="your fingers", test="The two joints wake one after the other and it looks straight ahead. Then it looks around by itself.", fail="A joint buzzes or runs to one end: pull the supply out at once and look at that joint's horn.", care="Do not turn the column by hand while it is on.")])
     at = {k: x.n for k, x, _ in S}
