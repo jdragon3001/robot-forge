@@ -5,14 +5,15 @@ import {ServoBank, PARTS, BASE} from './servo.js';
 import {GaitWalker, KeyWalker, findLegs, readGait, START, PHASES} from './walk.js';
 let MJ = null;
 export const engine = opts => MJ ??= loadMujoco(opts);
-const clamp = (x, a, b) => Math.min(Math.max(x, a), b), BALLS = 4, BALL_R = .02, BALL_M = .03;
+const clamp = (x, a, b) => Math.min(Math.max(x, a), b), BALLS = 4, BALL_R = .02, BALL_M = .03, WALL = [[0, -1], [0, 0], [0, 1], [1, -.5], [1, .5], [2, 0]];          // toy blocks: [row, place in the row]
 
 export class Sim {
   static async make(machine, opts) { const mj = await engine(opts); return new Sim(mj, machine); }
   constructor(mj, machine) {
     this.mj = mj; this.machine = machine; const meta = this.meta = machine.robot || {}, D = machine.data;
     const balls = Array.from({length: BALLS}, (_, i) => `<body name="ball${i}" pos="${40 + i} 0 5" gravcomp="1"><freejoint name="ballj${i}"/><geom name="ballg${i}" type="sphere" size="${BALL_R}" mass="${BALL_M}" contype="6" conaffinity="6" condim="4" friction="0.6 0.004 0.0002" solref="0.012 0.45"/></body>`).join('\n');
-    const m = this.m = mj.MjModel.from_xml_string(machine.xml.replace('</worldbody>', balls + '\n</worldbody>')); if (!m) throw new Error('MuJoCo could not read robot.xml');
+    const s = this.block = clamp(machine.R * .15, .009, .02), walks = machine.robot?.feet?.length === 4, blocks = walks ? WALL.map((_, i) => `<body name="block${i}" pos="${50 + i} 0 5"><freejoint name="blockj${i}"/><geom type="box" size="${s} ${s} ${s}" density="260" contype="6" conaffinity="6" condim="4" friction="0.55 0.003 0.0001"/></body>`).join('\n') : '';
+    const m = this.m = mj.MjModel.from_xml_string(machine.xml.replace('</worldbody>', balls + blocks + '\n</worldbody>')); if (!m) throw new Error('MuJoCo could not read robot.xml');
     const d = this.d = new mj.MjData(m), O = mj.mjtObj, id = (t, n) => mj.mj_name2id(m, t.value ?? t, n); this.id = id; this.O = O;
     this.dt = m.opt.timestep; this.sub = Math.max(1, Math.round(.02 / this.dt));
     this.links = [...machine.links.keys()].map(n => [n, id(O.mjOBJ_BODY, n)]).filter(x => x[1] > 0); this.root = id(O.mjOBJ_BODY, machine.rootLink);
@@ -22,7 +23,7 @@ export class Sim {
     this.stand = this.names.map((n, i) => meta.stand?.[i] ?? machine.stand[n] ?? 0);
     this.act = (meta.actuated || machine.joints.filter(j => j.servo).map(j => j.name)); this.ai = this.act.map(n => this.names.indexOf(n)); this.mi = this.act.map(n => id(O.mjOBJ_ACTUATOR, 'm_' + n));
     const sup = meta.supply || D.supply || {}; this.v0 = sup.v_bus || 5; this.bank = new ServoBank(this.act.map(n => PARTS[byJ.get(n)?.part] || BASE), this.dt, {v_source: this.v0, r_source: sup.r_source ?? .15});
-    this.floor = id(O.mjOBJ_GEOM, 'floor'); this.feet = (meta.feet || []).map(n => id(O.mjOBJ_GEOM, n)); this.mass = 0; for (const [, b] of this.links) this.mass += m.body_mass[b]; this.weight = this.mass * 9.81; this.bj = Array.from({length: BALLS}, (_, i) => [id(O.mjOBJ_JOINT, 'ballj' + i), id(O.mjOBJ_BODY, 'ball' + i)]);
+    this.floor = id(O.mjOBJ_GEOM, 'floor'); this.feet = (meta.feet || []).map(n => id(O.mjOBJ_GEOM, n)); this.mass = 0; for (const [, b] of this.links) this.mass += m.body_mass[b]; this.weight = this.mass * 9.81; this.bj = Array.from({length: BALLS}, (_, i) => [id(O.mjOBJ_JOINT, 'ballj' + i), id(O.mjOBJ_BODY, 'ball' + i)]); this.kj = walks ? WALL.map((_, i) => [id(O.mjOBJ_JOINT, 'blockj' + i), id(O.mjOBJ_BODY, 'block' + i)]) : [];
     this.mu0 = this.feet.length ? m.geom_friction[this.feet[0] * 3] : .8; this.mu = this.mu0; this.slope = 0; this.z0 = machine.origin.get(machine.rootLink).z + machine.standZ(machine.fk(machine.stand)) ;
     this.cmd = {v: 0, w: 0}; this.want = {v: 0, w: 0}; this.poseT = null; this.hold = null; this.hist = []; this.acc = 0; this.nextBall = 0; this.balls = Array(BALLS).fill(false);
     this.walker = this.makeWalker(); this.reset();
@@ -40,7 +41,7 @@ export class Sim {
     const {m, d, mj} = this, x = at?.x || 0, y = at?.y || 0, yaw = at?.yaw || 0; mj.mj_resetData(m, d); this.hold = null; this.want = {v: 0, w: 0}; this.cmd = {v: 0, w: 0}; this.poseT = null;
     this.walker?.reset(); const start = this.walker ? this.walker.tick({v: 0, w: 0}, [0, 0, -1], [0, 0, 0]) : this.stand; this.walker?.reset(); this.targets = [...start];
     start.forEach((v, i) => { d.qpos[this.qa[i]] = v; }); if (this.free) d.qpos.set([x, y, this.z0 + .002, Math.cos(yaw / 2), 0, 0, Math.sin(yaw / 2)], this.rq);
-    this.bank.reset(this.ai.map(i => start[i])); for (let i = 0; i < BALLS; i++) this.park(i); this.balls.fill(false); mj.mj_forward(m, d); this.n = 0; this.t = 0; this.fell = 0; this.acc = 0; this.hist.length = 0; this.hit = 0; this.now = this.snap(); this.was = this.now; this.speed = this.act.map(() => 0);
+    this.bank.reset(this.ai.map(i => start[i])); for (let i = 0; i < BALLS; i++) this.park(i); this.balls.fill(false); this.kj.forEach(([j], i) => { const [row, k] = WALL[i], s = this.block, a = this.machine.R * 2.05, b = k * 2.12 * s, c = Math.cos(yaw), n = Math.sin(yaw); d.qpos.set([x + a * c - b * n, y + a * n + b * c, s * (1 + 2 * row) + .0003, Math.cos(yaw / 2), 0, 0, Math.sin(yaw / 2)], m.jnt_qposadr[j]); }); mj.mj_forward(m, d); this.n = 0; this.t = 0; this.fell = 0; this.acc = 0; this.hist.length = 0; this.hit = 0; this.now = this.snap(); this.was = this.now; this.speed = this.act.map(() => 0);
   }
   park(i) { const [j, b] = this.bj[i], q = this.m.jnt_qposadr[j]; this.d.qpos.set([40 + i, 0, 5, 1, 0, 0, 0], q); this.d.qvel.fill(0, this.m.jnt_dofadr[j], this.m.jnt_dofadr[j] + 6); this.m.body_gravcomp[b] = 1; }
   throwBall(p, v) { const i = this.nextBall; this.nextBall = (i + 1) % BALLS; const [j, b] = this.bj[i], q = this.m.jnt_qposadr[j], a = this.m.jnt_dofadr[j]; this.d.qpos.set([p.x, p.y, p.z, 1, 0, 0, 0], q); this.d.qvel.set([v.x, v.y, v.z, 0, 6, 0], a); this.m.body_gravcomp[b] = 0; this.balls[i] = true; this.mj.mj_forward(this.m, this.d); this.now = this.snap(); this.was = this.now; return i; }
@@ -53,7 +54,7 @@ export class Sim {
 
   quat(b) { const q = this.d.xquat, i = b * 4; return new THREE.Quaternion(q[i + 1], q[i + 2], q[i + 3], q[i]); }
   pos(b) { const p = this.d.xpos, i = b * 3; return new THREE.Vector3(p[i], p[i + 1], p[i + 2]); }
-  snap() { const o = new Map(); for (const [n, b] of this.links) o.set(n, {p: this.pos(b), q: this.quat(b)}); this.bj.forEach(([, b], i) => o.set('ball' + i, {p: this.pos(b), q: this.quat(b)})); return o; }
+  snap() { const o = new Map(); for (const [n, b] of this.links) o.set(n, {p: this.pos(b), q: this.quat(b)}); this.bj.forEach(([, b], i) => o.set('ball' + i, {p: this.pos(b), q: this.quat(b)})); this.kj.forEach(([, b], i) => o.set('block' + i, {p: this.pos(b), q: this.quat(b)})); return o; }
   /** Between two physics steps, for slow motion. */
   view() { const a = clamp(this.acc / this.dt, 0, 1), o = new Map(); for (const [n, x] of this.now) { const w = this.was.get(n); o.set(n, {p: w.p.clone().lerp(x.p, a), q: w.q.clone().slerp(x.q, a)}); } return o; }
 

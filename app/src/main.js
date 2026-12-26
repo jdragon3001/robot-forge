@@ -77,6 +77,7 @@ function mix(dt) {
 // ---- machines
 const nameB = $('#name'), list = $('#list');
 const picture = x => x.thumb ? h('img', {src: `/m/${encodeURIComponent(x.name)}/thumb.png?v=${x.thumb}`, alt: '', loading: 'lazy'}) : h('i.nopic');
+app.picture = picture;
 const menu = open => { list.hidden = !open; nameB.setAttribute('aria-expanded', open); if (open) { list.replaceChildren(...app.list.filter(x => x.name !== 'toy' || app.machine?.name === 'toy').map(x => h('li', {role: 'option', 'aria-selected': String(x.name === app.machine?.name)}, h('button', {onclick: () => { menu(false); app.open(x.name); }}, picture(x), h('div', naming(x.title)[0], h('span', x.name === 'toy' ? 'A test block, not a robot' : x.items ? `${count(x.motors || 0, 'motor')}, ${count(x.items - x.screws, 'part')}, ${count(x.screws, 'screw')}` : 'Not drawn yet')))))); const now = list.querySelector('[aria-selected=true] button') || list.querySelector('button'); now?.focus({preventScroll: true}); now?.scrollIntoView({block: 'center'}); } };
 nameB.onclick = () => menu(list.hidden); addEventListener('pointerdown', e => { if (!e.target.closest('#who')) menu(false); if (!e.target.closest('#hud')) rig.onUser(); });
 const stopped = () => app.note('The forge server has stopped. Open start.command again.', null, 1e9);
@@ -127,6 +128,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 
 (async () => {
   await Promise.all([app.refresh(), document.fonts.load('700 40px "Archivo Variable"')]); const {info, want, room} = read();
-  await app.open(info?.name || app.list.find(x => x.name === 'tuck' && x.items)?.name || app.list.find(x => x.name === 'sesame' && x.items)?.name, {room}); if (want && !info) app.note(`There is no machine called ${want.slice(0, 40)}.`, null, 6000); app.engine(); if (!localStorage.forgeKnows && app.roomName === 'look') setTimeout(() => localStorage.forgeKnows || app.roomName !== 'look' || app.note('Drag to turn it, scroll to come closer, click a part to see what it is.', null, 12000), 1800);
+  await app.open(info?.name || app.list.find(x => x.name === 'tuck' && x.items)?.name || app.list.find(x => x.name === 'sesame' && x.items)?.name, {room, arrive: !calm && room === 'look'});          // the first thing you see is the robot putting itself together
+   if (want && !info) app.note(`There is no machine called ${want.slice(0, 40)}.`, null, 6000); app.engine(); if (!localStorage.forgeKnows && app.roomName === 'look') setTimeout(() => localStorage.forgeKnows || app.roomName !== 'look' || app.note('Drag to turn it, scroll to come closer, click a part to see what it is.', null, 12000), 1800);
   const s = await fetch('/api/state').then(r => r.json()).catch(() => ({})); if (s.running) app.note('An idea is still being forged.', ['See it', () => app.go('idea')], 7000);
 })();

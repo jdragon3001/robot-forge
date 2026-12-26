@@ -120,3 +120,5 @@ body[data-room=parts] #facts span,body[data-room=build] #facts span,body[data-ro
 @media(max-width:900px),(max-height:560px){.card{justify-content:flex-start;overflow:auto;bottom:122px}.card>*{flex:none}.card dl{margin:14px 0;padding-top:12px;gap:5px 18px}.card .row{position:sticky;bottom:-14px;background:#0b0a0c;padding:8px 0 10px}
  .ledger table{font-size:14px}.ledger th:first-child{width:46%}.ledger td.r small{white-space:normal}.ledger td,.ledger th{padding-right:4px}.ledger td.r,.ledger th.r{padding-left:10px}.ledger td a,.ledger td{overflow-wrap:anywhere}.ledger .r{overflow-wrap:normal}.ledger .total{gap:10px 30px}}
 @media(min-width:760px){body.down #note{left:auto;right:var(--pad);bottom:auto;top:76px;transform:none}}
+
+.others{position:absolute;left:var(--pad);bottom:40px;display:flex;gap:8px}.others button{width:68px;height:56px;border-radius:8px;overflow:hidden;opacity:.62;transition:opacity .2s,transform .2s}.others button:hover{opacity:1;transform:translateY(-3px)}.others img{width:100%;height:100%;object-fit:cover}@media(max-width:1330px),(max-height:620px){.others{display:none}}
