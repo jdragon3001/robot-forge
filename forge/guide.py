@@ -25,7 +25,7 @@ ul{padding-left:18px;margin:8px 0}table{border-collapse:collapse;width:100%;font
 LEG = {"fl": "front left", "fr": "front right", "rl": "rear left", "rr": "rear right"}
 
 
-PLAIN = {"cove": "dark wall", "horn_pan": "turning horn", "horn_lift": "lift horn", "oled": "display", "oled_glass": "display glass", "buck_legs": "leg converter", "buck_head": "head converter", "esp32": "controller", "imu": "motion sensor", "jack": "power socket", "shot": "steel shot", "buck": "5 V converter", "driver": "motor driver"}      # plain words for names that only the design uses
+PLAIN = {"cove": "dark wall", "horn_pan": "turning horn", "horn_lift": "lift horn", "oled": "display", "oled_glass": "display glass", "esp32": "controller", "imu": "motion sensor", "jack": "power socket", "shot": "steel shot", "buck": "5 V converter", "driver": "motor driver"}      # plain words for names that only the design uses
 
 
 def pretty(n):
@@ -77,7 +77,7 @@ def check(m: Machine):
 
 
 def end(x):
-    """'buck_legs.IN+' -> 'leg converter IN+', the names of the drawing"""
+    """'buck.IN+' -> '5 V converter IN+', the names of the drawing"""
     d, _, p = x.partition("."); return f"{pretty(d)} {p}"
 
 
@@ -199,6 +199,14 @@ def page(m: Machine, bom, out: Path):
         h.append('<h2 id="wiring-chart">Wiring chart</h2>' + wiring_svg(m) + "<table><tr><th>From</th><th>To</th><th>Wire</th></tr>" + "".join(f"<tr><td>{E(end(a))}</td><td>{E(end(b))}</td><td>{E(w)}</td></tr>" for a, b, w in m.nets) + "</table>")
     for t, body in mt.get("after", []): h.append(f'<h2 id="{anchor(t)}">{E(t)}</h2>' + "".join(f"<p>{E(p)}</p>" for p in body.split("\n") if p))
     return "".join(h)
+
+
+def pictures(m):
+    """One picture for every action, taken in the app itself. Needs Node and the app's packages; without them the page stays without pictures."""
+    import shutil
+    if not (m.wires and m.wires[0].cores and shutil.which("node") and (ROOT / "app/node_modules/playwright-core").is_dir()): return False
+    try: return subprocess.run(["node", "app/test/pages.mjs", m.name], cwd=ROOT, capture_output=True, timeout=300).returncode == 0
+    except subprocess.TimeoutExpired: return False
 
 
 def write(m, pdf=False):

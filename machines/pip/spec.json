@@ -24,9 +24,7 @@
  "color_accent": "#f6e3cc",
  "color_tray": "#f6e3cc",
  "servo": "mg90s",
- "buck_legs": "bec_8a",
- "buck_head": "buck_mini",
  "battery": "battery_2s",
- "board": "esp32_s3_zero",
+ "board": "esp32_s3_zero_m",
  "clear": 0.0
 }

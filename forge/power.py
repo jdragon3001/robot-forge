@@ -29,8 +29,9 @@ def power(m):
     if rails:
         st = {r["id"]: r["stall"] for r in rows}; put = collections.Counter()
         for x in rails:
-            put.update(x["loads"]); w = sum(st.get(k, 0) * q for k, q in x["loads"].items()); mx = part(x["buck"])["electrical"]["i_max_a"]
+            put.update(x["loads"]); w = sum(st.get(k, 0) * q for k, q in x["loads"].items()); e = part(x["buck"])["electrical"]; mx = e["i_max_a"]
             split.append(dict(name=x["name"], buck=x["buck"], worst_a=round(w, 2), needed_a=round(w * MARGIN, 2), max_a=mx, ok=mx >= w * MARGIN))
+            if m.meta.get("stall_guard_s") and e.get("i_peak_a"): r_ = sum(next((r["run"] for r in rows if r["id"] == k), 0) * q for k, q in x["loads"].items()); split[-1] |= dict(peak_a=e["i_peak_a"], run_a=round(r_, 2), ok=e["i_peak_a"] >= w * MARGIN and mx >= r_ * MARGIN)      # all motors blocked lasts no longer than the program allows
         wrong = {k: (put[k], n[k]) for k in set(st) | set(put) if put[k] != n[k]}     # forgotten or invented loads fail
         ok_c = not wrong and all(x["ok"] for x in split); buck = sum(x["max_a"] for x in split)
         if wrong: split.append(dict(name="loads not matching the parts list (on rails, in machine)", wrong=wrong, ok=False))

@@ -181,7 +181,7 @@ def make(idea, minutes=3.0, offline=False):
         rep["power"] = __import__("forge.power", fromlist=["write"]).write(m)
     if m.meta.get("fast_final", True): rep["fit"] = check(m, quick=False)["fit"]
     rep["plates"] = prints(m)
-    from . import guide; _, gbad = guide.write(m); say("guide", "warn" if gbad else "ok", "; ".join(gbad) or "Parts list and assembly guide written")
+    from . import guide; guide.pictures(m); _, gbad = guide.write(m); say("guide", "warn" if gbad else "ok", "; ".join(gbad) or "Parts list and assembly guide written")
     if brief["budget_usd"]:                                        # the form was filled in before anything had a price
         share, till = rep["bom"]["share_usd"], rep["bom"]["checkout_usd"]
         for w in brief["wishes"] or []:
@@ -236,7 +236,7 @@ def again(name):
     t0 = time.time(); m = load(name); say("cad", "ok", f"{len(m.items)} pieces, {m.total_mass():.0f} g"); rep = check(m, quick=False)
     old = json.loads((folder / "build/report.json").read_text()) if (folder / "build/report.json").exists() else {}
     limit = (old.get("budget") or {}).get("limit"); rep["budget"] = dict(ok=not limit or rep["bom"]["share_usd"] <= limit, limit=limit, share=rep["bom"]["share_usd"])
-    rep["plates"] = prints(m); export.write(m); mjcf.write(m); _, gbad = guide.write(m)
+    rep["plates"] = prints(m); export.write(m); mjcf.write(m); guide.pictures(m); _, gbad = guide.write(m)
     ok = rep["fit"]["ok"] and not gbad and rep["power"]["ok_converter"] and rep["power"]["ok_battery"] and rep["budget"]["ok"] and rep["print"]["ok"] is not False and rep["plates"]["ok"] is not False and tips(m) is None
     if old: (folder / "build/report.json").write_text(json.dumps(old | dict(ok=ok, again_seconds=round(time.time() - t0)) | rep, indent=1, default=str))
     bad = [k for k in ("fit", "budget", "print") if rep[k]["ok"] is False] + [k for k in ("ok_converter", "ok_battery") if not rep["power"][k]] + gbad + ([f"a push of {tips(m)} N tips it over"] if tips(m) is not None else [])

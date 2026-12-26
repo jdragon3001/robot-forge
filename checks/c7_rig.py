@@ -98,6 +98,8 @@ def checks(r, fails):
     r.cmd("sank"); r.cmd("test"); n = len(r.log); r.until_idle(); hs = [r.height(x[2]) for x in r.log[n:] if x[4] == 13]; ok(min(hs) < r.m.meta["rig"]["mid"] - 5.7, "'No, it sank' turns the direction round"); r.cmd("sank")
     r.cmd("rose"); r.run(100, 0); ok("pair" in r.cmd("start"), "refuses to start without a phone")
     ok(r.cmd("photo") != "click", "and has no shutter then"); r.run(50, 1); n = len(r.shots); ok(r.cmd("photo") == "click", "test button presses the shutter"); r.run(300); ok(len(r.shots) == n + 1 and not r.key, "once, and lets go")
+    # the first step only tells the model where its rotor stands
+    a = r.rotor; ok(r.cmd("plate") == "ok", "the plate test starts"); r.until_idle(6000); ok(r.rotor - a in (1018, 1019) and r.coil == 0 and r.slips == 0, f"it turns a quarter, {r.plate(r.rotor - a):.1f} deg, and lets go ({r.rotor - a} half steps, coils {r.coil}, slips {r.slips})")
     # stop at any moment: 25 places spread over a scan, each must be dead within one tick
     bad = 0; seen = set(); rng = np.random.default_rng(3)
     for k in range(25):

@@ -81,7 +81,7 @@ def thigh_shape(s, z):
     t = blk + arm + tie + (cowl - box(bx0 + 3.0, 200, -W + 1.8, W - 1.8, z.yk, 200))
     kn = frame((s.thigh, 0, z.yk)); t = t - put(servo_block_cut(z, d, 0, 0), kn) - put(joint_cut(s, z, s.servo), frame((0, 0, e)))
     t = t - box(s.thigh - d["L"] + d["off"] - 5.6, bx1 - 3, -4.3, 4.3, yb + 2.4, z.yk - 9.4)              # channel for the lead at both ends inside
-    t = t - box(bx0 - 1, bx0 + 6, -4.3, 4.3, yb + 2.4, z.yk - 9.4)                                         # and out toward the hip
+    t = t - box(bx0 - 3, bx0 + 6, -4.3, 4.3, yb + 2.4, z.yk - 9.4)                                         # and out toward the hip
     t = t - cyl((s.thigh, 0, z.yk - .5), (0, 0, 1), 0.01, .01)
     return t, kn
 
@@ -201,7 +201,7 @@ def tray(b, s, z):
     # motion sensor and battery reader sit in shallow frames on foam tape; a cradle for the lever nuts
     I = NS(x=39.6, y=0.0, z=T1 + 1.2); z.imu = I; Vm = NS(x=-47.4, y=0.0, z=T1 + 1.2); z.volt = Vm
     for c, l, w in ((I, 21, 16), (Vm, 13, 25)): t = t + prism(rrect(l + 3.6, min(w + 3.6, 31), 2) + [c.x, c.y], T1 - .1, T1 + 2.6) - prism(rrect(l + 1.0, w + 1.0, .8) + [c.x, c.y], T1, T1 + 9)
-    t = t + box(-18.8, 18.8, 6.8, hw, T1 - .1, T1 + 7) - box(-17.2, 17.2, 8.2, 27.4, T1, T1 + 9)
+    t = t + box(-18.8, 18.8, 6.8, hw, T1 - .1, T1 + 7) - box(-17.2, 17.2, 8.2, 60, T1, T1 + 9)
     for n, (sx, sy) in LEGS.items():                         # each edge sensor lies flat on two posts; its lamps, bent down, look through a slanted hole
         E = eye_frame(s, z, sx, sy); p = E[:3, 3]; u = E[:3, 0]
         for k in (3.0, -9.0): c = p + u * k; t = t + cyl((c[0], c[1], T1 - .1), (0, 0, 1), 3.0, p[2] - T1 + .1)

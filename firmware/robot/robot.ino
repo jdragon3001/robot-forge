@@ -147,7 +147,11 @@ void setup() {
   light_begin();
 #endif
   if (hil) for (int i = 0; i < N_PORT; i++) PORT[i]->printf("HIL ready %d\n", NJ);
-  else { Wire.begin(PIN_SDA, PIN_SCL, 400000); Wire.setTimeOut(8); if (HAS_IMU) imu_begin(); cam_begin(store.getBool("over", HAS_CAM > 1)); wifi_begin();
+  else { Wire.begin(PIN_SDA, PIN_SCL, 400000); Wire.setTimeOut(8);
+#if IMU_SDA >= 0
+    pinMode(IMU_POWER, OUTPUT); digitalWrite(IMU_POWER, HIGH); delay(100); Wire1.begin(IMU_SDA, IMU_SCL, 400000); Wire1.setTimeOut(8);      // a pin of the brain feeds the sensor; it needs a moment to start
+#endif
+    if (HAS_IMU) imu_begin(); cam_begin(store.getBool("over", HAS_CAM > 1)); wifi_begin();
 #if HAS_FACE
     xTaskCreate(face_task, "face", 6144, nullptr, 1, nullptr);
 #endif

@@ -16,7 +16,7 @@ SIDE, ABOVE, BELOW = ("from the side", (0, -1, 0.12)), ("from above", (0.02, 0, 
 MORE = {("tuck", 6): [ABOVE], ("tuck", 12): [ABOVE], ("tuck", 18): [ABOVE], ("mochi", 3): [BELOW], ("mochi", 8): [SIDE], ("mochi", 11): [ABOVE]}      # second looks that a first-time builder asked for; the last step always gets side and above
 ALONE = {("mochi", 11): "lid"}      # built on the table on this piece, away from the robot: the rest is not drawn, and this piece lies still
 FRONT = {("sesame", 4), ("sesame", 6), ("sesame", 8)}      # later steps depend on front, rear, left and right
-BENCH = {("tuck", 2): ["servo_hub"], ("mochi", 2): ["esp32", "jack"]}      # steps done on the table before the piece goes in: show the piece itself, both faces
+BENCH = {("tuck", 2): ["driver"], ("mochi", 2): ["esp32", "jack"]}      # steps done on the table before the piece goes in: show the piece itself, both faces
 SIZE = (1600, 1200)
 font = lambda s, b=True: ImageFont.truetype(str(words.FONT / ("Geist-Bold.ttf" if b else "Geist-Regular.ttf")), s)
 from forge.guide import PLAIN, pretty      # "rear left upper leg", the same names as in the guide and the app
@@ -33,7 +33,7 @@ def name_of(rig, k):
 
 def like(rig):
     """Robots of one family share their steps, so they share the extra looks: any walker is like tuck, any shelf pet like mochi."""
-    return rig.name if rig.name in ("sesame", "rig") else "tuck" if "servo_hub" in rig.idx else "mochi" if (rig.d.get("meta") or {}).get("skin") == "lamp" else rig.name
+    return rig.name if rig.name in ("sesame", "rig") else "tuck" if "driver" in rig.idx else "mochi" if (rig.d.get("meta") or {}).get("skin") == "lamp" else rig.name
 
 
 class Sheet:

@@ -15,6 +15,6 @@
  "color_column": "#7a5233",
  "color_accent": "#f2a93b",
  "servo": "mg90s",
- "board": "esp32_s3_zero",
+ "board": "esp32_s3_zero_m",
  "mouth": "beak"
 }

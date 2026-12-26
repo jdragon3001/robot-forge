@@ -11,8 +11,8 @@ static const int PLAY = 96;                                      // half steps b
 static const float ARM_V = 8, ARM_A = 10;                        // deg/s and deg/s2 of the arm
 static const int PRESS_MS = 90, HOLD_MS = 30000;                 // the key; how long the servo holds after a stop
 
-enum Phase : uint8_t { IDLE, LEAD, HOME, BACK, FORTH, TURN, STILL, PRESS, AFTER, PARK, LOST, MIDDLE, TEST_MID, TEST_UP, TEST_BACK };
-static const char *const PHASE_NAME[] = {"ready", "starting", "arm to the first height", "taking up play", "taking up play", "turning", "waiting until still", "photo", "phone is saving", "parking the arm", "waiting for the phone", "middle position", "arm test: to the middle", "arm test: now it must RISE", "arm test: back"};
+enum Phase : uint8_t { IDLE, LEAD, HOME, BACK, FORTH, TURN, STILL, PRESS, AFTER, PARK, LOST, MIDDLE, TEST_MID, TEST_UP, TEST_BACK, PLATE };
+static const char *const PHASE_NAME[] = {"ready", "starting", "arm to the first height", "taking up play", "taking up play", "turning", "waiting until still", "photo", "phone is saving", "parking the arm", "waiting for the phone", "middle position", "arm test: to the middle", "arm test: now it must RISE", "arm test: back", "plate test"};
 static const float TEST_DEG = 6;                                 // the arm test: this much up from the middle, at a third of the speed
 static const int SHOT_MS = 1500;                                 // interval timer: the picture may come this much after the beat
 // The coils lie on the board in their firing order IN1..IN4 (blue, pink, yellow, orange), so neighbours overlap. Libraries that take pairs want 1-3-2-4.
@@ -51,6 +51,7 @@ static bool scan_start(Scan &s, bool timer) {
 }
 static void scan_middle(Scan &s) { if (s.phase == IDLE) { s.phase = MIDDLE; s.servo = true; s.arm_goal = ARM_MID; } }
 static void scan_arm_test(Scan &s) { if (s.phase == IDLE) { s.phase = TEST_MID; s.servo = true; s.arm_goal = ARM_MID; } }
+static void scan_plate_test(Scan &s) { if (s.phase == IDLE) { s.phase = PLATE; s.goal = s.pos + 1019; } }      // a quarter turn, forwards like every other
 static void scan_shutter(Scan &s) { if (s.phase == IDLE && s.phone) { s.key = true; s.wait = PRESS_MS; } }
 
 static bool plate_there(Scan &s) {           // one step when it is time for one
@@ -106,6 +107,7 @@ static void scan_tick(Scan &s) {
     case TEST_MID: if (arm_there(s, ARM_V / 3)) { s.arm_goal = ARM_MID + TEST_DEG; s.phase = TEST_UP; s.wait = 1500; } return;
     case TEST_UP: if (arm_there(s, ARM_V / 3) && --s.wait <= 0) { s.arm_goal = ARM_MID; s.phase = TEST_BACK; } return;
     case TEST_BACK: if (arm_there(s, ARM_V / 3)) { s.hold = HOLD_MS; s.phase = IDLE; } return;
+    case PLATE: if (plate_there(s)) { s.coils = false; s.phase = IDLE; } return;
     case PARK: s.hold = 2000; s.phase = IDLE; return;                                      // the arm is at its lowest: the servo may rest
   }
 }
@@ -121,6 +123,7 @@ static bool scan_line(Scan &s, const char *l, char *out, size_t n) {
   else if (!strcmp(w, "stop")) { scan_stop(s); snprintf(out, n, "ok"); }
   else if (!strcmp(w, "middle")) { scan_middle(s); snprintf(out, n, s.phase == MIDDLE ? "ok" : "stop first"); }
   else if (!strcmp(w, "test")) { scan_arm_test(s); snprintf(out, n, s.phase == TEST_MID ? "ok" : "stop first"); }
+  else if (!strcmp(w, "plate")) { scan_plate_test(s); snprintf(out, n, s.phase == PLATE ? "ok" : "stop first"); }
   else if (!strcmp(w, "rose") || !strcmp(w, "sank")) {
     if (s.phase != IDLE) { snprintf(out, n, "stop first"); return true; }
     if (*w == 's') { s.dir = -s.dir; s.arm = s.arm_goal = 2 * ARM_MID - s.arm; }        // same servo place, read the other way round

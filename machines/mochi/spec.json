@@ -15,5 +15,5 @@
  "color_column": "#a8e6c9",
  "color_accent": "#f4b6b0",
  "servo": "mg90s",
- "board": "esp32_s3_zero"
+ "board": "esp32_s3_zero_m"
 }

@@ -26,7 +26,7 @@ const tag = $('#tag'), leader = $('#leader');
 /** A name beside a part, or beside any {name, at} in the world. */
 app.label = (item, sub = '') => {
   const on = !!item; tag.classList.toggle('on', on); leader.classList.toggle('on', on); if (!on) return; const [x, y] = app.project(item.at || app.machine.worldOf(item));
-  if (tag.dataset.n !== item.name + sub) { tag.dataset.n = item.name + sub; tag.replaceChildren(item.at ? item.name : pretty(item.name), sub ? h('span', sub) : ''); } const W = tag.offsetWidth, left = x > innerWidth * .62 || x + 80 + W > innerWidth, X = x + (left ? -64 : 64), Y = Math.max(y - 46, 70), w = left ? -W - 8 : 8; tag.style.transform = `translate(${X + w}px,${Y - 13}px)`;
+  if (tag.dataset.n !== item.name + sub) { tag.dataset.n = item.name + sub; tag.replaceChildren(item.at ? item.name : pretty(item.name), sub ? h('span', sub) : ''); } const W = tag.offsetWidth, edge = document.querySelector('.side')?.getBoundingClientRect().left || innerWidth, left = x > innerWidth * .62 || x + 80 + W > Math.min(edge, innerWidth) && x - 80 - W > 0, X = x + (left ? -64 : 64), Y = Math.max(y - 46, 70), w = left ? -W - 8 : 8; tag.style.transform = `translate(${X + w}px,${Y - 13}px)`;
   const l = leader.firstElementChild, c = leader.lastElementChild; for (const [k, v] of [['x1', x], ['y1', y], ['x2', X], ['y2', Y]]) l.setAttribute(k, v); c.setAttribute('cx', x); c.setAttribute('cy', y);
 };
 canvas.addEventListener('pointermove', e => { app.mouse = [e.clientX, e.clientY]; }); canvas.addEventListener('pointerleave', () => { app.mouse = null; });

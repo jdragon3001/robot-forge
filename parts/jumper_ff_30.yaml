@@ -1,0 +1,32 @@
+id: jumper_ff_30
+name: Jumper wires with a socket at each end, 30 cm, 40 in a ribbon (Adafruit 793)
+category: misc
+dims_mm: {}
+fit_critical: []
+mass_g: 0.9
+mass_basis: estimate
+electrical:
+  v_min: 0
+  v_max: 30
+  v_nom: 5
+  i_idle_a: null
+  i_run_a: null
+  i_stall_a: null
+  i_max_a: 1.0
+servo: null
+holes: []
+pins: []
+price_usd: 0.2
+pack:
+  qty: 40
+  price_usd: 7.95
+link: https://www.adafruit.com/product/793
+link_checked:
+  date: '2026-12-26'
+  how: fetched
+alt_links:
+- https://www.amazon.com/clp/B0F3ZD9F4G
+sources: {}
+assumed: []
+notes: Peel off single wires. They push onto pins, no tool needed. The usual 20 cm ones are too short to open the lid.
+trust: one_source

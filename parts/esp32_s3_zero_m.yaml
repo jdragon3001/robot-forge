@@ -1,0 +1,74 @@
+id: esp32_s3_zero_m
+name: 'Waveshare ESP32-S3-Zero-M (choose: 4MB flash & 2MB PSRAM, with pre-soldered header)'
+category: mcu
+dims_mm:
+  l: 23.5
+  w: 18.0
+  t: 1.0
+  h_total: 15.0
+  l_with_usb: 24.8
+  pin_pitch: 2.54
+fit_critical:
+- l
+- w
+mass_g: 5
+mass_basis: estimate
+electrical:
+  v_min: 3.7
+  v_max: 6
+  v_nom: 5
+  i_idle_a: 0.08
+  i_run_a: 0.35
+  i_stall_a: null
+servo: null
+holes: []
+pins:
+- 'left: 5V GND 3V3 1 2 3 4 5 6'
+- 'right: TX43 RX44 13 12 11 10 9 8 7'
+- order from a third-party guide, confirm on the board
+price_usd: 7.99
+pack:
+  qty: 1
+  price_usd: 7.99
+link: https://www.waveshare.com/esp32-s3-zero.htm
+link_checked:
+  date: '2026-12-26'
+  how: fetched
+alt_links:
+- https://www.amazon.com/dp/B0CHYHGYRH
+sources:
+  l:
+  - url: https://circuitpython.org/board/waveshare_esp32_s3_zero/
+    kind: shop
+    value: 23.5
+    seen: '2026-12-23'
+  - url: https://www.espboards.dev/esp32/esp32-s3-zero/
+    kind: shop
+    value: 23.5
+    seen: '2026-12-23'
+  w:
+  - url: https://circuitpython.org/board/waveshare_esp32_s3_zero/
+    kind: shop
+    value: 18.0
+    seen: '2026-12-23'
+  - url: https://www.espboards.dev/esp32/esp32-s3-zero/
+    kind: shop
+    value: 18.0
+    seen: '2026-12-23'
+  l_with_usb:
+  - url: https://circuitpython.org/board/waveshare_esp32_s3_zero/
+    kind: shop
+    value: 24.8
+    seen: '2026-12-23'
+  pin_pitch:
+  - url: https://www.espboards.dev/esp32/esp32-s3-zero/
+    kind: shop
+    value: 2.54
+    seen: '2026-12-23'
+assumed:
+- t
+- h_total
+notes: 'The same board as esp32_s3_zero with its two rows of pins soldered on by the maker, so that wires push on. The shop page
+  gives one price range for all versions, $5.49 to $7.99; the top of it is counted here. The pins stand on the side without
+  chips. No mounting holes. Currents are design allowances, not measured.'
+trust: two_sources_agree

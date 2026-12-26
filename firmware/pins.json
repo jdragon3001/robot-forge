@@ -1,25 +1,25 @@
 {
- "board": "Waveshare ESP32-S3-Zero (part esp32_s3_zero, chip esp32s3)",
+ "board": "Waveshare ESP32-S3-Zero-M (part esp32_s3_zero_m, chip esp32s3)",
  "pins": {
-  "fl_hip": 2,
-  "fl_knee": 4,
-  "fr_hip": 5,
-  "fr_knee": 6,
-  "rl_hip": 7,
-  "rl_knee": 8,
-  "rr_hip": 9,
-  "rr_knee": 10,
-  "neck": 13,
   "sda": 11,
   "scl": 12,
-  "vbat": 1
+  "vbat": 1,
+  "imupower": 2,
+  "imusda": 13,
+  "imuscl": 10
  },
  "free": [
   3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
   43,
   44
  ],
- "why": "Every pin is on the board's edge. GPIO3 is left alone because it is a strapping pin; 43 and 44 (marked TX, RX) stay free for a serial cable. vbat must be GPIO1-10: those are ADC1, and ADC2 (GPIO11-20) does not work while Wi-Fi is on. Set Machine.meta['imu_axes'] to how the MPU-6050's printed arrows lie in the robot, e.g. '+x+y+z' when its X arrow points to the nose and its chip faces up.",
+ "why": "The motors hang on a PCA9685 servo board (sockets), so every wire plugs in and no pin of the brain carries a motor. The motion sensor has its own two data wires and is fed by pin 2. vbat must be GPIO1-10: those are ADC1, and ADC2 (GPIO11-20) does not work while Wi-Fi is on. Set Machine.meta['imu_axes'] to how the MPU-6050's printed arrows lie in the robot, e.g. '+x+y+z' when its X arrow points to the nose and its chip faces up.",
  "battery": {
   "r_top_ohm": 100000,
   "r_bottom_ohm": 47000,
@@ -30,5 +30,16 @@
   "impossible_above_v": 8.8,
   "wiring": "battery + (after the switch) -> 100k -> GPIO1; GPIO1 -> 47k -> GND; 100 nF from GPIO1 to GND. 1% resistors, 1/4 W or smaller.",
   "numbers": "8.4 V reads as 2.69 V, inside the 0-2.9 V where the S3's ADC is calibrated. The pair draws 57 uA. 1% resistors (up to 1.4%) and the ADC (about 50 mV) add up to roughly 0.25 V at 7 V in the worst case."
+ },
+ "sockets": {
+  "fl_hip": 0,
+  "fl_knee": 1,
+  "fr_hip": 2,
+  "fr_knee": 3,
+  "neck": 8,
+  "rl_hip": 12,
+  "rl_knee": 13,
+  "rr_hip": 14,
+  "rr_knee": 15
  }
 }

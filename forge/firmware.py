@@ -28,6 +28,7 @@ class PinError(ValueError): ...
 
 
 EDGES = ("fl", "fr", "rl", "rr")
+IMU = ("imusda", "imuscl", "imupower")      # a motion sensor with data wires of its own, fed by a pin
 
 
 def chip_of(m: Machine):
@@ -60,7 +61,7 @@ def assign_pins(m: Machine, chip):
     if scl is None: scl = b["scl"]; notes.append("scl: board default")
     if vb is None: notes.append("battery is not watched: the design has no 'vbat' pin")
     used = {}
-    for name, p in [*(() if hub else ((j.name, p) for j, p in zip(m.joints, have))), ("sda", sda), ("scl", scl), ("vbat", vb), *((f"{a}_{n}", low[f"{a}_{n}"]) for a in ("eye", "power") for n in EDGES if f"eye_{n}" in low)]:
+    for name, p in [*(() if hub else ((j.name, p) for j, p in zip(m.joints, have))), ("sda", sda), ("scl", scl), ("vbat", vb), *((f"{a}_{n}", low[f"{a}_{n}"]) for a in ("eye", "power") for n in EDGES if f"eye_{n}" in low), *((k, low[k]) for k in IMU if k in low)]:
         if p is None: continue
         if p in used: raise PinError(f"GPIO{p} is used by both {used[p]} and {name}")
         if p > b["last"] or (p in b["bad"] and not (name == "vbat" and b["bad"][p] == "input only")): raise PinError(f"{name} on GPIO{p}: {b['bad'].get(p, 'no such pin')}")
@@ -70,7 +71,7 @@ def assign_pins(m: Machine, chip):
     lit = None if other else light_of(m)
     if lit:
         if lit[0] in used or lit[0] in b["bad"]: raise PinError(f"light on GPIO{lit[0]}: {b['bad'].get(lit[0]) or 'used by ' + used[lit[0]]}")
-    return dict(light=lit, servo=have, edge=[[low[f"{a}_{n}"] for n in EDGES] for a in ("eye", "power")] if f"eye_{EDGES[0]}" in low else None, sda=sda, scl=scl, vbat=-1 if vb is None else vb, notes=notes)
+    return dict(light=lit, servo=have, edge=[[low[f"{a}_{n}"] for n in EDGES] for a in ("eye", "power")] if f"eye_{EDGES[0]}" in low else None, imu=[low.get(k, -1) for k in IMU], sda=sda, scl=scl, vbat=-1 if vb is None else vb, notes=notes)
 
 
 def imu_matrix(axes="+x+y+z"):
@@ -145,6 +146,9 @@ static const JointCfg JOINT[NJ] = {{
 #define PIN_SDA {P['sda']}
 #define PIN_SCL {P['scl']}
 #define PIN_VBAT {P['vbat']}
+#define IMU_SDA {P['imu'][0]}   // -1: on the same two wires as everything else
+#define IMU_SCL {P['imu'][1]}
+#define IMU_POWER {P['imu'][2]}
 #define SERVO_I2C {int(i2c_servos(m))}   // the servos hang on a PCA9685, not on the chip's own pins
 #define HAS_FACE {int(bool(m.meta.get('face', True)))}
 #define HAS_CAM {(1 + bool(m.meta.get('cam_over'))) if chip == 'xiao' else 0}   // 2: the camera is mounted upside down
