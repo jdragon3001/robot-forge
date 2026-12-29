@@ -1,0 +1,178 @@
+{
+ "n": 100,
+ "successes": 100,
+ "rate": 1.0,
+ "ci95": [
+  0.963,
+  1.0
+ ],
+ "speed_m_s": 0.1001,
+ "drift_m": 0.109,
+ "mean_torque_fraction": 0.289,
+ "mean_own_stall_fraction": 0.352,
+ "drift_p95_m": 0.261,
+ "body_rock_deg": 3.68,
+ "body_bob_mm": 1.33,
+ "worst_joint_torque_fraction": 0.332,
+ "max_temperature_c": 54.0,
+ "steady_temperature_c": 80.0,
+ "steady_temperature_worst_c": 162.0,
+ "fell": 0,
+ "too_slow": 0,
+ "gait": "trot",
+ "network": false,
+ "full_stride_m_s": 0.0929,
+ "energy_j_per_m": 54.5,
+ "power_w": 5.4,
+ "foot_lift_mm": [
+  28.5,
+  13.9,
+  28.6,
+  13.6
+ ],
+ "foot_air_share": [
+  0.49,
+  0.56,
+  0.5,
+  0.55
+ ],
+ "foot_slip_per_m": 0.318,
+ "belly_share": 0.0,
+ "shove": {
+  "sideways_m_s": 0.3,
+  "force_n": 0.83,
+  "fell": false
+ },
+ "commands": [
+  {
+   "vx": 0.093,
+   "wz": 0,
+   "got_vx": 0.089,
+   "got_wz": -0.0,
+   "fell": false
+  },
+  {
+   "vx": 0.046,
+   "wz": 0,
+   "got_vx": 0.056,
+   "got_wz": 0.01,
+   "fell": false
+  },
+  {
+   "vx": -0.065,
+   "wz": 0,
+   "got_vx": -0.063,
+   "got_wz": 0.0,
+   "fell": false
+  },
+  {
+   "vx": 0.0,
+   "wz": 0.8,
+   "got_vx": 0.003,
+   "got_wz": 0.47,
+   "fell": false
+  },
+  {
+   "vx": 0.0,
+   "wz": -0.8,
+   "got_vx": 0.001,
+   "got_wz": -0.5,
+   "fell": false
+  },
+  {
+   "vx": 0.093,
+   "wz": 0.5,
+   "got_vx": 0.089,
+   "got_wz": 0.3,
+   "fell": false
+  },
+  {
+   "vx": 0.093,
+   "wz": -0.5,
+   "got_vx": 0.089,
+   "got_wz": -0.3,
+   "fell": false
+  }
+ ],
+ "test": "walk 1 m along +x without falling, each run a new random robot and floor",
+ "randomised": {
+  "friction": [
+   0.4,
+   1.1
+  ],
+  "mass": [
+   0.85,
+   1.15
+  ],
+  "payload": [
+   -0.05,
+   0.15
+  ],
+  "com": 0.005,
+  "delay": [
+   0.0,
+   0.02
+  ],
+  "tilt_deg": 4.0,
+  "push_dv": 0.12,
+  "push_every": [
+   1.5,
+   4.0
+  ],
+  "v_bus": [
+   4.699999999999999,
+   5.2
+  ],
+  "horn": 0.035,
+  "imu_tilt": 0.03,
+  "gyro_noise": 0.05,
+  "grav_noise": 0.02,
+  "gyro_bias": 0.02,
+  "servo": "ServoParams.sample, 30% weak copies"
+ },
+ "training": {
+  "trot": {
+   "seconds": 666.5,
+   "generations": 16,
+   "control_steps": 384000,
+   "first_walk": {
+    "seconds": 25.0,
+    "control_steps": 24000,
+    "gen": 0
+   },
+   "trial": {
+    "n": 48,
+    "distance_m": 1.0,
+    "success": 1.0,
+    "wilson95": [
+     0.926,
+     1.0
+    ],
+    "fell": 0,
+    "too_slow": 0,
+    "speed_mps": 0.0997,
+    "speed_all": 0.0997,
+    "drift_m": 0.098,
+    "drift_p95_m": 0.247,
+    "torque_frac": 0.289,
+    "torque_frac_worst": 0.365,
+    "joint_frac": 0.321,
+    "joint_frac_worst": 0.518,
+    "steady_C": 72.0,
+    "steady_C_worst": 118.0,
+    "energy_J_per_m": 53.0,
+    "power_W": 5.22,
+    "slip_per_m": 0.316,
+    "belly_share": 0.0,
+    "own_frac": 0.333,
+    "own_frac_worst": 0.409,
+    "own_joint_worst": 0.622,
+    "rock_deg": 3.61,
+    "bob_mm": 1.27,
+    "servo_max_C": 44.0,
+    "time_limit_s": 32.3
+   }
+  }
+ },
+ "seconds": 1238
+}

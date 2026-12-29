@@ -1,0 +1,14 @@
+{
+ "static": [],
+ "sweep": [],
+ "screw_access": [],
+ "order": [],
+ "removable": [],
+ "wires": [],
+ "not_held": [],
+ "grip": [],
+ "ok": true,
+ "poses_tested": 9,
+ "items": 6,
+ "screws": 2
+}

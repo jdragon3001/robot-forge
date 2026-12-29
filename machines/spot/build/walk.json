@@ -1,0 +1,230 @@
+{
+ "n": 100,
+ "successes": 100,
+ "rate": 1.0,
+ "ci95": [
+  0.963,
+  1.0
+ ],
+ "speed_m_s": 0.118,
+ "drift_m": 0.099,
+ "mean_torque_fraction": 0.28,
+ "mean_own_stall_fraction": 0.334,
+ "hardest_motor_own_stall_fraction": 0.539,
+ "minutes_to_70c": {
+  "typical_servo": 60.0,
+  "hottest_servo_of_a_typical_robot": 2.1,
+  "worst_servo_of_all_runs": 0.2,
+  "capped_at": 60
+ },
+ "drift_p95_m": 0.261,
+ "body_rock_deg": 4.11,
+ "body_bob_mm": 1.91,
+ "worst_joint_torque_fraction": 0.385,
+ "max_temperature_c": 61.0,
+ "steady_temperature_c": 92.0,
+ "steady_temperature_worst_c": 145.0,
+ "fell": 0,
+ "too_slow": 0,
+ "gait": "trot",
+ "network": true,
+ "full_stride_m_s": 0.1266,
+ "energy_j_per_m": 59.9,
+ "power_w": 6.82,
+ "foot_lift_mm": [
+  17.8,
+  12.9,
+  20.0,
+  10.2
+ ],
+ "foot_air_share": [
+  0.45,
+  0.36,
+  0.48,
+  0.5
+ ],
+ "foot_slip_per_m": 0.127,
+ "belly_share": 0.0,
+ "shove": {
+  "sideways_m_s": 0.3,
+  "force_n": 1.55,
+  "fell": false
+ },
+ "commands": [
+  {
+   "vx": 0.127,
+   "wz": 0,
+   "got_vx": 0.131,
+   "got_wz": 0.03,
+   "fell": false
+  },
+  {
+   "vx": 0.063,
+   "wz": 0,
+   "got_vx": 0.065,
+   "got_wz": 0.04,
+   "fell": false
+  },
+  {
+   "vx": -0.089,
+   "wz": 0,
+   "got_vx": -0.082,
+   "got_wz": -0.01,
+   "fell": false
+  },
+  {
+   "vx": 0.0,
+   "wz": 0.8,
+   "got_vx": 0.004,
+   "got_wz": 0.8,
+   "fell": false
+  },
+  {
+   "vx": 0.0,
+   "wz": -0.8,
+   "got_vx": 0.001,
+   "got_wz": -0.78,
+   "fell": false
+  },
+  {
+   "vx": 0.127,
+   "wz": 0.5,
+   "got_vx": 0.12,
+   "got_wz": 0.42,
+   "fell": false
+  },
+  {
+   "vx": 0.127,
+   "wz": -0.5,
+   "got_vx": 0.126,
+   "got_wz": -0.44,
+   "fell": false
+  }
+ ],
+ "test": "walk 1 m along +x without falling, each run a new random robot and floor",
+ "foot": "as built",
+ "randomised": {
+  "friction": [
+   0.4,
+   1.1
+  ],
+  "mass": [
+   0.85,
+   1.15
+  ],
+  "payload": [
+   -0.05,
+   0.15
+  ],
+  "com": 0.005,
+  "delay": [
+   0.0,
+   0.02
+  ],
+  "tilt_deg": 4.0,
+  "push_dv": 0.12,
+  "push_every": [
+   1.5,
+   4.0
+  ],
+  "v_bus": [
+   4.699999999999999,
+   5.2
+  ],
+  "horn": 0.035,
+  "imu_tilt": 0.03,
+  "gyro_noise": 0.05,
+  "grav_noise": 0.02,
+  "gyro_bias": 0.02,
+  "servo": "ServoParams.sample, 30% weak copies"
+ },
+ "training": {
+  "trot": {
+   "seconds": 99.6,
+   "generations": 120,
+   "control_steps": 8640000,
+   "first_walk": {
+    "seconds": 1.2,
+    "control_steps": 72000,
+    "gen": 0
+   },
+   "trial": {
+    "n": 48,
+    "distance_m": 1.0,
+    "success": 0.9791666666666666,
+    "wilson95": [
+     0.891,
+     0.996
+    ],
+    "fell": 0,
+    "too_slow": 1,
+    "speed_mps": 0.117,
+    "speed_all": 0.115,
+    "drift_m": 0.05,
+    "drift_p95_m": 0.11,
+    "torque_frac": 0.277,
+    "torque_frac_worst": 0.335,
+    "joint_frac": 0.4,
+    "joint_frac_worst": 0.624,
+    "steady_C": 99.0,
+    "steady_C_worst": 180.0,
+    "energy_J_per_m": 59.6,
+    "power_W": 6.68,
+    "slip_per_m": 0.149,
+    "belly_share": 0.001,
+    "own_frac": 0.32,
+    "own_frac_worst": 0.458,
+    "own_hardest": 0.556,
+    "own_joint_worst": 0.82,
+    "min_to_70C": 60.0,
+    "min_to_70C_hottest": 1.6,
+    "min_to_70C_worst": 0.2,
+    "rock_deg": 3.69,
+    "bob_mm": 1.75,
+    "servo_max_C": 62.0,
+    "time_limit_s": 23.7
+   }
+  },
+  "ppo": {
+   "seconds": 720.1,
+   "control_steps": 43088000,
+   "trial": {
+    "n": 48,
+    "distance_m": 1.0,
+    "success": 1.0,
+    "wilson95": [
+     0.926,
+     1.0
+    ],
+    "fell": 0,
+    "too_slow": 0,
+    "speed_mps": 0.1224,
+    "speed_all": 0.1224,
+    "drift_m": 0.083,
+    "drift_p95_m": 0.233,
+    "torque_frac": 0.275,
+    "torque_frac_worst": 0.34,
+    "joint_frac": 0.378,
+    "joint_frac_worst": 0.708,
+    "steady_C": 86.0,
+    "steady_C_worst": 212.0,
+    "energy_J_per_m": 53.4,
+    "power_W": 6.43,
+    "slip_per_m": 0.116,
+    "belly_share": 0.0,
+    "own_frac": 0.319,
+    "own_frac_worst": 0.415,
+    "own_hardest": 0.524,
+    "own_joint_worst": 0.808,
+    "min_to_70C": 60.0,
+    "min_to_70C_hottest": 2.8,
+    "min_to_70C_worst": 0.1,
+    "rock_deg": 4.03,
+    "bob_mm": 1.82,
+    "servo_max_C": 69.0,
+    "time_limit_s": 23.7
+   }
+  }
+ },
+ "seconds": 844
+}

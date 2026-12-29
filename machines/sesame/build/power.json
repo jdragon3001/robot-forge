@@ -1,0 +1,43 @@
+{
+ "v_bus": 5.0,
+ "rows": [
+  {
+   "id": "oled_096_ssd1306",
+   "qty": 1,
+   "idle": 0.002,
+   "run": 0.02,
+   "stall": 0.02
+  },
+  {
+   "id": "s2_mini",
+   "qty": 1,
+   "idle": 0.08,
+   "run": 0.35,
+   "stall": 0.35
+  },
+  {
+   "id": "mg90s",
+   "qty": 8,
+   "idle": 0.01,
+   "run": 0.25,
+   "stall": 0.77
+  }
+ ],
+ "totals": {
+  "idle": 0.16,
+  "run": 2.37,
+  "stall": 6.53
+ },
+ "worst_case_a": 6.53,
+ "needed_a": 8.16,
+ "converter_a": 3.0,
+ "battery_needed_a": 7.03,
+ "battery_a": 3.0,
+ "rails": [],
+ "ok_converter": false,
+ "ok_battery": false,
+ "runtime_min": 21,
+ "mean_load": 0.289,
+ "ok_load": true,
+ "ok": false
+}

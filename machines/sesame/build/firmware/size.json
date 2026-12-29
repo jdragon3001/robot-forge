@@ -1,0 +1,11 @@
+{
+ "bin": "bin-esp32s2/robot.ino.merged.bin",
+ "flash": 1202566,
+ "flash_max": 1310720,
+ "ram": 83008,
+ "ram_max": 327680,
+ "warnings": 0,
+ "chip": "esp32s2",
+ "core": "4.0.0",
+ "walks": false
+}

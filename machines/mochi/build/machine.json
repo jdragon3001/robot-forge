@@ -1,0 +1,5218 @@
+{
+ "name": "mochi",
+ "title": "Mochi, the shy mint shelf pet",
+ "blurb": "A small mint friend with floppy ears and sleepy eyes that quietly peeks around from your shelf.",
+ "spec": {
+  "looks_around": {
+   "value": "120 deg sideways, 63 deg up and down",
+   "test": "collision sweep of every pair of links"
+  },
+  "mass_g": {
+   "value": 207,
+   "test": "sum of CAD volumes and part records"
+  },
+  "push_to_tip_n": {
+   "value": 0.57,
+   "limit": 0.5,
+   "test": "centre of mass in every pose against the edge of the feet, push at the top of the head"
+  },
+  "size_mm": {
+   "value": [
+    110,
+    110,
+    126
+   ],
+   "test": "CAD bounds"
+  },
+  "supply_margin": {
+   "value": 1.25,
+   "test": "forge.power, all servos stalled"
+  }
+ },
+ "units": "mm; glb in metres; z up, x forward",
+ "root": "body",
+ "links": [
+  "body",
+  "turn",
+  "head"
+ ],
+ "items": [
+  {
+   "name": "base",
+   "kind": "printed",
+   "link": "body",
+   "part": null,
+   "color": "#7fcaa8",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 50.63,
+   "step": 7,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     80.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "note": "round base, printed upside down",
+   "centre": [
+    0.0,
+    0.0,
+    19.95
+   ],
+   "size": [
+    110.0,
+    110.0,
+    31.1
+   ]
+  },
+  {
+   "name": "servo_pan",
+   "kind": "bought",
+   "link": "body",
+   "part": "mg90s",
+   "color": "#1b1d22",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 12.2,
+   "step": 7,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -30.0
+   ],
+   "note": "turns the column",
+   "centre": [
+    0.0,
+    -5.3,
+    22.65
+   ],
+   "size": [
+    12.3,
+    32.3,
+    32.5
+   ]
+  },
+  {
+   "name": "scr_servo_pan_0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x8",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 7,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     -45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -43.0
+   ],
+   "note": "servo ear, from below",
+   "centre": [
+    0.0,
+    -19.2,
+    28.0
+   ],
+   "size": [
+    4.0,
+    4.0,
+    9.6
+   ],
+   "size_code": "M2x8",
+   "head": [
+    0.0,
+    -19.200000000000003,
+    24.799999999999997
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "joins": [
+    "servo_pan",
+    "base"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_servo_pan_1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x8",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 7,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     -45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -43.0
+   ],
+   "note": "servo ear, from below",
+   "centre": [
+    0.0,
+    8.6,
+    28.0
+   ],
+   "size": [
+    4.0,
+    4.0,
+    9.6
+   ],
+   "size_code": "M2x8",
+   "head": [
+    0.0,
+    8.6,
+    24.799999999999997
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "joins": [
+    "servo_pan",
+    "base"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "horn_pan",
+   "kind": "bought",
+   "link": "turn",
+   "part": null,
+   "color": "#f2efe6",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 0.6,
+   "step": 8,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    34.0
+   ],
+   "note": "single-arm horn from the servo's bag",
+   "centre": [
+    6.75,
+    0.0,
+    38.4
+   ],
+   "size": [
+    20.5,
+    7.0,
+    4.6
+   ]
+  },
+  {
+   "name": "scr_horn_pan_0",
+   "kind": "screw",
+   "link": "turn",
+   "part": "screw_m2x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.16,
+   "step": 9,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    65.0
+   ],
+   "note": "horn to leg",
+   "centre": [
+    8.0,
+    0.0,
+    41.0
+   ],
+   "size": [
+    4.0,
+    4.0,
+    7.6
+   ],
+   "size_code": "M2x6",
+   "head": [
+    8.0,
+    0.0,
+    43.199999999999996
+   ],
+   "axis": [
+    -0.0,
+    -0.0,
+    -1.0
+   ],
+   "joins": [
+    "column",
+    "horn_pan"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_horn_pan_1",
+   "kind": "screw",
+   "link": "turn",
+   "part": "screw_m2x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.16,
+   "step": 9,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    65.0
+   ],
+   "note": "horn to leg",
+   "centre": [
+    13.5,
+    0.0,
+    41.0
+   ],
+   "size": [
+    4.0,
+    4.0,
+    7.6
+   ],
+   "size_code": "M2x6",
+   "head": [
+    13.5,
+    0.0,
+    43.199999999999996
+   ],
+   "axis": [
+    -0.0,
+    -0.0,
+    -1.0
+   ],
+   "joins": [
+    "column",
+    "horn_pan"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_horn_pan_c",
+   "kind": "screw",
+   "link": "turn",
+   "part": null,
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.3,
+   "step": 9,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    47.0
+   ],
+   "note": "horn centre screw (one is in each servo's bag)",
+   "centre": [
+    0.0,
+    0.0,
+    38.75
+   ],
+   "size": [
+    5.0,
+    5.0,
+    8.1
+   ],
+   "size_code": "M2.5x6",
+   "head": [
+    0.0,
+    0.0,
+    40.699999999999996
+   ],
+   "axis": [
+    -0.0,
+    -0.0,
+    -1.0
+   ],
+   "joins": [
+    "horn_pan",
+    "servo_pan"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "column",
+   "kind": "printed",
+   "link": "turn",
+   "part": null,
+   "color": "#a8e6c9",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 25.34,
+   "step": 9,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    52.0
+   ],
+   "note": "turning column, holds the tilt servo",
+   "centre": [
+    -8.1,
+    -0.65,
+    68.6
+   ],
+   "size": [
+    76.2,
+    61.3,
+    63.2
+   ]
+  },
+  {
+   "name": "servo_neck",
+   "kind": "bought",
+   "link": "turn",
+   "part": "mg90s",
+   "color": "#1b1d22",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 12.2,
+   "step": 12,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     50.0
+    ]
+   ],
+   "explode": [
+    -10.0,
+    -52.0,
+    66.0
+   ],
+   "note": "nods the head",
+   "centre": [
+    -28.1,
+    -17.45,
+    95.0
+   ],
+   "size": [
+    32.3,
+    32.5,
+    12.3
+   ]
+  },
+  {
+   "name": "scr_servo_neck_0",
+   "kind": "screw",
+   "link": "turn",
+   "part": "screw_m2x8",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 12,
+   "insert": [
+    [
+     -0.0,
+     45.0,
+     -0.0
+    ]
+   ],
+   "explode": [
+    -10.0,
+    -39.0,
+    66.0
+   ],
+   "note": "servo ear",
+   "centre": [
+    -42.0,
+    -16.0,
+    95.0
+   ],
+   "size": [
+    4.0,
+    9.6,
+    4.0
+   ],
+   "size_code": "M2x8",
+   "head": [
+    -42.0,
+    -12.8,
+    95.0
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "joins": [
+    "servo_neck",
+    "column"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_servo_neck_1",
+   "kind": "screw",
+   "link": "turn",
+   "part": "screw_m2x8",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 12,
+   "insert": [
+    [
+     -0.0,
+     45.0,
+     -0.0
+    ]
+   ],
+   "explode": [
+    -10.0,
+    -39.0,
+    66.0
+   ],
+   "note": "servo ear",
+   "centre": [
+    -14.2,
+    -16.0,
+    95.0
+   ],
+   "size": [
+    4.0,
+    9.6,
+    4.0
+   ],
+   "size_code": "M2x8",
+   "head": [
+    -14.200000000000001,
+    -12.8,
+    95.0
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "joins": [
+    "servo_neck",
+    "column"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "horn_neck",
+   "kind": "bought",
+   "link": "head",
+   "part": null,
+   "color": "#f2efe6",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 0.6,
+   "step": 13,
+   "insert": [
+    [
+     0.0,
+     40.0,
+     0.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    44.0,
+    60.0
+   ],
+   "note": "single-arm horn from the servo's bag",
+   "centre": [
+    -16.05,
+    -1.7,
+    95.0
+   ],
+   "size": [
+    20.5,
+    4.6,
+    7.0
+   ]
+  },
+  {
+   "name": "scr_horn_neck_0",
+   "kind": "screw",
+   "link": "head",
+   "part": "screw_m2x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.16,
+   "step": 14,
+   "insert": [
+    [
+     0.0,
+     45.0,
+     0.0
+    ]
+   ],
+   "explode": [
+    14.0,
+    13.0,
+    96.0
+   ],
+   "note": "horn to leg",
+   "centre": [
+    -14.8,
+    0.9,
+    95.0
+   ],
+   "size": [
+    4.0,
+    7.6,
+    4.0
+   ],
+   "size_code": "M2x6",
+   "head": [
+    -14.8,
+    3.099999999999998,
+    95.0
+   ],
+   "axis": [
+    -0.0,
+    -1.0,
+    -0.0
+   ],
+   "joins": [
+    "neck",
+    "horn_neck"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_horn_neck_1",
+   "kind": "screw",
+   "link": "head",
+   "part": "screw_m2x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.16,
+   "step": 14,
+   "insert": [
+    [
+     0.0,
+     45.0,
+     0.0
+    ]
+   ],
+   "explode": [
+    14.0,
+    13.0,
+    96.0
+   ],
+   "note": "horn to leg",
+   "centre": [
+    -9.3,
+    0.9,
+    95.0
+   ],
+   "size": [
+    4.0,
+    7.6,
+    4.0
+   ],
+   "size_code": "M2x6",
+   "head": [
+    -9.3,
+    3.099999999999998,
+    95.0
+   ],
+   "axis": [
+    -0.0,
+    -1.0,
+    -0.0
+   ],
+   "joins": [
+    "neck",
+    "horn_neck"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_horn_neck_c",
+   "kind": "screw",
+   "link": "head",
+   "part": null,
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.3,
+   "step": 14,
+   "insert": [
+    [
+     0.0,
+     45.0,
+     0.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    57.0,
+    60.0
+   ],
+   "note": "horn centre screw (one is in each servo's bag)",
+   "centre": [
+    -22.8,
+    -1.35,
+    95.0
+   ],
+   "size": [
+    5.0,
+    8.1,
+    5.0
+   ],
+   "size_code": "M2.5x6",
+   "head": [
+    -22.8,
+    0.5999999999999996,
+    95.0
+   ],
+   "axis": [
+    -0.0,
+    -1.0,
+    -0.0
+   ],
+   "joins": [
+    "horn_neck",
+    "servo_neck"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "neck",
+   "kind": "printed",
+   "link": "head",
+   "part": null,
+   "color": "#a8e6c9",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 16.25,
+   "step": 11,
+   "insert": [
+    [
+     -60.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "explode": [
+    14.0,
+    0.0,
+    96.0
+   ],
+   "note": "neck and back of the head",
+   "centre": [
+    -9.65,
+    0.0,
+    101.0
+   ],
+   "size": [
+    42.7,
+    79.8,
+    50.0
+   ]
+  },
+  {
+   "name": "scr_head_0",
+   "kind": "screw",
+   "link": "head",
+   "part": "screw_m2x8",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 11,
+   "insert": [
+    [
+     -45.0,
+     -0.0,
+     -0.0
+    ]
+   ],
+   "explode": [
+    1.0,
+    0.0,
+    96.0
+   ],
+   "note": "head",
+   "centre": [
+    10.9,
+    21.8,
+    110.5
+   ],
+   "size": [
+    9.6,
+    4.0,
+    4.0
+   ],
+   "size_code": "M2x8",
+   "head": [
+    7.699999999999999,
+    21.8,
+    110.5
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "joins": [
+    "neck",
+    "head"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_head_1",
+   "kind": "screw",
+   "link": "head",
+   "part": "screw_m2x8",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 11,
+   "insert": [
+    [
+     -45.0,
+     -0.0,
+     -0.0
+    ]
+   ],
+   "explode": [
+    1.0,
+    0.0,
+    96.0
+   ],
+   "note": "head",
+   "centre": [
+    10.9,
+    -21.8,
+    110.5
+   ],
+   "size": [
+    9.6,
+    4.0,
+    4.0
+   ],
+   "size_code": "M2x8",
+   "head": [
+    7.699999999999999,
+    -21.8,
+    110.5
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "joins": [
+    "neck",
+    "head"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_head_2",
+   "kind": "screw",
+   "link": "head",
+   "part": "screw_m2x8",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 11,
+   "insert": [
+    [
+     -45.0,
+     -0.0,
+     -0.0
+    ]
+   ],
+   "explode": [
+    1.0,
+    0.0,
+    96.0
+   ],
+   "note": "head",
+   "centre": [
+    10.9,
+    21.8,
+    91.5
+   ],
+   "size": [
+    9.6,
+    4.0,
+    4.0
+   ],
+   "size_code": "M2x8",
+   "head": [
+    7.699999999999999,
+    21.8,
+    91.5
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "joins": [
+    "neck",
+    "head"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_head_3",
+   "kind": "screw",
+   "link": "head",
+   "part": "screw_m2x8",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 11,
+   "insert": [
+    [
+     -45.0,
+     -0.0,
+     -0.0
+    ]
+   ],
+   "explode": [
+    1.0,
+    0.0,
+    96.0
+   ],
+   "note": "head",
+   "centre": [
+    10.9,
+    -21.8,
+    91.5
+   ],
+   "size": [
+    9.6,
+    4.0,
+    4.0
+   ],
+   "size_code": "M2x8",
+   "head": [
+    7.699999999999999,
+    -21.8,
+    91.5
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "joins": [
+    "neck",
+    "head"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "head",
+   "kind": "printed",
+   "link": "head",
+   "part": null,
+   "color": "#a8e6c9",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 14.67,
+   "step": 10,
+   "insert": [
+    [
+     60.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "explode": [
+    98.0,
+    0.0,
+    96.0
+   ],
+   "note": "face half of the head",
+   "centre": [
+    24.75,
+    0.0,
+    101.0
+   ],
+   "size": [
+    25.9,
+    56.0,
+    50.0
+   ]
+  },
+  {
+   "name": "visor",
+   "kind": "printed",
+   "link": "head",
+   "part": null,
+   "color": "#0e0f12",
+   "look": "glass",
+   "material": "PLA",
+   "mass_g": 1.21,
+   "step": 10,
+   "insert": [
+    [
+     -30.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "explode": [
+    76.0,
+    0.0,
+    96.0
+   ],
+   "note": "dark frame round the screen",
+   "centre": [
+    35.75,
+    0.0,
+    102.5
+   ],
+   "size": [
+    3.5,
+    33.0,
+    22.0
+   ]
+  },
+  {
+   "name": "oled",
+   "kind": "bought",
+   "link": "head",
+   "part": "oled_096_ssd1306",
+   "color": "#1f4fa0",
+   "look": "pcb",
+   "material": null,
+   "mass_g": 4.5,
+   "step": 10,
+   "insert": [
+    [
+     -30.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "explode": [
+    56.0,
+    0.0,
+    96.0
+   ],
+   "note": "the face",
+   "centre": [
+    30.55,
+    0.0,
+    101.0
+   ],
+   "size": [
+    3.7,
+    27.3,
+    27.8
+   ]
+  },
+  {
+   "name": "oled_glass",
+   "kind": "bought",
+   "link": "head",
+   "part": null,
+   "color": "#05070a",
+   "look": "screen",
+   "material": null,
+   "mass_g": 0.0,
+   "step": 10,
+   "insert": [
+    [
+     -30.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "explode": [
+    56.0,
+    0.0,
+    96.0
+   ],
+   "note": "screen surface; part of the display module",
+   "centre": [
+    33.14,
+    0.0,
+    102.5
+   ],
+   "size": [
+    1.5,
+    26.7,
+    19.3
+   ]
+  },
+  {
+   "name": "face_bar",
+   "kind": "printed",
+   "link": "head",
+   "part": null,
+   "color": "#a8e6c9",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 0.77,
+   "step": 10,
+   "insert": [
+    [
+     -30.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "explode": [
+    40.0,
+    0.0,
+    96.0
+   ],
+   "note": "presses the edges of the display board against the visor",
+   "centre": [
+    29.15,
+    0.0,
+    102.5
+   ],
+   "size": [
+    3.9,
+    41.0,
+    6.4
+   ]
+  },
+  {
+   "name": "scr_face_0",
+   "kind": "screw",
+   "link": "head",
+   "part": "screw_m2x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.16,
+   "step": 10,
+   "insert": [
+    [
+     -45.0,
+     -0.0,
+     -0.0
+    ]
+   ],
+   "explode": [
+    27.0,
+    0.0,
+    96.0
+   ],
+   "note": "display bar",
+   "centre": [
+    30.9,
+    17.8,
+    102.5
+   ],
+   "size": [
+    7.6,
+    4.0,
+    4.0
+   ],
+   "size_code": "M2x6",
+   "head": [
+    28.700000000000006,
+    17.8,
+    102.5
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "joins": [
+    "face_bar",
+    "head"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_face_1",
+   "kind": "screw",
+   "link": "head",
+   "part": "screw_m2x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.16,
+   "step": 10,
+   "insert": [
+    [
+     -45.0,
+     -0.0,
+     -0.0
+    ]
+   ],
+   "explode": [
+    27.0,
+    0.0,
+    96.0
+   ],
+   "note": "display bar",
+   "centre": [
+    30.9,
+    -17.8,
+    102.5
+   ],
+   "size": [
+    7.6,
+    4.0,
+    4.0
+   ],
+   "size_code": "M2x6",
+   "head": [
+    28.700000000000006,
+    -17.8,
+    102.5
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "joins": [
+    "face_bar",
+    "head"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "lid",
+   "kind": "printed",
+   "link": "body",
+   "part": null,
+   "color": "#a8e6c9",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 22.83,
+   "step": 3,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -96.0
+   ],
+   "note": "bottom, carries the electronics",
+   "centre": [
+    0.0,
+    0.0,
+    7.0
+   ],
+   "size": [
+    108.0,
+    108.0,
+    10.4
+   ]
+  },
+  {
+   "name": "scr_lid_0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x8",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 17,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     -45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -109.0
+   ],
+   "note": "closes the base",
+   "centre": [
+    23.5,
+    40.7,
+    5.0
+   ],
+   "size": [
+    4.0,
+    4.0,
+    9.6
+   ],
+   "size_code": "M2x8",
+   "head": [
+    23.500000000000004,
+    40.703193977868615,
+    1.8
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "joins": [
+    "lid",
+    "base"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_lid_1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x8",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 17,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     -45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -109.0
+   ],
+   "note": "closes the base",
+   "centre": [
+    -23.5,
+    40.7,
+    5.0
+   ],
+   "size": [
+    4.0,
+    4.0,
+    9.6
+   ],
+   "size_code": "M2x8",
+   "head": [
+    -23.499999999999993,
+    40.70319397786862,
+    1.8
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "joins": [
+    "lid",
+    "base"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_lid_2",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x8",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 17,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     -45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -109.0
+   ],
+   "note": "closes the base",
+   "centre": [
+    -23.5,
+    -40.71,
+    5.0
+   ],
+   "size": [
+    4.0,
+    4.0,
+    9.6
+   ],
+   "size_code": "M2x8",
+   "head": [
+    -23.50000000000002,
+    -40.7031939778686,
+    1.8
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "joins": [
+    "lid",
+    "base"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_lid_3",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x8",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 17,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     -45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -109.0
+   ],
+   "note": "closes the base",
+   "centre": [
+    23.5,
+    -40.71,
+    5.0
+   ],
+   "size": [
+    4.0,
+    4.0,
+    9.6
+   ],
+   "size_code": "M2x8",
+   "head": [
+    23.500000000000004,
+    -40.703193977868615,
+    1.8
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "joins": [
+    "lid",
+    "base"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "pad_0",
+   "kind": "bought",
+   "link": "body",
+   "part": "silicone_foot",
+   "color": "#2a2c31",
+   "look": "rubber",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 18,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -30.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -100.0
+   ],
+   "note": "stops it sliding",
+   "centre": [
+    42.0,
+    24.25,
+    1.23
+   ],
+   "size": [
+    8.0,
+    8.0,
+    2.5
+   ]
+  },
+  {
+   "name": "pad_1",
+   "kind": "bought",
+   "link": "body",
+   "part": "silicone_foot",
+   "color": "#2a2c31",
+   "look": "rubber",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 18,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -30.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -100.0
+   ],
+   "note": "stops it sliding",
+   "centre": [
+    0.0,
+    48.5,
+    1.23
+   ],
+   "size": [
+    8.0,
+    8.0,
+    2.5
+   ]
+  },
+  {
+   "name": "pad_2",
+   "kind": "bought",
+   "link": "body",
+   "part": "silicone_foot",
+   "color": "#2a2c31",
+   "look": "rubber",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 18,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -30.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -100.0
+   ],
+   "note": "stops it sliding",
+   "centre": [
+    -42.0,
+    24.25,
+    1.23
+   ],
+   "size": [
+    8.0,
+    8.0,
+    2.5
+   ]
+  },
+  {
+   "name": "pad_3",
+   "kind": "bought",
+   "link": "body",
+   "part": "silicone_foot",
+   "color": "#2a2c31",
+   "look": "rubber",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 18,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -30.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -100.0
+   ],
+   "note": "stops it sliding",
+   "centre": [
+    -42.0,
+    -24.25,
+    1.23
+   ],
+   "size": [
+    8.0,
+    8.0,
+    2.5
+   ]
+  },
+  {
+   "name": "pad_4",
+   "kind": "bought",
+   "link": "body",
+   "part": "silicone_foot",
+   "color": "#2a2c31",
+   "look": "rubber",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 18,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -30.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -100.0
+   ],
+   "note": "stops it sliding",
+   "centre": [
+    0.0,
+    -48.5,
+    1.23
+   ],
+   "size": [
+    8.0,
+    8.0,
+    2.5
+   ]
+  },
+  {
+   "name": "pad_5",
+   "kind": "bought",
+   "link": "body",
+   "part": "silicone_foot",
+   "color": "#2a2c31",
+   "look": "rubber",
+   "material": null,
+   "mass_g": 0.2,
+   "step": 18,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -30.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -100.0
+   ],
+   "note": "stops it sliding",
+   "centre": [
+    42.0,
+    -24.25,
+    1.23
+   ],
+   "size": [
+    8.0,
+    8.0,
+    2.5
+   ]
+  },
+  {
+   "name": "driver",
+   "kind": "bought",
+   "link": "body",
+   "part": "pca9685_ready",
+   "color": "#1e6b4c",
+   "look": "pcb",
+   "material": null,
+   "mass_g": 12.0,
+   "step": 4,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     50.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -62.0
+   ],
+   "note": "servo board: every motor plugs in here",
+   "centre": [
+    0.0,
+    23.6,
+    12.3
+   ],
+   "size": [
+    62.5,
+    25.4,
+    10.2
+   ]
+  },
+  {
+   "name": "esp32",
+   "kind": "bought",
+   "link": "body",
+   "part": "esp32_s3_zero_m",
+   "color": "#1b1d22",
+   "look": "pcb",
+   "material": null,
+   "mass_g": 5.0,
+   "step": 5,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     50.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -62.0
+   ],
+   "note": "the brain",
+   "centre": [
+    0.0,
+    -40.58,
+    8.95
+   ],
+   "size": [
+    18.0,
+    24.2,
+    6.5
+   ]
+  },
+  {
+   "name": "scr_driver_0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.16,
+   "step": 4,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -49.0
+   ],
+   "note": "servo board",
+   "centre": [
+    -27.95,
+    14.1,
+    6.6
+   ],
+   "size": [
+    4.0,
+    4.0,
+    7.6
+   ],
+   "size_code": "M2x6",
+   "head": [
+    -27.95,
+    14.100000000000001,
+    8.8
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "driver",
+    "lid"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_driver_1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.16,
+   "step": 4,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -49.0
+   ],
+   "note": "servo board",
+   "centre": [
+    -27.95,
+    33.1,
+    6.6
+   ],
+   "size": [
+    4.0,
+    4.0,
+    7.6
+   ],
+   "size_code": "M2x6",
+   "head": [
+    -27.95,
+    33.1,
+    8.8
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "driver",
+    "lid"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_driver_2",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.16,
+   "step": 4,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -49.0
+   ],
+   "note": "servo board",
+   "centre": [
+    27.95,
+    14.1,
+    6.6
+   ],
+   "size": [
+    4.0,
+    4.0,
+    7.6
+   ],
+   "size_code": "M2x6",
+   "head": [
+    27.95,
+    14.100000000000001,
+    8.8
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "driver",
+    "lid"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_driver_3",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.16,
+   "step": 4,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -49.0
+   ],
+   "note": "servo board",
+   "centre": [
+    27.95,
+    33.1,
+    6.6
+   ],
+   "size": [
+    4.0,
+    4.0,
+    7.6
+   ],
+   "size_code": "M2x6",
+   "head": [
+    27.95,
+    33.1,
+    8.8
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "driver",
+    "lid"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "board_clamp",
+   "kind": "printed",
+   "link": "body",
+   "part": null,
+   "color": "#a8e6c9",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 0.64,
+   "step": 5,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -44.0
+   ],
+   "note": "bar that holds the controller by its pins' black feet",
+   "centre": [
+    0.0,
+    -31.35,
+    13.45
+   ],
+   "size": [
+    32.4,
+    8.7,
+    2.4
+   ]
+  },
+  {
+   "name": "scr_esp_0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.16,
+   "step": 5,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -31.0
+   ],
+   "note": "controller bar",
+   "centre": [
+    -13.2,
+    -32.4,
+    12.45
+   ],
+   "size": [
+    4.0,
+    4.0,
+    7.6
+   ],
+   "size_code": "M2x6",
+   "head": [
+    -13.2,
+    -32.4,
+    14.649999999999999
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "board_clamp",
+    "lid"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_esp_1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.16,
+   "step": 5,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     45.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -31.0
+   ],
+   "note": "controller bar",
+   "centre": [
+    13.2,
+    -32.4,
+    12.45
+   ],
+   "size": [
+    4.0,
+    4.0,
+    7.6
+   ],
+   "size_code": "M2x6",
+   "head": [
+    13.2,
+    -32.4,
+    14.649999999999999
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "board_clamp",
+    "lid"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "jack",
+   "kind": "bought",
+   "link": "body",
+   "part": "dc_jack_screw",
+   "color": "#15161a",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 6.0,
+   "step": 3,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     50.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -62.0
+   ],
+   "note": "the power supply plugs in here",
+   "centre": [
+    -31.2,
+    0.0,
+    11.05
+   ],
+   "size": [
+    37.4,
+    14.0,
+    12.5
+   ]
+  }
+ ],
+ "joints": [
+  {
+   "name": "pan",
+   "parent": "body",
+   "child": "turn",
+   "origin": [
+    0,
+    0,
+    24.799999999999997
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "lo": -1.0471975511965976,
+   "hi": 1.0471975511965976,
+   "servo": "servo_pan",
+   "part": "mg90s",
+   "sign": 1,
+   "centre_deg": 90.0,
+   "pin": "socket 0"
+  },
+  {
+   "name": "tilt",
+   "parent": "turn",
+   "child": "head",
+   "origin": [
+    -22.8,
+    -15.3,
+    95.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "lo": -0.4886921905584123,
+   "hi": 0.6108652381980153,
+   "servo": "servo_neck",
+   "part": "mg90s",
+   "sign": -1,
+   "centre_deg": 90.0,
+   "pin": "socket 15"
+  }
+ ],
+ "feet": [],
+ "wires": [
+  {
+   "name": "pan lead",
+   "path": [
+    [
+     "body",
+     [
+      0.0,
+      -17.300000000000004,
+      9.899999999999999
+     ]
+    ],
+    [
+     "body",
+     [
+      22.900000000000002,
+      31.460000000000004,
+      27.300000000000004
+     ]
+    ],
+    [
+     "body",
+     [
+      22.900000000000002,
+      31.460000000000004,
+      11.300000000000002
+     ]
+    ]
+   ],
+   "length": 250,
+   "d": 2.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "brown",
+     "awg": 26,
+     "a": "servo_pan.GND",
+     "b": "driver.GND 0"
+    },
+    {
+     "color": "red",
+     "awg": 26,
+     "a": "servo_pan.V+",
+     "b": "driver.V+ 0"
+    },
+    {
+     "color": "orange",
+     "awg": 26,
+     "a": "servo_pan.PWM",
+     "b": "driver.PWM 0"
+    }
+   ],
+   "ends": [
+    "built in",
+    "servo plug"
+   ]
+  },
+  {
+   "name": "tilt lead",
+   "path": [
+    [
+     "turn",
+     [
+      -40.10000000000001,
+      -30.2,
+      95.0
+     ]
+    ],
+    [
+     "turn",
+     [
+      -22.0,
+      0.0,
+      83.55
+     ]
+    ],
+    [
+     "turn",
+     [
+      -22.0,
+      0.0,
+      37.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -22.0,
+      0.0,
+      20.799999999999997
+     ]
+    ],
+    [
+     "body",
+     [
+      -22.819999999999997,
+      31.460000000000004,
+      27.300000000000004
+     ]
+    ],
+    [
+     "body",
+     [
+      -22.819999999999997,
+      31.460000000000004,
+      11.300000000000002
+     ]
+    ]
+   ],
+   "length": 250,
+   "d": 2.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "brown",
+     "awg": 26,
+     "a": "servo_neck.GND",
+     "b": "driver.GND 15"
+    },
+    {
+     "color": "red",
+     "awg": 26,
+     "a": "servo_neck.V+",
+     "b": "driver.V+ 15"
+    },
+    {
+     "color": "orange",
+     "awg": 26,
+     "a": "servo_neck.PWM",
+     "b": "driver.PWM 15"
+    }
+   ],
+   "ends": [
+    "built in",
+    "servo plug"
+   ]
+  },
+  {
+   "name": "power, red",
+   "path": [
+    [
+     "body",
+     [
+      -12.5,
+      2.6,
+      9.2
+     ]
+    ],
+    [
+     "body",
+     [
+      -2.2,
+      8.400000000000002,
+      11.8
+     ]
+    ],
+    [
+     "body",
+     [
+      -2.2,
+      11.400000000000002,
+      11.8
+     ]
+    ]
+   ],
+   "length": 60,
+   "d": 2.3,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "red",
+     "awg": 18,
+     "a": "jack.+",
+     "b": "driver.V+ screw"
+    }
+   ],
+   "ends": [
+    "bare end, 6 mm",
+    "bare end, 6 mm"
+   ]
+  },
+  {
+   "name": "power, black",
+   "path": [
+    [
+     "body",
+     [
+      -12.5,
+      -2.6,
+      9.2
+     ]
+    ],
+    [
+     "body",
+     [
+      2.2,
+      8.400000000000002,
+      11.8
+     ]
+    ],
+    [
+     "body",
+     [
+      2.2,
+      11.400000000000002,
+      11.8
+     ]
+    ]
+   ],
+   "length": 60,
+   "d": 2.3,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "black",
+     "awg": 18,
+     "a": "jack.-",
+     "b": "driver.GND screw"
+    }
+   ],
+   "ends": [
+    "bare end, 6 mm",
+    "bare end, 6 mm"
+   ]
+  },
+  {
+   "name": "servo board to brain",
+   "path": [
+    [
+     "body",
+     [
+      29.8,
+      24.87,
+      11.300000000000002
+     ]
+    ],
+    [
+     "body",
+     [
+      -7.62,
+      -47.46,
+      27.199999999999996
+     ]
+    ],
+    [
+     "body",
+     [
+      -7.62,
+      -47.46,
+      12.199999999999998
+     ]
+    ]
+   ],
+   "length": 300,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "black",
+     "awg": 28,
+     "a": "driver.GND left",
+     "b": "esp32.GND"
+    },
+    {
+     "color": "red",
+     "awg": 28,
+     "a": "driver.V+ left",
+     "b": "esp32.5V"
+    },
+    {
+     "color": "orange",
+     "awg": 28,
+     "a": "driver.VCC left",
+     "b": "esp32.3V3"
+    }
+   ],
+   "ends": [
+    "jumper",
+    "jumper"
+   ]
+  },
+  {
+   "name": "data to servo board",
+   "path": [
+    [
+     "body",
+     [
+      7.62,
+      -41.11,
+      12.2
+     ]
+    ],
+    [
+     "body",
+     [
+      29.8,
+      23.6,
+      26.3
+     ]
+    ],
+    [
+     "body",
+     [
+      29.8,
+      23.6,
+      11.3
+     ]
+    ]
+   ],
+   "length": 300,
+   "d": 2.4,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "blue",
+     "awg": 28,
+     "a": "esp32.GPIO11",
+     "b": "driver.SDA left"
+    },
+    {
+     "color": "green",
+     "awg": 28,
+     "a": "esp32.GPIO12",
+     "b": "driver.SCL left"
+    }
+   ],
+   "ends": [
+    "jumper",
+    "jumper"
+   ]
+  },
+  {
+   "name": "display cable",
+   "path": [
+    [
+     "body",
+     [
+      -29.8,
+      22.965,
+      11.3
+     ]
+    ],
+    [
+     "body",
+     [
+      -22.0,
+      0.0,
+      20.799999999999997
+     ]
+    ],
+    [
+     "turn",
+     [
+      -22.0,
+      0.0,
+      37.0
+     ]
+    ],
+    [
+     "turn",
+     [
+      -22.0,
+      0.0,
+      83.55
+     ]
+    ],
+    [
+     "head",
+     [
+      2.6999999999999993,
+      8.0,
+      90.0
+     ]
+    ],
+    [
+     "head",
+     [
+      26.600000000000005,
+      0.0,
+      88.64999999999999
+     ]
+    ],
+    [
+     "head",
+     [
+      28.600000000000005,
+      0.0,
+      88.64999999999999
+     ]
+    ]
+   ],
+   "length": 300,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "black",
+     "awg": 28,
+     "a": "driver.GND right",
+     "b": "oled.GND"
+    },
+    {
+     "color": "orange",
+     "awg": 28,
+     "a": "driver.VCC right",
+     "b": "oled.VCC"
+    },
+    {
+     "color": "green",
+     "awg": 28,
+     "a": "driver.SCL right",
+     "b": "oled.SCL"
+    },
+    {
+     "color": "blue",
+     "awg": 28,
+     "a": "driver.SDA right",
+     "b": "oled.SDA"
+    }
+   ],
+   "ends": [
+    "jumper",
+    "jumper"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "title": "Get ready",
+   "text": "Clear a table and put everything from the parts list on it. Set aside an afternoon; the wiring is about 40 minutes of it.",
+   "view": [
+    1,
+    -1,
+    0.9
+   ],
+   "focus": null,
+   "q": {},
+   "moves": [
+    {
+     "do": "Print the small fit gauge first (gauge.stl). Push one of your motors into its three pockets.",
+     "tool": "3D printer",
+     "right": "It slides by hand into the pocket with two dots and does not wobble. Then print all the parts.",
+     "fail": "If the pocket with one or three dots fits better, change \"clear\" as the printed guide shows, and print the parts for that size."
+    },
+    {
+     "do": "Turn an M2.5 screw by hand into the metal shaft of one motor.",
+     "tool": "Phillips PH1 screwdriver",
+     "right": "It goes in easily for several turns. Take it out again.",
+     "fail": "Do not force it. Your motors have another thread: ask the shop for MG90S with an M2.5 thread."
+    },
+    {
+     "do": "Take one horn with a single arm from the bag of each motor. Open the two holes of its arm that lie over the holes in the gauge, by turning a 1.5 mm drill bit in your fingers. Do this for both.",
+     "tool": "1.5 mm drill bit",
+     "right": "A thin M2 screw bites into the hole without splitting the arm.",
+     "fail": "Use another horn from the bag if one splits."
+    },
+    {
+     "do": "Try the multimeter: turn it to the beeper sign and touch its two metal tips together.",
+     "tool": "multimeter",
+     "right": "It beeps. It beeps when electricity can flow from one tip to the other. Later it finds wires that touch and must not.",
+     "fail": "Black lead in the hole marked COM, red lead in the hole marked V. Then try again."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Load the program",
+   "text": "Do this before the brain goes into the robot. Nothing else is connected to it yet.",
+   "view": [
+    1,
+    -1,
+    0.9
+   ],
+   "focus": null,
+   "q": {},
+   "moves": [
+    {
+     "do": "Connect the brain to this computer with the USB-C cable.",
+     "tool": "USB-C cable with data wires",
+     "right": "A small light on the brain may come on.",
+     "fail": "Try another cable: many cables only charge."
+    },
+    {
+     "do": "Press the button Load the program below and wait. The first time takes about ten minutes, because the computer fetches the tools for this chip.",
+     "tool": "this app",
+     "flash": true,
+     "right": "It says that the program is on the robot.",
+     "test": "It shows the robot's Wi-Fi name and password. Write both down. Your phone lists that name.",
+     "fail": "No board found: hold the button BOOT on the brain, tap RESET, let BOOT go, then press Load the program again."
+    },
+    {
+     "do": "Pull the USB cable out.",
+     "tool": "your fingers",
+     "care": "From now on the robot is fed by its wall supply. Never have both connected at the same time."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "The power socket",
+   "text": "The lid is the bottom of the robot. All the electronics sit on it, so you wire it flat on the table.",
+   "view": [
+    0.9,
+    -0.8,
+    1.2
+   ],
+   "focus": "jack",
+   "q": {},
+   "moves": [
+    {
+     "do": "Lay the lid on the table with its walls and posts up, the frame for the power socket to the left. Left is now the back of the robot.",
+     "tool": "your fingers",
+     "parts": [
+      "lid"
+     ],
+     "right": "It looks like the picture."
+    },
+    {
+     "do": "Read the label of the wall supply.",
+     "tool": "your eyes",
+     "right": "It says Output 5 V and 4 A (or 5 A), and its small sign shows the plus in the middle.",
+     "care": "9 V or 12 V kills every part. The plug would fit all the same."
+    },
+    {
+     "do": "Set the power socket into its frame, round hole to the back.",
+     "tool": "your fingers",
+     "parts": [
+      "jack"
+     ],
+     "right": "Its two screws face the middle of the lid."
+    },
+    {
+     "do": "Plug the supply into the socket and then into the wall. Turn the multimeter to 20 V\u2393. Red tip on the screw marked +, black tip on the screw marked -.",
+     "tool": "multimeter",
+     "test": "It shows 4.75 to 5.25 V, with no minus sign.",
+     "fail": "A minus sign: the supply has its plus outside; do not use it. More than 5.5 V: wrong supply. 0 V: tighten both screws a little and touch the metal again."
+    },
+    {
+     "do": "Pull the supply out of the wall and its plug out of the power socket.",
+     "tool": "your fingers",
+     "parts": [],
+     "care": "Pull the supply out of the wall before you touch a wire."
+    },
+    {
+     "do": "Pull a cable tie through the two slots beside the socket and over it, and pull it tight. Cut the end off.",
+     "tool": "zip tie, cutters",
+     "right": "The socket does not move when you push the supply's plug in and out. Leave the plug out."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Servo board and power wires",
+   "text": "The servo board feeds both motors and tells them where to go.",
+   "view": [
+    0.9,
+    -0.7,
+    1.3
+   ],
+   "focus": "driver",
+   "q": {},
+   "moves": [
+    {
+     "do": "Lay the servo board on its four posts, green screw block to the middle of the lid.",
+     "tool": "your fingers",
+     "parts": [
+      "driver"
+     ],
+     "right": "Socket 0 is at the front, socket 15 at the back."
+    },
+    {
+     "do": "Fix it with four M2x6 screws.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_driver_*"
+     ],
+     "right": "The screw head lies flat and the part does not wobble.",
+     "care": "Turn gently: the board can crack."
+    },
+    {
+     "do": "Cut 6 cm of the red wire and 6 cm of the black wire. Take 6 mm of rubber off all four ends and twist the copper of each tight.",
+     "tool": "wire stripper",
+     "right": "Bright copper, all hairs still there.",
+     "fail": "If you cut hairs of copper, cut the end off and use the next larger hole of the stripper."
+    },
+    {
+     "do": "One end of the red wire: loosen the screw marked + on the power socket, push the bare end into the hole beside it, and turn the screw tight.",
+     "tool": "small flat screwdriver",
+     "right": "The screw presses on copper, not on rubber. No loose hair of copper sticks out.",
+     "test": "Pull gently at the wire. It must stay.",
+     "fail": "Loosen the screw, twist the copper tight and put it in again.",
+     "wires": [
+      [
+       "power, red",
+       null
+      ]
+     ],
+     "pad": "jack.+"
+    },
+    {
+     "do": "The other end of the red wire: loosen the screw of the + side of the green screw block on the servo board (marked V+), push the bare end into the hole beside it, and turn the screw tight.",
+     "tool": "small flat screwdriver",
+     "right": "The screw presses on copper, not on rubber. No loose hair of copper sticks out.",
+     "test": "Pull gently at the wire. It must stay.",
+     "fail": "Loosen the screw, twist the copper tight and put it in again.",
+     "wires": [
+      [
+       "power, red",
+       null
+      ]
+     ],
+     "pad": "driver.V+ screw",
+     "care": "Red on +, black on -. Swapped, the servo board dies the moment you plug in. Look twice."
+    },
+    {
+     "do": "One end of the black wire: loosen the screw marked - on the power socket, push the bare end into the hole beside it, and turn the screw tight.",
+     "tool": "small flat screwdriver",
+     "right": "The screw presses on copper, not on rubber. No loose hair of copper sticks out.",
+     "test": "Pull gently at the wire. It must stay.",
+     "fail": "Loosen the screw, twist the copper tight and put it in again.",
+     "wires": [
+      [
+       "power, black",
+       null
+      ]
+     ],
+     "pad": "jack.-"
+    },
+    {
+     "do": "The other end of the black wire: loosen the screw of the - side of the green screw block on the servo board (marked GND), push the bare end into the hole beside it, and turn the screw tight.",
+     "tool": "small flat screwdriver",
+     "right": "The screw presses on copper, not on rubber. No loose hair of copper sticks out.",
+     "test": "Pull gently at the wire. It must stay.",
+     "fail": "Loosen the screw, twist the copper tight and put it in again.",
+     "wires": [
+      [
+       "power, black",
+       null
+      ]
+     ],
+     "pad": "driver.GND screw",
+     "care": null
+    },
+    {
+     "do": "Turn the multimeter to the beeper and touch the two screws of the green block.",
+     "tool": "multimeter",
+     "test": "No beep that stays. One short beep is fine.",
+     "fail": "A hair of copper bridges the two screws. Loosen, twist, tighten.",
+     "wires": [
+      [
+       "power, red",
+       null
+      ],
+      [
+       "power, black",
+       null
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "title": "The brain and its wires",
+   "text": "The thin wires have a small black socket at each end and just push on. Peel them off the ribbon one by one. If your set has other colours, take any: only the two ends matter.",
+   "view": [
+    1,
+    -0.9,
+    1.2
+   ],
+   "focus": "esp32",
+   "q": {},
+   "moves": [
+    {
+     "do": "Read the names printed on the brain beside its pins and copy both rows onto two strips of tape. They will be hidden soon.",
+     "tool": "tape and pen",
+     "right": "From the USB socket one row is 5V, GND, 3V3, 1, 2, 3, 4, 5, 6 and the other TX, RX, 13, 12, 11, 10, 9, 8, 7.",
+     "light": [
+      "esp32"
+     ]
+    },
+    {
+     "do": "Lay the brain on its two rails, pins up, USB socket to the edge of the lid.",
+     "tool": "your fingers",
+     "parts": [
+      "esp32"
+     ],
+     "right": "It lies flat and touches the small wall behind it. Stick each strip on the lid beside its own row: turning the board over has swapped left and right."
+    },
+    {
+     "do": "Lay the small bar over the last three pins of each row, so that the pins come up through its slots, and tighten its two M2x6 screws.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "board_clamp",
+      "scr_esp_*"
+     ],
+     "right": "The brain cannot move."
+    },
+    {
+     "do": "Take a black wire. Push one end onto the pin marked GND on the servo board, in the row at the end of socket 0.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "servo board to brain",
+       0
+      ]
+     ],
+     "pad": "driver.GND left"
+    },
+    {
+     "do": "The other end of the black wire: push its socket onto the pin marked GND on the brain.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "servo board to brain",
+       0
+      ]
+     ],
+     "pad": "esp32.GND"
+    },
+    {
+     "do": "Take a red wire. Push one end onto the pin marked V+ on the servo board, in the row at the end of socket 0.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "servo board to brain",
+       1
+      ]
+     ],
+     "pad": "driver.V+ left"
+    },
+    {
+     "do": "The other end of the red wire: push its socket onto the pin marked 5V on the brain.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "servo board to brain",
+       1
+      ]
+     ],
+     "pad": "esp32.5V"
+    },
+    {
+     "do": "Take an orange wire. Push one end onto the pin marked VCC on the servo board, in the row at the end of socket 0.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "servo board to brain",
+       2
+      ]
+     ],
+     "pad": "driver.VCC left"
+    },
+    {
+     "do": "The other end of the orange wire: push its socket onto the pin marked 3V3 on the brain.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "servo board to brain",
+       2
+      ]
+     ],
+     "pad": "esp32.3V3"
+    },
+    {
+     "do": "Take a blue wire. Push one end onto the pin marked 11 on the brain.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "data to servo board",
+       0
+      ]
+     ],
+     "pad": "esp32.GPIO11"
+    },
+    {
+     "do": "The other end of the blue wire: push its socket onto the pin marked SDA on the servo board, in the row at the end of socket 0.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "data to servo board",
+       0
+      ]
+     ],
+     "pad": "driver.SDA left"
+    },
+    {
+     "do": "Take a green wire. Push one end onto the pin marked 12 on the brain.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "data to servo board",
+       1
+      ]
+     ],
+     "pad": "esp32.GPIO12"
+    },
+    {
+     "do": "The other end of the green wire: push its socket onto the pin marked SCL on the servo board, in the row at the end of socket 0.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "data to servo board",
+       1
+      ]
+     ],
+     "pad": "driver.SCL left"
+    },
+    {
+     "do": "Check two pins once more: the wire from V+ goes to 5V, the wire from VCC goes to 3V3.",
+     "tool": "your eyes",
+     "right": "V+ and VCC sit side by side on the servo board. V+ is 5 V for the motors. VCC is 3.3 V for the electronics.",
+     "fail": "Move the socket before you plug in.",
+     "care": "Swapped, 5 V runs into the brain and kills it.",
+     "wires": [
+      [
+       "servo board to brain",
+       1
+      ],
+      [
+       "servo board to brain",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "title": "Ask the robot if its wiring is right",
+   "text": "The robot tests its own wires and tells you which one to look at.",
+   "view": [
+    1,
+    -0.9,
+    1.2
+   ],
+   "focus": "esp32",
+   "q": {},
+   "moves": [
+    {
+     "do": "Push the supply's plug into the socket, then plug it into the wall.",
+     "tool": "your fingers",
+     "right": "The brain gets faintly warm, nothing gets hot.",
+     "care": "If anything gets hot or smells, pull the supply out of the wall at once."
+    },
+    {
+     "do": "On your phone join the robot's Wi-Fi with the name and password you wrote down, and open http://192.168.4.1.",
+     "tool": "phone",
+     "right": "You see the robot's page.",
+     "fail": "No page: the phone may have gone back to your home Wi-Fi. Join the robot's again and allow a network without internet. No Wi-Fi of that name: look at the wires on 5V and GND of the brain."
+    },
+    {
+     "do": "Open Check the wiring.",
+     "tool": "phone",
+     "test": "Servo board says Yes.",
+     "fail": "It says NO: pull the supply out, push the five sockets down again and compare them with the picture.",
+     "wires": [
+      [
+       "servo board to brain",
+       null
+      ],
+      [
+       "data to servo board",
+       null
+      ]
+     ]
+    },
+    {
+     "do": "Pull the supply out of the wall and its plug out of the power socket.",
+     "tool": "your fingers",
+     "parts": [],
+     "care": "Pull the supply out of the wall before you touch a wire."
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "title": "Motor into the base",
+   "text": "Put the lid aside. This is the round base, upside down.",
+   "view": [
+    1,
+    -1,
+    -0.8
+   ],
+   "focus": "servo_pan",
+   "q": {},
+   "moves": [
+    {
+     "do": "Lay the base upside down.",
+     "tool": "your fingers",
+     "parts": [
+      "base"
+     ],
+     "right": "The low opening for the power plug is at the back.",
+     "care": "Do not drill the small screw holes wider: the screws cut their own thread in them."
+    },
+    {
+     "do": "Lower one motor in with its shaft down, through the hole in the middle.",
+     "tool": "your fingers",
+     "parts": [
+      "servo_pan"
+     ],
+     "right": "Its two ears lie flat and the shaft stands in the centre of the base. The wire hangs out."
+    },
+    {
+     "do": "Two M2x8 screws go through its ears.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_servo_pan_*"
+     ],
+     "right": "The screw head lies flat and the part does not wobble."
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "title": "Centre the turning motor",
+   "text": "The base stays loose from its lid until the end, so that you can reach the plugs. Lay it on its side beside the lid. The picture shows it see-through and in its place.",
+   "view": [
+    1,
+    0.9,
+    1.0
+   ],
+   "focus": "horn_pan",
+   "q": {},
+   "moves": [
+    {
+     "do": "The wire of the motor in the base: push its plug onto socket 0 of the servo board.",
+     "tool": "your fingers",
+     "right": "All three pins are inside the plug. The brown wire is on the side marked GND, the orange wire on the side marked PWM.",
+     "test": null,
+     "fail": "Turned round it does no harm, but the motor stays still. Pull it off by the plug, turn it and push it on again.",
+     "wires": [
+      [
+       "pan lead",
+       null
+      ]
+     ],
+     "pad": "driver.GND 0"
+    },
+    {
+     "do": "Plug the supply in, join the robot's Wi-Fi on your phone and open http://192.168.4.1. Open Trim the joints and press Centre.",
+     "parts": [],
+     "tool": "phone",
+     "right": "Every motor that is plugged in turns to its middle and hums softly.",
+     "test": "Try to turn its shaft with two fingers. It must push back.",
+     "fail": "It stays loose: pull the supply out and look at its plug. Brown belongs on the GND side.",
+     "care": "Keep the shaft free. It turns at once."
+    },
+    {
+     "do": "Look from above. Press a horn on the shaft, with its arm pointing to the front.",
+     "parts": [
+      "horn_pan"
+     ],
+     "right": "Front is the side opposite the power plug.",
+     "tool": "your fingers",
+     "fail": "Pull the horn off, turn it by one tooth and press it on again. Do not turn the shaft by hand."
+    },
+    {
+     "do": "Pull the supply out of the wall and its plug out of the power socket.",
+     "tool": "your fingers",
+     "parts": [],
+     "care": "Pull the supply out of the wall before you touch a wire."
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "title": "The column",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    0.9
+   ],
+   "focus": "column",
+   "q": {},
+   "moves": [
+    {
+     "do": "Stand the base upright beside the lid, its wire led out below. Set the column over the horn so that the arm drops into its slot.",
+     "tool": "your fingers",
+     "parts": [
+      "column"
+     ],
+     "right": "It lies flat, and its round hole for wires is at the back."
+    },
+    {
+     "do": "Two thin M2x6 screws go from above into the arm.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_horn_pan_0",
+      "scr_horn_pan_1"
+     ],
+     "right": "The screw head lies flat and the part does not wobble."
+    },
+    {
+     "do": "One thicker M2.5x6 screw goes down the middle hole into the metal shaft.",
+     "tool": "Phillips PH1 screwdriver",
+     "parts": [
+      "scr_horn_pan_c"
+     ],
+     "right": "The column has no play."
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "title": "Build the face",
+   "text": "",
+   "view": [
+    -1,
+    -0.6,
+    0.5
+   ],
+   "focus": "head",
+   "q": {},
+   "moves": [
+    {
+     "do": "Lay the face half of the head on its front and drop the visor, the thin frame, into it.",
+     "tool": "your fingers",
+     "parts": [
+      "head",
+      "visor"
+     ],
+     "right": "The frame lies flat round the window."
+    },
+    {
+     "do": "Peel the film off the display and lay it on the frame, glass down, with its four pins at the chin.",
+     "tool": "your fingers",
+     "parts": [
+      "oled",
+      "oled_glass"
+     ],
+     "right": "Seen from the front the glass sits in the middle of the window."
+    },
+    {
+     "do": "Lay the bar across the back of the display and tighten its two M2x6 screws until the display just stops moving.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "face_bar",
+      "scr_face_*"
+     ],
+     "right": "The screw head lies flat and the part does not wobble.",
+     "care": "The glass cracks if you force it."
+    },
+    {
+     "do": "One end of a black wire: push its socket onto the pin marked GND on the display.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "display cable",
+       0
+      ]
+     ],
+     "pad": "oled.GND",
+     "care": "Read the names printed beside the pins: some displays have GND and VCC the other way round. Swapped, the display breaks."
+    },
+    {
+     "do": "One end of an orange wire: push its socket onto the pin marked VCC on the display.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "display cable",
+       1
+      ]
+     ],
+     "pad": "oled.VCC",
+     "care": "Read the names printed beside the pins: some displays have GND and VCC the other way round. Swapped, the display breaks."
+    },
+    {
+     "do": "One end of a green wire: push its socket onto the pin marked SCL on the display.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "display cable",
+       2
+      ]
+     ],
+     "pad": "oled.SCL",
+     "care": null
+    },
+    {
+     "do": "One end of a blue wire: push its socket onto the pin marked SDA on the display.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "display cable",
+       3
+      ]
+     ],
+     "pad": "oled.SDA",
+     "care": null
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "title": "Join neck and head",
+   "text": "",
+   "view": [
+    -1,
+    0.6,
+    0.5
+   ],
+   "focus": "neck",
+   "q": {},
+   "moves": [
+    {
+     "do": "Lead the display's wires through the slot in the neck, and lay the neck half on the back of the head.",
+     "tool": "your fingers",
+     "parts": [
+      "neck"
+     ],
+     "wires": [
+      [
+       "display cable",
+       null
+      ]
+     ],
+     "right": "Both outlines match and no wire is squeezed."
+    },
+    {
+     "do": "Drive four M2x8 screws from behind.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_head_*"
+     ],
+     "right": "The screw head lies flat and the part does not wobble."
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "title": "Nodding motor",
+   "text": "",
+   "view": [
+    0.6,
+    -1,
+    0.6
+   ],
+   "focus": "servo_neck",
+   "q": {},
+   "moves": [
+    {
+     "do": "Lead the plug of the second motor down through the round hole in the column and out at the bottom of the base.",
+     "tool": "tweezers",
+     "right": "The plug hangs out of the base.",
+     "fail": "It sticks: turn the column until the hole stands over the curved slot below.",
+     "wires": [
+      [
+       "tilt lead",
+       null
+      ]
+     ]
+    },
+    {
+     "do": "Lay the motor between the two posts of the column, shaft pointing to the robot's left, the shaft's end of the motor nearer the front.",
+     "tool": "your fingers",
+     "parts": [
+      "servo_neck"
+     ],
+     "right": "Its ears lie against the posts."
+    },
+    {
+     "do": "Two M2x8 screws go in from the robot's left.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_servo_neck_*"
+     ],
+     "right": "The screw head lies flat and the part does not wobble."
+    },
+    {
+     "do": "The wire of the nodding motor: push its plug onto socket 15 of the servo board.",
+     "tool": "your fingers",
+     "right": "All three pins are inside the plug. The brown wire is on the side marked GND, the orange wire on the side marked PWM.",
+     "test": null,
+     "fail": "Turned round it does no harm, but the motor stays still. Pull it off by the plug, turn it and push it on again.",
+     "wires": [
+      [
+       "tilt lead",
+       null
+      ]
+     ],
+     "pad": "driver.GND 15"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "title": "Centre the nodding motor",
+   "text": "",
+   "view": [
+    0.6,
+    1,
+    0.6
+   ],
+   "focus": "horn_neck",
+   "q": {},
+   "moves": [
+    {
+     "do": "Plug the supply in, join the robot's Wi-Fi on your phone and open http://192.168.4.1. Open Trim the joints and press Centre.",
+     "parts": [],
+     "tool": "phone",
+     "right": "Every motor that is plugged in turns to its middle and hums softly.",
+     "test": "Try to turn its shaft with two fingers. It must push back.",
+     "fail": "It stays loose: pull the supply out and look at its plug. Brown belongs on the GND side.",
+     "care": "Keep the shaft free. It turns at once."
+    },
+    {
+     "do": "Press a horn on its shaft, with the arm pointing straight to the front.",
+     "parts": [
+      "horn_neck"
+     ],
+     "right": "The arm lies level.",
+     "tool": "your fingers",
+     "fail": "Pull the horn off, turn it by one tooth and press it on again. Do not turn the shaft by hand."
+    },
+    {
+     "do": "Pull the supply out of the wall and its plug out of the power socket.",
+     "tool": "your fingers",
+     "parts": [],
+     "care": "Pull the supply out of the wall before you touch a wire."
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "title": "Put the head on",
+   "text": "",
+   "view": [
+    0.4,
+    1,
+    0.6
+   ],
+   "focus": "neck",
+   "q": {},
+   "moves": [
+    {
+     "do": "Hold the head just left of the horn, then slide it to the right until the arm sits in its slot.",
+     "tool": "your fingers",
+     "parts": [],
+     "right": "The head sits in the middle over the base."
+    },
+    {
+     "do": "Two thin M2x6 screws go into the arm, from the left.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_horn_neck_0",
+      "scr_horn_neck_1"
+     ],
+     "right": "The screw head lies flat and the part does not wobble."
+    },
+    {
+     "do": "One thicker M2.5x6 screw goes into the metal shaft.",
+     "tool": "Phillips PH1 screwdriver",
+     "parts": [
+      "scr_horn_neck_c"
+     ],
+     "right": "The head has no play."
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "title": "The display's wires",
+   "text": "",
+   "view": [
+    -1,
+    0.5,
+    1.0
+   ],
+   "focus": "driver",
+   "q": {},
+   "moves": [
+    {
+     "do": "Lead the display's wires, one after the other, down through the round hole in the column and out at the bottom of the base.",
+     "tool": "tweezers",
+     "right": "All ends hang out of the base. Leave a loose bow behind the head, so that it can nod.",
+     "fail": "A socket sticks: turn it so that its flat side lies along the other wires.",
+     "wires": [
+      [
+       "display cable",
+       null
+      ]
+     ]
+    },
+    {
+     "do": "The black wire of the display: push its socket onto the pin marked GND on the servo board, in the row at the end of socket 15.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "display cable",
+       0
+      ]
+     ],
+     "pad": "driver.GND right"
+    },
+    {
+     "do": "The orange wire of the display: push its socket onto the pin marked VCC on the servo board, in the row at the end of socket 15.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "display cable",
+       1
+      ]
+     ],
+     "pad": "driver.VCC right"
+    },
+    {
+     "do": "The green wire of the display: push its socket onto the pin marked SCL on the servo board, in the row at the end of socket 15.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "display cable",
+       2
+      ]
+     ],
+     "pad": "driver.SCL right"
+    },
+    {
+     "do": "The blue wire of the display: push its socket onto the pin marked SDA on the servo board, in the row at the end of socket 15.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "display cable",
+       3
+      ]
+     ],
+     "pad": "driver.SDA right"
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "title": "Test it open",
+   "text": "Do this while you can still reach the plugs.",
+   "view": [
+    1,
+    -1,
+    0.8
+   ],
+   "focus": "head",
+   "q": {},
+   "moves": [
+    {
+     "do": "Stand the base upright on two equal stacks of books, with the lid between them and the wires hanging free. Plug the supply in.",
+     "tool": "books",
+     "test": "The face opens its eyes.",
+     "fail": "It stays dark: pull the supply out and compare the display's wires with the picture, at both ends."
+    },
+    {
+     "do": "Open Check the wiring on your phone and press one joint after another.",
+     "tool": "phone",
+     "test": "Only the joint you pressed waves, three times.",
+     "fail": "The other joint waves: the two plugs are swapped. Nothing waves: pull the supply out and turn that plug round."
+    },
+    {
+     "do": "Open Trim the joints, press Centre, and nudge each joint until the head looks straight ahead and level. Then press Save.",
+     "tool": "phone",
+     "right": "It looks like the picture.",
+     "fail": "A joint needs more than 15 degrees: pull the supply out, take its three horn screws out and put the horn on one tooth further."
+    },
+    {
+     "do": "Pull the supply out of the wall and its plug out of the power socket.",
+     "tool": "your fingers",
+     "parts": [],
+     "care": "Pull the supply out of the wall before you touch a wire."
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "title": "Close the base",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    -0.8
+   ],
+   "focus": "lid",
+   "q": {},
+   "moves": [
+    {
+     "do": "Turn the column slowly by hand to each side, about 60 degrees and no further.",
+     "tool": "your hands",
+     "right": "No wire pulls tight.",
+     "fail": "Feed 3 cm more wire down into the base."
+    },
+    {
+     "do": "Fold the wires flat over the boards, away from the motor in the middle. Turn the lid until its power socket and the brain's USB socket stand in their openings, and press it on.",
+     "tool": "your fingers",
+     "parts": [],
+     "light": [
+      "lid"
+     ],
+     "right": "The lid lies flat all round.",
+     "fail": "It stands off: a wire is between lid and base. Open it and fold again. Never pull it shut with the screws."
+    },
+    {
+     "do": "Hold the lid shut, lay the robot on its side on a soft cloth and drive in four M2x8 screws from below.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_lid_*"
+     ],
+     "right": "The screw head lies flat and the part does not wobble."
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "title": "Rubber feet",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    -0.8
+   ],
+   "focus": "pad_0",
+   "q": {},
+   "moves": [
+    {
+     "do": "Peel six rubber feet off their paper and press one into each ring under the lid.",
+     "tool": "your fingers",
+     "parts": [
+      "pad_*"
+     ],
+     "right": "It does not slide on the table."
+    }
+   ]
+  },
+  {
+   "n": 19,
+   "title": "Switch it on",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    0.6
+   ],
+   "focus": null,
+   "q": {},
+   "moves": [
+    {
+     "do": "Set it on the table, push the supply's plug in at the back and plug it into the wall.",
+     "tool": "your fingers",
+     "test": "The two joints wake one after the other and it looks straight ahead. Then it looks around by itself.",
+     "fail": "A joint buzzes or runs to one end: pull the supply out at once and look at that joint's horn.",
+     "care": "Do not turn the column by hand while it is on."
+    }
+   ]
+  }
+ ],
+ "stand": {
+  "pan": 0.0,
+  "tilt": 0.0
+ },
+ "poses": {
+  "stand": {
+   "pan": 0.0,
+   "tilt": 0.0
+  },
+  "look_up": {
+   "pan": 0.0,
+   "tilt": 0.5235987755982988
+  },
+  "look_down": {
+   "pan": 0.0,
+   "tilt": -0.4886921905584123
+  },
+  "left": {
+   "pan": 0.8726646259971648,
+   "tilt": 0.08726646259971647
+  },
+  "right": {
+   "pan": -0.8726646259971648,
+   "tilt": 0.08726646259971647
+  },
+  "curious": {
+   "pan": 0.4363323129985824,
+   "tilt": 0.3141592653589793
+  },
+  "sleep": {
+   "pan": 0.0,
+   "tilt": -0.4886921905584123
+  }
+ },
+ "gait": {},
+ "nets": [
+  [
+   "psu.+",
+   "jack.+",
+   "the supply's own plug"
+  ],
+  [
+   "psu.-",
+   "jack.-",
+   "the supply's own plug"
+  ],
+  [
+   "servo_pan.GND",
+   "driver.GND 0",
+   "brown 26AWG"
+  ],
+  [
+   "servo_pan.V+",
+   "driver.V+ 0",
+   "red 26AWG"
+  ],
+  [
+   "servo_pan.PWM",
+   "driver.PWM 0",
+   "orange 26AWG"
+  ],
+  [
+   "servo_neck.GND",
+   "driver.GND 15",
+   "brown 26AWG"
+  ],
+  [
+   "servo_neck.V+",
+   "driver.V+ 15",
+   "red 26AWG"
+  ],
+  [
+   "servo_neck.PWM",
+   "driver.PWM 15",
+   "orange 26AWG"
+  ],
+  [
+   "jack.+",
+   "driver.V+ screw",
+   "red 18AWG"
+  ],
+  [
+   "jack.-",
+   "driver.GND screw",
+   "black 18AWG"
+  ],
+  [
+   "driver.GND left",
+   "esp32.GND",
+   "black 28AWG"
+  ],
+  [
+   "driver.V+ left",
+   "esp32.5V",
+   "red 28AWG"
+  ],
+  [
+   "driver.VCC left",
+   "esp32.3V3",
+   "orange 28AWG"
+  ],
+  [
+   "esp32.GPIO11",
+   "driver.SDA left",
+   "blue 28AWG"
+  ],
+  [
+   "esp32.GPIO12",
+   "driver.SCL left",
+   "green 28AWG"
+  ],
+  [
+   "driver.GND right",
+   "oled.GND",
+   "black 28AWG"
+  ],
+  [
+   "driver.VCC right",
+   "oled.VCC",
+   "orange 28AWG"
+  ],
+  [
+   "driver.SCL right",
+   "oled.SCL",
+   "green 28AWG"
+  ],
+  [
+   "driver.SDA right",
+   "oled.SDA",
+   "blue 28AWG"
+  ]
+ ],
+ "pins": {
+  "sda": 11,
+  "scl": 12,
+  "pan": "socket 0",
+  "tilt": "socket 15"
+ },
+ "supply": {
+  "v_bus": 5.0,
+  "buck": "psu_5v4a",
+  "battery": "psu_5v4a",
+  "v_batt_low": 5.0,
+  "efficiency": 1.0
+ },
+ "remove": {},
+ "extra_parts": [
+  [
+   "psu_5v4a",
+   1,
+   "the power supply"
+  ],
+  [
+   "jumper_ff_30",
+   9,
+   "all thin wires; they push on"
+  ],
+  [
+   "wire_18awg",
+   1,
+   "two pieces of 6 cm, red and black, for the power"
+  ],
+  [
+   "zip_ties",
+   1,
+   "holds the power socket"
+  ],
+  [
+   "usb_c_cable",
+   1,
+   "loads the program"
+  ],
+  [
+   "multimeter",
+   1,
+   "the tests in the guide"
+  ],
+  [
+   "wire_stripper",
+   1,
+   "bares the ends of the two power wires"
+  ]
+ ],
+ "mass_g": 206.6,
+ "meta": {
+  "eyes": "sleepy",
+  "held_by": {
+   "esp32": "rails, a stop and the clamp bar",
+   "jack": "a frame on the lid and a cable tie",
+   "diffuser": "sits between the shade and the ring",
+   "led_ring": "pressed by the light bar",
+   "visor": "sits between the face and the display",
+   "oled": "pressed by the face bar",
+   "oled_glass": "glued to the display board by its maker",
+   "pad_0": "its own adhesive, in a recess",
+   "pad_1": "its own adhesive, in a recess",
+   "pad_2": "its own adhesive, in a recess",
+   "pad_3": "its own adhesive, in a recess",
+   "pad_4": "its own adhesive, in a recess",
+   "pad_5": "its own adhesive, in a recess"
+  },
+  "subassemblies": {
+   "head": {
+    "items": [
+     "neck",
+     "scr_head_0",
+     "scr_head_1",
+     "scr_head_2",
+     "scr_head_3",
+     "head",
+     "visor",
+     "oled",
+     "oled_glass",
+     "face_bar",
+     "scr_face_0",
+     "scr_face_1"
+    ],
+    "step": 14,
+    "insert": [
+     [
+      0,
+      45,
+      0
+     ]
+    ]
+   },
+   "lid": {
+    "items": [
+     "lid",
+     "driver",
+     "esp32",
+     "jack",
+     "board_clamp"
+    ],
+    "step": 8,
+    "insert": [
+     [
+      0,
+      0,
+      -60
+     ]
+    ]
+   }
+  },
+  "wire_mass_g": 15.0,
+  "fixed_base": true,
+  "walks": false,
+  "accent": "#f4b6b0",
+  "face": "sleepy",
+  "skin": "lamp",
+  "front": "Front is where the face looks. Left and right are the robot's own, as if you sat behind it.",
+  "no_solder": "Nothing in this robot is soldered. Every wire plugs in or is held by a screw.",
+  "plug_in": true,
+  "pads": {
+   "driver.GND 0": [
+    "body",
+    [
+     22.9,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 0": [
+    "body",
+    [
+     22.9,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 0": [
+    "body",
+    [
+     22.9,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 1": [
+    "body",
+    [
+     20.36,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 1": [
+    "body",
+    [
+     20.36,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 1": [
+    "body",
+    [
+     20.36,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 2": [
+    "body",
+    [
+     17.82,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 2": [
+    "body",
+    [
+     17.82,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 2": [
+    "body",
+    [
+     17.82,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 3": [
+    "body",
+    [
+     15.28,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 3": [
+    "body",
+    [
+     15.28,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 3": [
+    "body",
+    [
+     15.28,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 4": [
+    "body",
+    [
+     10.2,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 4": [
+    "body",
+    [
+     10.2,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 4": [
+    "body",
+    [
+     10.2,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 5": [
+    "body",
+    [
+     7.66,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 5": [
+    "body",
+    [
+     7.66,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 5": [
+    "body",
+    [
+     7.66,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 6": [
+    "body",
+    [
+     5.12,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 6": [
+    "body",
+    [
+     5.12,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 6": [
+    "body",
+    [
+     5.12,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 7": [
+    "body",
+    [
+     2.58,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 7": [
+    "body",
+    [
+     2.58,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 7": [
+    "body",
+    [
+     2.58,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 8": [
+    "body",
+    [
+     -2.5,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 8": [
+    "body",
+    [
+     -2.5,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 8": [
+    "body",
+    [
+     -2.5,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 9": [
+    "body",
+    [
+     -5.04,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 9": [
+    "body",
+    [
+     -5.04,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 9": [
+    "body",
+    [
+     -5.04,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 10": [
+    "body",
+    [
+     -7.58,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 10": [
+    "body",
+    [
+     -7.58,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 10": [
+    "body",
+    [
+     -7.58,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 11": [
+    "body",
+    [
+     -10.12,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 11": [
+    "body",
+    [
+     -10.12,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 11": [
+    "body",
+    [
+     -10.12,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 12": [
+    "body",
+    [
+     -15.2,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 12": [
+    "body",
+    [
+     -15.2,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 12": [
+    "body",
+    [
+     -15.2,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 13": [
+    "body",
+    [
+     -17.74,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 13": [
+    "body",
+    [
+     -17.74,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 13": [
+    "body",
+    [
+     -17.74,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 14": [
+    "body",
+    [
+     -20.28,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 14": [
+    "body",
+    [
+     -20.28,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 14": [
+    "body",
+    [
+     -20.28,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND 15": [
+    "body",
+    [
+     -22.82,
+     34.0,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ 15": [
+    "body",
+    [
+     -22.82,
+     31.46,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.PWM 15": [
+    "body",
+    [
+     -22.82,
+     28.92,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ right": [
+    "body",
+    [
+     -29.8,
+     29.95,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.VCC right": [
+    "body",
+    [
+     -29.8,
+     27.41,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.SDA right": [
+    "body",
+    [
+     -29.8,
+     24.87,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.SCL right": [
+    "body",
+    [
+     -29.8,
+     22.33,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.OE right": [
+    "body",
+    [
+     -29.8,
+     19.79,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND right": [
+    "body",
+    [
+     -29.8,
+     17.25,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ left": [
+    "body",
+    [
+     29.8,
+     29.95,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.VCC left": [
+    "body",
+    [
+     29.8,
+     27.41,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.SDA left": [
+    "body",
+    [
+     29.8,
+     24.87,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.SCL left": [
+    "body",
+    [
+     29.8,
+     22.33,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.OE left": [
+    "body",
+    [
+     29.8,
+     19.79,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.GND left": [
+    "body",
+    [
+     29.8,
+     17.25,
+     11.3
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "driver.V+ screw": [
+    "body",
+    [
+     -2.2,
+     11.4,
+     11.8
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "driver.GND screw": [
+    "body",
+    [
+     2.2,
+     11.4,
+     11.8
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "esp32.5V": [
+    "body",
+    [
+     -7.62,
+     -50.0,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GND": [
+    "body",
+    [
+     -7.62,
+     -47.46,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.3V3": [
+    "body",
+    [
+     -7.62,
+     -44.92,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO1": [
+    "body",
+    [
+     -7.62,
+     -42.38,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO2": [
+    "body",
+    [
+     -7.62,
+     -39.84,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO3": [
+    "body",
+    [
+     -7.62,
+     -37.3,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO4": [
+    "body",
+    [
+     -7.62,
+     -34.76,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO5": [
+    "body",
+    [
+     -7.62,
+     -32.22,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO6": [
+    "body",
+    [
+     -7.62,
+     -29.68,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO43": [
+    "body",
+    [
+     7.62,
+     -50.0,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO44": [
+    "body",
+    [
+     7.62,
+     -47.46,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO13": [
+    "body",
+    [
+     7.62,
+     -44.92,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO12": [
+    "body",
+    [
+     7.62,
+     -42.38,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO11": [
+    "body",
+    [
+     7.62,
+     -39.84,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO10": [
+    "body",
+    [
+     7.62,
+     -37.3,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO9": [
+    "body",
+    [
+     7.62,
+     -34.76,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO8": [
+    "body",
+    [
+     7.62,
+     -32.22,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "esp32.GPIO7": [
+    "body",
+    [
+     7.62,
+     -29.68,
+     12.2
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "jack.+": [
+    "body",
+    [
+     -12.5,
+     2.6,
+     9.2
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "jack.-": [
+    "body",
+    [
+     -12.5,
+     -2.6,
+     9.2
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "servo_pan.GND": [
+    "body",
+    [
+     1.2,
+     -17.3,
+     9.9
+    ],
+    [
+     -0.0,
+     -1.0,
+     -0.0
+    ]
+   ],
+   "servo_pan.V+": [
+    "body",
+    [
+     0.0,
+     -17.3,
+     9.9
+    ],
+    [
+     -0.0,
+     -1.0,
+     -0.0
+    ]
+   ],
+   "servo_pan.PWM": [
+    "body",
+    [
+     -1.2,
+     -17.3,
+     9.9
+    ],
+    [
+     -0.0,
+     -1.0,
+     -0.0
+    ]
+   ],
+   "servo_neck.GND": [
+    "turn",
+    [
+     -40.1,
+     -30.2,
+     96.2
+    ],
+    [
+     -1.0,
+     -0.0,
+     -0.0
+    ]
+   ],
+   "servo_neck.V+": [
+    "turn",
+    [
+     -40.1,
+     -30.2,
+     95.0
+    ],
+    [
+     -1.0,
+     -0.0,
+     -0.0
+    ]
+   ],
+   "servo_neck.PWM": [
+    "turn",
+    [
+     -40.1,
+     -30.2,
+     93.8
+    ],
+    [
+     -1.0,
+     -0.0,
+     -0.0
+    ]
+   ],
+   "oled.GND": [
+    "head",
+    [
+     28.6,
+     3.81,
+     88.65
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "oled.VCC": [
+    "head",
+    [
+     28.6,
+     1.27,
+     88.65
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "oled.SCL": [
+    "head",
+    [
+     28.6,
+     -1.27,
+     88.65
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "oled.SDA": [
+    "head",
+    [
+     28.6,
+     -3.81,
+     88.65
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "tools": [
+   "Phillips PH0 and PH1 screwdrivers, a small flat one, tweezers, a 1.5 mm drill bit to turn by hand, tape and a pen.",
+   "A phone with Wi-Fi. It is the remote control."
+  ],
+  "warnings": [
+   "Use a 5 V supply only. A 9 V or 12 V one fits the same socket and destroys the motors, the display and the brain.",
+   "Never have the power supply and the computer's USB cable connected at the same time.",
+   "Pull the supply out of the wall before you touch any wire.",
+   "Do not turn the column by hand while it is on."
+  ],
+  "after": [
+   [
+    "When something is wrong",
+    "It restarts when it moves: the supply is weaker than 4 A, or a power wire is loose under its screw.\nThe head droops: tighten the middle screw of the nodding horn, then its two arm screws.\nThe wires pull at one end of the turn: feed 3 cm more wire down into the base.\nA joint does not move: open Check the wiring on the robot's page. It tells you what does not answer."
+   ],
+   [
+    "Safety",
+    "Pull the supply out of the wall before you open the base.\nDo not use a supply with a damaged case or cable: it carries mains voltage. Never open one. Keep it dry."
+   ]
+  ],
+  "say": {
+   "driver.GND 0": "socket 0 of the servo board",
+   "driver.V+ 0": "socket 0 of the servo board",
+   "driver.PWM 0": "socket 0 of the servo board",
+   "driver.GND 1": "socket 1 of the servo board",
+   "driver.V+ 1": "socket 1 of the servo board",
+   "driver.PWM 1": "socket 1 of the servo board",
+   "driver.GND 2": "socket 2 of the servo board",
+   "driver.V+ 2": "socket 2 of the servo board",
+   "driver.PWM 2": "socket 2 of the servo board",
+   "driver.GND 3": "socket 3 of the servo board",
+   "driver.V+ 3": "socket 3 of the servo board",
+   "driver.PWM 3": "socket 3 of the servo board",
+   "driver.GND 8": "socket 8 of the servo board",
+   "driver.V+ 8": "socket 8 of the servo board",
+   "driver.PWM 8": "socket 8 of the servo board",
+   "driver.GND 12": "socket 12 of the servo board",
+   "driver.V+ 12": "socket 12 of the servo board",
+   "driver.PWM 12": "socket 12 of the servo board",
+   "driver.GND 13": "socket 13 of the servo board",
+   "driver.V+ 13": "socket 13 of the servo board",
+   "driver.PWM 13": "socket 13 of the servo board",
+   "driver.GND 14": "socket 14 of the servo board",
+   "driver.V+ 14": "socket 14 of the servo board",
+   "driver.PWM 14": "socket 14 of the servo board",
+   "driver.GND 15": "socket 15 of the servo board",
+   "driver.V+ 15": "socket 15 of the servo board",
+   "driver.PWM 15": "socket 15 of the servo board",
+   "driver.GND 5": "the GND pin of socket 5 on the servo board, the pin nearest the edge",
+   "driver.GND right": "the pin marked GND on the servo board, in the row at the end of socket 15",
+   "driver.OE right": "the pin marked OE on the servo board, in the row at the end of socket 15",
+   "driver.SCL right": "the pin marked SCL on the servo board, in the row at the end of socket 15",
+   "driver.SDA right": "the pin marked SDA on the servo board, in the row at the end of socket 15",
+   "driver.VCC right": "the pin marked VCC on the servo board, in the row at the end of socket 15",
+   "driver.V+ right": "the pin marked V+ on the servo board, in the row at the end of socket 15",
+   "driver.GND left": "the pin marked GND on the servo board, in the row at the end of socket 0",
+   "driver.OE left": "the pin marked OE on the servo board, in the row at the end of socket 0",
+   "driver.SCL left": "the pin marked SCL on the servo board, in the row at the end of socket 0",
+   "driver.SDA left": "the pin marked SDA on the servo board, in the row at the end of socket 0",
+   "driver.VCC left": "the pin marked VCC on the servo board, in the row at the end of socket 0",
+   "driver.V+ left": "the pin marked V+ on the servo board, in the row at the end of socket 0",
+   "driver.V+ screw": "the screw of the + side of the green screw block on the servo board (marked V+)",
+   "driver.GND screw": "the screw of the - side of the green screw block on the servo board (marked GND)",
+   "oled.VCC": "the pin marked VCC on the display",
+   "oled.GND": "the pin marked GND on the display",
+   "oled.SCL": "the pin marked SCL on the display",
+   "oled.SDA": "the pin marked SDA on the display",
+   "esp32.5V": "the pin marked 5V on the brain",
+   "esp32.GND": "the pin marked GND on the brain",
+   "esp32.3V3": "the pin marked 3V3 on the brain",
+   "esp32.GPIO11": "the pin marked 11 on the brain",
+   "esp32.GPIO12": "the pin marked 12 on the brain",
+   "esp32.GPIO1": "the pin marked 1 on the brain",
+   "esp32.GPIO2": "the pin marked 2 on the brain",
+   "esp32.GPIO13": "the pin marked 13 on the brain",
+   "esp32.GPIO10": "the pin marked 10 on the brain",
+   "servo_neck.GND": "the nodding motor",
+   "servo_neck.V+": "the nodding motor",
+   "servo_neck.PWM": "the nodding motor",
+   "servo_pan.GND": "the turning motor",
+   "servo_pan.V+": "the turning motor",
+   "servo_pan.PWM": "the turning motor",
+   "jack.+": "the screw marked + on the power socket",
+   "jack.-": "the screw marked - on the power socket",
+   "led_ring.GND": "the copper spot marked GND on the light ring",
+   "led_ring.5V": "the copper spot marked 5V on the light ring",
+   "led_ring.IN": "the copper spot marked IN on the light ring"
+  },
+  "tip_push_n": 0.5715564634906845
+ }
+}

@@ -1,0 +1,124 @@
+// One firmware for every robot-forge machine. config.h and policy.h are generated from its CAD and its trained walk.
+//   control task, 50 Hz: IMU -> brain.h -> servo pulses, guarded by the watchdog
+//   face task: eyes on the OLED.  loop(): text commands on USB and UART, and the web page.
+// Send "hil" within half a second of a reset and the robot skips Wi-Fi and I2C and takes its sensor readings from the
+// serial line instead, one tick per line (see shell.h). That is how the emulator check drives this same binary.
+#include <WiFi.h>
+#include <WebServer.h>
+#include <DNSServer.h>
+#include <Preferences.h>
+#include <esp_task_wdt.h>
+#include <esp_system.h>
+#include "shell.h"
+#include "servo_out.h"
+#include "imu.h"
+#include "face.h"
+#include "web.h"
+
+static Brain brain; static SemaphoreHandle_t lock_; static bool hil = false;
+static Preferences store; static WebServer server(80); static DNSServer dns;
+static String ap_name, ap_pass;
+#if ARDUINO_USB_CDC_ON_BOOT
+static Stream *const PORT[] = {&Serial, &Serial0};
+#else
+static Stream *const PORT[] = {&Serial};
+#endif
+static const int N_PORT = sizeof PORT / sizeof PORT[0];
+struct Hold { Hold() { xSemaphoreTake(lock_, portMAX_DELAY); } ~Hold() { xSemaphoreGive(lock_); } };
+
+static void write_pulses() { for (int j = 0; j < NJ; j++) servo_write(j, pulse_half_us(brain, j)); }
+static float battery_v() { return PIN_VBAT < 0 ? 0 : analogReadMilliVolts(PIN_VBAT) * .001f * VBAT_DIV; }
+
+static void control_task(void *) {
+  esp_task_wdt_add(nullptr);
+  for (TickType_t t = xTaskGetTickCount();; vTaskDelayUntil(&t, pdMS_TO_TICKS(20))) {
+    esp_task_wdt_reset();
+    if (hil) continue;
+    Sense s = {}; imu_read(s); s.vbat = battery_v();
+    Hold h; brain_tick(brain, s); write_pulses();
+  }
+}
+static void face_task(void *) {
+  if (!face_begin()) vTaskDelete(nullptr);
+  for (;; vTaskDelay(pdMS_TO_TICKS(60))) {
+    if (millis() < 20000 && ap_pass.length() && !WiFi.softAPgetStationNum()) { face_text(("Wi-Fi: " + ap_name).c_str(), ("Password:\n" + ap_pass).c_str(), "then open\nhttp://192.168.4.1"); continue; }
+    Brain b; { Hold h; b = brain; }
+    face_draw(b, millis());
+  }
+}
+
+static bool run_line(const char *line, char *out, size_t n) {
+  bool ticked = false, known; float trim[NJ] = {};
+  {
+    Hold h; known = shell_line(brain, line, out, n, hil, ticked);
+    if (ticked) write_pulses();
+    memcpy(trim, brain.trim, sizeof trim);
+  }
+  if (known) return true;
+  if (!strcmp(line, "save")) { bool ok = store.putBytes("trim", trim, sizeof trim) == sizeof trim; snprintf(out, n, ok ? "saved" : "ERR flash"); }
+  else if (!strcmp(line, "wifi")) snprintf(out, n, "%s %s http://192.168.4.1", ap_name.c_str(), ap_pass.c_str());
+  else if (!strcmp(line, "hil")) snprintf(out, n, hil ? "HIL ready %d" : "ERR send hil right after a reset", NJ);
+  else if (!strcmp(line, "reboot")) { { Hold h; brain_off(brain, M_OFF); write_pulses(); } delay(50); ESP.restart(); }
+  else { snprintf(out, n, "ERR commands: go stop pose trim save on off status wifi reboot"); return false; }
+  return true;
+}
+
+static void wifi_begin() {
+  WiFi.mode(WIFI_AP);                                   // the radio also feeds the random number generator
+  uint8_t mac[6]; WiFi.softAPmacAddress(mac); char id[8]; snprintf(id, sizeof id, "-%02X%02X", mac[4], mac[5]); ap_name = String(ROBOT_NAME) + id;
+  String pw = store.getString("pass", "");
+  if (pw.length() < 10) {                               // made once, on the robot: it is never in a file or a build
+    pw = ""; const char *abc = "abcdefghjkmnpqrstuvwxyz23456789"; for (int i = 0; i < 10; i++) pw += abc[esp_random() % 31];
+    store.putString("pass", pw);
+  }
+  WiFi.softAP(ap_name.c_str(), pw.c_str()); ap_pass = pw;
+  dns.start(53, "*", WiFi.softAPIP());
+  server.on("/cmd", [] { char out[512]; String c = server.arg("c"); bool ok = c.length() < 200 && run_line(c == "wifi" ? "" : c.c_str(), out, sizeof out); server.send(ok ? 200 : 400, "text/plain", ok ? out : "ERR"); });
+  server.on("/info", [] {
+    Brain b; { Hold h; b = brain; }
+    String s = String("{\"name\":\"" ROBOT_NAME "\",\"vx\":") + String(VX_MAX, 3) + ",\"wz\":" + String(WZ_MAX, 2) + ",\"poses\":[";
+    for (int i = 0; i < N_POSES; i++) s += String(i ? ",\"" : "\"") + POSE_NAME[i] + "\"";
+    s += "],\"joints\":["; for (int j = 0; j < NJ; j++) s += String(j ? ",[\"" : "[\"") + JOINT[j].name + "\"," + String(b.trim[j], 1) + "]";
+    server.send(200, "application/json", s + "]}");
+  });
+  server.onNotFound([] { server.send_P(200, "text/html", PAGE); });
+  server.begin();
+}
+
+// a line editor per port; answers go to the port that asked
+static bool read_port(Stream &p, char *buf, int &n) {
+  while (p.available()) {
+    int c = p.read();
+    if (c == '\n' || c == '\r') { if (n) { buf[n] = 0; n = 0; return true; } }
+    else if (n < 199) buf[n++] = (char)c; else n = 0;
+  }
+  return false;
+}
+static char s_buf[2][200]; static int s_n[2];
+
+void setup() {
+  for (int j = 0; j < NJ; j++) { pinMode(JOINT[j].pin, OUTPUT); digitalWrite(JOINT[j].pin, LOW); }
+  lock_ = xSemaphoreCreateMutex();
+  Serial.begin(921600);
+#if ARDUINO_USB_CDC_ON_BOOT
+  Serial.setTxTimeoutMs(0); Serial0.setRxBufferSize(1024); Serial0.begin(921600);
+#endif
+  store.begin("robot", false); float t[NJ];
+  if (store.getBytes("trim", t, sizeof t) == sizeof t) for (int j = 0; j < NJ; j++) if (isfinite(t[j])) brain.trim[j] = clampf(t[j], -TRIM_MAX, TRIM_MAX);
+  for (uint32_t t0 = millis(); millis() - t0 < 500 && !hil; delay(5))
+    for (int i = 0; i < N_PORT; i++) if (read_port(*PORT[i], s_buf[i], s_n[i]) && !strcmp(s_buf[i], "hil")) hil = true;
+  servos_begin();
+  brain_start(brain);
+  if (hil) for (int i = 0; i < N_PORT; i++) PORT[i]->printf("HIL ready %d\n", NJ);
+  else { Wire.begin(PIN_SDA, PIN_SCL, 400000); Wire.setTimeOut(8); imu_begin(); wifi_begin(); xTaskCreate(face_task, "face", 6144, nullptr, 1, nullptr); }
+  esp_task_wdt_config_t w = {}; w.timeout_ms = 1000; w.trigger_panic = true;      // stuck for a second: reset, and the servos go limp
+  if (esp_task_wdt_reconfigure(&w) != ESP_OK) esp_task_wdt_init(&w);
+  xTaskCreatePinnedToCore(control_task, "control", 6144, nullptr, 10, nullptr, portNUM_PROCESSORS - 1);
+  for (int i = 0; i < N_PORT; i++) PORT[i]->printf("%s ready, last reset %d\n", ROBOT_NAME, (int)esp_reset_reason());
+}
+
+void loop() {
+  static char out[512];
+  for (int i = 0; i < N_PORT; i++) if (read_port(*PORT[i], s_buf[i], s_n[i])) { run_line(s_buf[i], out, sizeof out); PORT[i]->println(out); }
+  if (!hil) { server.handleClient(); dns.processNextRequest(); delay(2); }
+}

@@ -1,0 +1,18 @@
+{
+ "v_bus": 5.0,
+ "rows": [],
+ "totals": {
+  "idle": 0.0,
+  "run": 0.0,
+  "stall": 0.0
+ },
+ "worst_case_a": 0.0,
+ "needed_a": 0.0,
+ "converter_a": null,
+ "battery_needed_a": 0.0,
+ "battery_a": null,
+ "rails": [],
+ "ok_converter": false,
+ "ok_battery": false,
+ "ok": false
+}

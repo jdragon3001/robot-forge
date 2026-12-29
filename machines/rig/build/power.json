@@ -1,0 +1,49 @@
+{
+ "v_bus": 5.0,
+ "rows": [
+  {
+   "id": "pca9685_ready",
+   "qty": 1,
+   "idle": 0,
+   "run": 0.01,
+   "stall": 0.01
+  },
+  {
+   "id": "esp32_s3_zero_m",
+   "qty": 1,
+   "idle": 0.08,
+   "run": 0.35,
+   "stall": 0.35
+  },
+  {
+   "id": "stepper_28byj48",
+   "qty": 1,
+   "idle": 0,
+   "run": 0.24,
+   "stall": 0.24
+  },
+  {
+   "id": "mg90s",
+   "qty": 1,
+   "idle": 0.01,
+   "run": 0.25,
+   "stall": 0.77
+  }
+ ],
+ "totals": {
+  "idle": 0.09,
+  "run": 0.85,
+  "stall": 1.37
+ },
+ "worst_case_a": 1.37,
+ "needed_a": 1.71,
+ "converter_a": 4.0,
+ "battery_needed_a": 1.71,
+ "battery_a": 4.0,
+ "rails": [],
+ "ok_converter": true,
+ "ok_battery": true,
+ "mean_load": 0.334,
+ "ok_load": true,
+ "ok": true
+}

@@ -1,0 +1,700 @@
+{
+ "ok": true,
+ "machine": "pip",
+ "key": "b75478fd7d5de7c752e8967d8170acde29a18a72c35f53c436e55f60dc597e7e",
+ "printer": "Bambu X1C",
+ "walls": 3,
+ "infill": 0.15,
+ "layer_mm": 0.2,
+ "problems": [],
+ "parts": {
+  "upper_fl": {
+   "color": "#d9493a",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    34.2,
+    42.8,
+    28.8
+   ],
+   "up": [
+    0.8387,
+    -0.5446,
+    0.0
+   ],
+   "overhang_share": 0.0291,
+   "bed_mm2": 358.7,
+   "min_wall_mm": 1.62,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 7.09,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 6.973,
+   "hours": 0.277
+  },
+  "lower_fl": {
+   "color": "#d9493a",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    30.5,
+    35.9,
+    45.8
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0268,
+   "bed_mm2": 394.7,
+   "min_wall_mm": 1.79,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 8.06,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 8.087,
+   "hours": 0.321
+  },
+  "upper_fr": {
+   "color": "#d9493a",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    34.2,
+    42.8,
+    28.8
+   ],
+   "up": [
+    0.8387,
+    0.5446,
+    0.0
+   ],
+   "overhang_share": 0.0291,
+   "bed_mm2": 358.7,
+   "min_wall_mm": 1.65,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 7.09,
+   "mirror_of": "upper_fl",
+   "needs_support": false,
+   "plate": 1,
+   "grams": 6.966,
+   "hours": 0.277
+  },
+  "lower_fr": {
+   "color": "#d9493a",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    30.5,
+    35.9,
+    45.8
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0268,
+   "bed_mm2": 394.7,
+   "min_wall_mm": 1.79,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 8.06,
+   "mirror_of": "lower_fl",
+   "needs_support": false,
+   "plate": 1,
+   "grams": 8.087,
+   "hours": 0.321
+  },
+  "upper_rl": {
+   "color": "#d9493a",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    34.2,
+    42.8,
+    28.8
+   ],
+   "up": [
+    -0.8387,
+    -0.5446,
+    0.0
+   ],
+   "overhang_share": 0.0291,
+   "bed_mm2": 358.7,
+   "min_wall_mm": 1.65,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 7.09,
+   "mirror_of": "upper_fl",
+   "needs_support": false,
+   "plate": 1,
+   "grams": 6.97,
+   "hours": 0.277
+  },
+  "lower_rl": {
+   "color": "#d9493a",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    30.5,
+    35.9,
+    45.8
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0268,
+   "bed_mm2": 394.7,
+   "min_wall_mm": 1.79,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 8.06,
+   "mirror_of": "lower_fl",
+   "needs_support": false,
+   "plate": 1,
+   "grams": 8.179,
+   "hours": 0.325
+  },
+  "upper_rr": {
+   "color": "#d9493a",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    34.2,
+    42.8,
+    28.8
+   ],
+   "up": [
+    -0.8387,
+    0.5446,
+    0.0
+   ],
+   "overhang_share": 0.0291,
+   "bed_mm2": 358.7,
+   "min_wall_mm": 1.65,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 7.09,
+   "same_as": "upper_fl",
+   "needs_support": false,
+   "plate": 1,
+   "grams": 7.001,
+   "hours": 0.278
+  },
+  "lower_rr": {
+   "color": "#d9493a",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    30.5,
+    35.9,
+    45.8
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0268,
+   "bed_mm2": 394.7,
+   "min_wall_mm": 1.79,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 8.06,
+   "same_as": "lower_fl",
+   "needs_support": false,
+   "plate": 1,
+   "grams": 8.088,
+   "hours": 0.321
+  },
+  "tray": {
+   "color": "#f6e3cc",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    110.4,
+    110.4,
+    42.6
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0074,
+   "bed_mm2": 8315.4,
+   "min_wall_mm": 0.53,
+   "thin_wall": true,
+   "thin_at": [
+    -7.3,
+    -32.0,
+    32.1
+   ],
+   "grams_estimate": 82.47,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 82.78,
+   "hours": 3.067
+  },
+  "power_clamp": {
+   "color": "#f6e3cc",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    8.6,
+    51.6,
+    2.6
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0573,
+   "bed_mm2": 379.7,
+   "min_wall_mm": 2.6,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 1.04,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 1.048,
+   "hours": 0.039
+  },
+  "deck": {
+   "color": "#f6e3cc",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    130.2,
+    105.1,
+    14.1
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0008,
+   "bed_mm2": 9808.4,
+   "min_wall_mm": 0.8,
+   "thin_wall": true,
+   "thin_at": [
+    11.4,
+    28.5,
+    0.0
+   ],
+   "grams_estimate": 25.54,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 25.855,
+   "hours": 0.958
+  },
+  "board_clamp": {
+   "color": "#f6e3cc",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    8.7,
+    32.4,
+    2.4
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0,
+   "bed_mm2": 226.8,
+   "min_wall_mm": 1.73,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 0.62,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 0.614,
+   "hours": 0.023
+  },
+  "neck": {
+   "color": "#d9493a",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    60.0,
+    62.0,
+    42.7
+   ],
+   "up": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "overhang_share": 0.0339,
+   "bed_mm2": 2447.4,
+   "min_wall_mm": 1.79,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 11.85,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 12.57,
+   "hours": 0.499
+  },
+  "head": {
+   "color": "#d9493a",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    50.0,
+    54.0,
+    25.9
+   ],
+   "up": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "overhang_share": 0.0288,
+   "bed_mm2": 732.1,
+   "min_wall_mm": 1.29,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 12.17,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 12.215,
+   "hours": 0.485
+  },
+  "visor": {
+   "color": "#0e0f12",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    22.0,
+    33.0,
+    3.5
+   ],
+   "up": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "overhang_share": 0.0,
+   "bed_mm2": 389.3,
+   "min_wall_mm": 1.2,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 1.12,
+   "needs_support": false,
+   "plate": 3,
+   "grams": 1.16,
+   "hours": 0.196
+  },
+  "face_bar": {
+   "color": "#f6e3cc",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    3.9,
+    41.0,
+    6.4
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0122,
+   "bed_mm2": 106.5,
+   "min_wall_mm": 1.41,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 0.74,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 0.757,
+   "hours": 0.028
+  },
+  "shell": {
+   "color": "#c8372d",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    135.1,
+    110.0,
+    52.6
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0319,
+   "bed_mm2": 1096.0,
+   "min_wall_mm": 1.5,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 47.64,
+   "needs_support": true,
+   "plate": 5,
+   "grams": 47.417,
+   "hours": 1.98
+  },
+  "crown": {
+   "color": "#c8372d",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    96.2,
+    70.3,
+    8.8
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0191,
+   "bed_mm2": 5487.0,
+   "min_wall_mm": 2.77,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 17.79,
+   "needs_support": false,
+   "plate": 4,
+   "grams": 18.553,
+   "hours": 0.6
+  },
+  "tail": {
+   "color": "#d9493a",
+   "material": "PETG",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    41.0,
+    30.4,
+    26.5
+   ],
+   "up": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "overhang_share": 0.0204,
+   "bed_mm2": 989.7,
+   "min_wall_mm": 1.59,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 5.16,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 5.27,
+   "hours": 0.209
+  }
+ },
+ "plates": [
+  {
+   "n": 1,
+   "color": "#d9493a",
+   "material": "PETG",
+   "parts": [
+    "upper_fl",
+    "lower_fl",
+    "upper_fr",
+    "lower_fr",
+    "upper_rl",
+    "lower_rl",
+    "upper_rr",
+    "lower_rr",
+    "neck",
+    "head",
+    "tail"
+   ],
+   "beds": 1,
+   "grams": 92.87,
+   "hours": 3.59,
+   "supports": false,
+   "file": "plate_1_d9493a.3mf",
+   "gcode": [
+    "plate_1_d9493a_plate_1.gcode"
+   ],
+   "warnings": []
+  },
+  {
+   "n": 2,
+   "color": "#f6e3cc",
+   "material": "PETG",
+   "parts": [
+    "tray",
+    "power_clamp",
+    "deck",
+    "board_clamp",
+    "face_bar"
+   ],
+   "beds": 1,
+   "grams": 114.45,
+   "hours": 4.114,
+   "supports": false,
+   "file": "plate_2_f6e3cc.3mf",
+   "gcode": [
+    "plate_2_f6e3cc_plate_1.gcode"
+   ],
+   "warnings": []
+  },
+  {
+   "n": 3,
+   "color": "#0e0f12",
+   "material": "PETG",
+   "parts": [
+    "visor"
+   ],
+   "beds": 1,
+   "grams": 1.49,
+   "hours": 0.196,
+   "supports": false,
+   "file": "plate_3_0e0f12.3mf",
+   "gcode": [
+    "plate_3_0e0f12_plate_1.gcode"
+   ],
+   "warnings": []
+  },
+  {
+   "n": 4,
+   "color": "#c8372d",
+   "material": "PETG",
+   "parts": [
+    "crown"
+   ],
+   "beds": 1,
+   "grams": 19.26,
+   "hours": 0.6,
+   "supports": false,
+   "file": "plate_4_c8372d.3mf",
+   "gcode": [
+    "plate_4_c8372d_plate_1.gcode"
+   ],
+   "warnings": []
+  },
+  {
+   "n": 5,
+   "color": "#c8372d",
+   "material": "PETG",
+   "parts": [
+    "shell"
+   ],
+   "beds": 1,
+   "grams": 59.62,
+   "hours": 1.98,
+   "supports": true,
+   "file": "plate_5_c8372d.3mf",
+   "gcode": [
+    "plate_5_c8372d_plate_1.gcode"
+   ],
+   "warnings": []
+  }
+ ],
+ "totals": {
+  "parts": 19,
+  "beds": 5,
+  "grams": 287.7,
+  "parts_grams": 268.6,
+  "hours": 10.48,
+  "price_usd_per_kg": 20.0,
+  "filament_usd": 5.75
+ },
+ "note": "grams of a plate count brim, purge and support; hours of one part are its share by weight",
+ "files": [
+  "upper_fl.stl",
+  "lower_fl.stl",
+  "upper_fr.stl",
+  "lower_fr.stl",
+  "upper_rl.stl",
+  "lower_rl.stl",
+  "upper_rr.stl",
+  "lower_rr.stl",
+  "tray.stl",
+  "power_clamp.stl",
+  "deck.stl",
+  "board_clamp.stl",
+  "neck.stl",
+  "head.stl",
+  "visor.stl",
+  "face_bar.stl",
+  "shell.stl",
+  "crown.stl",
+  "tail.stl",
+  "plate_1_d9493a.3mf",
+  "plate_1_d9493a_plate_1.gcode",
+  "plate_2_f6e3cc.3mf",
+  "plate_2_f6e3cc_plate_1.gcode",
+  "plate_3_0e0f12.3mf",
+  "plate_3_0e0f12_plate_1.gcode",
+  "plate_4_c8372d.3mf",
+  "plate_4_c8372d_plate_1.gcode",
+  "plate_5_c8372d.3mf",
+  "plate_5_c8372d_plate_1.gcode"
+ ]
+}

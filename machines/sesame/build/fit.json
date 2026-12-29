@@ -1,0 +1,144 @@
+{
+ "static": [],
+ "sweep": [
+  {
+   "a": "top_cover",
+   "b": "femur_R2",
+   "mm3": 38.92,
+   "q": {
+    "R2": 0.96
+   }
+  }
+ ],
+ "screw_access": [],
+ "order": [],
+ "removable": [],
+ "wires": [],
+ "not_held": [],
+ "grip": [
+  {
+   "screw": "scr_oled0",
+   "part": "top_cover",
+   "holds_mm": 0.0,
+   "needs_mm": 2.5
+  },
+  {
+   "screw": "scr_oled1",
+   "part": "top_cover",
+   "holds_mm": 0.0,
+   "needs_mm": 2.5
+  },
+  {
+   "screw": "scr_pb0",
+   "part": "frame",
+   "holds_mm": 2.0,
+   "needs_mm": 2.5
+  },
+  {
+   "screw": "scr_pb1",
+   "part": "frame",
+   "holds_mm": 2.0,
+   "needs_mm": 2.5
+  },
+  {
+   "screw": "scr_R1_ear0",
+   "part": "frame",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_R1_ear1",
+   "part": "frame",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_R3_ear0",
+   "part": "foot_R3",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_R3_ear1",
+   "part": "foot_R3",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_R2_ear0",
+   "part": "frame",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_R2_ear1",
+   "part": "frame",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_R4_ear0",
+   "part": "foot_R4",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_R4_ear1",
+   "part": "foot_R4",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_L1_ear0",
+   "part": "frame",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_L1_ear1",
+   "part": "frame",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_L3_ear0",
+   "part": "foot_L3",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_L3_ear1",
+   "part": "foot_L3",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_L2_ear0",
+   "part": "frame",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_L2_ear1",
+   "part": "frame",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_L4_ear0",
+   "part": "foot_L4",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  },
+  {
+   "screw": "scr_L4_ear1",
+   "part": "foot_L4",
+   "holds_mm": 2.0,
+   "needs_mm": 5.0
+  }
+ ],
+ "ok": false,
+ "poses_tested": 2180,
+ "items": 79,
+ "screws": 44
+}

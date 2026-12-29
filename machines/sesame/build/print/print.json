@@ -1,0 +1,400 @@
+{
+ "ok": true,
+ "machine": "sesame",
+ "key": "7ed954cec789e45aa4ffc80e610c16adb855ef1294256e6037a2ff32a316f1dc",
+ "printer": "Bambu X1C",
+ "walls": 3,
+ "infill": 0.15,
+ "layer_mm": 0.2,
+ "problems": [],
+ "parts": {
+  "frame": {
+   "color": "#2b2e34",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    79.2,
+    68.1,
+    15.7
+   ],
+   "up": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "overhang_share": 0.003,
+   "bed_mm2": 3744.3,
+   "min_wall_mm": 0.82,
+   "thin_wall": true,
+   "thin_at": [
+    -9.6,
+    -14.5,
+    11.8
+   ],
+   "grams_estimate": 26.36,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 26.377,
+   "hours": 1.008
+  },
+  "top_cover": {
+   "color": "#ff7a1a",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 9,
+   "size_mm": [
+    75.9,
+    37.4,
+    71.1
+   ],
+   "up": [
+    0.7071,
+    0.0,
+    -0.7071
+   ],
+   "overhang_share": 0.0177,
+   "bed_mm2": 242.5,
+   "min_wall_mm": 0.9,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 16.72,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 16.829,
+   "hours": 0.612
+  },
+  "bottom_cover": {
+   "color": "#ff7a1a",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    79.2,
+    54.2,
+    7.3
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.1579,
+   "bed_mm2": 2332.9,
+   "min_wall_mm": 1.27,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 12.12,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 13.015,
+   "hours": 0.473
+  },
+  "femur_R1": {
+   "color": "#ff7a1a",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    30.5,
+    49.5,
+    20.3
+   ],
+   "up": [
+    0.7071,
+    0.7071,
+    0.0
+   ],
+   "overhang_share": 0.0498,
+   "bed_mm2": 347.5,
+   "min_wall_mm": 1.52,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 4.72,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 4.748,
+   "hours": 0.173
+  },
+  "foot_R3": {
+   "color": "#ff7a1a",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    58.4,
+    19.1,
+    9.5
+   ],
+   "up": [
+    -0.7071,
+    -0.7071,
+    0.0
+   ],
+   "overhang_share": 0.0043,
+   "bed_mm2": 380.2,
+   "min_wall_mm": 1.4,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 4.86,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 4.764,
+   "hours": 0.173
+  },
+  "femur_R2": {
+   "color": "#ff7a1a",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    30.5,
+    49.5,
+    20.3
+   ],
+   "up": [
+    -0.7071,
+    0.7071,
+    0.0
+   ],
+   "overhang_share": 0.0582,
+   "bed_mm2": 347.5,
+   "min_wall_mm": 1.52,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 4.72,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 4.742,
+   "hours": 0.172
+  },
+  "foot_R4": {
+   "color": "#ff7a1a",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    58.4,
+    19.1,
+    9.5
+   ],
+   "up": [
+    -0.7071,
+    0.7071,
+    0.0
+   ],
+   "overhang_share": 0.01,
+   "bed_mm2": 363.5,
+   "min_wall_mm": 0.81,
+   "thin_wall": true,
+   "thin_at": [
+    11.5,
+    -9.2,
+    3.0
+   ],
+   "grams_estimate": 4.87,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 4.753,
+   "hours": 0.173
+  },
+  "femur_L1": {
+   "color": "#ff7a1a",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    30.5,
+    49.5,
+    20.3
+   ],
+   "up": [
+    0.7071,
+    -0.7071,
+    0.0
+   ],
+   "overhang_share": 0.0423,
+   "bed_mm2": 347.5,
+   "min_wall_mm": 1.52,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 4.72,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 4.757,
+   "hours": 0.173
+  },
+  "foot_L3": {
+   "color": "#ff7a1a",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 2,
+   "size_mm": [
+    58.4,
+    19.1,
+    9.5
+   ],
+   "up": [
+    -0.7071,
+    0.7071,
+    0.0
+   ],
+   "overhang_share": 0.0092,
+   "bed_mm2": 380.2,
+   "min_wall_mm": 1.09,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 4.86,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 4.739,
+   "hours": 0.172
+  },
+  "femur_L2": {
+   "color": "#ff7a1a",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    30.5,
+    49.5,
+    20.3
+   ],
+   "up": [
+    -0.7071,
+    -0.7071,
+    0.0
+   ],
+   "overhang_share": 0.0495,
+   "bed_mm2": 347.5,
+   "min_wall_mm": 1.52,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 4.72,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 4.755,
+   "hours": 0.173
+  },
+  "foot_L4": {
+   "color": "#ff7a1a",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 2,
+   "size_mm": [
+    58.4,
+    19.1,
+    9.5
+   ],
+   "up": [
+    -0.7071,
+    -0.7071,
+    0.0
+   ],
+   "overhang_share": 0.0108,
+   "bed_mm2": 363.5,
+   "min_wall_mm": 1.36,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 4.85,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 4.751,
+   "hours": 0.173
+  }
+ },
+ "plates": [
+  {
+   "n": 1,
+   "color": "#2b2e34",
+   "material": "PLA",
+   "parts": [
+    "frame"
+   ],
+   "beds": 1,
+   "grams": 26.71,
+   "hours": 1.008,
+   "supports": false,
+   "file": "plate_1_2b2e34.3mf",
+   "gcode": [
+    "plate_1_2b2e34_plate_1.gcode"
+   ],
+   "warnings": []
+  },
+  {
+   "n": 2,
+   "color": "#ff7a1a",
+   "material": "PLA",
+   "parts": [
+    "top_cover",
+    "bottom_cover",
+    "femur_R1",
+    "foot_R3",
+    "femur_R2",
+    "foot_R4",
+    "femur_L1",
+    "foot_L3",
+    "femur_L2",
+    "foot_L4"
+   ],
+   "beds": 1,
+   "grams": 68.19,
+   "hours": 2.467,
+   "supports": false,
+   "file": "plate_2_ff7a1a.3mf",
+   "gcode": [
+    "plate_2_ff7a1a_plate_1.gcode"
+   ],
+   "warnings": []
+  }
+ ],
+ "totals": {
+  "parts": 11,
+  "beds": 2,
+  "grams": 94.9,
+  "parts_grams": 94.2,
+  "hours": 3.48,
+  "price_usd_per_kg": 20.0,
+  "filament_usd": 1.9
+ },
+ "note": "grams of a plate count brim, purge and support; hours of one part are its share by weight",
+ "files": [
+  "frame.stl",
+  "top_cover.stl",
+  "bottom_cover.stl",
+  "femur_R1.stl",
+  "foot_R3.stl",
+  "femur_R2.stl",
+  "foot_R4.stl",
+  "femur_L1.stl",
+  "foot_L3.stl",
+  "femur_L2.stl",
+  "foot_L4.stl",
+  "plate_1_2b2e34.3mf",
+  "plate_1_2b2e34_plate_1.gcode",
+  "plate_2_ff7a1a.3mf",
+  "plate_2_ff7a1a_plate_1.gcode"
+ ]
+}

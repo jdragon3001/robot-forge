@@ -1,0 +1,143 @@
+{
+ "n": 100,
+ "successes": 100,
+ "rate": 1.0,
+ "ci95": [
+  0.963,
+  1.0
+ ],
+ "speed_m_s": 0.1293,
+ "drift_m": 0.096,
+ "mean_torque_fraction": 0.285,
+ "mean_own_stall_fraction": 0.361,
+ "hardest_motor_own_stall_fraction": 0.516,
+ "minutes_to_70c": {
+  "typical_servo": 60.0,
+  "hottest_servo_of_a_typical_robot": 3.1,
+  "worst_servo_of_all_runs": 0.5,
+  "capped_at": 60
+ },
+ "drift_p95_m": 0.347,
+ "body_rock_deg": 3.57,
+ "body_bob_mm": 1.51,
+ "worst_joint_torque_fraction": 0.384,
+ "max_temperature_c": 51.0,
+ "steady_temperature_c": 83.0,
+ "steady_temperature_worst_c": 144.0,
+ "fell": 0,
+ "too_slow": 0,
+ "gait": "trot",
+ "network": false,
+ "full_stride_m_s": 0.1365,
+ "energy_j_per_m": 47.8,
+ "power_w": 6.0,
+ "foot_lift_mm": [
+  33.9,
+  33.8,
+  9.5,
+  9.3
+ ],
+ "foot_air_share": [
+  0.55,
+  0.53,
+  0.62,
+  0.63
+ ],
+ "foot_slip_per_m": 0.319,
+ "belly_share": 0.0,
+ "shove": {
+  "sideways_m_s": 0.3,
+  "force_n": 1.48,
+  "fell": false
+ },
+ "commands": [
+  {
+   "vx": 0.137,
+   "wz": 0,
+   "got_vx": 0.139,
+   "got_wz": 0.01,
+   "fell": false
+  },
+  {
+   "vx": 0.068,
+   "wz": 0,
+   "got_vx": 0.066,
+   "got_wz": 0.0,
+   "fell": false
+  },
+  {
+   "vx": -0.096,
+   "wz": 0,
+   "got_vx": -0.073,
+   "got_wz": -0.0,
+   "fell": false
+  },
+  {
+   "vx": 0.0,
+   "wz": 0.8,
+   "got_vx": 0.012,
+   "got_wz": 0.57,
+   "fell": false
+  },
+  {
+   "vx": 0.0,
+   "wz": -0.8,
+   "got_vx": 0.013,
+   "got_wz": -0.59,
+   "fell": false
+  },
+  {
+   "vx": 0.137,
+   "wz": 0.5,
+   "got_vx": 0.136,
+   "got_wz": 0.28,
+   "fell": false
+  },
+  {
+   "vx": 0.137,
+   "wz": -0.5,
+   "got_vx": 0.136,
+   "got_wz": -0.27,
+   "fell": false
+  }
+ ],
+ "test": "walk 1 m along +x without falling, each run a new random robot and floor",
+ "foot": "as built",
+ "randomised": {
+  "friction": [
+   0.4,
+   1.1
+  ],
+  "mass": [
+   0.85,
+   1.15
+  ],
+  "payload": [
+   -0.05,
+   0.15
+  ],
+  "com": 0.005,
+  "delay": [
+   0.0,
+   0.02
+  ],
+  "tilt_deg": 4.0,
+  "push_dv": 0.12,
+  "push_every": [
+   1.5,
+   4.0
+  ],
+  "v_bus": [
+   4.699999999999999,
+   5.2
+  ],
+  "horn": 0.035,
+  "imu_tilt": 0.03,
+  "gyro_noise": 0.05,
+  "grav_noise": 0.02,
+  "gyro_bias": 0.02,
+  "servo": "ServoParams.sample, 30% weak copies"
+ },
+ "training": {},
+ "seconds": 319
+}

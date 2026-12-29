@@ -1,0 +1,648 @@
+{
+ "ok": true,
+ "machine": "rig",
+ "key": "b1700a00c03ec6f4ee6a821f9c13c99210d51e59d025d8ae6969b66e11b68efe",
+ "printer": "Bambu X1C",
+ "walls": 3,
+ "infill": 0.15,
+ "layer_mm": 0.2,
+ "problems": [],
+ "parts": {
+  "body": {
+   "color": "#f3ead9",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    220.0,
+    231.0,
+    40.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "overhang_share": 0.0114,
+   "bed_mm2": 37748.1,
+   "min_wall_mm": 2.4,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 183.75,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 187.48,
+   "hours": 3.855
+  },
+  "lid": {
+   "color": "#26282d",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    220.0,
+    249.0,
+    10.4
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0036,
+   "bed_mm2": 40165.1,
+   "min_wall_mm": 1.4,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 93.31,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 94.477,
+   "hours": 1.944
+  },
+  "board_clamp": {
+   "color": "#26282d",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    8.7,
+    32.4,
+    2.4
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0397,
+   "bed_mm2": 226.8,
+   "min_wall_mm": 1.76,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 0.64,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 0.639,
+   "hours": 0.013
+  },
+  "axle_0": {
+   "color": "#26282d",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    7.8,
+    19.0,
+    7.4
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0886,
+   "bed_mm2": 64.7,
+   "min_wall_mm": 7.28,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 0.69,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 0.72,
+   "hours": 0.015
+  },
+  "axle_1": {
+   "color": "#26282d",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    20.0,
+    17.3,
+    7.4
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0886,
+   "bed_mm2": 64.7,
+   "min_wall_mm": 7.28,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 0.69,
+   "same_as": "axle_0",
+   "needs_support": false,
+   "plate": 2,
+   "grams": 0.721,
+   "hours": 0.015
+  },
+  "axle_2": {
+   "color": "#26282d",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    20.4,
+    16.3,
+    7.4
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0886,
+   "bed_mm2": 64.7,
+   "min_wall_mm": 7.28,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 0.69,
+   "same_as": "axle_0",
+   "needs_support": false,
+   "plate": 2,
+   "grams": 0.72,
+   "hours": 0.015
+  },
+  "plate": {
+   "color": "#26282d",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    176.0,
+    176.0,
+    17.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "overhang_share": 0.0027,
+   "bed_mm2": 23881.9,
+   "min_wall_mm": 2.4,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 73.15,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 74.662,
+   "hours": 1.536
+  },
+  "cove": {
+   "color": "#17181b",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    49.2,
+    159.2,
+    136.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0003,
+   "bed_mm2": 589.7,
+   "min_wall_mm": 2.4,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 72.64,
+   "needs_support": false,
+   "plate": 3,
+   "grams": 75.499,
+   "hours": 1.284
+  },
+  "post": {
+   "color": "#f3ead9",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    100.0,
+    85.0,
+    32.0
+   ],
+   "up": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "overhang_share": 0.0167,
+   "bed_mm2": 4547.9,
+   "min_wall_mm": 1.9,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 64.35,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 64.162,
+   "hours": 1.319
+  },
+  "pinion": {
+   "color": "#26282d",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    35.2,
+    35.2,
+    13.4
+   ],
+   "up": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "overhang_share": 0.0287,
+   "bed_mm2": 761.1,
+   "min_wall_mm": 1.3,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 6.87,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 7.114,
+   "hours": 0.146
+  },
+  "inner_arm": {
+   "color": "#f3ead9",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    164.1,
+    264.8,
+    33.1
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "overhang_share": 0.0016,
+   "bed_mm2": 12548.1,
+   "min_wall_mm": 6.62,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 60.82,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 61.442,
+   "hours": 1.263
+  },
+  "arm_cap": {
+   "color": "#ff6f4d",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    51.6,
+    51.6,
+    11.7
+   ],
+   "up": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "overhang_share": 0.0095,
+   "bed_mm2": 2002.3,
+   "min_wall_mm": 4.99,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 9.79,
+   "needs_support": false,
+   "plate": 4,
+   "grams": 10.199,
+   "hours": 0.228
+  },
+  "gear_cover": {
+   "color": "#f3ead9",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    79.7,
+    84.0,
+    17.2
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "overhang_share": 0.0238,
+   "bed_mm2": 3219.5,
+   "min_wall_mm": 1.7,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 10.72,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 10.871,
+   "hours": 0.224
+  },
+  "drum": {
+   "color": "#ff6f4d",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    76.0,
+    76.0,
+    47.0
+   ],
+   "up": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "overhang_share": 0.0092,
+   "bed_mm2": 4233.7,
+   "min_wall_mm": 2.2,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 46.02,
+   "needs_support": false,
+   "plate": 4,
+   "grams": 45.829,
+   "hours": 1.025
+  },
+  "drum_lid": {
+   "color": "#ff6f4d",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    76.0,
+    76.0,
+    3.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "overhang_share": 0.0381,
+   "bed_mm2": 4129.1,
+   "min_wall_mm": 1.4,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 10.63,
+   "needs_support": false,
+   "plate": 4,
+   "grams": 10.856,
+   "hours": 0.243
+  },
+  "outer_arm": {
+   "color": "#f3ead9",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    139.2,
+    151.0,
+    8.3
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "overhang_share": 0.0026,
+   "bed_mm2": 5348.2,
+   "min_wall_mm": 7.1,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 22.54,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 22.268,
+   "hours": 0.458
+  },
+  "cradle": {
+   "color": "#26282d",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    68.1,
+    71.6,
+    74.3
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "overhang_share": 0.0025,
+   "bed_mm2": 2448.1,
+   "min_wall_mm": 2.9,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 33.96,
+   "needs_support": false,
+   "plate": 2,
+   "grams": 33.435,
+   "hours": 0.688
+  },
+  "jaw": {
+   "color": "#ff6f4d",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    54.0,
+    33.7,
+    52.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "overhang_share": 0.0264,
+   "bed_mm2": 336.9,
+   "min_wall_mm": 2.9,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 14.54,
+   "needs_support": false,
+   "plate": 4,
+   "grams": 14.799,
+   "hours": 0.331
+  }
+ },
+ "plates": [
+  {
+   "n": 1,
+   "color": "#f3ead9",
+   "material": "PLA",
+   "parts": [
+    "body",
+    "post",
+    "inner_arm",
+    "gear_cover",
+    "outer_arm"
+   ],
+   "beds": 2,
+   "grams": 351.53,
+   "hours": 7.119,
+   "supports": false,
+   "file": "plate_1_f3ead9.3mf",
+   "gcode": [
+    "plate_1_f3ead9_plate_1.gcode",
+    "plate_1_f3ead9_plate_2.gcode"
+   ],
+   "warnings": [
+    "needs 2 plates"
+   ]
+  },
+  {
+   "n": 2,
+   "color": "#26282d",
+   "material": "PLA",
+   "parts": [
+    "lid",
+    "board_clamp",
+    "axle_0",
+    "axle_1",
+    "axle_2",
+    "plate",
+    "pinion",
+    "cradle"
+   ],
+   "beds": 2,
+   "grams": 213.89,
+   "hours": 4.372,
+   "supports": false,
+   "file": "plate_2_26282d.3mf",
+   "gcode": [
+    "plate_2_26282d_plate_1.gcode",
+    "plate_2_26282d_plate_2.gcode"
+   ],
+   "warnings": [
+    "needs 2 plates"
+   ]
+  },
+  {
+   "n": 3,
+   "color": "#17181b",
+   "material": "PLA",
+   "parts": [
+    "cove"
+   ],
+   "beds": 1,
+   "grams": 76.49,
+   "hours": 1.284,
+   "supports": false,
+   "file": "plate_3_17181b.3mf",
+   "gcode": [
+    "plate_3_17181b_plate_1.gcode"
+   ],
+   "warnings": []
+  },
+  {
+   "n": 4,
+   "color": "#ff6f4d",
+   "material": "PLA",
+   "parts": [
+    "arm_cap",
+    "drum",
+    "drum_lid",
+    "jaw"
+   ],
+   "beds": 1,
+   "grams": 82.01,
+   "hours": 1.827,
+   "supports": false,
+   "file": "plate_4_ff6f4d.3mf",
+   "gcode": [
+    "plate_4_ff6f4d_plate_1.gcode"
+   ],
+   "warnings": []
+  }
+ ],
+ "totals": {
+  "parts": 18,
+  "beds": 6,
+  "grams": 723.9,
+  "parts_grams": 715.9,
+  "hours": 14.6,
+  "price_usd_per_kg": 20.0,
+  "filament_usd": 14.48
+ },
+ "note": "grams of a plate count brim, purge and support; hours of one part are its share by weight",
+ "files": [
+  "body.stl",
+  "lid.stl",
+  "board_clamp.stl",
+  "axle_0.stl",
+  "axle_1.stl",
+  "axle_2.stl",
+  "plate.stl",
+  "cove.stl",
+  "post.stl",
+  "pinion.stl",
+  "inner_arm.stl",
+  "arm_cap.stl",
+  "gear_cover.stl",
+  "drum.stl",
+  "drum_lid.stl",
+  "outer_arm.stl",
+  "cradle.stl",
+  "jaw.stl",
+  "plate_1_f3ead9.3mf",
+  "plate_1_f3ead9_plate_1.gcode",
+  "plate_1_f3ead9_plate_2.gcode",
+  "plate_2_26282d.3mf",
+  "plate_2_26282d_plate_1.gcode",
+  "plate_2_26282d_plate_2.gcode",
+  "plate_3_17181b.3mf",
+  "plate_3_17181b_plate_1.gcode",
+  "plate_4_ff6f4d.3mf",
+  "plate_4_ff6f4d_plate_1.gcode"
+ ]
+}

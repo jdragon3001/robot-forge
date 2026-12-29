@@ -1,0 +1,11 @@
+{
+ "machine": "toy",
+ "rows": [],
+ "printed_g": 13.3,
+ "filament_usd": 0.29,
+ "missing_prices": [],
+ "share_usd": 0.29,
+ "tools_usd": 0,
+ "checkout_usd": 0.29,
+ "note": "share = what this one machine uses, without tools you keep (charger, cable); checkout = what you pay when packs must be bought whole, before tax and shipping"
+}

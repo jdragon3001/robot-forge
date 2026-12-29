@@ -1,0 +1,104 @@
+{
+ "ok": true,
+ "machine": "toy",
+ "key": "f1eda17ec0d79216f5881d99b97f56015117f8ce8b2a0f59de0a8c327622b620",
+ "printer": "Bambu X1C",
+ "walls": 3,
+ "infill": 0.15,
+ "layer_mm": 0.2,
+ "problems": [],
+ "parts": {
+  "bracket": {
+   "color": "#ff7a2f",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    44.0,
+    20.0,
+    24.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "overhang_share": 0.0074,
+   "bed_mm2": 820.0,
+   "min_wall_mm": 3.7,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 10.66,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 10.243,
+   "hours": 0.366
+  },
+  "arm": {
+   "color": "#ff7a2f",
+   "material": "PLA",
+   "sound": true,
+   "fits": true,
+   "problems": [],
+   "voids": 0,
+   "size_mm": [
+    44.0,
+    12.0,
+    7.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "overhang_share": 0.0,
+   "bed_mm2": 511.4,
+   "min_wall_mm": 2.37,
+   "thin_wall": false,
+   "thin_at": null,
+   "grams_estimate": 2.59,
+   "needs_support": false,
+   "plate": 1,
+   "grams": 2.607,
+   "hours": 0.093
+  }
+ },
+ "plates": [
+  {
+   "n": 1,
+   "color": "#ff7a2f",
+   "material": "PLA",
+   "parts": [
+    "bracket",
+    "arm"
+   ],
+   "beds": 1,
+   "grams": 13.18,
+   "hours": 0.459,
+   "supports": false,
+   "file": "plate_1_ff7a2f.3mf",
+   "gcode": [
+    "plate_1_ff7a2f_plate_1.gcode"
+   ],
+   "warnings": []
+  }
+ ],
+ "totals": {
+  "parts": 2,
+  "beds": 1,
+  "grams": 13.2,
+  "parts_grams": 12.9,
+  "hours": 0.46,
+  "price_usd_per_kg": 20.0,
+  "filament_usd": 0.26
+ },
+ "note": "grams of a plate count brim, purge and support; hours of one part are its share by weight",
+ "files": [
+  "bracket.stl",
+  "arm.stl",
+  "plate_1_ff7a2f.3mf",
+  "plate_1_ff7a2f_plate_1.gcode"
+ ]
+}

@@ -1,0 +1,8742 @@
+{
+ "name": "sesame",
+ "title": "Sesame",
+ "blurb": "Dorian Todd's open-source four-legged robot (Apache-2.0), read from its published CAD.",
+ "spec": {},
+ "units": "mm; glb in metres; z up, x forward",
+ "root": "body",
+ "links": [
+  "body",
+  "hip_R1",
+  "hip_R2",
+  "hip_L1",
+  "hip_L2",
+  "foot_R4",
+  "foot_R3",
+  "foot_L3",
+  "foot_L4"
+ ],
+ "items": [
+  {
+   "name": "frame",
+   "kind": "printed",
+   "link": "body",
+   "part": null,
+   "color": "#2b2e34",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 21.89,
+   "step": 8,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "note": "carries the servos, the boards and the battery (Internal-Frame-v121)",
+   "centre": [
+    -0.3,
+    0.0,
+    14.12
+   ],
+   "size": [
+    79.2,
+    68.1,
+    15.7
+   ]
+  },
+  {
+   "name": "battery",
+   "kind": "bought",
+   "link": "body",
+   "part": "battery_14500",
+   "color": "#1d3b2f",
+   "look": "battery",
+   "material": null,
+   "mass_g": 50.0,
+   "step": 8,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -28.0
+   ],
+   "note": "Bambu Lab 14500 7.4 V 800 mAh, XH2.54 plug",
+   "centre": [
+    0.49,
+    0.0,
+    10.01
+   ],
+   "size": [
+    51.2,
+    28.4,
+    16.3
+   ]
+  },
+  {
+   "name": "top_cover",
+   "kind": "printed",
+   "link": "body",
+   "part": null,
+   "color": "#ff7a1a",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 16.55,
+   "step": 7,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     70.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    95.0
+   ],
+   "note": "the head and back; holds the display and the switch (Top-Cover-Enclosed)",
+   "centre": [
+    -0.3,
+    0.0,
+    41.06
+   ],
+   "size": [
+    79.2,
+    37.4,
+    38.2
+   ]
+  },
+  {
+   "name": "bottom_cover",
+   "kind": "printed",
+   "link": "body",
+   "part": null,
+   "color": "#ff7a1a",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 11.07,
+   "step": 16,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -55.0
+   ],
+   "note": "closes the belly (Bottom-Cover-v121)",
+   "centre": [
+    -0.3,
+    0.0,
+    2.63
+   ],
+   "size": [
+    79.2,
+    54.2,
+    7.3
+   ]
+  },
+  {
+   "name": "oled",
+   "kind": "bought",
+   "link": "body",
+   "part": "oled_096_ssd1306",
+   "color": "#14224a",
+   "look": "pcb",
+   "material": null,
+   "mass_g": 4.5,
+   "step": 7,
+   "insert": [
+    [
+     -7.5176,
+     -0.0,
+     -62.736
+    ],
+    [
+     -7.5176,
+     -0.0,
+     -2.736
+    ]
+   ],
+   "explode": [
+    70.0,
+    0.0,
+    75.0
+   ],
+   "note": "0.96 in SSD1306, I2C, SDA 33, SCL 35",
+   "centre": [
+    31.34,
+    -0.02,
+    39.76
+   ],
+   "size": [
+    10.9,
+    26.3,
+    25.4
+   ]
+  },
+  {
+   "name": "switch",
+   "kind": "bought",
+   "link": "body",
+   "part": "switch_wired",
+   "color": "#17181c",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 7.0,
+   "step": 7,
+   "insert": [
+    [
+     -30.0,
+     0.0,
+     30.0
+    ]
+   ],
+   "explode": [
+    -40.0,
+    0.0,
+    125.0
+   ],
+   "note": "KCD1 rocker, snaps in from outside",
+   "centre": [
+    -29.92,
+    0.0,
+    44.2
+   ],
+   "size": [
+    22.6,
+    21.4,
+    22.7
+   ]
+  },
+  {
+   "name": "scr_oled0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 7,
+   "insert": [
+    [
+     -37.58799830854012,
+     -0.0,
+     -13.679999384400045
+    ]
+   ],
+   "explode": [
+    52.0,
+    0.0,
+    75.0
+   ],
+   "note": "",
+   "centre": [
+    33.91,
+    14.92,
+    28.49
+   ],
+   "size": [
+    7.2,
+    4.0,
+    5.1
+   ],
+   "size_code": "M2x5",
+   "head": [
+    32.4803,
+    14.92,
+    28.378
+   ],
+   "axis": [
+    0.939699957713503,
+    0.0,
+    0.34199998461000114
+   ],
+   "joins": [
+    "oled",
+    "top_cover"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_oled1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 7,
+   "insert": [
+    [
+     -37.58799830854012,
+     -0.0,
+     -13.679999384400045
+    ]
+   ],
+   "explode": [
+    52.0,
+    0.0,
+    75.0
+   ],
+   "note": "",
+   "centre": [
+    33.91,
+    -14.96,
+    28.49
+   ],
+   "size": [
+    7.2,
+    4.0,
+    5.1
+   ],
+   "size_code": "M2x5",
+   "head": [
+    32.4803,
+    -14.96,
+    28.378
+   ],
+   "axis": [
+    0.939699957713503,
+    0.0,
+    0.34199998461000114
+   ],
+   "joins": [
+    "oled",
+    "top_cover"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "s2_mini",
+   "kind": "bought",
+   "link": "body",
+   "part": "s2_mini",
+   "color": "#5b2a86",
+   "look": "pcb",
+   "material": null,
+   "mass_g": 2.4,
+   "step": 6,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    34.0
+   ],
+   "note": "Lolin S2 Mini (ESP32-S2)",
+   "centre": [
+    -21.37,
+    0.13,
+    25.04
+   ],
+   "size": [
+    34.3,
+    26.4,
+    4.5
+   ]
+  },
+  {
+   "name": "scr_s2_0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 10,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    -8.07,
+    10.83,
+    22.39
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -8.07,
+    10.83,
+    24.09
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "s2_mini",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_s2_1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 10,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    -8.07,
+    -9.57,
+    22.39
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -8.07,
+    -9.57,
+    24.09
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "s2_mini",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "protoboard",
+   "kind": "bought",
+   "link": "body",
+   "part": "perfboard_5x7",
+   "color": "#1f6b3a",
+   "look": "pcb",
+   "material": null,
+   "mass_g": 2.6,
+   "step": 5,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    34.0
+   ],
+   "note": "piece of 5 x 7 cm perfboard, 8 x 3 pins",
+   "centre": [
+    14.0,
+    -0.06,
+    24.0
+   ],
+   "size": [
+    22.0,
+    29.5,
+    1.6
+   ]
+  },
+  {
+   "name": "servo_plugs",
+   "kind": "bought",
+   "link": "body",
+   "part": null,
+   "color": "#1b1b1b",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 5.0,
+   "step": 12,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    28.0
+   ],
+   "note": "the plugs on the motors' own leads",
+   "centre": [
+    13.0,
+    -0.06,
+    31.8
+   ],
+   "size": [
+    8.4,
+    23.4,
+    14.0
+   ]
+  },
+  {
+   "name": "fuse",
+   "kind": "bought",
+   "link": "body",
+   "part": "fuse_3a",
+   "color": "#7d4fc4",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 12.0,
+   "step": 11,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    34.0
+   ],
+   "note": "3 A fuse in its holder: it blows before a wire can glow",
+   "centre": [
+    3.0,
+    0.0,
+    45.5
+   ],
+   "size": [
+    38.0,
+    13.0,
+    9.0
+   ]
+  },
+  {
+   "name": "scr_pb0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 10,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    23.68,
+    12.32,
+    23.1
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    23.68,
+    12.32,
+    24.8
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "protoboard",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_pb1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 10,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    23.68,
+    -12.44,
+    23.1
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    23.68,
+    -12.44,
+    24.8
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "protoboard",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "buck",
+   "kind": "bought",
+   "link": "body",
+   "part": "ubec_5v3a",
+   "color": "#214f9c",
+   "look": "pcb",
+   "material": null,
+   "mass_g": 3.5,
+   "step": 11,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    34.0
+   ],
+   "note": "turns the battery into 5 V; the drawing shows a bare module in shrink wrap",
+   "centre": [
+    -7.78,
+    0.02,
+    31.4
+   ],
+   "size": [
+    17.0,
+    22.0,
+    4.4
+   ]
+  },
+  {
+   "name": "servo_R1",
+   "kind": "bought",
+   "link": "body",
+   "part": "mg90s",
+   "color": "#22252b",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 12.2,
+   "step": 9,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    28.0
+   ],
+   "note": "MG90S, 180 degree, metal gears",
+   "centre": [
+    19.05,
+    -25.4,
+    21.14
+   ],
+   "size": [
+    32.1,
+    12.4,
+    29.9
+   ]
+  },
+  {
+   "name": "scr_R1_ear0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 9,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    32.95,
+    -25.4,
+    22.77
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    32.947,
+    -25.397,
+    24.47
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "servo_R1",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_R1_ear1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 9,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    5.15,
+    -25.4,
+    22.77
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    5.147,
+    -25.397,
+    24.47
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "servo_R1",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "femur_R1",
+   "kind": "printed",
+   "link": "hip_R1",
+   "part": null,
+   "color": "#ff7a1a",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 3.83,
+   "step": 2,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    28.0,
+    -28.0,
+    22.0
+   ],
+   "note": "the hip joint: it holds two horns, one for the hip and one for the foot servo (R1-v117)",
+   "centre": [
+    29.52,
+    -42.16,
+    24.12
+   ],
+   "size": [
+    36.8,
+    46.2,
+    30.5
+   ]
+  },
+  {
+   "name": "horn_R1",
+   "kind": "bought",
+   "link": "hip_R1",
+   "part": null,
+   "color": "#f2efe6",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 0.45,
+   "step": 2,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -25.0
+    ]
+   ],
+   "explode": [
+    28.0,
+    -28.0,
+    8.0
+   ],
+   "note": "one-sided horn from the servo bag",
+   "centre": [
+    28.44,
+    -29.64,
+    34.92
+   ],
+   "size": [
+    15.4,
+    15.4,
+    3.8
+   ]
+  },
+  {
+   "name": "horn_R3",
+   "kind": "bought",
+   "link": "hip_R1",
+   "part": null,
+   "color": "#f2efe6",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 0.45,
+   "step": 2,
+   "insert": [
+    [
+     17.677671972337002,
+     17.677667086990038,
+     -0.0
+    ]
+   ],
+   "explode": [
+    37.9,
+    -18.1,
+    22.0
+   ],
+   "note": "one-sided horn from the servo bag",
+   "centre": [
+    39.14,
+    -54.49,
+    15.23
+   ],
+   "size": [
+    16.5,
+    14.8,
+    6.9
+   ]
+  },
+  {
+   "name": "scr_R1_arm",
+   "kind": "screw",
+   "link": "hip_R1",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 2,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    28.0,
+    -28.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    32.28,
+    -33.48,
+    36.86
+   ],
+   "size": [
+    3.8,
+    3.8,
+    5.0
+   ],
+   "size_code": "M2x5",
+   "head": [
+    32.27895987855668,
+    -33.479002830785774,
+    39.36
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "femur_R1",
+    "horn_R1"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_R1_hub",
+   "kind": "screw",
+   "link": "hip_R1",
+   "part": "screw_m25x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.44,
+   "step": 13,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    28.0,
+    -28.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    24.2,
+    -25.4,
+    36.36
+   ],
+   "size": [
+    4.7,
+    4.7,
+    6.0
+   ],
+   "size_code": "M2.5x6",
+   "head": [
+    24.196729369594443,
+    -25.396772321823537,
+    39.36
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "femur_R1",
+    "horn_R1",
+    "servo_R1"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_R3_arm",
+   "kind": "screw",
+   "link": "hip_R1",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 2,
+   "insert": [
+    [
+     -28.284275155739206,
+     -28.28426733918406,
+     0.0
+    ]
+   ],
+   "explode": [
+    11.0,
+    -45.0,
+    22.0
+   ],
+   "note": "",
+   "centre": [
+    33.73,
+    -51.79,
+    15.23
+   ],
+   "size": [
+    5.6,
+    5.6,
+    3.8
+   ],
+   "size_code": "M2x5",
+   "head": [
+    32.28222697632615,
+    -53.238833379199654,
+    15.227688947757741
+   ],
+   "axis": [
+    0.7071068788934801,
+    0.7071066834796015,
+    -0.0
+   ],
+   "joins": [
+    "femur_R1",
+    "horn_R3"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_R3_hub",
+   "kind": "screw",
+   "link": "hip_R1",
+   "part": "screw_m25x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.44,
+   "step": 14,
+   "insert": [
+    [
+     -28.284275155739206,
+     -28.28426733918406,
+     0.0
+    ]
+   ],
+   "explode": [
+    11.0,
+    -45.0,
+    22.0
+   ],
+   "note": "",
+   "centre": [
+    42.09,
+    -59.6,
+    15.23
+   ],
+   "size": [
+    6.8,
+    6.8,
+    4.7
+   ],
+   "size_code": "M2.5x6",
+   "head": [
+    40.36445636835828,
+    -61.32106500481242,
+    15.227756154628356
+   ],
+   "axis": [
+    0.7071068788934801,
+    0.7071066834796015,
+    -0.0
+   ],
+   "joins": [
+    "femur_R1",
+    "horn_R3",
+    "servo_R3"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "foot_R3",
+   "kind": "printed",
+   "link": "foot_R3",
+   "part": null,
+   "color": "#ff7a1a",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 4.28,
+   "step": 3,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    62.0,
+    -62.0,
+    0.0
+   ],
+   "note": "the foot; its servo sits inside (R3-v117)",
+   "centre": [
+    56.12,
+    -45.57,
+    -2.62
+   ],
+   "size": [
+    19.1,
+    19.1,
+    58.4
+   ]
+  },
+  {
+   "name": "servo_R3",
+   "kind": "bought",
+   "link": "foot_R3",
+   "part": "mg90s",
+   "color": "#22252b",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 12.2,
+   "step": 3,
+   "insert": [
+    [
+     -31.819809550206607,
+     -31.819800756582065,
+     0.0
+    ]
+   ],
+   "explode": [
+    52.1,
+    -71.9,
+    0.0
+   ],
+   "note": "MG90S, 180 degree, metal gears",
+   "centre": [
+    54.39,
+    -47.29,
+    10.08
+   ],
+   "size": [
+    27.5,
+    27.5,
+    32.1
+   ]
+  },
+  {
+   "name": "scr_R3_ear0",
+   "kind": "screw",
+   "link": "foot_R3",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 3,
+   "insert": [
+    [
+     -28.284275155739206,
+     -28.28426733918406,
+     0.0
+    ]
+   ],
+   "explode": [
+    45.0,
+    -79.0,
+    0.0
+   ],
+   "note": "",
+   "centre": [
+    51.83,
+    -49.86,
+    23.98
+   ],
+   "size": [
+    6.8,
+    6.8,
+    4.0
+   ],
+   "size_code": "M2x5",
+   "head": [
+    50.98062177691901,
+    -50.704896696998986,
+    23.977756154628388
+   ],
+   "axis": [
+    0.7071068788934801,
+    0.7071066834796015,
+    -0.0
+   ],
+   "joins": [
+    "servo_R3",
+    "foot_R3"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_R3_ear1",
+   "kind": "screw",
+   "link": "foot_R3",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 3,
+   "insert": [
+    [
+     -28.284275155739206,
+     -28.28426733918406,
+     0.0
+    ]
+   ],
+   "explode": [
+    45.0,
+    -79.0,
+    0.0
+   ],
+   "note": "",
+   "centre": [
+    51.83,
+    -49.86,
+    -3.82
+   ],
+   "size": [
+    6.8,
+    6.8,
+    4.0
+   ],
+   "size_code": "M2x5",
+   "head": [
+    50.98062177691901,
+    -50.70489669699899,
+    -3.8222438453716148
+   ],
+   "axis": [
+    0.7071068788934801,
+    0.7071066834796015,
+    -0.0
+   ],
+   "joins": [
+    "servo_R3",
+    "foot_R3"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "servo_R2",
+   "kind": "bought",
+   "link": "body",
+   "part": "mg90s",
+   "color": "#22252b",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 12.2,
+   "step": 9,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    28.0
+   ],
+   "note": "MG90S, 180 degree, metal gears",
+   "centre": [
+    -19.05,
+    -25.4,
+    21.14
+   ],
+   "size": [
+    32.1,
+    12.4,
+    29.9
+   ]
+  },
+  {
+   "name": "scr_R2_ear0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 9,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    -32.95,
+    -25.4,
+    22.77
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -32.953,
+    -25.397,
+    24.47
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "servo_R2",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_R2_ear1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 9,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    -5.15,
+    -25.4,
+    22.77
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -5.153,
+    -25.397,
+    24.47
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "servo_R2",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "femur_R2",
+   "kind": "printed",
+   "link": "hip_R2",
+   "part": null,
+   "color": "#ff7a1a",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 3.85,
+   "step": 2,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    -28.0,
+    -28.0,
+    22.0
+   ],
+   "note": "the hip joint: it holds two horns, one for the hip and one for the foot servo (R2-v117)",
+   "centre": [
+    -29.53,
+    -42.16,
+    24.12
+   ],
+   "size": [
+    36.8,
+    46.2,
+    30.5
+   ]
+  },
+  {
+   "name": "horn_R2",
+   "kind": "bought",
+   "link": "hip_R2",
+   "part": null,
+   "color": "#f2efe6",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 0.45,
+   "step": 2,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -25.0
+    ]
+   ],
+   "explode": [
+    -28.0,
+    -28.0,
+    8.0
+   ],
+   "note": "one-sided horn from the servo bag",
+   "centre": [
+    -28.44,
+    -29.64,
+    34.92
+   ],
+   "size": [
+    15.4,
+    15.4,
+    3.8
+   ]
+  },
+  {
+   "name": "horn_R4",
+   "kind": "bought",
+   "link": "hip_R2",
+   "part": null,
+   "color": "#f2efe6",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 0.45,
+   "step": 2,
+   "insert": [
+    [
+     -17.677674415006607,
+     17.677664644319417,
+     -0.0
+    ]
+   ],
+   "explode": [
+    -37.9,
+    -18.1,
+    22.0
+   ],
+   "note": "one-sided horn from the servo bag",
+   "centre": [
+    -39.14,
+    -54.49,
+    15.23
+   ],
+   "size": [
+    16.5,
+    14.8,
+    6.9
+   ]
+  },
+  {
+   "name": "scr_R2_arm",
+   "kind": "screw",
+   "link": "hip_R2",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 2,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    -28.0,
+    -28.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    -32.28,
+    -33.48,
+    36.86
+   ],
+   "size": [
+    3.8,
+    3.8,
+    5.0
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -32.28550113936778,
+    -33.479002830785774,
+    39.36
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "femur_R2",
+    "horn_R2"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_R2_hub",
+   "kind": "screw",
+   "link": "hip_R2",
+   "part": "screw_m25x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.44,
+   "step": 13,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    -28.0,
+    -28.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    -24.2,
+    -25.4,
+    36.36
+   ],
+   "size": [
+    4.7,
+    4.7,
+    6.0
+   ],
+   "size_code": "M2.5x6",
+   "head": [
+    -24.203270630405548,
+    -25.396772321823537,
+    39.36
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "femur_R2",
+    "horn_R2",
+    "servo_R2"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_R4_arm",
+   "kind": "screw",
+   "link": "hip_R2",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 2,
+   "insert": [
+    [
+     28.284279064010573,
+     -28.284263430911075,
+     0.0
+    ]
+   ],
+   "explode": [
+    -11.0,
+    -45.0,
+    22.0
+   ],
+   "note": "",
+   "centre": [
+    -33.73,
+    -51.78,
+    15.23
+   ],
+   "size": [
+    5.6,
+    5.6,
+    3.8
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -32.285496718813874,
+    -53.235560802560926,
+    15.227688196326328
+   ],
+   "axis": [
+    -0.7071069766002643,
+    0.7071065857727769,
+    -0.0
+   ],
+   "joins": [
+    "femur_R2",
+    "horn_R4"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_R4_hub",
+   "kind": "screw",
+   "link": "hip_R2",
+   "part": "screw_m25x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.44,
+   "step": 14,
+   "insert": [
+    [
+     28.284279064010573,
+     -28.284263430911075,
+     0.0
+    ]
+   ],
+   "explode": [
+    -11.0,
+    -45.0,
+    22.0
+   ],
+   "note": "",
+   "centre": [
+    -42.09,
+    -59.59,
+    15.23
+   ],
+   "size": [
+    6.8,
+    6.8,
+    4.7
+   ],
+   "size_code": "M2.5x6",
+   "head": [
+    -40.3677249940507,
+    -61.31779354495593,
+    15.227756901865076
+   ],
+   "axis": [
+    -0.7071069766002643,
+    0.7071065857727769,
+    -0.0
+   ],
+   "joins": [
+    "femur_R2",
+    "horn_R4",
+    "servo_R4"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "foot_R4",
+   "kind": "printed",
+   "link": "foot_R4",
+   "part": null,
+   "color": "#ff7a1a",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 4.27,
+   "step": 3,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    -62.0,
+    -62.0,
+    0.0
+   ],
+   "note": "the foot; its servo sits inside (R4-v117)",
+   "centre": [
+    -56.12,
+    -45.57,
+    -2.62
+   ],
+   "size": [
+    19.1,
+    19.1,
+    58.4
+   ]
+  },
+  {
+   "name": "servo_R4",
+   "kind": "bought",
+   "link": "foot_R4",
+   "part": "mg90s",
+   "color": "#22252b",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 12.2,
+   "step": 3,
+   "insert": [
+    [
+     31.81981394701189,
+     -31.819796359774955,
+     0.0
+    ]
+   ],
+   "explode": [
+    -52.1,
+    -71.9,
+    0.0
+   ],
+   "note": "MG90S, 180 degree, metal gears",
+   "centre": [
+    -54.39,
+    -47.29,
+    10.08
+   ],
+   "size": [
+    27.5,
+    27.5,
+    32.1
+   ]
+  },
+  {
+   "name": "scr_R4_ear0",
+   "kind": "screw",
+   "link": "foot_R4",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 3,
+   "insert": [
+    [
+     28.284279064010573,
+     -28.284263430911075,
+     0.0
+    ]
+   ],
+   "explode": [
+    -45.0,
+    -79.0,
+    0.0
+   ],
+   "note": "",
+   "centre": [
+    -51.83,
+    -49.86,
+    23.98
+   ],
+   "size": [
+    6.8,
+    6.8,
+    4.0
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -50.98061641501591,
+    -50.704896323680515,
+    23.977756901865114
+   ],
+   "axis": [
+    -0.7071069766002643,
+    0.7071065857727769,
+    -0.0
+   ],
+   "joins": [
+    "servo_R4",
+    "foot_R4"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_R4_ear1",
+   "kind": "screw",
+   "link": "foot_R4",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 3,
+   "insert": [
+    [
+     28.284279064010573,
+     -28.284263430911075,
+     0.0
+    ]
+   ],
+   "explode": [
+    -45.0,
+    -79.0,
+    0.0
+   ],
+   "note": "",
+   "centre": [
+    -51.83,
+    -49.86,
+    -3.82
+   ],
+   "size": [
+    6.8,
+    6.8,
+    4.0
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -50.9806164150159,
+    -50.704896323680515,
+    -3.822243098134887
+   ],
+   "axis": [
+    -0.7071069766002643,
+    0.7071065857727769,
+    -0.0
+   ],
+   "joins": [
+    "servo_R4",
+    "foot_R4"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "servo_L1",
+   "kind": "bought",
+   "link": "body",
+   "part": "mg90s",
+   "color": "#22252b",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 12.2,
+   "step": 9,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    28.0
+   ],
+   "note": "MG90S, 180 degree, metal gears",
+   "centre": [
+    19.05,
+    25.4,
+    21.14
+   ],
+   "size": [
+    32.1,
+    12.4,
+    29.9
+   ]
+  },
+  {
+   "name": "scr_L1_ear0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 9,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    32.95,
+    25.4,
+    22.77
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    32.947,
+    25.403,
+    24.47
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "servo_L1",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_L1_ear1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 9,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    5.15,
+    25.4,
+    22.77
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    5.147,
+    25.403,
+    24.47
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "servo_L1",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "femur_L1",
+   "kind": "printed",
+   "link": "hip_L1",
+   "part": null,
+   "color": "#ff7a1a",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 3.83,
+   "step": 2,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    28.0,
+    28.0,
+    22.0
+   ],
+   "note": "the hip joint: it holds two horns, one for the hip and one for the foot servo (L1-v117)",
+   "centre": [
+    29.52,
+    42.16,
+    24.12
+   ],
+   "size": [
+    36.8,
+    46.2,
+    30.5
+   ]
+  },
+  {
+   "name": "horn_L1",
+   "kind": "bought",
+   "link": "hip_L1",
+   "part": null,
+   "color": "#f2efe6",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 0.45,
+   "step": 2,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -25.0
+    ]
+   ],
+   "explode": [
+    28.0,
+    28.0,
+    8.0
+   ],
+   "note": "one-sided horn from the servo bag",
+   "centre": [
+    28.44,
+    29.64,
+    34.92
+   ],
+   "size": [
+    15.4,
+    15.4,
+    3.8
+   ]
+  },
+  {
+   "name": "horn_L3",
+   "kind": "bought",
+   "link": "hip_L1",
+   "part": null,
+   "color": "#f2efe6",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 0.45,
+   "step": 2,
+   "insert": [
+    [
+     17.677671972337002,
+     -17.677667086990038,
+     -0.0
+    ]
+   ],
+   "explode": [
+    37.9,
+    18.1,
+    22.0
+   ],
+   "note": "one-sided horn from the servo bag",
+   "centre": [
+    39.14,
+    54.5,
+    15.23
+   ],
+   "size": [
+    16.5,
+    14.8,
+    6.9
+   ]
+  },
+  {
+   "name": "scr_L1_arm",
+   "kind": "screw",
+   "link": "hip_L1",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 2,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    28.0,
+    28.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    32.28,
+    33.49,
+    36.86
+   ],
+   "size": [
+    3.8,
+    3.8,
+    5.0
+   ],
+   "size_code": "M2x5",
+   "head": [
+    32.27895987855668,
+    33.4854581871387,
+    39.36
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "femur_L1",
+    "horn_L1"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_L1_hub",
+   "kind": "screw",
+   "link": "hip_L1",
+   "part": "screw_m25x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.44,
+   "step": 13,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    28.0,
+    28.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    24.2,
+    25.4,
+    36.36
+   ],
+   "size": [
+    4.7,
+    4.7,
+    6.0
+   ],
+   "size_code": "M2.5x6",
+   "head": [
+    24.196729369594443,
+    25.40322767817646,
+    39.36
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "femur_L1",
+    "horn_L1",
+    "servo_L1"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_L3_arm",
+   "kind": "screw",
+   "link": "hip_L1",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 2,
+   "insert": [
+    [
+     -28.284275155739206,
+     28.28426733918406,
+     0.0
+    ]
+   ],
+   "explode": [
+    11.0,
+    45.0,
+    22.0
+   ],
+   "note": "",
+   "centre": [
+    33.73,
+    51.79,
+    15.23
+   ],
+   "size": [
+    5.6,
+    5.6,
+    3.8
+   ],
+   "size_code": "M2x5",
+   "head": [
+    32.28222609321717,
+    53.24528818817839,
+    15.227826660507676
+   ],
+   "axis": [
+    0.7071068788934801,
+    -0.7071066834796015,
+    -0.0
+   ],
+   "joins": [
+    "femur_L1",
+    "horn_L3"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_L3_hub",
+   "kind": "screw",
+   "link": "hip_L1",
+   "part": "screw_m25x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.44,
+   "step": 14,
+   "insert": [
+    [
+     -28.284275155739206,
+     28.28426733918406,
+     0.0
+    ]
+   ],
+   "explode": [
+    11.0,
+    45.0,
+    22.0
+   ],
+   "note": "",
+   "centre": [
+    42.09,
+    59.6,
+    15.23
+   ],
+   "size": [
+    6.8,
+    6.8,
+    4.7
+   ],
+   "size_code": "M2.5x6",
+   "head": [
+    40.36445548523525,
+    61.3275198137771,
+    15.227756154628565
+   ],
+   "axis": [
+    0.7071068788934801,
+    -0.7071066834796015,
+    -0.0
+   ],
+   "joins": [
+    "femur_L1",
+    "horn_L3",
+    "servo_L3"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "foot_L3",
+   "kind": "printed",
+   "link": "foot_L3",
+   "part": null,
+   "color": "#ff7a1a",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 4.27,
+   "step": 3,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    62.0,
+    62.0,
+    0.0
+   ],
+   "note": "the foot; its servo sits inside (L3-v117)",
+   "centre": [
+    56.12,
+    45.58,
+    -2.62
+   ],
+   "size": [
+    19.1,
+    19.1,
+    58.4
+   ]
+  },
+  {
+   "name": "servo_L3",
+   "kind": "bought",
+   "link": "foot_L3",
+   "part": "mg90s",
+   "color": "#22252b",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 12.2,
+   "step": 3,
+   "insert": [
+    [
+     -31.819809550206607,
+     31.819800756582065,
+     0.0
+    ]
+   ],
+   "explode": [
+    52.1,
+    71.9,
+    0.0
+   ],
+   "note": "MG90S, 180 degree, metal gears",
+   "centre": [
+    54.39,
+    47.3,
+    10.08
+   ],
+   "size": [
+    27.5,
+    27.5,
+    32.1
+   ]
+  },
+  {
+   "name": "scr_L3_ear0",
+   "kind": "screw",
+   "link": "foot_L3",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 3,
+   "insert": [
+    [
+     -28.284275155739206,
+     28.28426733918406,
+     0.0
+    ]
+   ],
+   "explode": [
+    45.0,
+    79.0,
+    0.0
+   ],
+   "note": "",
+   "centre": [
+    51.83,
+    49.86,
+    23.98
+   ],
+   "size": [
+    6.8,
+    6.8,
+    4.0
+   ],
+   "size_code": "M2x5",
+   "head": [
+    50.98062162993068,
+    50.7113507698286,
+    23.977756154628587
+   ],
+   "axis": [
+    0.7071068788934801,
+    -0.7071066834796015,
+    -0.0
+   ],
+   "joins": [
+    "servo_L3",
+    "foot_L3"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_L3_ear1",
+   "kind": "screw",
+   "link": "foot_L3",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 3,
+   "insert": [
+    [
+     -28.284275155739206,
+     28.28426733918406,
+     0.0
+    ]
+   ],
+   "explode": [
+    45.0,
+    79.0,
+    0.0
+   ],
+   "note": "",
+   "centre": [
+    51.83,
+    49.86,
+    -3.82
+   ],
+   "size": [
+    6.8,
+    6.8,
+    4.0
+   ],
+   "size_code": "M2x5",
+   "head": [
+    50.98062162993078,
+    50.7113507698287,
+    -3.822243845371416
+   ],
+   "axis": [
+    0.7071068788934801,
+    -0.7071066834796015,
+    -0.0
+   ],
+   "joins": [
+    "servo_L3",
+    "foot_L3"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "servo_L2",
+   "kind": "bought",
+   "link": "body",
+   "part": "mg90s",
+   "color": "#22252b",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 12.2,
+   "step": 9,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    28.0
+   ],
+   "note": "MG90S, 180 degree, metal gears",
+   "centre": [
+    -19.05,
+    25.4,
+    21.14
+   ],
+   "size": [
+    32.1,
+    12.4,
+    29.9
+   ]
+  },
+  {
+   "name": "scr_L2_ear0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 9,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    -32.95,
+    25.4,
+    22.77
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -32.953,
+    25.403,
+    24.47
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "servo_L2",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_L2_ear1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 9,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    -5.15,
+    25.4,
+    22.77
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -5.153,
+    25.403,
+    24.47
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "servo_L2",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "femur_L2",
+   "kind": "printed",
+   "link": "hip_L2",
+   "part": null,
+   "color": "#ff7a1a",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 3.83,
+   "step": 2,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    -28.0,
+    28.0,
+    22.0
+   ],
+   "note": "the hip joint: it holds two horns, one for the hip and one for the foot servo (L2-v117)",
+   "centre": [
+    -29.53,
+    42.16,
+    24.12
+   ],
+   "size": [
+    36.8,
+    46.2,
+    30.5
+   ]
+  },
+  {
+   "name": "horn_L2",
+   "kind": "bought",
+   "link": "hip_L2",
+   "part": null,
+   "color": "#f2efe6",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 0.45,
+   "step": 2,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -25.0
+    ]
+   ],
+   "explode": [
+    -28.0,
+    28.0,
+    8.0
+   ],
+   "note": "one-sided horn from the servo bag",
+   "centre": [
+    -28.44,
+    29.64,
+    34.92
+   ],
+   "size": [
+    15.4,
+    15.4,
+    3.8
+   ]
+  },
+  {
+   "name": "horn_L4",
+   "kind": "bought",
+   "link": "hip_L2",
+   "part": null,
+   "color": "#f2efe6",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 0.45,
+   "step": 2,
+   "insert": [
+    [
+     -17.677679300350874,
+     -17.6776597589711,
+     -0.0
+    ]
+   ],
+   "explode": [
+    -37.9,
+    18.1,
+    22.0
+   ],
+   "note": "one-sided horn from the servo bag",
+   "centre": [
+    -39.14,
+    54.5,
+    15.23
+   ],
+   "size": [
+    16.5,
+    14.8,
+    6.9
+   ]
+  },
+  {
+   "name": "scr_L2_arm",
+   "kind": "screw",
+   "link": "hip_L2",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 2,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    -28.0,
+    28.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    -32.28,
+    33.49,
+    36.86
+   ],
+   "size": [
+    3.8,
+    3.8,
+    5.0
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -32.28550113936778,
+    33.4854581871387,
+    39.36
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "femur_L2",
+    "horn_L2"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_L2_hub",
+   "kind": "screw",
+   "link": "hip_L2",
+   "part": "screw_m25x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.44,
+   "step": 13,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    -28.0,
+    28.0,
+    46.0
+   ],
+   "note": "",
+   "centre": [
+    -24.2,
+    25.4,
+    36.36
+   ],
+   "size": [
+    4.7,
+    4.7,
+    6.0
+   ],
+   "size_code": "M2.5x6",
+   "head": [
+    -24.203270630405548,
+    25.40322767817646,
+    39.36
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "femur_L2",
+    "horn_L2",
+    "servo_L2"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_L4_arm",
+   "kind": "screw",
+   "link": "hip_L2",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 2,
+   "insert": [
+    [
+     28.284286880561396,
+     28.28425561435376,
+     0.0
+    ]
+   ],
+   "explode": [
+    -11.0,
+    45.0,
+    22.0
+   ],
+   "note": "",
+   "centre": [
+    -33.74,
+    51.79,
+    15.23
+   ],
+   "size": [
+    5.6,
+    5.6,
+    3.8
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -32.28549722011521,
+    53.24201485293851,
+    15.227825909101538
+   ],
+   "axis": [
+    -0.707107172014035,
+    -0.707106390358844,
+    -0.0
+   ],
+   "joins": [
+    "femur_L2",
+    "horn_L4"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_L4_hub",
+   "kind": "screw",
+   "link": "hip_L2",
+   "part": "screw_m25x6",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.44,
+   "step": 14,
+   "insert": [
+    [
+     28.284286880561396,
+     28.28425561435376,
+     0.0
+    ]
+   ],
+   "explode": [
+    -11.0,
+    45.0,
+    22.0
+   ],
+   "note": "",
+   "centre": [
+    -42.09,
+    59.6,
+    15.23
+   ],
+   "size": [
+    6.8,
+    6.8,
+    4.7
+   ],
+   "size_code": "M2.5x6",
+   "head": [
+    -40.3677232617695,
+    61.32424982891163,
+    15.227756901865177
+   ],
+   "axis": [
+    -0.707107172014035,
+    -0.707106390358844,
+    -0.0
+   ],
+   "joins": [
+    "femur_L2",
+    "horn_L4",
+    "servo_L4"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "foot_L4",
+   "kind": "printed",
+   "link": "foot_L4",
+   "part": null,
+   "color": "#ff7a1a",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 4.28,
+   "step": 3,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    -62.0,
+    62.0,
+    0.0
+   ],
+   "note": "the foot; its servo sits inside (L4-v117)",
+   "centre": [
+    -56.12,
+    45.58,
+    -2.62
+   ],
+   "size": [
+    19.1,
+    19.1,
+    58.4
+   ]
+  },
+  {
+   "name": "servo_L4",
+   "kind": "bought",
+   "link": "foot_L4",
+   "part": "mg90s",
+   "color": "#22252b",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 12.2,
+   "step": 3,
+   "insert": [
+    [
+     31.819822740631572,
+     31.819787566147983,
+     0.0
+    ]
+   ],
+   "explode": [
+    -52.1,
+    71.9,
+    0.0
+   ],
+   "note": "MG90S, 180 degree, metal gears",
+   "centre": [
+    -54.39,
+    47.3,
+    10.08
+   ],
+   "size": [
+    27.5,
+    27.5,
+    32.1
+   ]
+  },
+  {
+   "name": "scr_L4_ear0",
+   "kind": "screw",
+   "link": "foot_L4",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 3,
+   "insert": [
+    [
+     28.284286880561396,
+     28.28425561435376,
+     0.0
+    ]
+   ],
+   "explode": [
+    -45.0,
+    79.0,
+    0.0
+   ],
+   "note": "",
+   "centre": [
+    -51.83,
+    49.86,
+    23.98
+   ],
+   "size": [
+    6.8,
+    6.8,
+    4.0
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -50.98061231334533,
+    50.71134917671285,
+    23.9777569018651
+   ],
+   "axis": [
+    -0.707107172014035,
+    -0.707106390358844,
+    -0.0
+   ],
+   "joins": [
+    "servo_L4",
+    "foot_L4"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_L4_ear1",
+   "kind": "screw",
+   "link": "foot_L4",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 3,
+   "insert": [
+    [
+     28.284286880561396,
+     28.28425561435376,
+     0.0
+    ]
+   ],
+   "explode": [
+    -45.0,
+    79.0,
+    0.0
+   ],
+   "note": "",
+   "centre": [
+    -51.83,
+    49.86,
+    -3.82
+   ],
+   "size": [
+    6.8,
+    6.8,
+    4.0
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -50.980612313345326,
+    50.71134917671285,
+    -3.822243098134903
+   ],
+   "axis": [
+    -0.707107172014035,
+    -0.707106390358844,
+    -0.0
+   ],
+   "joins": [
+    "servo_L4",
+    "foot_L4"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_top0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 15,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     -40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -14.0
+   ],
+   "note": "",
+   "centre": [
+    33.32,
+    15.93,
+    22.4
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    33.32,
+    15.93,
+    20.7
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "joins": [
+    "frame",
+    "top_cover"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_top1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 15,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     -40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -14.0
+   ],
+   "note": "",
+   "centre": [
+    33.32,
+    -15.93,
+    22.4
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    33.32,
+    -15.93,
+    20.7
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "joins": [
+    "frame",
+    "top_cover"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_top2",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 15,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     -40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -14.0
+   ],
+   "note": "",
+   "centre": [
+    -36.34,
+    16.79,
+    22.4
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -36.34,
+    16.79,
+    20.7
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "joins": [
+    "frame",
+    "top_cover"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_top3",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 15,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     -40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -14.0
+   ],
+   "note": "",
+   "centre": [
+    -36.34,
+    -16.78,
+    22.4
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -36.34,
+    -16.78,
+    20.7
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "joins": [
+    "frame",
+    "top_cover"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_bot0",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 16,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     -40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -72.0
+   ],
+   "note": "",
+   "centre": [
+    29.16,
+    0.0,
+    6.7
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    29.16,
+    0.0,
+    5.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "joins": [
+    "bottom_cover",
+    "frame"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_bot1",
+   "kind": "screw",
+   "link": "body",
+   "part": "screw_m2x5",
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.22,
+   "step": 16,
+   "insert": [
+    [
+     -0.0,
+     -0.0,
+     -40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -72.0
+   ],
+   "note": "",
+   "centre": [
+    -30.97,
+    0.0,
+    6.7
+   ],
+   "size": [
+    4.0,
+    4.0,
+    6.6
+   ],
+   "size_code": "M2x5",
+   "head": [
+    -30.97,
+    0.0,
+    5.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "joins": [
+    "bottom_cover",
+    "frame"
+   ],
+   "style": "pan"
+  }
+ ],
+ "joints": [
+  {
+   "name": "R1",
+   "parent": "body",
+   "child": "hip_R1",
+   "origin": [
+    24.197,
+    -25.397,
+    36.0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "lo": -0.7853981633974483,
+   "hi": 0.7853981633974483,
+   "servo": "servo_R1",
+   "part": "mg90s",
+   "sign": 1,
+   "centre_deg": 135,
+   "pin": "GPIO1"
+  },
+  {
+   "name": "R2",
+   "parent": "body",
+   "child": "hip_R2",
+   "origin": [
+    -24.203,
+    -25.397,
+    36.0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "lo": -0.7853981633974483,
+   "hi": 0.9599310885968813,
+   "servo": "servo_R2",
+   "part": "mg90s",
+   "sign": 1,
+   "centre_deg": 45,
+   "pin": "GPIO2"
+  },
+  {
+   "name": "L1",
+   "parent": "body",
+   "child": "hip_L1",
+   "origin": [
+    24.197,
+    25.403,
+    36.0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "lo": -0.7853981633974483,
+   "hi": 0.7853981633974483,
+   "servo": "servo_L1",
+   "part": "mg90s",
+   "sign": 1,
+   "centre_deg": 45,
+   "pin": "GPIO4"
+  },
+  {
+   "name": "L2",
+   "parent": "body",
+   "child": "hip_L2",
+   "origin": [
+    -24.203,
+    25.403,
+    36.0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "lo": -0.7853981633974483,
+   "hi": 0.7853981633974483,
+   "servo": "servo_L2",
+   "part": "mg90s",
+   "sign": 1,
+   "centre_deg": 135,
+   "pin": "GPIO6"
+  },
+  {
+   "name": "R4",
+   "parent": "hip_R2",
+   "child": "foot_R4",
+   "origin": [
+    -45.411,
+    -56.274,
+    15.228
+   ],
+   "axis": [
+    -0.7071067811865475,
+    0.7071067811865475,
+    0.0
+   ],
+   "lo": -0.08726646259971647,
+   "hi": 3.2288591161895095,
+   "servo": "servo_R4",
+   "part": "mg90s",
+   "sign": 1,
+   "centre_deg": 0,
+   "pin": "GPIO8"
+  },
+  {
+   "name": "R3",
+   "parent": "hip_R1",
+   "child": "foot_R3",
+   "origin": [
+    45.411,
+    -56.274,
+    15.228
+   ],
+   "axis": [
+    0.7071067811865475,
+    0.7071067811865475,
+    0.0
+   ],
+   "lo": -3.2288591161895095,
+   "hi": 0.08726646259971647,
+   "servo": "servo_R3",
+   "part": "mg90s",
+   "sign": 1,
+   "centre_deg": 180,
+   "pin": "GPIO10"
+  },
+  {
+   "name": "L3",
+   "parent": "hip_L1",
+   "child": "foot_L3",
+   "origin": [
+    45.411,
+    56.281,
+    15.228
+   ],
+   "axis": [
+    0.7071067811865475,
+    -0.7071067811865475,
+    0.0
+   ],
+   "lo": -0.08726646259971647,
+   "hi": 3.2288591161895095,
+   "servo": "servo_L3",
+   "part": "mg90s",
+   "sign": 1,
+   "centre_deg": 0,
+   "pin": "GPIO13"
+  },
+  {
+   "name": "L4",
+   "parent": "hip_L2",
+   "child": "foot_L4",
+   "origin": [
+    -45.411,
+    56.281,
+    15.228
+   ],
+   "axis": [
+    -0.7071067811865475,
+    -0.7071067811865475,
+    0.0
+   ],
+   "lo": -3.2288591161895095,
+   "hi": 0.08726646259971647,
+   "servo": "servo_L4",
+   "part": "mg90s",
+   "sign": 1,
+   "centre_deg": 180,
+   "pin": "GPIO14"
+  }
+ ],
+ "feet": [
+  {
+   "link": "foot_R3",
+   "pos": [
+    55.243,
+    -44.696,
+    -27.832
+   ],
+   "r": 4.0
+  },
+  {
+   "link": "foot_R4",
+   "pos": [
+    -55.243,
+    -44.696,
+    -27.832
+   ],
+   "r": 4.0
+  },
+  {
+   "link": "foot_L3",
+   "pos": [
+    55.243,
+    44.703,
+    -27.832
+   ],
+   "r": 4.0
+  },
+  {
+   "link": "foot_L4",
+   "pos": [
+    -55.243,
+    44.703,
+    -27.832
+   ],
+   "r": 4.0
+  }
+ ],
+ "wires": [
+  {
+   "name": "lead R1",
+   "path": [
+    [
+     "body",
+     [
+      29.8,
+      -25.399999999999995,
+      11.17
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      10.1,
+      45.8
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      10.1,
+      38.8
+     ]
+    ]
+   ],
+   "length": 250,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "brown",
+     "awg": 26,
+     "a": "servo_R1.GND",
+     "b": "servo_plugs.GND 0"
+    },
+    {
+     "color": "red",
+     "awg": 26,
+     "a": "servo_R1.V+",
+     "b": "servo_plugs.5V 0"
+    },
+    {
+     "color": "orange",
+     "awg": 26,
+     "a": "servo_R1.PWM",
+     "b": "servo_plugs.S 0"
+    }
+   ],
+   "ends": [
+    "built in",
+    "servo plug"
+   ]
+  },
+  {
+   "name": "lead R2",
+   "path": [
+    [
+     "body",
+     [
+      -29.8,
+      -25.399999999999995,
+      11.17
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      7.56,
+      45.8
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      7.56,
+      38.8
+     ]
+    ]
+   ],
+   "length": 250,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "brown",
+     "awg": 26,
+     "a": "servo_R2.GND",
+     "b": "servo_plugs.GND 1"
+    },
+    {
+     "color": "red",
+     "awg": 26,
+     "a": "servo_R2.V+",
+     "b": "servo_plugs.5V 1"
+    },
+    {
+     "color": "orange",
+     "awg": 26,
+     "a": "servo_R2.PWM",
+     "b": "servo_plugs.S 1"
+    }
+   ],
+   "ends": [
+    "built in",
+    "servo plug"
+   ]
+  },
+  {
+   "name": "lead L1",
+   "path": [
+    [
+     "body",
+     [
+      29.8,
+      25.399999999999995,
+      11.17
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      5.02,
+      45.8
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      5.02,
+      38.8
+     ]
+    ]
+   ],
+   "length": 250,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "brown",
+     "awg": 26,
+     "a": "servo_L1.GND",
+     "b": "servo_plugs.GND 2"
+    },
+    {
+     "color": "red",
+     "awg": 26,
+     "a": "servo_L1.V+",
+     "b": "servo_plugs.5V 2"
+    },
+    {
+     "color": "orange",
+     "awg": 26,
+     "a": "servo_L1.PWM",
+     "b": "servo_plugs.S 2"
+    }
+   ],
+   "ends": [
+    "built in",
+    "servo plug"
+   ]
+  },
+  {
+   "name": "lead L2",
+   "path": [
+    [
+     "body",
+     [
+      -29.8,
+      25.399999999999995,
+      11.17
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      2.4799999999999995,
+      45.8
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      2.4799999999999995,
+      38.8
+     ]
+    ]
+   ],
+   "length": 250,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "brown",
+     "awg": 26,
+     "a": "servo_L2.GND",
+     "b": "servo_plugs.GND 3"
+    },
+    {
+     "color": "red",
+     "awg": 26,
+     "a": "servo_L2.V+",
+     "b": "servo_plugs.5V 3"
+    },
+    {
+     "color": "orange",
+     "awg": 26,
+     "a": "servo_L2.PWM",
+     "b": "servo_plugs.S 3"
+    }
+   ],
+   "ends": [
+    "built in",
+    "servo plug"
+   ]
+  },
+  {
+   "name": "lead R4",
+   "path": [
+    [
+     "foot_R4",
+     [
+      -60.39000000000001,
+      -41.3,
+      20.83
+     ]
+    ],
+    [
+     "hip_R2",
+     [
+      -45.41,
+      -56.27,
+      31.23
+     ]
+    ],
+    [
+     "hip_R2",
+     [
+      -28.57,
+      -29.74,
+      32.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -12.203270630405548,
+      -18.396772321823537,
+      27.0
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      -0.0600000000000005,
+      45.8
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      -0.0600000000000005,
+      38.8
+     ]
+    ]
+   ],
+   "length": 250,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "brown",
+     "awg": 26,
+     "a": "servo_R4.GND",
+     "b": "servo_plugs.GND 4"
+    },
+    {
+     "color": "red",
+     "awg": 26,
+     "a": "servo_R4.V+",
+     "b": "servo_plugs.5V 4"
+    },
+    {
+     "color": "orange",
+     "awg": 26,
+     "a": "servo_R4.PWM",
+     "b": "servo_plugs.S 4"
+    }
+   ],
+   "ends": [
+    "built in",
+    "servo plug"
+   ]
+  },
+  {
+   "name": "lead R3",
+   "path": [
+    [
+     "foot_R3",
+     [
+      60.39000000000001,
+      -41.3,
+      20.83
+     ]
+    ],
+    [
+     "hip_R1",
+     [
+      45.41,
+      -56.27,
+      31.23
+     ]
+    ],
+    [
+     "hip_R1",
+     [
+      28.56,
+      -29.74,
+      32.0
+     ]
+    ],
+    [
+     "body",
+     [
+      12.196729369594443,
+      -18.396772321823537,
+      27.0
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      -2.5999999999999996,
+      45.8
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      -2.5999999999999996,
+      38.8
+     ]
+    ]
+   ],
+   "length": 250,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "brown",
+     "awg": 26,
+     "a": "servo_R3.GND",
+     "b": "servo_plugs.GND 5"
+    },
+    {
+     "color": "red",
+     "awg": 26,
+     "a": "servo_R3.V+",
+     "b": "servo_plugs.5V 5"
+    },
+    {
+     "color": "orange",
+     "awg": 26,
+     "a": "servo_R3.PWM",
+     "b": "servo_plugs.S 5"
+    }
+   ],
+   "ends": [
+    "built in",
+    "servo plug"
+   ]
+  },
+  {
+   "name": "lead L3",
+   "path": [
+    [
+     "foot_L3",
+     [
+      60.38,
+      41.31,
+      20.83
+     ]
+    ],
+    [
+     "hip_L1",
+     [
+      45.41,
+      56.28,
+      31.23
+     ]
+    ],
+    [
+     "hip_L1",
+     [
+      28.56,
+      29.74,
+      32.0
+     ]
+    ],
+    [
+     "body",
+     [
+      12.196729369594443,
+      18.40322767817646,
+      27.0
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      -5.140000000000001,
+      45.8
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      -5.140000000000001,
+      38.8
+     ]
+    ]
+   ],
+   "length": 250,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "brown",
+     "awg": 26,
+     "a": "servo_L3.GND",
+     "b": "servo_plugs.GND 6"
+    },
+    {
+     "color": "red",
+     "awg": 26,
+     "a": "servo_L3.V+",
+     "b": "servo_plugs.5V 6"
+    },
+    {
+     "color": "orange",
+     "awg": 26,
+     "a": "servo_L3.PWM",
+     "b": "servo_plugs.S 6"
+    }
+   ],
+   "ends": [
+    "built in",
+    "servo plug"
+   ]
+  },
+  {
+   "name": "lead L4",
+   "path": [
+    [
+     "foot_L4",
+     [
+      -60.38,
+      41.31,
+      20.83
+     ]
+    ],
+    [
+     "hip_L2",
+     [
+      -45.41,
+      56.28,
+      31.23
+     ]
+    ],
+    [
+     "hip_L2",
+     [
+      -28.57,
+      29.74,
+      32.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -12.203270630405548,
+      18.40322767817646,
+      27.0
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      -7.680000000000002,
+      45.8
+     ]
+    ],
+    [
+     "body",
+     [
+      13.0,
+      -7.680000000000002,
+      38.8
+     ]
+    ]
+   ],
+   "length": 250,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "brown",
+     "awg": 26,
+     "a": "servo_L4.GND",
+     "b": "servo_plugs.GND 7"
+    },
+    {
+     "color": "red",
+     "awg": 26,
+     "a": "servo_L4.V+",
+     "b": "servo_plugs.5V 7"
+    },
+    {
+     "color": "orange",
+     "awg": 26,
+     "a": "servo_L4.PWM",
+     "b": "servo_plugs.S 7"
+    }
+   ],
+   "ends": [
+    "built in",
+    "servo plug"
+   ]
+  },
+  {
+   "name": "battery lead",
+   "path": [
+    [
+     "body",
+     [
+      -24.0,
+      0.0,
+      17.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -1.0,
+      12.25,
+      43.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -1.0,
+      12.25,
+      40.0
+     ]
+    ]
+   ],
+   "length": 80,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "red",
+     "awg": 22,
+     "a": "battery.+",
+     "b": "plug.+"
+    },
+    {
+     "color": "black",
+     "awg": 22,
+     "a": "battery.-",
+     "b": "plug.-"
+    }
+   ],
+   "ends": [
+    "built in",
+    "XH plug"
+   ]
+  },
+  {
+   "name": "plug to fuse",
+   "path": [
+    [
+     "body",
+     [
+      -1.0,
+      13.5,
+      40.0
+     ]
+    ],
+    [
+     "body",
+     [
+      25.5,
+      0.0,
+      45.5
+     ]
+    ],
+    [
+     "body",
+     [
+      22.5,
+      0.0,
+      45.5
+     ]
+    ]
+   ],
+   "length": 100,
+   "d": 1.7,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "red",
+     "awg": 22,
+     "a": "plug.+",
+     "b": "fuse.1"
+    }
+   ],
+   "ends": [
+    "built in",
+    "solder"
+   ]
+  },
+  {
+   "name": "plug to converter",
+   "path": [
+    [
+     "body",
+     [
+      -1.0,
+      11.0,
+      40.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -19.8,
+      -3.0,
+      31.4
+     ]
+    ],
+    [
+     "body",
+     [
+      -16.8,
+      -3.0,
+      31.4
+     ]
+    ]
+   ],
+   "length": 100,
+   "d": 1.7,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "black",
+     "awg": 22,
+     "a": "plug.-",
+     "b": "buck.IN-"
+    }
+   ],
+   "ends": [
+    "built in",
+    "solder"
+   ]
+  },
+  {
+   "name": "fuse to switch",
+   "path": [
+    [
+     "body",
+     [
+      -16.5,
+      0.0,
+      45.5
+     ]
+    ],
+    [
+     "body",
+     [
+      -17.0,
+      4.0,
+      44.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -18.0,
+      4.0,
+      44.0
+     ]
+    ]
+   ],
+   "length": 60,
+   "d": 1.7,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "red",
+     "awg": 22,
+     "a": "fuse.2",
+     "b": "switch.1"
+    }
+   ],
+   "ends": [
+    "built in",
+    "solder"
+   ]
+  },
+  {
+   "name": "switch to converter",
+   "path": [
+    [
+     "body",
+     [
+      -18.0,
+      -4.0,
+      44.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -19.8,
+      3.0,
+      31.4
+     ]
+    ],
+    [
+     "body",
+     [
+      -16.8,
+      3.0,
+      31.4
+     ]
+    ]
+   ],
+   "length": 100,
+   "d": 1.7,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "red",
+     "awg": 22,
+     "a": "switch.2",
+     "b": "buck.IN+"
+    }
+   ],
+   "ends": [
+    "built in",
+    "solder"
+   ]
+  },
+  {
+   "name": "converter output",
+   "path": [
+    [
+     "body",
+     [
+      1.2,
+      -4.5,
+      31.4
+     ]
+    ],
+    [
+     "body",
+     [
+      14.27,
+      -10.22,
+      45.8
+     ]
+    ],
+    [
+     "body",
+     [
+      14.27,
+      -10.22,
+      38.8
+     ]
+    ]
+   ],
+   "length": 150,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "red",
+     "awg": 22,
+     "a": "buck.OUT+",
+     "b": "servo_plugs.5V 8"
+    },
+    {
+     "color": "black",
+     "awg": 22,
+     "a": "buck.OUT-",
+     "b": "servo_plugs.GND 8"
+    }
+   ],
+   "ends": [
+    "built in",
+    "servo plug"
+   ]
+  },
+  {
+   "name": "brain power, red",
+   "path": [
+    [
+     "body",
+     [
+      13.0,
+      -12.76,
+      24.8
+     ]
+    ],
+    [
+     "body",
+     [
+      -28.48,
+      -11.4,
+      28.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -28.48,
+      -11.4,
+      25.0
+     ]
+    ]
+   ],
+   "length": 90,
+   "d": 1.7,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "red",
+     "awg": 22,
+     "a": "servo_plugs.5V rail",
+     "b": "s2_mini.VBUS"
+    }
+   ],
+   "ends": [
+    "solder",
+    "solder"
+   ]
+  },
+  {
+   "name": "brain power, black",
+   "path": [
+    [
+     "body",
+     [
+      15.54,
+      -12.76,
+      24.8
+     ]
+    ],
+    [
+     "body",
+     [
+      -25.939999999999998,
+      -11.4,
+      28.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -25.939999999999998,
+      -11.4,
+      25.0
+     ]
+    ]
+   ],
+   "length": 90,
+   "d": 1.7,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "black",
+     "awg": 22,
+     "a": "servo_plugs.GND rail",
+     "b": "s2_mini.GND"
+    }
+   ],
+   "ends": [
+    "solder",
+    "solder"
+   ]
+  },
+  {
+   "name": "signal R1",
+   "path": [
+    [
+     "body",
+     [
+      7.92,
+      10.1,
+      24.8
+     ]
+    ],
+    [
+     "body",
+     [
+      -10.7,
+      8.9,
+      28.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -10.7,
+      8.9,
+      25.0
+     ]
+    ]
+   ],
+   "length": 80,
+   "d": 1.2,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "yellow",
+     "awg": 28,
+     "a": "servo_plugs.hole 0",
+     "b": "s2_mini.1"
+    }
+   ],
+   "ends": [
+    "solder",
+    "solder"
+   ]
+  },
+  {
+   "name": "signal R2",
+   "path": [
+    [
+     "body",
+     [
+      7.92,
+      7.56,
+      24.8
+     ]
+    ],
+    [
+     "body",
+     [
+      -13.239999999999998,
+      8.9,
+      28.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -13.239999999999998,
+      8.9,
+      25.0
+     ]
+    ]
+   ],
+   "length": 80,
+   "d": 1.2,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "white",
+     "awg": 28,
+     "a": "servo_plugs.hole 1",
+     "b": "s2_mini.2"
+    }
+   ],
+   "ends": [
+    "solder",
+    "solder"
+   ]
+  },
+  {
+   "name": "signal L1",
+   "path": [
+    [
+     "body",
+     [
+      7.92,
+      5.02,
+      24.8
+     ]
+    ],
+    [
+     "body",
+     [
+      -15.78,
+      8.9,
+      28.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -15.78,
+      8.9,
+      25.0
+     ]
+    ]
+   ],
+   "length": 80,
+   "d": 1.2,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "green",
+     "awg": 28,
+     "a": "servo_plugs.hole 2",
+     "b": "s2_mini.4"
+    }
+   ],
+   "ends": [
+    "solder",
+    "solder"
+   ]
+  },
+  {
+   "name": "signal L2",
+   "path": [
+    [
+     "body",
+     [
+      7.92,
+      2.4799999999999995,
+      24.8
+     ]
+    ],
+    [
+     "body",
+     [
+      -18.32,
+      8.9,
+      28.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -18.32,
+      8.9,
+      25.0
+     ]
+    ]
+   ],
+   "length": 80,
+   "d": 1.2,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "blue",
+     "awg": 28,
+     "a": "servo_plugs.hole 3",
+     "b": "s2_mini.6"
+    }
+   ],
+   "ends": [
+    "solder",
+    "solder"
+   ]
+  },
+  {
+   "name": "signal R4",
+   "path": [
+    [
+     "body",
+     [
+      7.92,
+      -0.0600000000000005,
+      24.8
+     ]
+    ],
+    [
+     "body",
+     [
+      -20.86,
+      8.9,
+      28.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -20.86,
+      8.9,
+      25.0
+     ]
+    ]
+   ],
+   "length": 80,
+   "d": 1.2,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "purple",
+     "awg": 28,
+     "a": "servo_plugs.hole 4",
+     "b": "s2_mini.8"
+    }
+   ],
+   "ends": [
+    "solder",
+    "solder"
+   ]
+  },
+  {
+   "name": "signal R3",
+   "path": [
+    [
+     "body",
+     [
+      7.92,
+      -2.5999999999999996,
+      24.8
+     ]
+    ],
+    [
+     "body",
+     [
+      -23.4,
+      8.9,
+      28.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -23.4,
+      8.9,
+      25.0
+     ]
+    ]
+   ],
+   "length": 80,
+   "d": 1.2,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "grey",
+     "awg": 28,
+     "a": "servo_plugs.hole 5",
+     "b": "s2_mini.10"
+    }
+   ],
+   "ends": [
+    "solder",
+    "solder"
+   ]
+  },
+  {
+   "name": "signal L3",
+   "path": [
+    [
+     "body",
+     [
+      7.92,
+      -5.140000000000001,
+      24.8
+     ]
+    ],
+    [
+     "body",
+     [
+      -25.939999999999998,
+      8.9,
+      28.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -25.939999999999998,
+      8.9,
+      25.0
+     ]
+    ]
+   ],
+   "length": 80,
+   "d": 1.2,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "orange",
+     "awg": 28,
+     "a": "servo_plugs.hole 6",
+     "b": "s2_mini.13"
+    }
+   ],
+   "ends": [
+    "solder",
+    "solder"
+   ]
+  },
+  {
+   "name": "signal L4",
+   "path": [
+    [
+     "body",
+     [
+      7.92,
+      -7.6800000000000015,
+      24.8
+     ]
+    ],
+    [
+     "body",
+     [
+      -28.48,
+      8.9,
+      28.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -28.48,
+      8.9,
+      25.0
+     ]
+    ]
+   ],
+   "length": 80,
+   "d": 1.2,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "brown",
+     "awg": 28,
+     "a": "servo_plugs.hole 7",
+     "b": "s2_mini.14"
+    }
+   ],
+   "ends": [
+    "solder",
+    "solder"
+   ]
+  },
+  {
+   "name": "display cable",
+   "path": [
+    [
+     "body",
+     [
+      27.5,
+      0.0,
+      49.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -22.130000000000003,
+      -5.075,
+      28.0
+     ]
+    ],
+    [
+     "body",
+     [
+      -22.130000000000003,
+      -5.075,
+      25.0
+     ]
+    ]
+   ],
+   "length": 150,
+   "d": 3.0,
+   "min_slack": 5.0,
+   "cores": [
+    {
+     "color": "black",
+     "awg": 28,
+     "a": "oled.GND",
+     "b": "s2_mini.GND inner"
+    },
+    {
+     "color": "red",
+     "awg": 28,
+     "a": "oled.VCC",
+     "b": "s2_mini.3V3"
+    },
+    {
+     "color": "green",
+     "awg": 28,
+     "a": "oled.SCL",
+     "b": "s2_mini.35"
+    },
+    {
+     "color": "blue",
+     "awg": 28,
+     "a": "oled.SDA",
+     "b": "s2_mini.33"
+    }
+   ],
+   "ends": [
+    "jumper",
+    "solder"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "title": "Get ready",
+   "text": "This robot is soldered by hand. If it is your first build, take a day and do the practice in this step first. Spot, Tuck, Pip, Mochi and Grumbles have the same kind of motors and need no soldering.",
+   "view": [
+    1,
+    -1,
+    0.9
+   ],
+   "focus": null,
+   "q": {},
+   "moves": [
+    {
+     "do": "Turn an M2.5 screw by hand into the metal shaft of one motor.",
+     "tool": "Phillips PH1 screwdriver",
+     "right": "It goes in easily for several turns. Take it out again.",
+     "fail": "Do not force it. Ask the shop for MG90S motors with an M2.5 thread."
+    },
+    {
+     "do": "Turn the multimeter to the beeper sign and touch its two metal tips together.",
+     "tool": "multimeter",
+     "right": "It beeps. It beeps when electricity can flow from one tip to the other.",
+     "fail": "Black lead in the hole marked COM, red lead in the hole marked V. Then try again."
+    },
+    {
+     "do": "Wet the sponge, plug the soldering iron in, set it to 350 degrees and wait three minutes.",
+     "tool": "soldering iron",
+     "right": "Solder melts at once when it touches the tip.",
+     "care": "The tip burns skin and tables. Put it back in its stand each time, wear glasses, open a window, and wash your hands afterwards."
+    },
+    {
+     "do": "Practise: push three pins through a scrap of the perforated board. Hold the tip against pin and copper ring together for two seconds, touch the ring with the solder, take the solder away, then the iron.",
+     "tool": "soldering iron, solder",
+     "right": "Each joint is a small shiny hill that touches the pin and the whole ring.",
+     "fail": "A ball that sits on top is a bad joint: heat pin and ring longer. Do ten of them before you go on."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Horns into the four hip joints",
+   "text": "The hip joints are R1, R2, L1 and L2 in the printing list. R is the robot's right, L its left, 1 is front, 2 is rear.",
+   "view": [
+    1,
+    -1,
+    -0.5
+   ],
+   "focus": "femur_R1",
+   "q": {},
+   "moves": [
+    {
+     "do": "Take eight one-sided horns from the bags of the motors. Press one into each of the two seats of every hip joint, the short side first.",
+     "tool": "your fingers",
+     "parts": [
+      "femur_*",
+      "horn_*"
+     ],
+     "right": "Each horn lies level in its seat, toothed hole outwards.",
+     "fail": "It stands up: turn it round. Do not cut it."
+    },
+    {
+     "do": "Open the second hole of each horn arm, counted from the toothed hole, with a 1.5 mm drill bit turned in your fingers. Then drive one M2x5 screw through each. That is eight screws.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_*_arm"
+     ],
+     "right": "The screw head lies flat and the part does not wobble."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Motors into the four feet",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    0.5
+   ],
+   "focus": "servo_R3",
+   "q": {},
+   "moves": [
+    {
+     "do": "Slide a motor into the foot R3, shaft at the top, and lead its wire out through the slot. Write R3 on tape and stick it on its plug.",
+     "tool": "your fingers, tape and pen",
+     "parts": [
+      "foot_R3",
+      "servo_R3"
+     ],
+     "right": "The two ears of the motor lie against the foot."
+    },
+    {
+     "do": "Slide a motor into the foot R4, shaft at the top, and lead its wire out through the slot. Write R4 on tape and stick it on its plug.",
+     "tool": "your fingers, tape and pen",
+     "parts": [
+      "foot_R4",
+      "servo_R4"
+     ],
+     "right": "The two ears of the motor lie against the foot."
+    },
+    {
+     "do": "Slide a motor into the foot L3, shaft at the top, and lead its wire out through the slot. Write L3 on tape and stick it on its plug.",
+     "tool": "your fingers, tape and pen",
+     "parts": [
+      "foot_L3",
+      "servo_L3"
+     ],
+     "right": "The two ears of the motor lie against the foot."
+    },
+    {
+     "do": "Slide a motor into the foot L4, shaft at the top, and lead its wire out through the slot. Write L4 on tape and stick it on its plug.",
+     "tool": "your fingers, tape and pen",
+     "parts": [
+      "foot_L4",
+      "servo_L4"
+     ],
+     "right": "The two ears of the motor lie against the foot."
+    },
+    {
+     "do": "Fix each motor with two M2x5 screws. That is eight screws.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_R3_ear*",
+      "scr_R4_ear*",
+      "scr_L3_ear*",
+      "scr_L4_ear*"
+     ],
+     "right": "The screw head lies flat and the part does not wobble.",
+     "care": "Stop when the head touches: the screw holds in only 2 mm of plastic."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Load the program",
+   "text": "Do this while nothing is soldered to the brain yet.",
+   "view": [
+    1,
+    -1,
+    0.9
+   ],
+   "focus": null,
+   "q": {},
+   "moves": [
+    {
+     "do": "Connect the brain, the small board named S2 Mini, to this computer with the USB-C cable.",
+     "tool": "USB-C cable with data wires",
+     "right": "Nothing gets warm.",
+     "fail": "Try another cable: many cables only charge."
+    },
+    {
+     "do": "Hold the button marked 0 on the brain, tap the button RST, and let 0 go. Then press the button Load the program below and wait. The first time takes about ten minutes.",
+     "tool": "this app",
+     "flash": true,
+     "right": "It says that the program is on the board.",
+     "fail": "No board found: do the two buttons once more, then press Load the program again."
+    },
+    {
+     "do": "Tap RST once. On your phone open the list of Wi-Fi networks.",
+     "tool": "phone",
+     "test": "The list shows Sesame-Controller. Its password is 12345678.",
+     "fail": "Not there after half a minute: load the program again."
+    },
+    {
+     "do": "Pull the USB cable out.",
+     "tool": "your fingers",
+     "care": "Never have the USB cable and the battery connected at the same time."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "title": "Solder the socket board",
+   "text": "A small board with three rows of nine pins. All motors plug in here.",
+   "view": [
+    -1,
+    0.6,
+    1.4
+   ],
+   "focus": "protoboard",
+   "q": {},
+   "moves": [
+    {
+     "do": "Saw or snap a piece of 22 x 29 mm from the perforated board, along the holes. The front of the frame is the short side with a notch in the middle. Hold the board on the two screw holes at that end and mark them near one long edge, with a pen.",
+     "tool": "small saw",
+     "parts": [
+      "protoboard"
+     ],
+     "right": "Two marks, 25 mm apart. Open them to 2 mm with a drill bit. The edge beside them is the front."
+    },
+    {
+     "do": "Break the pin strip into three pieces of nine pins. Push them, short ends first, into three neighbouring rows of holes in the middle of the board and turn it over. Leave a free row of holes behind them and, seen like this with the free row away from you, a free hole at your right-hand end.",
+     "tool": "your fingers",
+     "light": [
+      "protoboard"
+     ],
+     "right": "The three strips stand straight and side by side.",
+     "fail": "They fall out: hold them with tape."
+    },
+    {
+     "do": "Solder all 27 pins from below.",
+     "tool": "soldering iron, solder",
+     "light": [
+      "protoboard"
+     ],
+     "right": "27 small shiny hills, and no two touch.",
+     "fail": "Two hills touch: heat them and wipe the solder away with the clean tip."
+    },
+    {
+     "do": "Take the rubber off 3 cm of the 22 AWG wire for plus. It is red, or white if you bought white: this guide calls it red. Lay the bare copper along the nine pins of the middle row, from below, and solder it to each. Let 2 mm stand out at your right-hand end, with the pins down and the free row of holes away from you.",
+     "tool": "soldering iron, solder",
+     "light": [
+      "protoboard"
+     ],
+     "right": "One wire joins all nine middle pins. This is 5 V."
+    },
+    {
+     "do": "Do the same with black wire along the front row, the one without a free row of holes behind it. The ends stand out on the same side.",
+     "tool": "soldering iron, solder",
+     "light": [
+      "protoboard"
+     ],
+     "right": "One wire joins all nine front pins. This is GND. The back row, S, stays without a wire."
+    },
+    {
+     "do": "Multimeter on the beeper sign. Touch the middle row with one tip and the front row with the other. Then the middle row and each pin of the back row, then the front row and each pin of the back row.",
+     "tool": "multimeter",
+     "test": "It never beeps.",
+     "fail": "It beeps: solder or a hair of copper touches two rows. Find it and wipe it away. A short here can burn the converter.",
+     "light": [
+      "protoboard"
+     ]
+    },
+    {
+     "do": "Lay the board pins up, the row S to the back of the robot. Stick tape in front of the front row, not over the free holes behind S. Write on it, one name for each group of three pins, from the robot's left to its right: R1, R2, L1, L2, R4, R3, L3, L4, 5V IN.",
+     "tool": "tape and pen",
+     "light": [
+      "protoboard"
+     ],
+     "right": "The bare ends stand out at 5V IN."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "title": "Wire the brain to the socket board",
+   "text": "Lay both boards on the table as they will sit in the robot: the brain behind, its USB socket to the back; the socket board in front, both with the side of the chips and pins up. All wires go in from above and are soldered from below. The names are printed on the brain.",
+   "view": [
+    -0.6,
+    0.7,
+    1.5
+   ],
+   "focus": "s2_mini",
+   "q": {},
+   "moves": [
+    {
+     "do": "Cut 9 cm of red (or white) and 9 cm of black 22 AWG wire. Take 3 mm of rubber off each end, twist the copper, and wet it with a little solder.",
+     "tool": "wire stripper, soldering iron",
+     "parts": [
+      "s2_mini"
+     ],
+     "right": "The ends are silver and stiff.",
+     "fail": "Copper hairs stand off: twist again."
+    },
+    {
+     "do": "The red wire: solder it to the free end of the middle bare wire (5 V) on the socket board.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "brain power, red",
+       0
+      ]
+     ],
+     "pad": "servo_plugs.5V rail"
+    },
+    {
+     "do": "The red wire: solder it to the hole marked VBUS on the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "brain power, red",
+       0
+      ]
+     ],
+     "pad": "s2_mini.VBUS",
+     "care": "VBUS, not 3V3. On 3V3 the brain dies at once."
+    },
+    {
+     "do": "The black wire: solder it to the free end of the front bare wire (GND) on the socket board.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "brain power, black",
+       0
+      ]
+     ],
+     "pad": "servo_plugs.GND rail"
+    },
+    {
+     "do": "The black wire: solder it to the hole marked GND in the outer row of the brain, next to VBUS.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "brain power, black",
+       0
+      ]
+     ],
+     "pad": "s2_mini.GND"
+    },
+    {
+     "do": "Cut eight thin wires (30 AWG) of 8 cm. They are too thin for the stripper: nick the rubber all round with a sharp knife, 2 mm from the end, and pull it off with your nails. Wet the ends with solder. Colours do not matter: finish one wire at both ends before you take the next.",
+     "tool": "wire stripper, soldering iron",
+     "light": [
+      "s2_mini",
+      "protoboard"
+     ],
+     "right": "Eight wires with silver ends."
+    },
+    {
+     "do": "Push one end of a thin wire of 8 cm into the hole behind the S pin at the tape R1 on the socket board, from above. Turn the board over, solder it there and join it to the S pin beside it with solder.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal R1",
+       0
+      ]
+     ],
+     "pad": "servo_plugs.hole 0"
+    },
+    {
+     "do": "Its other end: solder it to the hole marked 1 on the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal R1",
+       0
+      ]
+     ],
+     "pad": "s2_mini.1"
+    },
+    {
+     "do": "Push one end of a thin wire of 8 cm into the hole behind the S pin at the tape R2 on the socket board, from above. Turn the board over, solder it there and join it to the S pin beside it with solder.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal R2",
+       0
+      ]
+     ],
+     "pad": "servo_plugs.hole 1"
+    },
+    {
+     "do": "Its other end: solder it to the hole marked 2 on the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal R2",
+       0
+      ]
+     ],
+     "pad": "s2_mini.2"
+    },
+    {
+     "do": "Push one end of a thin wire of 8 cm into the hole behind the S pin at the tape L1 on the socket board, from above. Turn the board over, solder it there and join it to the S pin beside it with solder.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal L1",
+       0
+      ]
+     ],
+     "pad": "servo_plugs.hole 2"
+    },
+    {
+     "do": "Its other end: solder it to the hole marked 4 on the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal L1",
+       0
+      ]
+     ],
+     "pad": "s2_mini.4"
+    },
+    {
+     "do": "Push one end of a thin wire of 8 cm into the hole behind the S pin at the tape L2 on the socket board, from above. Turn the board over, solder it there and join it to the S pin beside it with solder.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal L2",
+       0
+      ]
+     ],
+     "pad": "servo_plugs.hole 3"
+    },
+    {
+     "do": "Its other end: solder it to the hole marked 6 on the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal L2",
+       0
+      ]
+     ],
+     "pad": "s2_mini.6"
+    },
+    {
+     "do": "Push one end of a thin wire of 8 cm into the hole behind the S pin at the tape R4 on the socket board, from above. Turn the board over, solder it there and join it to the S pin beside it with solder.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal R4",
+       0
+      ]
+     ],
+     "pad": "servo_plugs.hole 4"
+    },
+    {
+     "do": "Its other end: solder it to the hole marked 8 on the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal R4",
+       0
+      ]
+     ],
+     "pad": "s2_mini.8"
+    },
+    {
+     "do": "Push one end of a thin wire of 8 cm into the hole behind the S pin at the tape R3 on the socket board, from above. Turn the board over, solder it there and join it to the S pin beside it with solder.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal R3",
+       0
+      ]
+     ],
+     "pad": "servo_plugs.hole 5"
+    },
+    {
+     "do": "Its other end: solder it to the hole marked 10 on the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal R3",
+       0
+      ]
+     ],
+     "pad": "s2_mini.10"
+    },
+    {
+     "do": "Push one end of a thin wire of 8 cm into the hole behind the S pin at the tape L3 on the socket board, from above. Turn the board over, solder it there and join it to the S pin beside it with solder.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal L3",
+       0
+      ]
+     ],
+     "pad": "servo_plugs.hole 6"
+    },
+    {
+     "do": "Its other end: solder it to the hole marked 13 on the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal L3",
+       0
+      ]
+     ],
+     "pad": "s2_mini.13"
+    },
+    {
+     "do": "Push one end of a thin wire of 8 cm into the hole behind the S pin at the tape L4 on the socket board, from above. Turn the board over, solder it there and join it to the S pin beside it with solder.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal L4",
+       0
+      ]
+     ],
+     "pad": "servo_plugs.hole 7"
+    },
+    {
+     "do": "Its other end: solder it to the hole marked 14 on the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "signal L4",
+       0
+      ]
+     ],
+     "pad": "s2_mini.14"
+    },
+    {
+     "do": "Multimeter on the beeper sign. For each of the eight tapes R1 to L4, touch the S pin with one tip and its hole on the brain with the other: R1 to 1, R2 to 2, L1 to 4, L2 to 6, R4 to 8, R3 to 10, L3 to 13, L4 to 14.",
+     "tool": "multimeter",
+     "test": "It beeps for each pair.",
+     "fail": "No beep: heat that joint again, at both ends."
+    },
+    {
+     "do": "Multimeter on the beeper sign. Touch VBUS and GND on the brain.",
+     "tool": "multimeter",
+     "test": "No beep that stays.",
+     "fail": "Look for solder between two holes and wipe it away. Do not go on before it is silent."
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "title": "Display and switch into the top cover",
+   "text": "",
+   "view": [
+    1,
+    -0.7,
+    -0.3
+   ],
+   "focus": "oled",
+   "q": {},
+   "moves": [
+    {
+     "do": "Slide the display into the top cover, glass outwards, its four pins up.",
+     "tool": "your fingers",
+     "parts": [
+      "top_cover",
+      "oled"
+     ],
+     "right": "Seen from the front, the glass fills the window."
+    },
+    {
+     "do": "Clamp it with two M2x5 screws, only until it no longer moves.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_oled*"
+     ],
+     "right": "The screw head lies flat and the part does not wobble.",
+     "care": "The glass cracks if you force it."
+    },
+    {
+     "do": "Lead the two wires of the switch in through the hole at the back and push the switch in until it clicks.",
+     "tool": "your fingers",
+     "parts": [
+      "switch"
+     ],
+     "right": "It does not come out when you pull gently."
+    },
+    {
+     "do": "Peel off four jumper wires of 20 cm: black, red, green and blue. Cut them at 15 cm, so that one end still has its black socket. Take 2 mm of rubber off the cut ends with a knife and your nails, and wet them with solder.",
+     "tool": "cutters, wire stripper, soldering iron",
+     "light": [
+      "oled"
+     ],
+     "right": "Four wires with a socket on one end."
+    },
+    {
+     "do": "The socket of the black wire: push its socket onto the pin marked GND on the display.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "display cable",
+       0
+      ]
+     ],
+     "pad": "oled.GND",
+     "care": "Read the names beside the pins: some displays have GND and VCC the other way round."
+    },
+    {
+     "do": "Its other end: solder it to the hole marked GND in the inner row of the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "display cable",
+       0
+      ]
+     ],
+     "pad": "s2_mini.GND inner"
+    },
+    {
+     "do": "The socket of the red wire: push its socket onto the pin marked VCC on the display.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "display cable",
+       1
+      ]
+     ],
+     "pad": "oled.VCC",
+     "care": null
+    },
+    {
+     "do": "Its other end: solder it to the hole marked 3V3 on the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "display cable",
+       1
+      ]
+     ],
+     "pad": "s2_mini.3V3"
+    },
+    {
+     "do": "The socket of the green wire: push its socket onto the pin marked SCL on the display.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "display cable",
+       2
+      ]
+     ],
+     "pad": "oled.SCL",
+     "care": null
+    },
+    {
+     "do": "Its other end: solder it to the hole marked 35 on the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "display cable",
+       2
+      ]
+     ],
+     "pad": "s2_mini.35"
+    },
+    {
+     "do": "The socket of the blue wire: push its socket onto the pin marked SDA on the display.",
+     "tool": "your fingers, or tweezers",
+     "right": "The black socket sits all the way down on the pin and no metal shows.",
+     "test": null,
+     "fail": "Pull it off by the black socket, never by the wire, and count the pins again.",
+     "wires": [
+      [
+       "display cable",
+       3
+      ]
+     ],
+     "pad": "oled.SDA",
+     "care": null
+    },
+    {
+     "do": "Its other end: solder it to the hole marked 33 on the brain.",
+     "tool": "soldering iron, solder",
+     "right": "The solder is shiny and has run round the wire like a small hill, not a ball.",
+     "test": null,
+     "fail": "Heat it again for two seconds and add a little solder.",
+     "wires": [
+      [
+       "display cable",
+       3
+      ]
+     ],
+     "pad": "s2_mini.33"
+    },
+    {
+     "do": "Multimeter on the beeper sign. Touch 3V3 and GND on the brain.",
+     "tool": "multimeter",
+     "test": "No beep that stays.",
+     "fail": "Look for solder between two holes and wipe it away."
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "title": "Frame and battery bay",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    0.8
+   ],
+   "focus": "frame",
+   "q": {},
+   "moves": [
+    {
+     "do": "Lay the frame on the table, the battery bay opening down, so that the notch in the middle of one short side points away from you.",
+     "tool": "your fingers",
+     "parts": [
+      "frame"
+     ],
+     "right": "The notch is the front. Left and right are the robot's own, as if you sat on its back."
+    },
+    {
+     "do": "Push the battery into its bay from below and lead its plug up through the slot.",
+     "tool": "your fingers",
+     "parts": [
+      "battery"
+     ],
+     "right": "It clicks past two small lips. Its plug hangs free and touches nothing.",
+     "care": "Never cut, pierce or squeeze the battery. If it is ever swollen, hot or smells sweet, take it outside and do not use it again."
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "title": "Four motors into the frame",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    0.9
+   ],
+   "focus": "servo_R1",
+   "q": {},
+   "moves": [
+    {
+     "do": "Write R1 on the plug of a motor. Lower it into the frame at the right front corner, shaft up and to the outside.",
+     "tool": "your fingers, tape and pen",
+     "parts": [
+      "servo_R1"
+     ],
+     "right": "Its ears lie flat and its wire is not squeezed."
+    },
+    {
+     "do": "Write R2 on the plug of a motor. Lower it into the frame at the right rear corner, shaft up and to the outside.",
+     "tool": "your fingers, tape and pen",
+     "parts": [
+      "servo_R2"
+     ],
+     "right": "Its ears lie flat and its wire is not squeezed."
+    },
+    {
+     "do": "Write L1 on the plug of a motor. Lower it into the frame at the left front corner, shaft up and to the outside.",
+     "tool": "your fingers, tape and pen",
+     "parts": [
+      "servo_L1"
+     ],
+     "right": "Its ears lie flat and its wire is not squeezed."
+    },
+    {
+     "do": "Write L2 on the plug of a motor. Lower it into the frame at the left rear corner, shaft up and to the outside.",
+     "tool": "your fingers, tape and pen",
+     "parts": [
+      "servo_L2"
+     ],
+     "right": "Its ears lie flat and its wire is not squeezed."
+    },
+    {
+     "do": "Fix each with two M2x5 screws. That is eight screws.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_R1_ear*",
+      "scr_R2_ear*",
+      "scr_L1_ear*",
+      "scr_L2_ear*"
+     ],
+     "right": "The screw head lies flat and the part does not wobble.",
+     "care": "Stop when the head touches: the screw holds in only 2 mm of plastic."
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "title": "The boards into the frame",
+   "text": "",
+   "view": [
+    -0.8,
+    0.8,
+    1.2
+   ],
+   "focus": "s2_mini",
+   "q": {},
+   "moves": [
+    {
+     "do": "Lay the two boards on the frame, the brain behind with its USB socket to the back, the socket board in front. The top cover lies beside it on its wires.",
+     "tool": "your fingers",
+     "parts": [
+      "s2_mini",
+      "protoboard"
+     ],
+     "right": "No solder point touches a screw or a motor."
+    },
+    {
+     "do": "Fix each board with two M2x5 screws.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_s2_*",
+      "scr_pb*"
+     ],
+     "right": "The screw head lies flat and the part does not wobble.",
+     "care": "Turn gently: the boards can crack."
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "title": "The battery line",
+   "text": "The current runs from the battery through the fuse and the switch to the converter, which makes 5 V of it. The battery stays unplugged until the last test.",
+   "view": [
+    -0.9,
+    0.9,
+    1.0
+   ],
+   "focus": "fuse",
+   "q": {},
+   "moves": [
+    {
+     "do": "Take a plug pair with short wires from the bag and find the half that fits the battery's plug. Do not push it in yet.",
+     "tool": "your fingers",
+     "right": "It fits only one way round."
+    },
+    {
+     "do": "Push it in for a moment and hold its two bare ends apart. Multimeter on 20 V\u2393: red tip on the red wire, black tip on the black wire.",
+     "tool": "multimeter",
+     "test": "It shows 6.5 to 8.4 V, with no minus sign.",
+     "fail": "A minus sign: the colours of this plug are the wrong way round. Mark the plus wire with red tape and call that one red from now on. Under 6 V: charge the battery first.",
+     "care": "The two bare ends must never touch: the battery gives enough current to burn you.",
+     "wires": [
+      [
+       "battery lead",
+       null
+      ]
+     ]
+    },
+    {
+     "do": "Pull the plug apart again.",
+     "tool": "your fingers",
+     "care": "Do not solder one wire while the battery is connected."
+    },
+    {
+     "do": "If the fuse holder is one closed loop of wire, cut the loop in the middle and take 8 mm of rubber off both ends. Open it, pull the 10 A fuse out and push a violet 3 A fuse in.",
+     "tool": "your fingers",
+     "parts": [
+      "fuse"
+     ],
+     "right": "The number on the fuse is 3.",
+     "care": "The 10 A fuse is too strong for these wires. Never bridge a fuse with wire."
+    },
+    {
+     "do": "Slide 2 cm of shrink tube, the narrowest that goes over both wires, over the red wire of the new plug. Take 8 mm of rubber off if the end is not bare. Lay the bare end over the bare end of one wire of the fuse holder, so that the two wires leave in opposite directions, twist them and solder them.",
+     "tool": "soldering iron, solder",
+     "right": "Shiny solder has soaked into both wires.",
+     "test": "Pull gently. They must stay together.",
+     "fail": "Heat the copper for two seconds longer, then touch the copper, not the iron, with the solder.",
+     "wires": [
+      [
+       "plug to fuse",
+       0
+      ]
+     ],
+     "pad": "fuse.1",
+     "care": "Tube first: once the wires are joined it no longer goes on."
+    },
+    {
+     "do": "Slide 2 cm of shrink tube, the narrowest that goes over both wires, over the other wire of the fuse holder. Take 8 mm of rubber off if the end is not bare. Lay the bare end over the bare end of one wire of the switch, so that the two wires leave in opposite directions, twist them and solder them.",
+     "tool": "soldering iron, solder",
+     "right": "Shiny solder has soaked into both wires.",
+     "test": "Pull gently. They must stay together.",
+     "fail": "Heat the copper for two seconds longer, then touch the copper, not the iron, with the solder.",
+     "wires": [
+      [
+       "fuse to switch",
+       0
+      ]
+     ],
+     "pad": "switch.1",
+     "care": "Tube first: once the wires are joined it no longer goes on."
+    },
+    {
+     "do": "Stick the converter with foam tape on the back half of the brain, its thick black part up. Its label tells which side is the input.",
+     "tool": "foam tape",
+     "parts": [
+      "buck"
+     ],
+     "right": "IN has two loose wires, OUT has a plug for three pins."
+    },
+    {
+     "do": "Slide 2 cm of shrink tube, the narrowest that goes over both wires, over the other wire of the switch. Take 8 mm of rubber off if the end is not bare. Lay the bare end over the bare end of the red input wire of the converter, so that the two wires leave in opposite directions, twist them and solder them.",
+     "tool": "soldering iron, solder",
+     "right": "Shiny solder has soaked into both wires.",
+     "test": "Pull gently. They must stay together.",
+     "fail": "Heat the copper for two seconds longer, then touch the copper, not the iron, with the solder.",
+     "wires": [
+      [
+       "switch to converter",
+       0
+      ]
+     ],
+     "pad": "buck.IN+",
+     "care": "Tube first: once the wires are joined it no longer goes on."
+    },
+    {
+     "do": "Slide 2 cm of shrink tube, the narrowest that goes over both wires, over the black wire of the new plug. Take 8 mm of rubber off if the end is not bare. Lay the bare end over the bare end of the black input wire of the converter, so that the two wires leave in opposite directions, twist them and solder them.",
+     "tool": "soldering iron, solder",
+     "right": "Shiny solder has soaked into both wires.",
+     "test": "Pull gently. They must stay together.",
+     "fail": "Heat the copper for two seconds longer, then touch the copper, not the iron, with the solder.",
+     "wires": [
+      [
+       "plug to converter",
+       0
+      ]
+     ],
+     "pad": "buck.IN-",
+     "care": "Tube first: once the wires are joined it no longer goes on."
+    },
+    {
+     "do": "Push the tube over each of the four joints and warm it with a lighter or hair dryer, from a hand's width away.",
+     "tool": "lighter or hair dryer",
+     "right": "The tube has shrunk tight and no metal shows.",
+     "fail": "Metal shows: wrap tape round it.",
+     "care": "Keep the flame away from the battery, the motors and the print."
+    },
+    {
+     "do": "Multimeter on the beeper sign. Switch on. Touch the two metal contacts in the new plug.",
+     "tool": "multimeter",
+     "test": "No beep that stays.",
+     "fail": "Two joints touch each other. Pull them apart and cover them better."
+    },
+    {
+     "do": "Lay the plug of the converter free on the table. Switch off, push the battery's plug in, switch on. Multimeter on 20 V\u2393: red tip into the middle hole of the converter's plug, black tip into the hole of the black or brown wire.",
+     "tool": "multimeter",
+     "test": "It shows 4.8 to 5.3 V, with no minus sign.",
+     "fail": "0 V: is the switch on, the fuse whole, the battery full? A minus sign or more than 5.5 V: do not use this converter.",
+     "care": "If anything gets hot, smells or smokes, pull the battery's plug apart at once."
+    },
+    {
+     "do": "Switch off and pull the battery's plug apart.",
+     "tool": "your fingers"
+    },
+    {
+     "do": "The converter: push its plug onto the three pins at the tape 5V IN on the socket board.",
+     "tool": "your fingers",
+     "right": "The red wire is in the middle, the black or brown wire at the front, on the GND side.",
+     "test": null,
+     "fail": "Turned round, 5 V would run into the wrong row. Pull it off and turn it.",
+     "wires": [
+      [
+       "converter output",
+       null
+      ]
+     ],
+     "pad": "servo_plugs.5V 8",
+     "care": "Look twice at the side of the black wire before you switch on."
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "title": "Plug the motors in and centre them",
+   "text": "Nothing may be fixed to a shaft yet. The four feet lie beside the frame.",
+   "view": [
+    -0.5,
+    0.8,
+    1.3
+   ],
+   "focus": "servo_plugs",
+   "q": {},
+   "moves": [
+    {
+     "do": "Before a motor is plugged in: push the battery's plug in and switch on. Multimeter on 20 V\u2393, red tip on the middle pin and black tip on the front pin at the tape L4.",
+     "tool": "multimeter",
+     "test": "It shows 4.8 to 5.3 V, and the display shows a face.",
+     "fail": "No face: look at the four wires of the display. No 5 V: look at the converter's plug.",
+     "light": [
+      "protoboard"
+     ]
+    },
+    {
+     "do": "Switch off and pull the battery's plug apart.",
+     "tool": "your fingers"
+    },
+    {
+     "do": "The motor R1: push its plug onto the three pins at the tape R1 on the socket board.",
+     "tool": "your fingers",
+     "right": "The brown wire is at the front, on the GND side. The orange wire is at the back, on the S side.",
+     "test": null,
+     "fail": "Turned round it does no harm, but the motor stays still. Pull it off by the plug, turn it and push it on again.",
+     "wires": [
+      [
+       "lead R1",
+       null
+      ]
+     ],
+     "pad": "servo_plugs.GND 0",
+     "parts": [
+      "servo_plugs"
+     ]
+    },
+    {
+     "do": "The motor R2: push its plug onto the three pins at the tape R2 on the socket board.",
+     "tool": "your fingers",
+     "right": "The brown wire is at the front, on the GND side. The orange wire is at the back, on the S side.",
+     "test": null,
+     "fail": "Turned round it does no harm, but the motor stays still. Pull it off by the plug, turn it and push it on again.",
+     "wires": [
+      [
+       "lead R2",
+       null
+      ]
+     ],
+     "pad": "servo_plugs.GND 1"
+    },
+    {
+     "do": "The motor L1: push its plug onto the three pins at the tape L1 on the socket board.",
+     "tool": "your fingers",
+     "right": "The brown wire is at the front, on the GND side. The orange wire is at the back, on the S side.",
+     "test": null,
+     "fail": "Turned round it does no harm, but the motor stays still. Pull it off by the plug, turn it and push it on again.",
+     "wires": [
+      [
+       "lead L1",
+       null
+      ]
+     ],
+     "pad": "servo_plugs.GND 2"
+    },
+    {
+     "do": "The motor L2: push its plug onto the three pins at the tape L2 on the socket board.",
+     "tool": "your fingers",
+     "right": "The brown wire is at the front, on the GND side. The orange wire is at the back, on the S side.",
+     "test": null,
+     "fail": "Turned round it does no harm, but the motor stays still. Pull it off by the plug, turn it and push it on again.",
+     "wires": [
+      [
+       "lead L2",
+       null
+      ]
+     ],
+     "pad": "servo_plugs.GND 3"
+    },
+    {
+     "do": "The motor R4: push its plug onto the three pins at the tape R4 on the socket board.",
+     "tool": "your fingers",
+     "right": "The brown wire is at the front, on the GND side. The orange wire is at the back, on the S side.",
+     "test": null,
+     "fail": "Turned round it does no harm, but the motor stays still. Pull it off by the plug, turn it and push it on again.",
+     "wires": [
+      [
+       "lead R4",
+       null
+      ]
+     ],
+     "pad": "servo_plugs.GND 4"
+    },
+    {
+     "do": "The motor R3: push its plug onto the three pins at the tape R3 on the socket board.",
+     "tool": "your fingers",
+     "right": "The brown wire is at the front, on the GND side. The orange wire is at the back, on the S side.",
+     "test": null,
+     "fail": "Turned round it does no harm, but the motor stays still. Pull it off by the plug, turn it and push it on again.",
+     "wires": [
+      [
+       "lead R3",
+       null
+      ]
+     ],
+     "pad": "servo_plugs.GND 5"
+    },
+    {
+     "do": "The motor L3: push its plug onto the three pins at the tape L3 on the socket board.",
+     "tool": "your fingers",
+     "right": "The brown wire is at the front, on the GND side. The orange wire is at the back, on the S side.",
+     "test": null,
+     "fail": "Turned round it does no harm, but the motor stays still. Pull it off by the plug, turn it and push it on again.",
+     "wires": [
+      [
+       "lead L3",
+       null
+      ]
+     ],
+     "pad": "servo_plugs.GND 6"
+    },
+    {
+     "do": "The motor L4: push its plug onto the three pins at the tape L4 on the socket board.",
+     "tool": "your fingers",
+     "right": "The brown wire is at the front, on the GND side. The orange wire is at the back, on the S side.",
+     "test": null,
+     "fail": "Turned round it does no harm, but the motor stays still. Pull it off by the plug, turn it and push it on again.",
+     "wires": [
+      [
+       "lead L4",
+       null
+      ]
+     ],
+     "pad": "servo_plugs.GND 7"
+    },
+    {
+     "do": "Push the battery's plug in and switch on. Join the Wi-Fi Sesame-Controller with your phone (password 12345678) and open 192.168.4.1. Tap Stand.",
+     "tool": "phone",
+     "test": "Every shaft turns to its place and stays there. Try one with two fingers: it pushes back.",
+     "fail": "A motor stays still: switch off and look at its plug. The robot restarts: the battery is low. A motor hums and gets hot: switch off at once.",
+     "care": "Keep all eight shafts free. They turn at once."
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "title": "Hip joints on",
+   "text": "The motors hold Stand while you do this.",
+   "view": [
+    1,
+    -1,
+    0.9
+   ],
+   "focus": "femur_R1",
+   "q": {},
+   "moves": [
+    {
+     "do": "Press each hip joint on the shaft of its motor, R1 on R1 and so on, with the horn whose toothed hole points down, so that it points outwards at 45 degrees.",
+     "tool": "your fingers",
+     "parts": [
+      "femur_*"
+     ],
+     "right": "From above the four hip joints form an X.",
+     "fail": "A few degrees off is normal, the teeth are coarse. More: pull it off and turn it one tooth."
+    },
+    {
+     "do": "Switch off and pull the battery's plug apart.",
+     "tool": "your fingers"
+    },
+    {
+     "do": "One M2.5x6 screw goes into each hip shaft.",
+     "tool": "Phillips PH1 screwdriver",
+     "parts": [
+      "scr_??_hub"
+     ],
+     "right": "The hip joint has no play."
+    },
+    {
+     "do": "Turn each hip slowly by hand through its whole way.",
+     "tool": "your hands",
+     "right": "It touches neither the body nor a wire.",
+     "fail": "It touches the body: take the screw out and pull the joint off. Battery in, switch on, tap Stand, press it on one tooth further, switch off, battery out, screw in again."
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "title": "Legs on",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    0.4
+   ],
+   "focus": "foot_R3",
+   "q": {},
+   "moves": [
+    {
+     "do": "One foot after the other: pull its plug off the socket board, lead the wire up between hip joint and body, and push the plug back on at the same tape, brown wire to the front. Leave a loose bow at the hip.",
+     "tool": "your fingers",
+     "wires": [
+      [
+       "lead R3",
+       null
+      ],
+      [
+       "lead R4",
+       null
+      ],
+      [
+       "lead L3",
+       null
+      ],
+      [
+       "lead L4",
+       null
+      ]
+     ],
+     "right": "You can turn the hip from end to end and no wire pulls tight."
+    },
+    {
+     "do": "Set the frame on a cup so that the legs hang free. Push the battery's plug in, switch on, tap Stand, and press each foot on its horn: R3 on R1, R4 on R2, L3 on L1, L4 on L2.",
+     "tool": "your fingers",
+     "parts": [
+      "foot_R3",
+      "foot_R4",
+      "foot_L3",
+      "foot_L4"
+     ],
+     "right": "All four feet point straight down.",
+     "fail": "One points aside: pull it off and turn it one tooth."
+    },
+    {
+     "do": "Switch off and pull the battery's plug apart.",
+     "tool": "your fingers"
+    },
+    {
+     "do": "One M2.5x6 screw goes into the shaft of each foot.",
+     "tool": "Phillips PH1 screwdriver",
+     "parts": [
+      "scr_[RL][34]_hub"
+     ],
+     "right": "The foot has no play."
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "title": "Top cover on",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    -0.7
+   ],
+   "focus": "top_cover",
+   "q": {},
+   "moves": [
+    {
+     "do": "Stick the fuse holder with foam tape on top of the motor plugs lay all wires flat to the middle and tie them loosely.",
+     "tool": "foam tape, zip ties",
+     "light": [
+      "fuse"
+     ],
+     "right": "No wire lies on the edge of the frame. The fuse can still be opened."
+    },
+    {
+     "do": "Lead the battery's plug and the new plug down through the slot beside the battery, so that both hang out below the frame. Lower the top cover.",
+     "tool": "your fingers",
+     "parts": [
+      "top_cover"
+     ],
+     "right": "It lies flat all round.",
+     "fail": "It stands off: a wire is caught. Lift it and look; never pull it shut with the screws."
+    },
+    {
+     "do": "Four M2x5 screws hold it from below.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_top*"
+     ],
+     "right": "The screw head lies flat and the part does not wobble."
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "title": "Bottom cover",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    -0.7
+   ],
+   "focus": "bottom_cover",
+   "q": {},
+   "moves": [
+    {
+     "do": "Fold the battery's plug and the new plug into the slot beside the battery and lay the bottom cover on.",
+     "tool": "your fingers",
+     "parts": [
+      "bottom_cover"
+     ],
+     "right": "It lies flat.",
+     "care": "The battery's plug stays apart when you store the robot."
+    },
+    {
+     "do": "Two M2x5 screws hold it.",
+     "tool": "Phillips PH0 screwdriver",
+     "parts": [
+      "scr_bot*"
+     ],
+     "right": "The screw head lies flat and the part does not wobble."
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "title": "First walk",
+   "text": "Clear a piece of floor. This robot has no sensors and walks off a table.",
+   "view": [
+    1,
+    -1,
+    0.6
+   ],
+   "focus": null,
+   "q": {},
+   "moves": [
+    {
+     "do": "Take the bottom cover off, push the battery's plug in, and put the cover back on. Set the robot on the floor and switch on.",
+     "tool": "Phillips PH0 screwdriver",
+     "test": "The face appears.",
+     "fail": "It stays dark: battery full? Fuse whole?"
+    },
+    {
+     "do": "Join Sesame-Controller with your phone, open 192.168.4.1 and tap Stand, then Rest.",
+     "tool": "phone",
+     "test": "All four legs come up evenly, then it lies down flat.",
+     "fail": "A leg moves the wrong way: two plugs are swapped. Compare the tapes."
+    },
+    {
+     "do": "Hold the up arrow.",
+     "tool": "phone",
+     "test": "It walks as long as you hold it. STOP ALL ends any movement.",
+     "fail": "It restarts while it walks: charge the battery. If that does not help, open Settings on the page and raise Motor Current Delay a little."
+    }
+   ]
+  }
+ ],
+ "stand": {
+  "R1": 0.0,
+  "R2": 0.0,
+  "L1": 0.0,
+  "L2": 0.0,
+  "R4": 0.0,
+  "R3": 0.0,
+  "L3": 0.0,
+  "L4": 0.0
+ },
+ "poses": {
+  "stand": {
+   "R1": 0.0,
+   "R2": 0.0,
+   "L1": 0.0,
+   "L2": 0.0,
+   "R4": 0.0,
+   "R3": 0.0,
+   "L3": 0.0,
+   "L4": 0.0
+  },
+  "rest": {
+   "R1": -0.7853981633974483,
+   "R2": 0.7853981633974483,
+   "L1": 0.7853981633974483,
+   "L2": -0.7853981633974483,
+   "R4": 1.5707963267948966,
+   "R3": -1.5707963267948966,
+   "L3": 1.5707963267948966,
+   "L4": -1.5707963267948966
+  }
+ },
+ "gait": {
+  "kind": "keyframes",
+  "frame_ms": 100,
+  "servo_ms": 20,
+  "order": [
+   "R1",
+   "R2",
+   "L1",
+   "L2",
+   "R4",
+   "R3",
+   "L3",
+   "L4"
+  ],
+  "stand_deg": {
+   "R1": 135,
+   "R2": 45,
+   "L1": 45,
+   "L2": 135,
+   "R4": 0,
+   "R3": 180,
+   "L3": 0,
+   "L4": 180
+  },
+  "start": [
+   [],
+   [
+    [
+     "R3",
+     143
+    ],
+    [
+     "L4",
+     148
+    ]
+   ]
+  ],
+  "loop": [
+   [
+    [
+     "R1",
+     170
+    ],
+    [
+     "L2",
+     106
+    ],
+    [
+     "L1",
+     78
+    ],
+    [
+     "R2",
+     18
+    ]
+   ],
+   [
+    [
+     "R3",
+     171
+    ],
+    [
+     "L4",
+     176
+    ],
+    [
+     "L3",
+     38
+    ],
+    [
+     "R4",
+     42
+    ]
+   ],
+   [
+    [
+     "L1",
+     10
+    ],
+    [
+     "R2",
+     76
+    ],
+    [
+     "R1",
+     102
+    ],
+    [
+     "L2",
+     164
+    ]
+   ],
+   [
+    [
+     "L3",
+     10
+    ],
+    [
+     "R4",
+     14
+    ],
+    [
+     "R3",
+     143
+    ],
+    [
+     "L4",
+     148
+    ]
+   ]
+  ]
+ },
+ "nets": [
+  [
+   "servo_R1.GND",
+   "servo_plugs.GND 0",
+   "26 AWG brown"
+  ],
+  [
+   "servo_R1.V+",
+   "servo_plugs.5V 0",
+   "26 AWG red"
+  ],
+  [
+   "servo_R1.PWM",
+   "servo_plugs.S 0",
+   "26 AWG orange"
+  ],
+  [
+   "servo_R2.GND",
+   "servo_plugs.GND 1",
+   "26 AWG brown"
+  ],
+  [
+   "servo_R2.V+",
+   "servo_plugs.5V 1",
+   "26 AWG red"
+  ],
+  [
+   "servo_R2.PWM",
+   "servo_plugs.S 1",
+   "26 AWG orange"
+  ],
+  [
+   "servo_L1.GND",
+   "servo_plugs.GND 2",
+   "26 AWG brown"
+  ],
+  [
+   "servo_L1.V+",
+   "servo_plugs.5V 2",
+   "26 AWG red"
+  ],
+  [
+   "servo_L1.PWM",
+   "servo_plugs.S 2",
+   "26 AWG orange"
+  ],
+  [
+   "servo_L2.GND",
+   "servo_plugs.GND 3",
+   "26 AWG brown"
+  ],
+  [
+   "servo_L2.V+",
+   "servo_plugs.5V 3",
+   "26 AWG red"
+  ],
+  [
+   "servo_L2.PWM",
+   "servo_plugs.S 3",
+   "26 AWG orange"
+  ],
+  [
+   "servo_R4.GND",
+   "servo_plugs.GND 4",
+   "26 AWG brown"
+  ],
+  [
+   "servo_R4.V+",
+   "servo_plugs.5V 4",
+   "26 AWG red"
+  ],
+  [
+   "servo_R4.PWM",
+   "servo_plugs.S 4",
+   "26 AWG orange"
+  ],
+  [
+   "servo_R3.GND",
+   "servo_plugs.GND 5",
+   "26 AWG brown"
+  ],
+  [
+   "servo_R3.V+",
+   "servo_plugs.5V 5",
+   "26 AWG red"
+  ],
+  [
+   "servo_R3.PWM",
+   "servo_plugs.S 5",
+   "26 AWG orange"
+  ],
+  [
+   "servo_L3.GND",
+   "servo_plugs.GND 6",
+   "26 AWG brown"
+  ],
+  [
+   "servo_L3.V+",
+   "servo_plugs.5V 6",
+   "26 AWG red"
+  ],
+  [
+   "servo_L3.PWM",
+   "servo_plugs.S 6",
+   "26 AWG orange"
+  ],
+  [
+   "servo_L4.GND",
+   "servo_plugs.GND 7",
+   "26 AWG brown"
+  ],
+  [
+   "servo_L4.V+",
+   "servo_plugs.5V 7",
+   "26 AWG red"
+  ],
+  [
+   "servo_L4.PWM",
+   "servo_plugs.S 7",
+   "26 AWG orange"
+  ],
+  [
+   "battery.+",
+   "plug.+",
+   "22 AWG red"
+  ],
+  [
+   "battery.-",
+   "plug.-",
+   "22 AWG black"
+  ],
+  [
+   "plug.+",
+   "fuse.1",
+   "22 AWG red"
+  ],
+  [
+   "plug.-",
+   "buck.IN-",
+   "22 AWG black"
+  ],
+  [
+   "fuse.2",
+   "switch.1",
+   "22 AWG red"
+  ],
+  [
+   "switch.2",
+   "buck.IN+",
+   "22 AWG red"
+  ],
+  [
+   "buck.OUT+",
+   "servo_plugs.5V 8",
+   "22 AWG red"
+  ],
+  [
+   "buck.OUT-",
+   "servo_plugs.GND 8",
+   "22 AWG black"
+  ],
+  [
+   "servo_plugs.5V rail",
+   "s2_mini.VBUS",
+   "22 AWG red"
+  ],
+  [
+   "servo_plugs.GND rail",
+   "s2_mini.GND",
+   "22 AWG black"
+  ],
+  [
+   "servo_plugs.hole 0",
+   "s2_mini.1",
+   "28 AWG yellow"
+  ],
+  [
+   "servo_plugs.hole 1",
+   "s2_mini.2",
+   "28 AWG white"
+  ],
+  [
+   "servo_plugs.hole 2",
+   "s2_mini.4",
+   "28 AWG green"
+  ],
+  [
+   "servo_plugs.hole 3",
+   "s2_mini.6",
+   "28 AWG blue"
+  ],
+  [
+   "servo_plugs.hole 4",
+   "s2_mini.8",
+   "28 AWG purple"
+  ],
+  [
+   "servo_plugs.hole 5",
+   "s2_mini.10",
+   "28 AWG grey"
+  ],
+  [
+   "servo_plugs.hole 6",
+   "s2_mini.13",
+   "28 AWG orange"
+  ],
+  [
+   "servo_plugs.hole 7",
+   "s2_mini.14",
+   "28 AWG brown"
+  ],
+  [
+   "oled.GND",
+   "s2_mini.GND inner",
+   "28 AWG black"
+  ],
+  [
+   "oled.VCC",
+   "s2_mini.3V3",
+   "28 AWG red"
+  ],
+  [
+   "oled.SCL",
+   "s2_mini.35",
+   "28 AWG green"
+  ],
+  [
+   "oled.SDA",
+   "s2_mini.33",
+   "28 AWG blue"
+  ],
+  [
+   "servo_plugs.hole 0",
+   "servo_plugs.S 0",
+   "solder"
+  ],
+  [
+   "servo_plugs.hole 1",
+   "servo_plugs.S 1",
+   "solder"
+  ],
+  [
+   "servo_plugs.hole 2",
+   "servo_plugs.S 2",
+   "solder"
+  ],
+  [
+   "servo_plugs.hole 3",
+   "servo_plugs.S 3",
+   "solder"
+  ],
+  [
+   "servo_plugs.hole 4",
+   "servo_plugs.S 4",
+   "solder"
+  ],
+  [
+   "servo_plugs.hole 5",
+   "servo_plugs.S 5",
+   "solder"
+  ],
+  [
+   "servo_plugs.hole 6",
+   "servo_plugs.S 6",
+   "solder"
+  ],
+  [
+   "servo_plugs.hole 7",
+   "servo_plugs.S 7",
+   "solder"
+  ]
+ ],
+ "pins": {
+  "R1": "GPIO1",
+  "R2": "GPIO2",
+  "L1": "GPIO4",
+  "L2": "GPIO6",
+  "R4": "GPIO8",
+  "R3": "GPIO10",
+  "L3": "GPIO13",
+  "L4": "GPIO14",
+  "OLED_SDA": "GPIO33",
+  "OLED_SCL": "GPIO35"
+ },
+ "supply": {
+  "v_bus": 5.0,
+  "i_max": 3.0,
+  "limit_a": 3.0,
+  "r_source": 0.15,
+  "battery_wh": 5.92,
+  "battery": "battery_14500"
+ },
+ "remove": {
+  "battery": {
+   "first": [
+    "bottom_cover",
+    "scr_bot*"
+   ],
+   "path": [
+    [
+     0,
+     0,
+     -60
+    ]
+   ]
+  }
+ },
+ "extra_parts": [
+  [
+   "pin_header_36",
+   1,
+   "three rows of nine pins on the socket board"
+  ],
+  [
+   "usb_c_cable",
+   1,
+   "loads the program"
+  ],
+  [
+   "wire_22awg",
+   1,
+   "plus wire for 5 V; this guide calls it red"
+  ],
+  [
+   "wire_22awg_black",
+   1,
+   "black wire for GND"
+  ],
+  [
+   "wire_30awg",
+   1,
+   "the eight signal wires"
+  ],
+  [
+   "jumper_ff_20",
+   4,
+   "the display's wires"
+  ],
+  [
+   "heat_shrink",
+   1,
+   "covers the joints of the battery line"
+  ],
+  [
+   "zip_ties",
+   1,
+   "wire bundles"
+  ],
+  [
+   "foam_tape",
+   1,
+   "holds converter and fuse"
+  ],
+  [
+   "xh254_22awg",
+   1,
+   "the plug that fits the battery"
+  ],
+  [
+   "fuse_10a",
+   1,
+   "the fuse holder; its 10 A fuse is not used"
+  ],
+  [
+   "charger_7v4_xh254",
+   1,
+   "battery charger"
+  ],
+  [
+   "lipo_bag",
+   1,
+   "to charge the battery in"
+  ],
+  [
+   "multimeter",
+   1,
+   "every test in this guide"
+  ],
+  [
+   "wire_stripper",
+   1,
+   "takes the rubber off wires"
+  ]
+ ],
+ "mass_g": 290.6,
+ "meta": {
+  "after": [
+   [
+    "Charging and storing",
+    "This robot does not measure its battery. Stop when it slows down or restarts, and switch it off.\nTo charge: switch off, take the bottom cover off, pull the battery's plug apart and take the battery out. Charge it only with the charger from the list, plugged into a computer or a plain 5 V USB adapter of 1 to 2 A. Its maker warns of fire with fast phone chargers. Charge it on a stone or metal surface, never alone and never overnight.\nKeep the plug apart when you put the robot away."
+   ],
+   [
+    "When something is wrong",
+    "Nothing lights up: switch off and measure the battery. Below 6 V it is empty. Then look at the fuse: a broken bridge inside means that two wires touched. Find the place before you put a new one in.\nThe face stays dark but the Wi-Fi is there: check the display's four wires. SDA goes to 33, SCL to 35.\nOne leg moves the wrong way or another leg moves instead: its plug sits at the wrong tape.\nA leg stands crooked: switch off, undo its middle screw, tap Stand with the joint off and press it on again, one tooth further.\nIt restarts when it moves: the battery is low, or a joint is stuck. The published design is short of power: with all eight motors pushing hard they want about 6.5 A and the converter gives 3 A.\nA motor hums and gets hot: switch off at once. Something blocks that joint."
+   ],
+   [
+    "Your own password",
+    "Everyone near you can read the published password. To change it, edit AP_PASS near the top of firmware/sesame/sesame-firmware-main.ino and press Load the program again."
+   ]
+  ],
+  "drawn_by": "Dorian Todd's published CAD",
+  "tools": [
+   "Soldering iron with a stand and a damp sponge, solder with flux inside, safety glasses, a small saw, cutters, a sharp craft knife, and a lighter or hair dryer.",
+   "Drill bits of 1.5 and 2 mm, tape and a pen."
+  ],
+  "root_origin": [
+   0,
+   0,
+   15.11
+  ],
+  "imu_pos": [
+   0,
+   0,
+   40
+  ],
+  "foot_mu": 0.8,
+  "wire_mass_g": 9.0,
+  "wire_note": "harness beyond the servo leads: 22/30 AWG, shrink wrap, zip ties (guess)",
+  "sketch": "sesame",
+  "pack_board": true,
+  "pads": {
+   "servo_plugs.GND 0": [
+    "body",
+    [
+     15.54,
+     10.1,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.5V 0": [
+    "body",
+    [
+     13.0,
+     10.1,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.S 0": [
+    "body",
+    [
+     10.46,
+     10.1,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.hole 0": [
+    "body",
+    [
+     7.92,
+     10.1,
+     24.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.GND 1": [
+    "body",
+    [
+     15.54,
+     7.56,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.5V 1": [
+    "body",
+    [
+     13.0,
+     7.56,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.S 1": [
+    "body",
+    [
+     10.46,
+     7.56,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.hole 1": [
+    "body",
+    [
+     7.92,
+     7.56,
+     24.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.GND 2": [
+    "body",
+    [
+     15.54,
+     5.02,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.5V 2": [
+    "body",
+    [
+     13.0,
+     5.02,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.S 2": [
+    "body",
+    [
+     10.46,
+     5.02,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.hole 2": [
+    "body",
+    [
+     7.92,
+     5.02,
+     24.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.GND 3": [
+    "body",
+    [
+     15.54,
+     2.48,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.5V 3": [
+    "body",
+    [
+     13.0,
+     2.48,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.S 3": [
+    "body",
+    [
+     10.46,
+     2.48,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.hole 3": [
+    "body",
+    [
+     7.92,
+     2.48,
+     24.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.GND 4": [
+    "body",
+    [
+     15.54,
+     -0.06,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.5V 4": [
+    "body",
+    [
+     13.0,
+     -0.06,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.S 4": [
+    "body",
+    [
+     10.46,
+     -0.06,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.hole 4": [
+    "body",
+    [
+     7.92,
+     -0.06,
+     24.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.GND 5": [
+    "body",
+    [
+     15.54,
+     -2.6,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.5V 5": [
+    "body",
+    [
+     13.0,
+     -2.6,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.S 5": [
+    "body",
+    [
+     10.46,
+     -2.6,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.hole 5": [
+    "body",
+    [
+     7.92,
+     -2.6,
+     24.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.GND 6": [
+    "body",
+    [
+     15.54,
+     -5.14,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.5V 6": [
+    "body",
+    [
+     13.0,
+     -5.14,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.S 6": [
+    "body",
+    [
+     10.46,
+     -5.14,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.hole 6": [
+    "body",
+    [
+     7.92,
+     -5.14,
+     24.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.GND 7": [
+    "body",
+    [
+     15.54,
+     -7.68,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.5V 7": [
+    "body",
+    [
+     13.0,
+     -7.68,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.S 7": [
+    "body",
+    [
+     10.46,
+     -7.68,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.hole 7": [
+    "body",
+    [
+     7.92,
+     -7.68,
+     24.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.GND 8": [
+    "body",
+    [
+     15.54,
+     -10.22,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.5V 8": [
+    "body",
+    [
+     13.0,
+     -10.22,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.S 8": [
+    "body",
+    [
+     10.46,
+     -10.22,
+     38.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.hole 8": [
+    "body",
+    [
+     7.92,
+     -10.22,
+     24.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.5V rail": [
+    "body",
+    [
+     13.0,
+     -12.76,
+     24.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_plugs.GND rail": [
+    "body",
+    [
+     15.54,
+     -12.76,
+     24.8
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.EN": [
+    "body",
+    [
+     -10.7,
+     11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.3": [
+    "body",
+    [
+     -13.24,
+     11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.5": [
+    "body",
+    [
+     -15.78,
+     11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.7": [
+    "body",
+    [
+     -18.32,
+     11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.9": [
+    "body",
+    [
+     -20.86,
+     11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.11": [
+    "body",
+    [
+     -23.4,
+     11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.12": [
+    "body",
+    [
+     -25.94,
+     11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.3V3": [
+    "body",
+    [
+     -28.48,
+     11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.1": [
+    "body",
+    [
+     -10.7,
+     8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.2": [
+    "body",
+    [
+     -13.24,
+     8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.4": [
+    "body",
+    [
+     -15.78,
+     8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.6": [
+    "body",
+    [
+     -18.32,
+     8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.8": [
+    "body",
+    [
+     -20.86,
+     8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.10": [
+    "body",
+    [
+     -23.4,
+     8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.13": [
+    "body",
+    [
+     -25.94,
+     8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.14": [
+    "body",
+    [
+     -28.48,
+     8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.40": [
+    "body",
+    [
+     -10.7,
+     -8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.38": [
+    "body",
+    [
+     -13.24,
+     -8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.36": [
+    "body",
+    [
+     -15.78,
+     -8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.34": [
+    "body",
+    [
+     -18.32,
+     -8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.21": [
+    "body",
+    [
+     -20.86,
+     -8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.17": [
+    "body",
+    [
+     -23.4,
+     -8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.GND inner": [
+    "body",
+    [
+     -25.94,
+     -8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.15": [
+    "body",
+    [
+     -28.48,
+     -8.9,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.39": [
+    "body",
+    [
+     -10.7,
+     -11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.37": [
+    "body",
+    [
+     -13.24,
+     -11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.35": [
+    "body",
+    [
+     -15.78,
+     -11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.33": [
+    "body",
+    [
+     -18.32,
+     -11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.18": [
+    "body",
+    [
+     -20.86,
+     -11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.16": [
+    "body",
+    [
+     -23.4,
+     -11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.GND": [
+    "body",
+    [
+     -25.94,
+     -11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "s2_mini.VBUS": [
+    "body",
+    [
+     -28.48,
+     -11.4,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "oled.GND": [
+    "body",
+    [
+     27.5,
+     3.81,
+     49.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "oled.VCC": [
+    "body",
+    [
+     27.5,
+     1.27,
+     49.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "oled.SCL": [
+    "body",
+    [
+     27.5,
+     -1.27,
+     49.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "oled.SDA": [
+    "body",
+    [
+     27.5,
+     -3.81,
+     49.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "battery.+": [
+    "body",
+    [
+     -24.0,
+     3.0,
+     17.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "battery.-": [
+    "body",
+    [
+     -24.0,
+     -3.0,
+     17.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "plug.+": [
+    "body",
+    [
+     -1.0,
+     13.5,
+     40.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "plug.-": [
+    "body",
+    [
+     -1.0,
+     11.0,
+     40.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fuse.1": [
+    "body",
+    [
+     22.5,
+     0.0,
+     45.5
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "fuse.2": [
+    "body",
+    [
+     -16.5,
+     0.0,
+     45.5
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "switch.1": [
+    "body",
+    [
+     -18.0,
+     4.0,
+     44.0
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "switch.2": [
+    "body",
+    [
+     -18.0,
+     -4.0,
+     44.0
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "buck.IN+": [
+    "body",
+    [
+     -16.8,
+     3.0,
+     31.4
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "buck.IN-": [
+    "body",
+    [
+     -16.8,
+     -3.0,
+     31.4
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "buck.OUT+": [
+    "body",
+    [
+     1.2,
+     -3.0,
+     31.4
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "buck.OUT-": [
+    "body",
+    [
+     1.2,
+     -6.0,
+     31.4
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "servo_R3.GND": [
+    "foot_R3",
+    [
+     60.39,
+     -41.3,
+     19.63
+    ],
+    [
+     0.707,
+     0.707,
+     -0.0
+    ]
+   ],
+   "servo_R3.V+": [
+    "foot_R3",
+    [
+     60.39,
+     -41.3,
+     20.83
+    ],
+    [
+     0.707,
+     0.707,
+     -0.0
+    ]
+   ],
+   "servo_R3.PWM": [
+    "foot_R3",
+    [
+     60.39,
+     -41.3,
+     22.03
+    ],
+    [
+     0.707,
+     0.707,
+     -0.0
+    ]
+   ],
+   "servo_R1.GND": [
+    "body",
+    [
+     29.8,
+     -25.4,
+     9.97
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_R1.V+": [
+    "body",
+    [
+     29.8,
+     -25.4,
+     11.17
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_R1.PWM": [
+    "body",
+    [
+     29.8,
+     -25.4,
+     12.37
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_R4.GND": [
+    "foot_R4",
+    [
+     -60.39,
+     -41.3,
+     19.63
+    ],
+    [
+     -0.707,
+     0.707,
+     -0.0
+    ]
+   ],
+   "servo_R4.V+": [
+    "foot_R4",
+    [
+     -60.39,
+     -41.3,
+     20.83
+    ],
+    [
+     -0.707,
+     0.707,
+     -0.0
+    ]
+   ],
+   "servo_R4.PWM": [
+    "foot_R4",
+    [
+     -60.39,
+     -41.3,
+     22.03
+    ],
+    [
+     -0.707,
+     0.707,
+     -0.0
+    ]
+   ],
+   "servo_R2.GND": [
+    "body",
+    [
+     -29.8,
+     -25.4,
+     9.97
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_R2.V+": [
+    "body",
+    [
+     -29.8,
+     -25.4,
+     11.17
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_R2.PWM": [
+    "body",
+    [
+     -29.8,
+     -25.4,
+     12.37
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_L3.GND": [
+    "foot_L3",
+    [
+     60.38,
+     41.31,
+     19.63
+    ],
+    [
+     0.707,
+     -0.707,
+     -0.0
+    ]
+   ],
+   "servo_L3.V+": [
+    "foot_L3",
+    [
+     60.38,
+     41.31,
+     20.83
+    ],
+    [
+     0.707,
+     -0.707,
+     -0.0
+    ]
+   ],
+   "servo_L3.PWM": [
+    "foot_L3",
+    [
+     60.38,
+     41.31,
+     22.03
+    ],
+    [
+     0.707,
+     -0.707,
+     -0.0
+    ]
+   ],
+   "servo_L1.GND": [
+    "body",
+    [
+     29.8,
+     25.4,
+     9.97
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_L1.V+": [
+    "body",
+    [
+     29.8,
+     25.4,
+     11.17
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_L1.PWM": [
+    "body",
+    [
+     29.8,
+     25.4,
+     12.37
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_L4.GND": [
+    "foot_L4",
+    [
+     -60.38,
+     41.31,
+     19.63
+    ],
+    [
+     -0.707,
+     -0.707,
+     -0.0
+    ]
+   ],
+   "servo_L4.V+": [
+    "foot_L4",
+    [
+     -60.38,
+     41.31,
+     20.83
+    ],
+    [
+     -0.707,
+     -0.707,
+     -0.0
+    ]
+   ],
+   "servo_L4.PWM": [
+    "foot_L4",
+    [
+     -60.38,
+     41.31,
+     22.03
+    ],
+    [
+     -0.707,
+     -0.707,
+     -0.0
+    ]
+   ],
+   "servo_L2.GND": [
+    "body",
+    [
+     -29.8,
+     25.4,
+     9.97
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_L2.V+": [
+    "body",
+    [
+     -29.8,
+     25.4,
+     11.17
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "servo_L2.PWM": [
+    "body",
+    [
+     -29.8,
+     25.4,
+     12.37
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "front": "Front is where the face looks. Left and right are the robot's own, as if you sat on its back.",
+  "subassemblies": {
+   "hip R1": {
+    "items": [
+     "femur_R1",
+     "horn_R1",
+     "horn_R3",
+     "scr_R1_arm",
+     "scr_R3_arm"
+    ],
+    "step": 13,
+    "insert": [
+     [
+      0,
+      0,
+      50
+     ]
+    ]
+   },
+   "leg R3": {
+    "items": [
+     "foot_R3",
+     "servo_R3",
+     "scr_R3_ear0",
+     "scr_R3_ear1"
+    ],
+    "step": 14,
+    "insert": [
+     [
+      35.355343944674004,
+      35.355334173980076,
+      -0.0
+     ]
+    ]
+   },
+   "hip R2": {
+    "items": [
+     "femur_R2",
+     "horn_R2",
+     "horn_R4",
+     "scr_R2_arm",
+     "scr_R4_arm"
+    ],
+    "step": 13,
+    "insert": [
+     [
+      0,
+      0,
+      50
+     ]
+    ]
+   },
+   "leg R4": {
+    "items": [
+     "foot_R4",
+     "servo_R4",
+     "scr_R4_ear0",
+     "scr_R4_ear1"
+    ],
+    "step": 14,
+    "insert": [
+     [
+      -35.35534883001321,
+      35.355329288638835,
+      -0.0
+     ]
+    ]
+   },
+   "hip L1": {
+    "items": [
+     "femur_L1",
+     "horn_L1",
+     "horn_L3",
+     "scr_L1_arm",
+     "scr_L3_arm"
+    ],
+    "step": 13,
+    "insert": [
+     [
+      0,
+      0,
+      50
+     ]
+    ]
+   },
+   "leg L3": {
+    "items": [
+     "foot_L3",
+     "servo_L3",
+     "scr_L3_ear0",
+     "scr_L3_ear1"
+    ],
+    "step": 14,
+    "insert": [
+     [
+      35.355343944674004,
+      -35.355334173980076,
+      -0.0
+     ]
+    ]
+   },
+   "hip L2": {
+    "items": [
+     "femur_L2",
+     "horn_L2",
+     "horn_L4",
+     "scr_L2_arm",
+     "scr_L4_arm"
+    ],
+    "step": 13,
+    "insert": [
+     [
+      0,
+      0,
+      50
+     ]
+    ]
+   },
+   "leg L4": {
+    "items": [
+     "foot_L4",
+     "servo_L4",
+     "scr_L4_ear0",
+     "scr_L4_ear1"
+    ],
+    "step": 14,
+    "insert": [
+     [
+      -35.35535860070175,
+      -35.3553195179422,
+      -0.0
+     ]
+    ]
+   },
+   "electronics": {
+    "items": [
+     "s2_mini",
+     "protoboard"
+    ],
+    "step": 10,
+    "insert": [
+     [
+      0,
+      0,
+      60
+     ]
+    ]
+   },
+   "top cover": {
+    "items": [
+     "top_cover",
+     "oled",
+     "switch",
+     "scr_oled0",
+     "scr_oled1"
+    ],
+    "step": 15,
+    "insert": [
+     [
+      0,
+      0,
+      70
+     ]
+    ]
+   }
+  },
+  "source": "github.com/dorianborian/sesame-robot, commit fe4a1aa",
+  "license": "Apache-2.0",
+  "held_by": {
+   "battery": "bottom cover closes its bay",
+   "switch": "its own snap barbs",
+   "buck": "foam tape and the wire bundle",
+   "servo_plugs": "friction on the pins",
+   "fuse": "foam tape on top of the plugs"
+  },
+  "hulled": [
+   [
+    18,
+    4,
+    2.64
+   ]
+  ],
+  "servo_frames": {
+   "servo_R1": [
+    [
+     24.196729369594443,
+     -25.396772321823537,
+     21.967756271362305
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     1.0,
+     -1.0023475382567929e-08,
+     0.0
+    ]
+   ],
+   "servo_R3": [
+    [
+     52.74839251951921,
+     -48.93712951093174,
+     15.22775615462837
+    ],
+    [
+     -0.7071067811865476,
+     -0.7071067811865476,
+     -1.001982708157044e-15
+    ],
+    [
+     1.409423106885537e-07,
+     -1.4094231189578643e-07,
+     0.9999999999999801
+    ]
+   ],
+   "servo_R2": [
+    [
+     -24.203270630405548,
+     -25.396772321823537,
+     21.967756271362305
+    ],
+    [
+     -1.03537993810258e-30,
+     1.2679747270987058e-46,
+     1.0
+    ],
+    [
+     -0.9999999999999998,
+     -1.0023474084946274e-08,
+     0.0
+    ]
+   ],
+   "servo_R4": [
+    [
+     -52.74839095333555,
+     -48.93712889842245,
+     15.227756901865094
+    ],
+    [
+     0.7071067811865471,
+     -0.7071067811865481,
+     -1.222006442241555e-15
+    ],
+    [
+     -8.993435432564246e-08,
+     -8.993435544664433e-08,
+     0.9999999999999919
+    ]
+   ],
+   "servo_L1": [
+    [
+     24.196729369594443,
+     25.40322767817646,
+     21.967756271362305
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.9999999999999988,
+     -4.705936948517024e-08,
+     0.0
+    ]
+   ],
+   "servo_L3": [
+    [
+     52.74839237253094,
+     48.943583583761495,
+     15.227756154628574
+    ],
+    [
+     -0.707106781186539,
+     0.707106781186556,
+     -6.642996747395008e-16
+    ],
+    [
+     1.9811148181856493e-08,
+     1.9811149130396513e-08,
+     0.9999999999999994
+    ]
+   ],
+   "servo_L2": [
+    [
+     -24.203270630405548,
+     25.40322767817646,
+     21.967756271362305
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.9999999999999988,
+     -4.705936339294629e-08,
+     0.0
+    ]
+   ],
+   "servo_L4": [
+    [
+     -52.74839058354758,
+     48.94358513263853,
+     15.227756901865138
+    ],
+    [
+     0.707106781186548,
+     0.707106781186547,
+     2.7084094912295126e-15
+    ],
+    [
+     3.119688400463713e-08,
+     -3.119688788502826e-08,
+     0.999999999999999
+    ]
+   ]
+  },
+  "say": {
+   "servo_R1.GND": "the motor R1",
+   "servo_R1.V+": "the motor R1",
+   "servo_R1.PWM": "the motor R1",
+   "servo_R2.GND": "the motor R2",
+   "servo_R2.V+": "the motor R2",
+   "servo_R2.PWM": "the motor R2",
+   "servo_L1.GND": "the motor L1",
+   "servo_L1.V+": "the motor L1",
+   "servo_L1.PWM": "the motor L1",
+   "servo_L2.GND": "the motor L2",
+   "servo_L2.V+": "the motor L2",
+   "servo_L2.PWM": "the motor L2",
+   "servo_R4.GND": "the motor R4",
+   "servo_R4.V+": "the motor R4",
+   "servo_R4.PWM": "the motor R4",
+   "servo_R3.GND": "the motor R3",
+   "servo_R3.V+": "the motor R3",
+   "servo_R3.PWM": "the motor R3",
+   "servo_L3.GND": "the motor L3",
+   "servo_L3.V+": "the motor L3",
+   "servo_L3.PWM": "the motor L3",
+   "servo_L4.GND": "the motor L4",
+   "servo_L4.V+": "the motor L4",
+   "servo_L4.PWM": "the motor L4",
+   "servo_plugs.GND 0": "the three pins at the tape R1 on the socket board",
+   "servo_plugs.5V 0": "the three pins at the tape R1 on the socket board",
+   "servo_plugs.S 0": "the three pins at the tape R1 on the socket board",
+   "servo_plugs.hole 0": "the hole behind the S pin at the tape R1 on the socket board",
+   "servo_plugs.GND 1": "the three pins at the tape R2 on the socket board",
+   "servo_plugs.5V 1": "the three pins at the tape R2 on the socket board",
+   "servo_plugs.S 1": "the three pins at the tape R2 on the socket board",
+   "servo_plugs.hole 1": "the hole behind the S pin at the tape R2 on the socket board",
+   "servo_plugs.GND 2": "the three pins at the tape L1 on the socket board",
+   "servo_plugs.5V 2": "the three pins at the tape L1 on the socket board",
+   "servo_plugs.S 2": "the three pins at the tape L1 on the socket board",
+   "servo_plugs.hole 2": "the hole behind the S pin at the tape L1 on the socket board",
+   "servo_plugs.GND 3": "the three pins at the tape L2 on the socket board",
+   "servo_plugs.5V 3": "the three pins at the tape L2 on the socket board",
+   "servo_plugs.S 3": "the three pins at the tape L2 on the socket board",
+   "servo_plugs.hole 3": "the hole behind the S pin at the tape L2 on the socket board",
+   "servo_plugs.GND 4": "the three pins at the tape R4 on the socket board",
+   "servo_plugs.5V 4": "the three pins at the tape R4 on the socket board",
+   "servo_plugs.S 4": "the three pins at the tape R4 on the socket board",
+   "servo_plugs.hole 4": "the hole behind the S pin at the tape R4 on the socket board",
+   "servo_plugs.GND 5": "the three pins at the tape R3 on the socket board",
+   "servo_plugs.5V 5": "the three pins at the tape R3 on the socket board",
+   "servo_plugs.S 5": "the three pins at the tape R3 on the socket board",
+   "servo_plugs.hole 5": "the hole behind the S pin at the tape R3 on the socket board",
+   "servo_plugs.GND 6": "the three pins at the tape L3 on the socket board",
+   "servo_plugs.5V 6": "the three pins at the tape L3 on the socket board",
+   "servo_plugs.S 6": "the three pins at the tape L3 on the socket board",
+   "servo_plugs.hole 6": "the hole behind the S pin at the tape L3 on the socket board",
+   "servo_plugs.GND 7": "the three pins at the tape L4 on the socket board",
+   "servo_plugs.5V 7": "the three pins at the tape L4 on the socket board",
+   "servo_plugs.S 7": "the three pins at the tape L4 on the socket board",
+   "servo_plugs.hole 7": "the hole behind the S pin at the tape L4 on the socket board",
+   "servo_plugs.GND 8": "the three pins at the tape 5V IN on the socket board",
+   "servo_plugs.5V 8": "the three pins at the tape 5V IN on the socket board",
+   "servo_plugs.S 8": "the three pins at the tape 5V IN on the socket board",
+   "servo_plugs.5V rail": "the free end of the middle bare wire (5 V) on the socket board",
+   "servo_plugs.GND rail": "the free end of the front bare wire (GND) on the socket board",
+   "s2_mini.VBUS": "the hole marked VBUS on the brain",
+   "s2_mini.GND": "the hole marked GND in the outer row of the brain, next to VBUS",
+   "s2_mini.GND inner": "the hole marked GND in the inner row of the brain",
+   "s2_mini.3V3": "the hole marked 3V3 on the brain",
+   "s2_mini.1": "the hole marked 1 on the brain",
+   "s2_mini.2": "the hole marked 2 on the brain",
+   "s2_mini.4": "the hole marked 4 on the brain",
+   "s2_mini.6": "the hole marked 6 on the brain",
+   "s2_mini.8": "the hole marked 8 on the brain",
+   "s2_mini.10": "the hole marked 10 on the brain",
+   "s2_mini.13": "the hole marked 13 on the brain",
+   "s2_mini.14": "the hole marked 14 on the brain",
+   "s2_mini.33": "the hole marked 33 on the brain",
+   "s2_mini.35": "the hole marked 35 on the brain",
+   "oled.GND": "the pin marked GND on the display",
+   "oled.VCC": "the pin marked VCC on the display",
+   "oled.SCL": "the pin marked SCL on the display",
+   "oled.SDA": "the pin marked SDA on the display",
+   "battery.+": "the battery",
+   "battery.-": "the battery",
+   "plug.+": "the red wire of the new plug",
+   "plug.-": "the black wire of the new plug",
+   "fuse.1": "one wire of the fuse holder",
+   "fuse.2": "the other wire of the fuse holder",
+   "switch.1": "one wire of the switch",
+   "switch.2": "the other wire of the switch",
+   "buck.IN+": "the red input wire of the converter",
+   "buck.IN-": "the black input wire of the converter",
+   "buck.OUT+": "the converter",
+   "buck.OUT-": "the converter"
+  }
+ }
+}

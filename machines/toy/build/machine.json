@@ -1,0 +1,379 @@
+{
+ "name": "toy",
+ "title": "Toy",
+ "blurb": "",
+ "spec": {},
+ "units": "mm; glb in metres; z up, x forward",
+ "root": "base",
+ "links": [
+  "base",
+  "arm"
+ ],
+ "items": [
+  {
+   "name": "bracket",
+   "kind": "printed",
+   "link": "base",
+   "part": null,
+   "color": "#ff7a2f",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 10.66,
+   "step": 1,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     -60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -41.0
+   ],
+   "note": "",
+   "centre": [
+    -5.0,
+    0.0,
+    -12.0
+   ],
+   "size": [
+    44.0,
+    20.0,
+    24.0
+   ]
+  },
+  {
+   "name": "servo",
+   "kind": "bought",
+   "link": "base",
+   "part": null,
+   "color": "#22252b",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 13.4,
+   "step": 2,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    47.0
+   ],
+   "note": "",
+   "centre": [
+    -5.3,
+    0.0,
+    -2.15
+   ],
+   "size": [
+    32.3,
+    12.3,
+    32.5
+   ]
+  },
+  {
+   "name": "horn",
+   "kind": "bought",
+   "link": "arm",
+   "part": null,
+   "color": "#f2efe6",
+   "look": "plastic",
+   "material": null,
+   "mass_g": 0.6,
+   "step": 4,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    59.0
+   ],
+   "note": "",
+   "centre": [
+    6.75,
+    0.0,
+    13.0
+   ],
+   "size": [
+    20.5,
+    7.0,
+    4.6
+   ]
+  },
+  {
+   "name": "arm",
+   "kind": "printed",
+   "link": "arm",
+   "part": null,
+   "color": "#ff7a2f",
+   "look": "plastic",
+   "material": "PLA",
+   "mass_g": 2.61,
+   "step": 5,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     60.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    65.0
+   ],
+   "note": "",
+   "centre": [
+    12.0,
+    0.0,
+    14.2
+   ],
+   "size": [
+    44.0,
+    12.0,
+    7.0
+   ]
+  },
+  {
+   "name": "scr_servo0",
+   "kind": "screw",
+   "link": "base",
+   "part": null,
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.25,
+   "step": 3,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    79.5
+   ],
+   "note": "",
+   "centre": [
+    -19.2,
+    0.0,
+    -0.7
+   ],
+   "size": [
+    4.0,
+    4.0,
+    9.6
+   ],
+   "size_code": "M2x8",
+   "head": [
+    -19.200000000000003,
+    0.0,
+    2.5
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "servo",
+    "bracket"
+   ],
+   "style": "pan"
+  },
+  {
+   "name": "scr_servo1",
+   "kind": "screw",
+   "link": "base",
+   "part": null,
+   "color": "#c8ccd2",
+   "look": "metal",
+   "material": null,
+   "mass_g": 0.25,
+   "step": 3,
+   "insert": [
+    [
+     0.0,
+     0.0,
+     40.0
+    ]
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    79.5
+   ],
+   "note": "",
+   "centre": [
+    8.6,
+    0.0,
+    -0.7
+   ],
+   "size": [
+    4.0,
+    4.0,
+    9.6
+   ],
+   "size_code": "M2x8",
+   "head": [
+    8.6,
+    0.0,
+    2.5
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "joins": [
+    "servo",
+    "bracket"
+   ],
+   "style": "pan"
+  }
+ ],
+ "joints": [
+  {
+   "name": "j",
+   "parent": "base",
+   "child": "arm",
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "lo": -1.5707963267948966,
+   "hi": 1.5707963267948966,
+   "servo": "servo",
+   "part": "mg90s",
+   "sign": 1,
+   "centre_deg": 90.0,
+   "pin": null
+  }
+ ],
+ "feet": [],
+ "wires": [
+  {
+   "name": "lead",
+   "path": [
+    [
+     "base",
+     [
+      -20,
+      0,
+      -10
+     ]
+    ],
+    [
+     "arm",
+     [
+      30,
+      0,
+      14
+     ]
+    ]
+   ],
+   "length": 90,
+   "d": 3.0,
+   "min_slack": 5.0
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "title": "step 1",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    0.7
+   ],
+   "focus": null,
+   "q": {}
+  },
+  {
+   "n": 2,
+   "title": "step 2",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    0.7
+   ],
+   "focus": null,
+   "q": {}
+  },
+  {
+   "n": 3,
+   "title": "step 3",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    0.7
+   ],
+   "focus": null,
+   "q": {}
+  },
+  {
+   "n": 4,
+   "title": "step 4",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    0.7
+   ],
+   "focus": null,
+   "q": {}
+  },
+  {
+   "n": 5,
+   "title": "step 5",
+   "text": "",
+   "view": [
+    1,
+    -1,
+    0.7
+   ],
+   "focus": null,
+   "q": {}
+  }
+ ],
+ "stand": {},
+ "poses": {},
+ "gait": {},
+ "nets": [],
+ "pins": {},
+ "supply": {},
+ "remove": {},
+ "extra_parts": [],
+ "mass_g": 27.8,
+ "meta": {
+  "held_by": {
+   "horn": "servo spline",
+   "arm": "horn",
+   "lid": "test"
+  }
+ }
+}

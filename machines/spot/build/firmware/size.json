@@ -1,0 +1,11 @@
+{
+ "bin": "bin-xiao/robot.ino.merged.bin",
+ "flash": 1197107,
+ "flash_max": 3342336,
+ "ram": 63772,
+ "ram_max": 327680,
+ "warnings": 0,
+ "chip": "xiao",
+ "core": "4.0.0",
+ "walks": true
+}

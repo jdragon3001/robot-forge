@@ -1,0 +1,68 @@
+{
+ "v_bus": 5.0,
+ "rows": [
+  {
+   "id": "mg90s",
+   "qty": 12,
+   "idle": 0.01,
+   "run": 0.25,
+   "stall": 0.77
+  },
+  {
+   "id": "pca9685_ready",
+   "qty": 1,
+   "idle": 0,
+   "run": 0.01,
+   "stall": 0.01
+  },
+  {
+   "id": "imu_ready",
+   "qty": 1,
+   "idle": 0,
+   "run": 0.004,
+   "stall": 0.004
+  },
+  {
+   "id": "xiao_s3_sense",
+   "qty": 1,
+   "idle": 0.1,
+   "run": 0.35,
+   "stall": 0.35
+  },
+  {
+   "id": "ir_edge",
+   "qty": 4,
+   "idle": 0,
+   "run": 0.023,
+   "stall": 0.023
+  }
+ ],
+ "totals": {
+  "idle": 0.22,
+  "run": 3.46,
+  "stall": 9.7
+ },
+ "worst_case_a": 9.7,
+ "needed_a": 12.12,
+ "converter_a": 8.0,
+ "battery_needed_a": 9.84,
+ "battery_a": 16.0,
+ "rails": [
+  {
+   "name": "all",
+   "buck": "bec_8a",
+   "worst_a": 9.7,
+   "needed_a": 12.12,
+   "max_a": 8.0,
+   "ok": true,
+   "peak_a": 15.0,
+   "run_a": 3.46
+  }
+ ],
+ "ok_converter": true,
+ "ok_battery": true,
+ "runtime_min": 12,
+ "mean_load": 0.28,
+ "ok_load": true,
+ "ok": true
+}
