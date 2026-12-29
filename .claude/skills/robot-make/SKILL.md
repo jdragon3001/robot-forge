@@ -25,7 +25,6 @@ Anything else (wheels, arms, two legs, flying): say plainly that no proven famil
 It fills the family's spec, builds, checks, repairs up to 6 rounds, trains the walk, slices the prints and writes `machines/<name>/build/`. To choose the name, write it in the sentence ("... named Bobo"); the folder is in the last line it prints, `machine`.
 Single quotes: in double quotes the shell eats `$60`. It takes 1 to 6 minutes without a walk, up to half an hour with one.
 Then the firmware: `uv run python -m forge.firmware <name>`.
-On a shared computer put `../../plans/tools/heavy --kind cpu --mem 4 --` in front of both (`--kind quick --mem 4` for a lamp or a turntable, which work for about a minute); the wait in line can be long.
 
 ## 4. Read the report before you speak
 `machines/<name>/build/report.json`. Never call it buildable unless all of these are true there:

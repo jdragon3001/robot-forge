@@ -21,7 +21,7 @@ class World:
         if far is not None:
             a = xml.index('<geom name="floor"'); b = xml.index("/>", a) + 2; mu = xml[a:b].split('friction="')[1].split('"')[0]; p = self.n * (far - 3)
             xml = xml[:a] + f'<geom name="floor" type="box" size="3 6 .3" pos="{p[0]} {p[1]} -.3" euler="0 0 {np.radians(deg) if "radian" in xml[:600] else deg}" contype="4" conaffinity="2" condim="4" friction="{mu}"/><geom name="ground" type="plane" size="20 20 .1" pos="0 0 -.7" contype="4" conaffinity="2"/>' + xml[b:]
-            f = ROOT / ".tmp" / "desk.xml"; f.write_text(xml); c.xml = f
+            f = ROOT / ".tmp" / "desk.xml"; f.parent.mkdir(exist_ok=True); f.write_text(xml); c.xml = f
         self.env = e = train.WalkEnvBatch(c.xml, c.meta, 1, 0, randomize=0, gait=c.gait, gait_type=c.gait_type, v_ref=c.v_ref); self.idx = [[j.name for j in self.J].index(n) for n in c.meta["joints"]]; self.v = c.v_ref
         self.R = np.array(fw.imu_matrix(m.meta["imu_axes"]), float); self.rng = np.random.default_rng(seed); self.acc, self.gyro = G, np.zeros(3); self.link = hil.Link([str(exe)]); self.q = np.array([m.stand.get(j.name, 0.) for j in self.J]); self.path = []; self.margin = 9.; self.saw = False
         o = np.array(m.meta.get("root_origin", (0, 0, 0)), float); self.eyes = [(np.array(p) - o, np.array(d)) for p, d in (m.meta["edge_eyes"][k] for k in ("fl", "fr", "rl", "rr"))]; self.feet = [e.m.geom(n).id for n in c.meta["feet"]] if hasattr(e, "m") else None

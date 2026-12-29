@@ -4,7 +4,7 @@ Everything below was measured in our simulator unless it says otherwise. No robo
 ## One command
 `.venv/bin/python -m forge.train <machine> [--minutes N] [--gaits trot,walk] [--ppo] [--keep policy.json] [--slice M]`
 - Reads `build/robot.xml`, `robot.json`. Writes `policy.json`, `policy.h` (what the robot runs), `walk.json` (100 judged runs), `walk.npz`, `shove.npz` (for film and app).
-- `--slice M` stops after M minutes with code 75; the same command carries on. `checks/walk_train.sh` does that through the shared queue.
+- `--slice M` stops after M minutes with code 75; the same command carries on. `checks/walk_train.sh` does that in pieces.
 - `--keep P` starts the search at an old gait and keeps the old one unless a new one beats it. `--minutes 0` only judges it on the robot as it is now.
 
 ## How it works

@@ -1,4 +1,4 @@
-# Ideas (best first within each group; pick from here after `finished-1`)
+# Ideas (best first within each group)
 ## The robot
 1. Tuck gets up by itself after falling on its back (neck and knees as levers), proven in 100 random falls
 2. Shy mode: pulls head and legs in when shoved, peeks out after a few seconds
@@ -28,7 +28,7 @@
 25. Arm family: four-joint desk arm that hands you a pen
 ## The guide and app
 26. Guide on a phone beside the bench: next step by tapping, model turns to match
-27. Point the phone at the parts: tells which screw is which by length (camera needs the owner)
+27. Point the phone at the parts: tells which screw is which by length (needs a camera)
 28. Screws drawn at true size on the printed page as a ruler
 29. Faults page: "leg twitches" leads to the exact wire
 30. Time-lapse of the robot assembling itself, then standing up and walking off the page
@@ -41,16 +41,24 @@
 36. Rig photographs Tuck and compares the real build with the plan
 37. Ball machine writes your name with the small ball's path
 38. Ball machine catches a dropped ball
-39. Rig: measure C8 with the lowest ring at 5 degrees. The setting `RigSpec(low=5, high=61, cove_h=148)` fits (no finding in fit; not measured). A ray test estimates that rings at 5/35/63 see 88% of the owl instead of 82%, and 59% instead of 42% below 20 mm. Photo plan ready: .tmp/rig/sets/low5, job .tmp/rig/w/low5.sh (render, rebuild, measure; about an hour)
+39. Rig: measure C8 with the lowest ring at 5 degrees. The setting `RigSpec(low=5, high=61, cove_h=148)` fits (no finding in fit; not measured). A ray test estimates that rings at 5/35/63 see 88% of the owl instead of 82%, and 59% instead of 42% below 20 mm.
 40. Rig: a second pass with the object lying down, joined to the first by its own features. The ray test estimates 98% seen, 94% below 20 mm
 
-## From the reviewers, 23 Dec (not done tonight)
+## From reviewers, not done yet
 - Turntable: the ULN2003 board is 25 x 18 mm on the shop's page and 35 x 32 mm in our record. Measure one before printing the lid.
 - Turntable: list one bottle of shot, and the second only for phones over 200 g ($14 less).
 - Orders: Tuck needs ten shops, so shipping may cost as much as the electronics. Move the capacitor, the small board, the ties and the battery lead to shops already used.
 - Tuck: an inline 10 A fuse and a charger that can be set to 0.45 A belong on the list. A tenth servo costs almost nothing (price break at 10).
 - Lamp robots: a `head_round` field (2.8 to 4.6) so that a face can be really round; today every screen head is a soft box.
-- Pip gets a body outline and a muzzle of its own; today it is Tuck's frame with other skin (round 2).
-- Build: a switch for the parts left over from Tuck if you already built one. The step number in the address. Something to scan on Orbit's plate (round 2).
+- Pip gets a body outline and a muzzle of its own; today it is Tuck's frame with other skin.
+- Build: a switch for the parts left over from Tuck if you already built one. The step number in the address. Something to scan on Orbit's plate.
 
-- A muzzle field for heads (hippo, pig, elephant): today a hippo comes out as a bear on a post (skill test, 23 Dec).
+- A muzzle field for heads (hippo, pig, elephant): today a hippo comes out as a bear on a post.
+
+## To try as soon as somebody has the real parts
+Nothing here has been printed, wired or switched on yet.
+- Any robot: print `machines/tuck/build/gauge.stl` first. It tells whether real servos and screws fit.
+- Tuck: upload the program, then steps 1 and 2 of "First power-on" in research/firmware.md.
+- Orbit: press "Test the arm" and see whether it rises. Pair a phone and press "Test the shutter": does its camera app take a picture on a Bluetooth volume key?
+- Orbit: put a pencil mark on the plate and its rim. After a scan they must meet again. Some sellers may have a true 64:1 motor; then it ends 5 degrees short, and REV in forge/rig_firmware.py must change. Feel whether the motor stays cool when idle.
+- Spot Mini: black or shiny desks look like an edge to its sensors. Its motors get hot, about 70 degrees inside after two minutes in the simulation.

@@ -176,7 +176,7 @@ for _ in range(60):
     for _ in range(500):
         bank.torque(tgt, q, qd)
     best = min(best, (time.process_time() - t0) / 500 * 1e6)
-LIMIT = 20 if sys.platform == "darwin" else 60          # set on the M2 Max; the laptop core is slower, the budget is a speed, not a truth
+LIMIT = 20 if sys.platform == "darwin" else 60          # set on the M2 Max; the Linux laptop it was also run on is slower, the budget is a speed, not a truth
 check("cost", best < LIMIT, f"{best:.1f} us CPU per 8-joint step")
 
 print(f"{len(failed)} failed" if failed else "all passed")

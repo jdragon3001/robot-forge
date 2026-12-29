@@ -1,4 +1,4 @@
-// Frame times in each room. ../../plans/tools/heavy --kind bench --mem 2 -- node app/test/fps.mjs sesame
+// Frame times in each room. node app/test/fps.mjs sesame
 import {serve, browser} from './harness.mjs';
 const m = process.argv[2] || 'sesame', s = await serve(); try { for (const [w, h] of [[1280, 800], [1920, 1080]]) { const B = await browser(s.url, {w, h}); for (const room of ['look', 'drive', 'build', 'parts']) { await B.open(`${m}/${room}`); if (room === 'drive') { await B.p.waitForFunction(() => __forge.room.sim); await B.p.waitForTimeout(800); await B.p.keyboard.down('w'); } await B.p.waitForTimeout(2000);
   const r = await B.p.evaluate(() => new Promise(done => { const d = []; let l = performance.now(); const f = t => { d.push(t - l); l = t; d.length < 240 ? requestAnimationFrame(f) : done(d.slice(5)); }; requestAnimationFrame(f); })); r.sort((a, b) => a - b); const step = await B.p.evaluate(() => { const S = __forge.room.sim; if (!S) return null; const t = performance.now(); for (let i = 0; i < 200; i++) S.step(); return (performance.now() - t) / 200; });

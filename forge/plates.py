@@ -2,7 +2,7 @@
 
 Writes machines/<machine>/build/print/: <item>.stl (as it lies on the bed), plate_<n>_<colour>.3mf + G-code, print.json.
 Exit code 1 when a part is not a sound solid, does not fit the bed, or OrcaSlicer fails; print.json says why.
-Slicing takes many cores: start it through ../../plans/tools/heavy."""
+Slicing takes many cores."""
 from __future__ import annotations
 import hashlib, itertools, json, re, sys
 from pathlib import Path

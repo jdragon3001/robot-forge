@@ -5,7 +5,6 @@ from pathlib import Path
 
 HOME = Path.home(); MAC = sys.platform == "darwin"
 ROOT = Path(__file__).resolve().parent.parent
-HEAVY = ROOT.parent.parent / "plans/tools/heavy"
 SPOTS = {
     "blender": ["/Applications/Blender.app/Contents/MacOS/Blender", HOME / "tools/blender/blender"],
     "orca": ["/Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer", HOME / "tools/orca/squashfs-root/AppRun"],

@@ -1,6 +1,6 @@
 """C8: photos taken the way the rig takes them rebuild a 100 mm object within 0.5 mm.
 `uv run python checks/c8_rebuild.py`         measures the saved rebuild again and plants faults (about a minute)
-`uv run python checks/c8_rebuild.py --full`  renders, rebuilds and measures from nothing (an hour or so, through the heavy queue)"""
+`uv run python checks/c8_rebuild.py --full`  renders, rebuilds and measures from nothing (an hour or so)"""
 import json, subprocess, sys, time
 from pathlib import Path
 import numpy as np, trimesh
@@ -20,6 +20,7 @@ P = R / "machines/rig/proof"; best = json.loads((P / "result.json").read_text())
 if "--full" in sys.argv:
     b = best["set"]; subprocess.run(["bash", str(R / "machines/rig/rebuild/run.sh"), "c8full", str(b["heights"]), str(b["per"]), str(b["res"]), b["mat"], b["detail"], "77"], check=True, cwd=R)
     mesh = trimesh.load(R / ".tmp/rig/sets/c8full/out/rebuilt.ply")
+elif not (P / "rebuilt.ply").exists(): sys.exit("The saved rebuild (17 MB) is not in git. Make it again with --full: it needs Blender and about an hour.")
 else: mesh = trimesh.load(P / "rebuilt.ply")
 true = trimesh.load(M.TRUE); t0 = time.time(); show = lambda r: f"every point {r['all_mean_mm']} mm; without points nearer to the mat: mean {r['mean_mm']} mm, 95% under {r['p95_mm']} mm; back {r['back_mean_mm']} / {r['back_p95_mm']} mm; {r['coverage_1mm']:.1%} covered; size off by {r['scale_error_pct']}%"
 def judge(what, r):

@@ -4,7 +4,7 @@ description: Improve a machine that already exists in this project - make it cut
 ---
 # Refine a machine
 
-All commands run in the project folder. Anything longer than 20 seconds goes through the shared queue of this computer: `../../plans/tools/heavy --kind quick -- <command>`.
+All commands run in the project folder.
 
 1. **Hear the feeling, find the cause.** "Looks cheap" is a shape, colour or gap you can point at. Look at it in the app (`uv run python app/server.py --open`)
    or at the pictures in `build/guide/`; if there are none, `uv run python -m film.stills <name>` makes them. Watch the walk if the machine walks. Name one cause.

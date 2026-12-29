@@ -5,15 +5,24 @@ __pycache__/
 *.pyc
 .tmp/
 .pio/
-research/notes/src/
-research/notes/.dl/
+.codegraph/
+# notes and trials of the people and agents who built this
+research/notes/
+research/scratch/
+research/briefs/
+research/robot-b/
+research/COMMON.md
+# made by the tools, not needed to open the app
+machines/sesame/build/cad.pkl
+machines/rig/proof/*.ply
 machines/*/build/firmware/obj-*/
 machines/*/build/firmware/bin-*/
 machines/*/build/firmware/wrong-sign/
 machines/*/build/firmware/flash-*
 machines/*/build/firmware/native-*
 machines/*/build/firmware/compile.log
-machines/*/build/print/*.gcode
 machines/*/build/firmware/*/build/
-out/checks/app/
+machines/*/build/print/*.gcode
+out/checks/
 out/polish/
+result.json

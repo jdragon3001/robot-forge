@@ -1,7 +1,7 @@
 """C1: our Sesame, built from the published CAD, stands 10 s and walks with its own firmware sequence on modelled MG90S servos.
 Also: mass against an independent sum, comparison with sesame-ml's MJCF, and the two recordings for the film.
 `uv run python checks/c1_sesame.py [--no-write]`"""
-import json, math, sys, time; sys.path.insert(0, ".")
+import json, math, subprocess, sys, time; sys.path.insert(0, ".")
 import numpy as np, mujoco
 from pathlib import Path
 from forge import mjcf
@@ -57,7 +57,7 @@ class Sim:
 
 def reference(t_end, walk):
     """sesame-ml's own model with its own position actuators, same firmware timing."""
-    A = Path("vendor/sesame-ml/src/sesame_ml/assets"); S = Path("vendor/sesame-robot/hardware/printing/stl")
+    A = Path("vendor/sesame-ml/src/sesame_ml/assets"); subprocess.run(["bash", "forge/vendor.sh"], check=True); S = Path("vendor/sesame-robot/hardware/printing/stl")
     a = {f.name: f.read_bytes() for d in (A / "meshes", S, S / "top-covers") for f in d.glob("*.stl")}
     m = mujoco.MjModel.from_xml_string((A / "mjcf/sesame.xml").read_text(), a); d = mujoco.MjData(m); m.opt.timestep = .002
     n = "R1 R2 L1 L2 R4 R3 L3 L4".split(); cmd = dict(G["stand_deg"]); ev = firmware(G, t_end, walk); i = 0

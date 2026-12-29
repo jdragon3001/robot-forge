@@ -12,7 +12,7 @@ from . import shots, sound, words
 from .rig import ROOT
 from forge.tools import MAC, need
 
-HEAVY = ROOT.parent.parent / "plans/tools/heavy"
+HEAVY = ROOT.parent.parent / "plans/tools/heavy"      # a queue for a shared computer, used where there is one
 BLENDER = need("blender")
 
 

@@ -3,7 +3,7 @@
 Measured 2026-12-22/23 with OrcaSlicer 2.5.4, preset "0.20mm Standard @BBL X1C", unless marked. Nothing here has been through a real printer.
 
 ## Use
-- `heavy --kind cpu --mem 4 -- uv run python -m forge.plates <machine> [--price USD_PER_KG] [--force]` writes `machines/<machine>/build/print/`: one STL per part as it lies on the bed, plates by colour and material (3MF, G-code), `print.json`. It exits 1 when a part is unsound, too big or not sliced.
+- `uv run python -m forge.plates <machine> [--price USD_PER_KG] [--force]` writes `machines/<machine>/build/print/`: one STL per part as it lies on the bed, plates by colour and material (3MF, G-code), `print.json`. It exits 1 when a part is unsound, too big or not sliced.
 - `forge/printcheck.py`: `sound_solid`, `fits_bed`, `min_wall`, `overhang_report`, `best_orientation`. The first three return a dict with `ok`.
 - `checks/c4_print.py` tests all of it. `--meshes` leaves out the slicer; machine names limit it to those.
 
@@ -24,7 +24,7 @@ Measured 2026-12-22/23 with OrcaSlicer 2.5.4, preset "0.20mm Standard @BBL X1C",
 - Orca lays down 2 % (PLA) or 5 % (PETG) less than the drawn volume (`filament_flow_ratio`). Leaving this out gives a constant error.
 
 ## Against Sesame's makers
-The vendor's 12 STLs through the same steps (`.tmp/print/ses.py`), compared with their README, which asks for support on the top cover only.
+The vendor's 12 STLs through the same steps, compared with their README, which asks for support on the top cover only.
 - 11 of 12 verdicts agree. Ours asks for support on the cat-ear cover and on none of the ten body and leg parts. The cover without ears was let through: Orca saw nothing floating, the makers still advise support in places.
 - Their files total about 103 g at our 3 walls and 15 % infill. They print with 2 walls and 8 to 10 %.
 - The rebuilt Sesame in this project (11 parts): 94.9 g, 2 beds, 3.5 h, no support, estimate within 1 % for frame and femurs, 2.5 % for feet, 7 % for the bottom cover.

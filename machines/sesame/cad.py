@@ -1,6 +1,6 @@
 """Published STEP -> build/cad.pkl: every solid as a mesh in the world frame of the STEP (mm, y up), with its cylinders.
-Reading the 31 MB STEP takes 1-3 minutes, so it happens once. `uv run python -m machines.sesame.cad` redoes it."""
-import pickle, sys, time
+Reading the 31 MB STEP takes 1-3 minutes, so it happens once; the file it leaves (36 MB) is not in git. `uv run python -m machines.sesame.cad` redoes it."""
+import pickle, subprocess, sys, time
 from pathlib import Path
 import numpy as np
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]
@@ -11,6 +11,7 @@ OUT = HERE / "build/cad.pkl"
 def extract():
     import trimesh
     from build123d import import_step, GeomType
+    if not STEP.exists(): subprocess.run(["bash", ROOT / "forge/vendor.sh"], check=True)
     t = time.time(); s = import_step(STEP); out = []
     print("read", round(time.time() - t), "s", flush=True)
     for n, c in enumerate(s.children):

@@ -2,6 +2,7 @@
 # One whole proof: run.sh <set> <heights> <per turn> <resolution 0-1> <pattern|black> <cpu|apple level: medium, full...> [seed] [samples]
 # Stop and start it as you like: finished photos are kept. "cpu" is dense.py, free, any computer; the other words use Apple's PhotogrammetrySession (Mac only).
 set -e; cd "$(dirname "$0")/../../.."; S=.tmp/rig/sets/$1; H=../../plans/tools/heavy; export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+[[ -x $H ]] || { H=run; run() { while [[ $1 != -- ]]; do shift; done; shift; "$@"; }; }      # $H is a queue for a shared computer; without one the jobs just run
 PY="uv run --no-sync --with opencv-contrib-python python -m"; G=cpu; [[ $(uname) == Darwin ]] && G=gpu
 BL=$(uv run --no-sync python -c 'from forge.tools import need; print(need("blender"))')
 [[ -f machines/rig/proof/owl_true.ply && -f machines/rig/proof/mat_$5.png ]] || $H --kind quick --mem 3 -- $PY machines.rig.testobject

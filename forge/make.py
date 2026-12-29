@@ -170,7 +170,7 @@ def make(idea, minutes=3.0, offline=False):
     export.write(m); mjcf.write(m); say("sim", "ok", "Simulation built from the same parts")
     walked = None; walk_ok = True
     if m.feet and m.joints and m.meta.get("walks", True):
-        say("walk", "start", "Teaching it to walk"); heavy = ROOT.parent.parent / "plans/tools/heavy"
+        say("walk", "start", "Teaching it to walk"); heavy = ROOT.parent.parent / "plans/tools/heavy"      # a queue for a shared computer, used where there is one
         cmd = [sys.executable, "-m", "forge.train", name, "--minutes", str(minutes)]
         if heavy.exists(): cmd = [str(heavy), "--kind", "cpu", "--mem", "4", "--", *cmd]
         p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
